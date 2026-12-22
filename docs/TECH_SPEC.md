@@ -368,7 +368,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 
 ### 9.5 Registro
 
-Registro de errores de Godot activado en `user://logs/`. Los avisos del juego llevan delante el sistema entre corchetes, por ejemplo `[net]`. Los rechazos del anfitrión se registran solo en depuración.
+Registro de errores de Godot activado en `user://logs/`. Los avisos del juego llevan delante el sistema entre corchetes, por ejemplo `[net]`. Las peticiones que rechaza el anfitrión se registran siempre (§7.3); las correcciones de movimiento, solo en depuración.
 
 ---
 

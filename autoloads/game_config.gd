@@ -63,8 +63,8 @@ func load_texts(folder: String) -> PackedStringArray:
 	return problems
 
 
-func allows_small_matches() -> bool:
-	return OS.is_debug_build() and debug_allow_small_matches
+func allows_small_matches(is_debug_build: bool = OS.is_debug_build()) -> bool:
+	return is_debug_build and debug_allow_small_matches
 
 
 ## The engine already uses the language of the system. Spanish wins if Steam has it.

@@ -78,7 +78,7 @@ func start(
 	multiplayer.multiplayer_peer = peer
 	set_process(true)
 	if multiplayer.is_server():
-		_roster.add(HOST_ID, JoinRules.clean_name(player_name))
+		_roster.add(HOST_ID, player_name)
 		_announce_start()
 	else:
 		_monitor.track(HOST_ID)
@@ -130,7 +130,7 @@ func request_join(version: String, player_name: String) -> void:
 		# It closes on receiving this. If it does not, the monitor will: it never answers.
 		notify_rejected.rpc_id(player_id, rejection)
 		return
-	_roster.add(player_id, JoinRules.clean_name(player_name))
+	_roster.add(player_id, player_name)
 	_monitor.heard(player_id)
 	_arrivals.append(player_id)
 

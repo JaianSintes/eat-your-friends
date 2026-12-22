@@ -144,6 +144,17 @@ class SpecialChanges(unittest.TestCase):
         same = self.outcome(change, earlier_reviews=(seen,), approval_issue=9)
         self.assertEqual(same, "WAITS FOR THE AUTHOR")
 
+    def test_who_asked_for_the_author_is_not_a_favourable_review(self) -> None:
+        change = Change("tools/verify.py", "a", "b")
+        asked = replace(OTHER, verdict="author")
+        outcome = self.outcome(change, earlier_reviews=(asked,), approval_issue=9)
+        self.assertEqual(outcome, "NEEDS A SECOND REVIEW")
+
+    def test_a_request_about_another_commit_does_not_count(self) -> None:
+        change = Change("ui/hud/hud.gd", "a", "b")
+        old = replace(OTHER, verdict="author", sha="b" * 40)
+        self.assertEqual(self.outcome(change, earlier_reviews=(old,)), "CAN BE MERGED")
+
     def test_moving_the_documents_of_the_author_waits(self) -> None:
         for path in ("docs/DECISIONS.md", "docs/TECH_SPEC.md"):
             with self.subTest(path=path):

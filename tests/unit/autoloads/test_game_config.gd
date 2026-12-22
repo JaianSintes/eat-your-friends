@@ -59,3 +59,9 @@ func _load_data(folder: String) -> PackedStringArray:
 
 func test_missing_texts_are_reported() -> void:
 	assert_array(GameConfig.load_texts("res://tests")).has_size(GameConfig.LANGUAGES.size())
+
+
+func test_a_release_never_starts_a_small_match() -> void:
+	assert_bool(GameConfig.debug_allow_small_matches).is_true()
+	assert_bool(GameConfig.allows_small_matches(true)).is_true()
+	assert_bool(GameConfig.allows_small_matches(false)).is_false()

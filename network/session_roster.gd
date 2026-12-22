@@ -9,10 +9,11 @@ var _names: Dictionary[int, String] = {}
 
 
 ## Returns false, without changes, if the player was already in or there is no room.
+## The name is always cleaned: it comes from another machine.
 func add(player_id: int, player_name: String = "") -> bool:
 	if is_full() or has(player_id):
 		return false
-	_names[player_id] = player_name
+	_names[player_id] = JoinRules.clean_name(player_name)
 	return true
 
 
