@@ -189,6 +189,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D23 | Medir en el PC del autor | 5 ms por fotograma, como margen inicial frente a la RTX 3060 | INICIAL | TECH_SPEC §11.1 | Autor | 2026-12-22 |
 | B5-D24 | Plataformas de GodotSteam | Solo las librerías de Windows y Linux de 64 bits | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
 | B5-D25 | Cuándo no se inicia Steam | Sin ventana o con `--no-steam` | INICIAL | TECH_SPEC §4 | Asistente | 2026-12-22 |
+| B5-D26 | Detectar una desconexión | Señal de vida propia, diez veces por `disconnect_timeout` | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-22 |
+| B5-D27 | Mensajes entre clientes | Desactivados: todo pasa por el anfitrión | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
 | B5-D28 | Escena principal provisional | La sala de rendimiento, hasta que exista el menú | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 
 ## Bloque 6 · Arquitectura

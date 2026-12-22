@@ -18,13 +18,16 @@ from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 
+import instances
 from lib import common, content_checks
 from lib.engine_log import Allowlist, split_problems
 
 IMPORT_TIMEOUT = 300
 LOAD_TIMEOUT = 120
 TEST_TIMEOUT = 600
+TESTS_START = "Scanning for test suites"
 REPORTS = common.BUILDS / "test_reports"
+USER_DATA = common.BUILDS / "test_user_data"
 TRANSLATIONS = "data/localization/translations.csv"
 
 
@@ -33,6 +36,7 @@ class Result:
     summary: str
     problems: list[str] = field(default_factory=list)
     ignored: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
 
 
 def scripts(files: list[str]) -> list[str]:
@@ -117,6 +121,13 @@ def judge_import(imported: common.Run, loaded: common.Run) -> Result:
     return Result(f"{done.group(1) if done else 0} resources loaded", problems, ignored)
 
 
+def errors_during_tests(output: str) -> list[str]:
+    """Engine errors since the tests start. A test can pass and still cause one."""
+    # Before that line, the engine complains about the debug options of `run_tests`.
+    start = max(output.find(TESTS_START), 0)
+    return split_problems(output[start:], Allowlist())[0]
+
+
 def run_tests() -> Result:
     shutil.rmtree(REPORTS, ignore_errors=True)
     # The debug options come from addons/gdUnit4/runtest.cmd: without them a parse
@@ -124,12 +135,17 @@ def run_tests() -> Result:
     command = [common.godot(), "--headless", "--language", "en", "--path", ".", "-s", "-d"]
     command += ["--remote-debug", "tcp://127.0.0.1:0", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd"]
     command += ["-a", "res://tests", "--ignoreHeadlessMode", "-c", "-rd", "res://builds/test_reports"]
-    result = common.run(command, TEST_TIMEOUT)
+    # Its own user:// folder: the tests never touch the settings of the player, and two
+    # verifications at the same time do not delete the files of each other.
+    USER_DATA.mkdir(parents=True, exist_ok=True)
+    folder = {"APPDATA" if os.name == "nt" else "XDG_DATA_HOME": str(USER_DATA)}
+    result = common.run(command, TEST_TIMEOUT, folder)
     problems: list[str] = []
     if result.timed_out:
         problems.append("time limit exceeded")
     elif result.code != 0:
         problems.append(f"gdUnit4 exit code {result.code}")
+    problems += errors_during_tests(result.output)
     reports = sorted(REPORTS.glob("report_*/results.xml"))
     if not reports:
         problems.append("gdUnit4 wrote no report")
@@ -137,11 +153,24 @@ def run_tests() -> Result:
     cases = list(ET.parse(reports[-1]).iter("testcase"))
     if not cases:
         problems.append("no tests were run")
+    skipped = [f"{case.get('classname')} > {case.get('name')}" for case in cases if _is_skipped(case)]
+    if cases and len(skipped) == len(cases):
+        problems.append("every test was skipped")
     for case in cases:
         for fault in [*case.findall("failure"), *case.findall("error")]:
             detail = (fault.text or fault.get("message") or "").strip()
             problems.append(f"{case.get('classname')} > {case.get('name')}\n{detail}")
-    return Result(f"{len(cases)} tests", problems)
+    return Result(f"{len(cases) - len(skipped)} tests run", problems, skipped=skipped)
+
+
+def _is_skipped(case: ET.Element) -> bool:
+    return case.find("skipped") is not None
+
+
+def run_instances() -> Result:
+    count = instances.MAX_INSTANCES
+    problems = instances.open_session(count, headless=True, keep_open=False)
+    return Result(f"{count} instances in one session", problems)
 
 
 def timed(check: Callable[[], Result]) -> tuple[Result, float]:
@@ -156,6 +185,8 @@ def report(name: str, result: Result, seconds: float) -> bool:
     print(f"{'FAIL' if result.problems else ' OK '}  {name:<9} {result.summary} ({seconds:.1f} s)")
     for message in result.ignored:
         print(f"      ignored: {message}")
+    for name_of_test in result.skipped:
+        print(f"      skipped: {name_of_test}")
     for problem in result.problems:
         print("      " + problem.replace("\n", "\n      "))
     if result.problems and os.environ.get("GITHUB_ACTIONS"):
@@ -199,7 +230,9 @@ def main() -> int:
         import_result = judge_import(imported, loaded), time.monotonic() - start
         results = {name: future.result() for name, future in futures.items()}
     results["import"] = import_result
-    order = [*static, "import", "tests"]
+    # Alone: the tests of the network have short limits, and five engines would slow them down.
+    results["instances"] = timed(run_instances)
+    order = [*static, "import", "tests", "instances"]
     passed = [report(name, *results[name]) for name in order]
     print("\nVERIFY PASSED" if all(passed) else "\nVERIFY FAILED")
     return 0 if all(passed) else 1

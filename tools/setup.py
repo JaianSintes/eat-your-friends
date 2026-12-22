@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Prepare a fresh clone. Safe to repeat.
 
-Installs the Python tools, declares the Godot extensions and activates the versioned Git hooks, which block direct
-pushes to main and keep Git LFS working.
+Installs the Python tools, declares the Godot extensions and activates the versioned Git
+hooks, which block direct pushes to main and keep Git LFS working.
 """
 
 from __future__ import annotations

@@ -1,0 +1,32 @@
+import unittest
+from unittest import mock
+
+import instances
+from lib import common
+
+
+class Instances(unittest.TestCase):
+    def command(self, index: int, headless: bool = True) -> list[str]:
+        with mock.patch.object(common, "godot", return_value="godot"):
+            return instances.game_command(index, 5000, headless)
+
+    def test_only_the_first_one_is_the_host(self) -> None:
+        self.assertIn("--local=host", self.command(0))
+        self.assertIn("--local=join", self.command(1))
+
+    def test_steam_is_never_started(self) -> None:
+        for index in range(instances.MAX_INSTANCES):
+            command = self.command(index, headless=False)
+            self.assertGreater(command.index("--no-steam"), command.index("--"))
+
+    def test_the_last_count_is_the_one_that_matters(self) -> None:
+        self.assertEqual(instances.last_count("[net] players=4\n[net] players=5\n[net] players=3\n"), 3)
+        self.assertEqual(instances.last_count("nothing"), 0)
+
+    def test_a_missing_player_is_a_problem(self) -> None:
+        self.assertEqual(instances.find_problems("host", "[net] players=5", 5), [])
+        self.assertEqual(len(instances.find_problems("host", "[net] players=4", 5)), 1)
+
+    def test_an_engine_error_is_a_problem(self) -> None:
+        output = "[net] players=5\nERROR: something\n"
+        self.assertEqual(len(instances.find_problems("host", output, 5)), 1)
