@@ -15,6 +15,9 @@ signal corrected(place: Vector3)
 ## and a packet of somebody that arrives early would discard the ones of the others.
 const CHANNEL: int = 1
 
+## Gives the players of the session: who is connected but not accepted sees nothing.
+var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
+
 ## Corrections received. A client repeats the last one in each message, so that the host can
 ## tell what was sent before knowing it.
 var _corrections: int = 0
@@ -48,8 +51,9 @@ func send(state: MovementState) -> void:
 
 ## Only the host: the others see that movement.
 func relay(player_id: int, state: MovementState) -> void:
-	for other_id: int in multiplayer.get_peers():
-		if other_id != player_id:
+	var players: PackedInt32Array = get_players.call()
+	for other_id: int in players:
+		if other_id != player_id and other_id != SessionLink.HOST_ID:
 			sync_player.rpc_id(
 				other_id, player_id, state.time, state.position, state.look, state.is_crouched
 			)
@@ -81,7 +85,9 @@ func sync_movement(
 func sync_player(
 	player_id: int, time: float, place: Vector3, look: Vector2, is_crouched: bool
 ) -> void:
-	_deliver(player_id, MovementState.create(time, place, look, is_crouched))
+	var state: MovementState = MovementState.create(time, place, look, is_crouched)
+	if state.is_valid():
+		_deliver(player_id, state)
 
 
 @rpc("authority", "call_remote", "reliable")

@@ -66,7 +66,6 @@ func _reject() -> void:
 	corrections += 1
 	if OS.is_debug_build():
 		print("[net] movement of %d corrected: too fast" % _body.player_id)
-	_validator.reset(_validator.position(), _now())
 	_link.correct(_body.player_id, _validator.position())
 
 

@@ -42,6 +42,7 @@ func _ready() -> void:
 	add_child(_match)
 	movement = MovementLink.new()
 	movement.name = "Movement"
+	movement.get_players = players
 	add_child(movement)
 	voice = VoiceLink.new()
 	voice.name = "Voice"
