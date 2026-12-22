@@ -1,0 +1,35 @@
+class_name PlayerInput
+extends Node
+## Keyboard and mouse of the local player. Without the mouse captured (a menu is open), the
+## character receives nothing.
+
+const MAX_PITCH: float = deg_to_rad(89.0)
+
+var yaw: float = 0.0
+var pitch: float = 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion != null and is_captured():
+		turn(motion.screen_relative * GameConfig.mouse_sensitivity)
+
+
+static func is_captured() -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
+
+## Radians to the right and down.
+func turn(angles: Vector2) -> void:
+	yaw = wrapf(yaw - angles.x, -PI, PI)
+	pitch = clampf(pitch - angles.y, -MAX_PITCH, MAX_PITCH)
+
+
+func read(_delta: float) -> PlayerIntent:
+	var intent: PlayerIntent = PlayerIntent.new()
+	if is_captured():
+		intent.direction = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+		intent.wants_sprint = Input.is_action_pressed("sprint")
+		intent.wants_crouch = Input.is_action_pressed("crouch")
+		intent.wants_jump = Input.is_action_just_pressed("jump")
+	return intent

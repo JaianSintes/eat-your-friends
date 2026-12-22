@@ -10,7 +10,7 @@ READY = "[scene] lobby\n[net] players=5\n[scene] match\n"
 class Instances(unittest.TestCase):
     def command(self, index: int, headless: bool = True) -> list[str]:
         with mock.patch.object(common, "godot", return_value="godot"):
-            return instances.game_command(index, 5000, headless)
+            return instances.game_command(index, 5000, instances.Plan(5, headless, starts=False))
 
     def test_only_the_first_one_is_the_host(self) -> None:
         self.assertIn("--local=host", self.command(0))
@@ -36,10 +36,19 @@ class Instances(unittest.TestCase):
 
     def test_only_the_host_starts_the_match(self) -> None:
         with mock.patch.object(common, "godot", return_value="godot"):
-            self.assertIn("--local-start=5", instances.game_command(0, 5000, True, 5))
-            self.assertNotIn("--local-start=5", instances.game_command(1, 5000, True, 5))
+            self.assertIn("--local-start=5", instances.game_command(0, 5000, instances.Plan(5)))
+            self.assertNotIn("--local-start=5", instances.game_command(1, 5000, instances.Plan(5)))
         self.assertNotIn("--local-start", " ".join(self.command(0)))
 
     def test_an_engine_error_is_a_problem(self) -> None:
         output = READY + "ERROR: something\n"
         self.assertEqual(len(instances.find_problems("host", output, 5, "match")), 1)
+
+    def test_a_report_with_cuts_or_corrections_is_a_problem(self) -> None:
+        output = 'MOVE_RESULT {"starved_percent":0.2,"corrections":0}\n'
+        self.assertEqual(instances.judge_report("host", instances.parse_report(output)), [])
+        for change in ('"starved_percent":9.0', '"corrections":3'):
+            name = change.partition(":")[0]
+            worse = instances.re.sub(rf"{name}:[\d.]+", change, output)
+            self.assertEqual(len(instances.judge_report("host", instances.parse_report(worse))), 1)
+        self.assertEqual(len(instances.judge_report("host", instances.parse_report(""))), 1)

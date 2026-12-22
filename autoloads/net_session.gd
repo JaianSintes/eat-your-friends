@@ -14,6 +14,8 @@ const NO_STEAM: StringName = &"no_steam"
 var disconnect_timeout: float = 0.0
 ## Only who has the same one can join.
 var version: String = ""
+## The characters send and receive their movement through it.
+var movement: MovementLink
 
 var _link: SessionLink
 var _match: MatchLink
@@ -34,6 +36,10 @@ func _ready() -> void:
 	_match = MatchLink.new()
 	_match.name = "Match"
 	add_child(_match)
+	movement = MovementLink.new()
+	movement.name = "Movement"
+	movement.get_players = players
+	add_child(movement)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
 	_link.player_joined.connect(_on_player_joined)

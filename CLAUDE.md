@@ -71,6 +71,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | Abrir el editor | `godot --path . --editor` |
 | Importar assets nuevos | `godot --headless --path . --import` |
 | Lanzar N instancias locales (2 a 5) en la misma sala, sin Steam (`--start` empieza la partida) | `python tools/instances.py 5` |
+| Medir el movimiento en red con 150 ms de latencia simulada, sin ventanas | `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10` |
 | Exportar para Windows a `builds/windows/` y comprobar que arranca (`--debug` para depuración) | `python tools/export.py` |
 
 - **Skills:** `work-session` para una sesión larga sin supervisión, `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.
