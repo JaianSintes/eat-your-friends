@@ -63,15 +63,17 @@ def size_in_mib(folder: Path) -> float:
     return sum(path.stat().st_size for path in folder.rglob("*") if path.is_file()) / BYTES_PER_MIB
 
 
-def is_running(executable: Path) -> bool:
-    """Windows does not let anybody write in a program that is open."""
-    if not executable.is_file():
-        return False
-    try:
-        with executable.open("r+b"):
-            return False
-    except PermissionError:
-        return True
+def remove_previous(folder: Path) -> None:
+    """Delete the previous build, or change nothing if something is using it."""
+    old = folder.with_name(f"{folder.name}.old")
+    shutil.rmtree(old, ignore_errors=True)
+    if folder.exists():
+        try:
+            # Windows does not move a folder with an open file, so it is all or nothing.
+            folder.rename(old)
+        except OSError as error:
+            raise common.ToolError(f"close the game or what is using {folder}") from error
+        shutil.rmtree(old, ignore_errors=True)
 
 
 def check_start(folder: Path) -> list[str]:
@@ -102,9 +104,7 @@ def main() -> int:
 
     kind = "debug" if args.debug else "release"
     folder = common.BUILDS / "windows" / f"{version}-{kind}"
-    if is_running(folder / EXECUTABLE):
-        raise common.ToolError(f"close the game first: {folder / EXECUTABLE}")
-    shutil.rmtree(folder, ignore_errors=True)
+    remove_previous(folder)
     folder.mkdir(parents=True)
     (common.BUILDS / ".gdignore").touch()
     base = [common.godot(), "--headless", "--language", "en", "--path", "."]

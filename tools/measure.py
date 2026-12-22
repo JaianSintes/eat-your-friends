@@ -90,6 +90,11 @@ class MemoryWatch(threading.Thread):
                 self.highest = max([self.highest, *read_memory(process)])
 
 
+def check_platform() -> None:
+    if os.name != "nt":
+        raise common.ToolError("it only runs on Windows")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Measure the performance scene.")
     parser.add_argument("--seconds", type=int, default=60)
@@ -98,8 +103,7 @@ def main() -> int:
     parser.add_argument("--exe", type=Path, help="exported build; its first scene must be this one")
     args = parser.parse_args()
     common.use_utf8_output()
-    if os.name != "nt":
-        raise common.ToolError("it only runs on Windows")
+    check_platform()
     if args.exe and not args.exe.is_file():
         raise common.ToolError(f"{args.exe} does not exist")
     if args.exe and read_memory(find_process(args.exe, "")):

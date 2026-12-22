@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,5 +62,48 @@ class CheckStart(unittest.TestCase):
     def test_a_game_that_ends_badly(self) -> None:
         self.assertEqual(len(self.check("Godot Engine v4\n", common.Run(3, ""))), 1)
 
-    def test_a_game_that_is_not_there_is_not_running(self) -> None:
-        self.assertFalse(export.is_running(self.folder / export.EXECUTABLE))
+
+class PreviousBuild(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name) / "0.1.0-release"
+        self.folder.mkdir()
+        for name in ("game.exe", "game.pck"):
+            (self.folder / name).touch()
+
+    def test_it_is_deleted(self) -> None:
+        export.remove_previous(self.folder)
+        self.assertEqual(list(self.folder.parent.iterdir()), [])
+
+    def test_the_first_export_has_nothing_to_delete(self) -> None:
+        export.remove_previous(self.folder.with_name("0.2.0-release"))
+        self.assertTrue(self.folder.exists())
+
+    def test_nothing_changes_if_something_is_using_it(self) -> None:
+        with (
+            mock.patch.object(Path, "rename", side_effect=PermissionError),
+            self.assertRaisesRegex(common.ToolError, "close the game"),
+        ):
+            export.remove_previous(self.folder)
+        self.assertEqual(len(list(self.folder.iterdir())), 2)
+
+    @unittest.skipUnless(os.name == "nt", "Only Windows protects open files")
+    def test_windows_protects_every_file(self) -> None:
+        for name in ("game.exe", "game.pck"):
+            with (self.folder / name).open("rb"), self.assertRaises(common.ToolError):
+                export.remove_previous(self.folder)
+            self.assertEqual(len(list(self.folder.iterdir())), 2, name)
+
+    def test_with_an_invalid_preset_nothing_is_touched(self) -> None:
+        with (
+            mock.patch("sys.argv", ["export.py"]),
+            mock.patch.object(common, "check_godot_version"),
+            mock.patch.object(common, "run") as run,
+            mock.patch.object(export, "check_preset", return_value=["encrypted"]),
+            mock.patch.object(export, "remove_previous") as remove,
+            self.assertRaisesRegex(common.ToolError, "encrypted"),
+        ):
+            export.main()
+        run.assert_not_called()
+        remove.assert_not_called()
