@@ -10,8 +10,9 @@ from lib.merge_rules import (
     approved_addons,
     approved_autoloads,
     approved_folders,
-    count_reviews,
     decide,
+    other_approvals,
+    published_reviews,
     review_marker,
 )
 
@@ -27,7 +28,9 @@ GOOD = PullRequest(
     ci_conclusion="success",
     changes=(Change("gameplay/capture/grab_rules.gd", new="extends RefCounted"),),
 )
-APPROVED = Review(SHA, "approve", 0)
+APPROVED = Review(SHA, "approve", 0, "review-1-aaaaaa")
+OTHER = replace(APPROVED, reviewer="review-1-bbbbbb")
+SECOND = {"earlier_reviews": (OTHER,)}
 ROW = "| B3-D13 | Agarre | {} | {} | GDD §5.2 | Autor | 2026-12-18 |\n"
 
 
@@ -47,14 +50,20 @@ class Refusals(unittest.TestCase):
                 self.assertEqual(self.outcome(ci_conclusion=conclusion), "REFUSED")
 
     def test_unfavourable_review_is_refused(self) -> None:
-        self.assertEqual(self.outcome(Review(SHA, "reject", 0)), "REFUSED")
-        self.assertEqual(self.outcome(Review(SHA, "approve", 1)), "REFUSED")
+        self.assertEqual(self.outcome(replace(APPROVED, verdict="reject")), "REFUSED")
+        self.assertEqual(self.outcome(replace(APPROVED, serious=1)), "REFUSED")
 
     def test_a_rejected_commit_cannot_be_rescued_by_another_review(self) -> None:
-        self.assertEqual(self.outcome(earlier_rejections=1, earlier_approvals=1), "REFUSED")
+        for bad in (replace(OTHER, verdict="reject"), replace(OTHER, serious=1)):
+            with self.subTest(review=bad):
+                self.assertEqual(self.outcome(earlier_reviews=(bad, OTHER)), "REFUSED")
+
+    def test_a_rejection_of_an_earlier_commit_does_not_count(self) -> None:
+        old = replace(OTHER, sha="b" * 40, verdict="reject")
+        self.assertEqual(self.outcome(earlier_reviews=(old,)), "CAN BE MERGED")
 
     def test_commit_pushed_after_the_review_is_refused(self) -> None:
-        self.assertEqual(self.outcome(Review("b" * 40, "approve", 0)), "REFUSED")
+        self.assertEqual(self.outcome(replace(APPROVED, sha="b" * 40)), "REFUSED")
 
     def test_wrong_state_is_refused(self) -> None:
         for change in (
@@ -69,18 +78,18 @@ class Refusals(unittest.TestCase):
 
 
 class SpecialChanges(unittest.TestCase):
-    def outcome(self, *changes: Change, tech_spec: str | None = TECH_SPEC, **state: int) -> str:
+    def outcome(self, *changes: Change, tech_spec: str | None = TECH_SPEC, **state: object) -> str:
         return decide(replace(GOOD, changes=changes, **state), APPROVED, tech_spec).outcome
 
     def assert_waits(self, *changes: Change) -> None:
         """Waits for the author, and stops waiting with the approval."""
         self.assertEqual(self.outcome(*changes), "WAITS FOR THE AUTHOR")
-        approved = self.outcome(*changes, approval_issue=9, earlier_approvals=1)
+        approved = self.outcome(*changes, approval_issue=9, **SECOND)
         self.assertEqual(approved, "CAN BE MERGED")
 
     def assert_two_reviews(self, *changes: Change) -> None:
         self.assertEqual(self.outcome(*changes), "NEEDS A SECOND REVIEW")
-        self.assertEqual(self.outcome(*changes, earlier_approvals=1), "CAN BE MERGED")
+        self.assertEqual(self.outcome(*changes, **SECOND), "CAN BE MERGED")
 
     def assert_merges(self, *changes: Change) -> None:
         self.assertEqual(self.outcome(*changes), "CAN BE MERGED")
@@ -114,9 +123,35 @@ class SpecialChanges(unittest.TestCase):
         pull = replace(GOOD, changes=(Change("addons/other/a.gd", new="x"),), approval_issue=9)
         self.assertEqual(len(decide(pull, APPROVED, TECH_SPEC).approved), 1)
 
+    def test_a_repeated_review_counts_once(self) -> None:
+        change = Change("tools/verify.py", "a", "b")
+        repeated = (APPROVED, APPROVED)
+        self.assertEqual(self.outcome(change, earlier_reviews=repeated), "NEEDS A SECOND REVIEW")
+
+    def test_an_approval_of_another_commit_does_not_count(self) -> None:
+        change = Change("tools/verify.py", "a", "b")
+        old = replace(OTHER, sha="b" * 40)
+        self.assertEqual(self.outcome(change, earlier_reviews=(old,)), "NEEDS A SECOND REVIEW")
+
+    def test_nobody_overrules_a_review_that_asks_for_the_author(self) -> None:
+        change = Change("ui/hud/hud.gd", "a", "b")
+        asks = replace(OTHER, verdict="author")
+        self.assertEqual(self.outcome(change, earlier_reviews=(asks, OTHER)), "WAITS FOR THE AUTHOR")
+        answered = self.outcome(change, earlier_reviews=(asks,), approval_issue=9)
+        self.assertEqual(answered, "CAN BE MERGED")
+        # That reviewer had already seen the approval and it was not enough.
+        seen = replace(asks, approval=9)
+        same = self.outcome(change, earlier_reviews=(seen,), approval_issue=9)
+        self.assertEqual(same, "WAITS FOR THE AUTHOR")
+
+    def test_moving_the_documents_of_the_author_waits(self) -> None:
+        for path in ("docs/DECISIONS.md", "docs/TECH_SPEC.md"):
+            with self.subTest(path=path):
+                self.assert_waits(Change("docs/other.md", TECH_SPEC, TECH_SPEC, previous_path=path))
+
     def test_a_second_review_does_not_replace_the_author(self) -> None:
         change = Change("addons/other/plugin.gd", new="x")
-        self.assertEqual(self.outcome(change, earlier_approvals=5), "WAITS FOR THE AUTHOR")
+        self.assertEqual(self.outcome(change, **SECOND), "WAITS FOR THE AUTHOR")
 
     def test_approved_folders_and_autoloads_do_not_wait(self) -> None:
         project = '[autoload]\n\nEventBus="*res://autoloads/event_bus.gd"\n'
@@ -183,15 +218,17 @@ class SpecialChanges(unittest.TestCase):
 
 
 class PublishedReviews(unittest.TestCase):
-    def test_only_favourable_reviews_of_the_same_commit_count(self) -> None:
-        comments = [
-            "good\n\n" + review_marker(SHA, "approve", 0) + "\n",
-            review_marker("b" * 40, "approve", 0),
-            review_marker(SHA, "reject", 1),
-            review_marker(SHA, "approve", 2),
-            f"quoted {review_marker(SHA, 'approve', 0)} in the middle",
-        ]
-        self.assertEqual(count_reviews(comments, SHA), (1, 2))
+    def test_the_marker_is_read_back(self) -> None:
+        reviews = (replace(OTHER, verdict="author", approval=9), replace(APPROVED, serious=2))
+        comments = [f"report\n\n{review_marker(review)}\n" for review in reviews]
+        self.assertEqual(published_reviews(comments), reviews)
+
+    def test_a_quoted_marker_is_not_a_review(self) -> None:
+        self.assertEqual(published_reviews([f"quoted {review_marker(OTHER)} in the middle"]), ())
+
+    def test_only_other_reviewers_count(self) -> None:
+        pull = replace(GOOD, earlier_reviews=(APPROVED, OTHER, OTHER))
+        self.assertEqual(other_approvals(pull, APPROVED), {OTHER.reviewer})
 
     def test_approval_reference_must_be_its_own_line(self) -> None:
         self.assertEqual(approval_reference("Closes #3\nAuthor approval: #12\n"), 12)
