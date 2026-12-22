@@ -17,6 +17,7 @@ UI_LOBBY_COPY,Copy code,Copiar código
 UI_LOBBY_COPIED,Code copied. Send it to your friends.,Código copiado. Envíaselo a tus amigos.
 UI_LOBBY_INVITE,Invite friends,Invitar amigos
 UI_LOBBY_NO_OVERLAY,Steam cannot open its window here. Copy the code and send it to your friends.,Steam no puede abrir su ventana aquí. Copia el código y envíaselo a tus amigos.
+UI_LOBBY_PUSH_TO_TALK,Push to talk (V),Pulsar para hablar (V)
 UI_LOBBY_START,Start,Empezar
 UI_LOBBY_WAITING,Waiting for the host to start,Esperando a que empiece el anfitrión
 UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como mínimo

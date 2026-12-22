@@ -21,6 +21,9 @@ const LOBBY_NOT_FOUND: StringName = &"lobby_not_found"
 ## Steam gives up on a connection after 10 s. With a much longer limit, only the
 ## `disconnect_timeout` of the game decides, as in the other transports.
 const CONNECTION_TIMEOUT_MS: int = 120_000
+## Bytes. Half a second of compressed voice, and one second of sound at 48,000 samples.
+const VOICE_BUFFER: int = 8192
+const SOUND_BUFFER: int = 96_000
 
 var is_available: bool = false
 var steam_id: int = 0
@@ -118,6 +121,37 @@ func invite_to_lobby(lobby_id: int) -> bool:
 		return false
 	Steam.activateGameOverlayInviteDialog(lobby_id)
 	return true
+
+
+## Opens the microphone. Meanwhile, Steam lowers its own voice chat.
+func start_voice() -> void:
+	Steam.setInGameVoiceSpeaking(steam_id, true)
+	Steam.startVoiceRecording()
+
+
+## Steam still gives what it recorded for a moment.
+func stop_voice() -> void:
+	Steam.setInGameVoiceSpeaking(steam_id, false)
+	Steam.stopVoiceRecording()
+
+
+## Compressed voice since the last time. Empty if there is none.
+func read_voice() -> PackedByteArray:
+	return extract_voice(Steam.getVoice(VOICE_BUFFER), "buffer")
+
+
+## Samples of 16 bits, one channel. Empty if the data are not a voice.
+func decode_voice(packet: PackedByteArray, sample_rate: int) -> PackedByteArray:
+	return extract_voice(Steam.decompressVoice(packet, sample_rate, SOUND_BUFFER), "uncompressed")
+
+
+## The buffer can be longer than its content. The name of its size depends on the version.
+static func extract_voice(response: Dictionary, field: String) -> PackedByteArray:
+	var buffer: PackedByteArray = response.get(field, PackedByteArray())
+	if response.get("result", Steam.VOICE_RESULT_NO_DATA) != Steam.VOICE_RESULT_OK:
+		return PackedByteArray()
+	var size: int = response.get("written", response.get("size", 0))
+	return buffer.slice(0, size)
 
 
 static func find_lobby_rejection(response: int) -> StringName:

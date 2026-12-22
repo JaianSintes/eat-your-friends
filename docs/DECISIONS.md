@@ -197,6 +197,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D29 | Sala de Steam | Solo para amigos e invitados. Su código es el identificador de Steam | INICIAL | TECH_SPEC §7.2 | Asistente | 2026-12-22 |
 | B5-D30 | Partidas pequeñas al probar | `debug_allow_small_matches` está activo en las compilaciones de depuración | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
 | B5-D31 | Mensajes del movimiento | En un nodo de la sesión, no en la escena del jugador | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
+| B5-D32 | Detalles de la voz | Paquetes de 50 ms, umbral de −45 dB, 0,1 s de espera; el modo se elige en la sala hasta que haya ajustes | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 
 ## Bloque 6 · Arquitectura
 
