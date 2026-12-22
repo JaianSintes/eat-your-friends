@@ -1,0 +1,9 @@
+title: Character shaders
+author: Eat your friends! team
+source_url: none
+license: Original work of this project
+license_url: none
+origin: original_ai
+downloaded_on: 2026-12-22
+modifications: none
+ai_tool: Claude Code

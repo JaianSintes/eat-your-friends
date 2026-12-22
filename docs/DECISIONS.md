@@ -158,6 +158,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B4-D21 | Selección de audio | El agente propone 3 opciones; el autor escucha y elige | CERRADA | CODING_GUIDELINES §10.4 | Autor | 2026-12-22 |
 | B4-D22 | DRM de Steam | No se usa ni se cifra el .pck, por las condiciones de CC-BY | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 | B4-D23 | Piloto de arte | La Seta completa, de Blender al juego, antes de cerrar M4 | INICIAL | GDD §10.3 | Asistente | 2026-12-22 |
+| B4-D24 | Grosor del contorno | Constante en pantalla cerca de la cámara y limitado a 2,5 cm lejos | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
 
 ## Bloque 5 · Técnica
 
