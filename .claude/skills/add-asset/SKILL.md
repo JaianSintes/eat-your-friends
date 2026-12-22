@@ -11,10 +11,10 @@ Read `docs/CODING_GUIDELINES.md` §10 completely first: it is the rule, this is 
 1. **Search** in the sources of §10.2. Check the licence **on the page of that file**, not on the site's.
 2. **Classify the licence** (§10.1):
    - **Green:** go on. For a site's own licence, answer the five questions quoting its text. One doubtful answer makes it amber.
-   - **Amber:** stop and ask the author, quoting the exact sentence in doubt.
+   - **Amber:** a question for the author in an issue with the label `needs-author`, quoting the exact sentence in doubt. Meanwhile use a green placeholder and go on.
    - **Red:** discard it. No exceptions, not even for a placeholder.
 3. **Download** the candidates to `_candidates/`, which is not versioned. Never write a download directly to `assets/`.
-4. **Propose 3 options per need** in the issue: link, author, licence, length or size, and why it fits. **You cannot hear audio:** never claim that a sound is good. The author listens, looks and chooses. Wait for the answer.
+4. **Propose 3 options per need** in the issue: link, author, licence, length or size, and why it fits. **You cannot hear audio:** never claim that a sound is good. The author listens, looks and chooses. Label the issue `needs-author`, use a green placeholder and go on with other work.
    - Exception: placeholders of M0 to M5 can enter without a choice, always with a licence file and an accepted licence.
    - Assets made in Blender: show images from several angles and wait for approval (§10.5). Keep the `.blend` in `art_source/`.
    - Images, music, effects or voices from AI generators need express approval every time.

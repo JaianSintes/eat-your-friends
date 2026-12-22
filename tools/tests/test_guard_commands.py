@@ -22,6 +22,10 @@ BLOCKED = (
     "bash <<'EOF'\ngit push origin main\nEOF",
     '& "C:\\Program Files\\Git\\cmd\\git.exe" push origin main',
     "git push --all origin",
+    "git push --force origin feat/x",
+    "git push origin feat/x --force-with-lease",
+    "git push -uf origin feat/x",
+    "git push origin +feat/x",
     "git push --mirror",
     "git push --no-verify origin feat/x",
     "git commit --no-verify -m x",
@@ -35,6 +39,24 @@ BLOCKED = (
     "python tools\\merge_pr.py 5",
     "timeout 60 python3 ./tools/merge_pr.py 5",
     "uv run --project tools python tools/merge_pr.py 5",
+    "cd tools && python -m merge_pr 5",
+    "python -m tools.merge_pr 5",
+    "python -mmerge_pr 5",
+    "git push --repo=origin main",
+    "git push --repo origin main",
+    "git push origin heads/main",
+    "git push origin HEAD:heads/main",
+    "git switch main && git push",
+    "git checkout main; git push origin",
+    "git -C . switch main && git push",
+    "git switch - && git push",
+    "git checkout @{-1} && git push",
+    "git switch main 2>/dev/null; git push",
+    "git checkout main -- && git push",
+    "git switch --create=main && git push",
+    "git switch -cmain && git push",
+    "git push -o ci.skip origin main",
+    "git switch main && git switch feat/y; git push",
 )
 ALLOWED = (
     "git push -u origin feat/12-main-menu",
@@ -44,12 +66,22 @@ ALLOWED = (
     "git commit -F - <<'EOF'\nfix: block gh pr merge\n\ngit push origin main; it's blocked\nEOF",
     "git log origin/main..HEAD",
     "git config core.hooksPath",
+    "git config --get core.hooksPath",
+    "git push --follow-tags origin feat/x",
     "git switch main && git pull --ff-only",
     "gh pr view 5 --json state",
     "gh api repos/o/r/pulls/5/files",
     "cat tools/merge_pr.py",
     "git add tools/merge_pr.py",
     "git log -n 5",
+    "git switch main && git switch -c feat/y && git push -u origin feat/y",
+    "git checkout main -- docs/a.md && git push origin feat/x",
+    "git switch -c feat/y main && git push -u origin feat/y",
+    "git push origin feat/x 2>&1 | tail -1",
+    "git push > out.txt",
+    "git switch feat/y && git push origin HEAD",
+    "git push --repo=origin feat/x",
+    "git push --repo origin feat/x",
 )
 
 
@@ -65,10 +97,39 @@ class Guard(unittest.TestCase):
                 self.assertIsNone(guard.problem_in(command, "", "feat/x"))
 
     def test_plain_push_depends_on_the_branch(self) -> None:
-        for command in ("git push", "git push origin", "git push origin HEAD"):
+        for command in (
+            "git push",
+            "git push origin",
+            "git push origin HEAD",
+            "git push origin @",
+            "git push origin 2>&1",
+            "git push origin > out.txt",
+            "git push -o ci.skip origin",
+            "git push --repo origin",
+            "git push -u --repo origin --tags",
+            "git push --repo=origin",
+            "git push --recurse-submodules check origin",
+        ):
             with self.subTest(command=command):
                 self.assertIsNotNone(guard.problem_in(command, "", "main"))
                 self.assertIsNone(guard.problem_in(command, "", "feat/x"))
+
+    def test_main_is_not_forgotten_before_a_plain_push(self) -> None:
+        for command in (
+            "git checkout -- README.md && git push",
+            "git checkout README.md; git push",
+            "git checkout HEAD~1 -- a.txt && git push",
+            "git commit -m switch && git push",
+            "git add checkout x && git push",
+            "git switch feat/none; git push",
+            "git checkout feat/none || git push origin HEAD",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNotNone(guard.problem_in(command, "", "main"))
+
+    def test_naming_the_task_branch_always_works(self) -> None:
+        command = "git switch -c feat/y && git push -u origin feat/y"
+        self.assertIsNone(guard.problem_in(command, "", "main"))
 
     def test_only_the_reviewer_runs_the_merge_barrier(self) -> None:
         command = "python tools/merge_pr.py 5 --sha x <<'EOF'\nIt's fine\nEOF"

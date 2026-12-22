@@ -1,4 +1,5 @@
 Closes #…
+<!-- Only if it needs an approval of the author (CODING_GUIDELINES §9.5), on its own line: Author approval: #issue -->
 
 ## What changed
 

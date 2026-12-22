@@ -96,7 +96,7 @@ Zonas: `main_kitchen`, `storage`, `cold_room`, `dining_room`, `staff_room`, `loa
 
 - Repositorio privado en GitHub. `main` siempre abre y funciona.
 - Una rama corta por tarea: `feat/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/…`, `docs/…`.
-- Todo entra por pull request. Lo fusiona el **agente revisor**, con squash, según §9.5. Las excepciones de ese apartado las fusiona el autor.
+- Todo entra por pull request. Lo fusiona el **agente revisor**, con squash, según §9.5.
 - **Conventional Commits** en inglés: `feat(chef): add smell ability`. Ámbito: la carpeta del sistema (`chef`, `network`, `tasks`, `ui`, `voice`, `data`…).
 - Un commit, un propósito. Nada de archivos sin relación con la tarea.
 - **Una tarea a la vez.** Se permite trabajo en paralelo solo si las issues declaran sus carpetas y no comparten escenas ni recursos.
@@ -144,7 +144,7 @@ GitHub Actions ejecuta en cada PR, en Linux y sin interfaz:
 Todo eso lo hace **un único comando, `python tools/verify.py`**, el mismo en local y en la CI.
 
 - **Un código de salida 0 de Godot no demuestra nada:** puede importar un proyecto con errores de sintaxis sin avisar. `verify.py` carga cada script y escena, lee el registro y exige que se haya ejecutado al menos una prueba.
-- Todos los avisos de GDScript están configurados como errores en `project.godot` (`B9-D10`), porque en modo sin interfaz los avisos no se muestran.
+- Los avisos de GDScript que Godot trae activos y los de tipado están configurados como errores en `project.godot` (`B9-D10`), porque en modo sin interfaz los avisos no se muestran. Siguen desactivados, como en el motor, `inferred_declaration` (`:=` también es tipado estático), `return_value_discarded` y `missing_await`.
 - Un aviso inevitable del motor se añade a `tools/import_allowlist.txt` con su texto concreto, su versión y su motivo. La comprobación no se relaja. Una entrada que ya no coincide con nada hace fallar la verificación.
 
 La CI no tiene Steam ni GPU. El proyecto debe abrirse y pasar las pruebas sin ellos.
@@ -278,35 +278,35 @@ Se guardan en `docs/playtests/`.
 
 ### 9.5 Revisión y fusión automáticas
 
-Quien escribe un PR no lo fusiona. Lo hace un **subagente revisor** con contexto limpio, que recibe solo la issue, el diff y los documentos.
+El agente trabaja en sesiones largas **sin esperar al autor** (`B8-D16`). Quien escribe un PR no lo fusiona: lo hace un **subagente revisor** con contexto limpio, que recibe solo la issue, el diff y los documentos.
 
-**Puede fusionar si se cumplen todas:**
+**Fusiona si se cumplen todas:**
 
 1. La CI está en verde sobre el último commit. Si no hay CI o no ha terminado, no se fusiona.
 2. Se cumplen los criterios de aceptación y las siete comprobaciones de §9.1.
 3. El revisor no deja ningún problema grave sin resolver.
-4. El PR no está en la lista de excepciones.
+4. Tiene las revisiones o la aprobación que pide la tabla siguiente.
 
-El revisor publica su informe como comentario y fusiona con squash. No corrige código: devuelve los problemas a quien lo escribió. **Tras dos rondas sin resolverlos, para y avisa al autor.**
+| Qué cambia el PR | Qué necesita |
+|---|---|
+| Cualquier otra cosa | Una revisión favorable |
+| **Los controles:** `.claude/`, `tools/`, `.github/`, `CLAUDE.md`, `gdlintrc`, este documento, el nivel de los avisos de GDScript, los addons aprobados, o pruebas borradas o desactivadas | **Dos revisiones favorables e independientes** del mismo commit |
+| **Lo que solo decide el autor:** una decisión CERRADA; una dependencia, un autoload o una carpeta de primer nivel que no estén en `TECH_SPEC.md` §3 y §4, o esas mismas listas; una licencia ámbar; un asset que el autor deba elegir (§10.4 y §10.5) | **Aprobación del autor en una issue**, además de lo anterior |
 
-**Excepciones: esperan al autor**
+El revisor publica su informe como comentario y fusiona con squash. No corrige código: devuelve los problemas a quien lo escribió. Tras **dos rondas rechazadas**, el PR se aparta como borrador, con la etiqueta `needs-author`, y se sigue con otra tarea.
 
-El revisor publica su informe y se detiene. **Las fusiona el autor, a mano, en la web de GitHub** (`B8-D14`): el agente usa la misma cuenta, así que un comentario de aprobación no demostraría quién lo escribió.
+**Preguntas al autor.** No detienen la sesión. Se abre una issue `question` o `decision-change` con la etiqueta `needs-author`, las opciones y una recomendación, y se continúa con lo que no dependa de la respuesta. El autor contesta cuando quiera, en la issue o en la conversación. Si aprueba, la issue recibe la etiqueta `author-approved` y el PR la cita con una línea `Author approval: #<issue>`. El agente solo pone esa etiqueta si el autor lo ha aprobado con sus palabras, y las cita.
 
-- Cambian una decisión CERRADA.
-- Añaden una dependencia, o un autoload o una carpeta de primer nivel que no estén ya aprobados en `TECH_SPEC.md` §4 y §3.
-- Usan un asset ámbar, o uno que el autor deba elegir (§10.4 y §10.5).
-- Modifican los controles: `.claude/`, `tools/`, `.github/`, `CLAUDE.md`, `gdlintrc`, este documento o el nivel de los avisos de GDScript. Nadie relaja las normas que lo vigilan.
-- Borran o desactivan pruebas.
+**Cómo se aplica.** `tools/merge_pr.py` comprueba por su cuenta la CI, el commit revisado, que la rama esté al día y la tabla anterior, publica el informe y solo entonces fusiona. Solo puede ejecutarlo el revisor, y solo con `tools/` y `.claude/` idénticos a los de `main`: así un PR no puede ablandar la barrera que lo juzga.
 
-**Cómo se aplica.** `tools/merge_pr.py` comprueba por su cuenta la CI, el commit revisado, que la rama esté al día y las excepciones, publica el informe y solo entonces fusiona. Solo puede ejecutarlo el revisor. Las listas de carpetas y autoloads aprobados se leen de `main`, nunca de la rama.
+> **Límite.** El agente y el autor usan la misma cuenta de GitHub. Las etiquetas y los informes evitan errores, pero no demuestran quién los escribió.
 
 **Después de fusionar**
 
 - Lo que deba probar una persona se apunta en la issue fija `Pending author checks`, con la versión y los pasos. No bloquea la siguiente tarea.
 - Si `main` queda rota, arreglarla es lo primero.
 - Para deshacer se usa **un commit de reversión** (`git revert`), nunca reescribir el historial de `main`.
-- **Los hitos los cierra el autor.** No se empieza el siguiente con comprobaciones pendientes del actual.
+- **Los hitos los cierra el autor** (`B2-D25`). Si a un hito solo le faltan comprobaciones suyas, el agente puede empezar el siguiente, pero nunca ir más de un hito por delante.
 
 ---
 

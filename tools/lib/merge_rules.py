@@ -1,4 +1,4 @@
-"""Rules that decide whether a pull request can be merged without the author.
+"""Rules that decide whether a pull request can be merged.
 
 Pure functions over plain data: docs/CODING_GUIDELINES.md section 9.5 is the source.
 """
@@ -6,7 +6,7 @@ Pure functions over plain data: docs/CODING_GUIDELINES.md section 9.5 is the sou
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
 CI_CHECK = "verify"
@@ -15,6 +15,7 @@ CONTROL_FILES = ("CLAUDE.md", "gdlintrc", "docs/CODING_GUIDELINES.md")
 TITLE = re.compile(r"(feat|fix|chore|docs|test|refactor|perf|build|ci|style|revert)(\([\w-]+\))?!?: .+")
 DECISION = re.compile(r"^\|\s*(B\d+-D\d+)\s*\|")
 TEST_FUNCTION = re.compile(r"^\s*(?:static\s+)?func\s+(test_\w+)", re.MULTILINE)
+MARKER = re.compile(r"<!-- merge-barrier sha=(\w+) verdict=(\w+) serious=(\d+) -->\Z")
 SHARE_ALIKE = re.compile(r"^license:.*\bSA\b", re.MULTILINE | re.IGNORECASE)
 
 
@@ -39,6 +40,11 @@ class PullRequest:
     # Conclusion of the CI check on the head commit. None: it never ran. "": not finished.
     ci_conclusion: str | None
     changes: tuple[Change, ...]
+    # Issue with the approval of the author that the description names, if it is valid.
+    approval_issue: int | None = None
+    # Reviews already published for the head commit.
+    earlier_approvals: int = 0
+    earlier_rejections: int = 0
 
 
 @dataclass(frozen=True)
@@ -51,18 +57,59 @@ class Review:
 @dataclass
 class Decision:
     refusals: list[str] = field(default_factory=list)
-    exceptions: list[str] = field(default_factory=list)
+    for_author: list[str] = field(default_factory=list)
+    # Matters of the author that an issue already approves.
+    approved: list[str] = field(default_factory=list)
+    controls: list[str] = field(default_factory=list)
+    has_second_review: bool = False
 
     @property
     def outcome(self) -> str:
         if self.refusals:
             return "REFUSED"
-        return "WAITS FOR THE AUTHOR" if self.exceptions else "CAN BE MERGED"
+        if self.for_author:
+            return "WAITS FOR THE AUTHOR"
+        if self.controls and not self.has_second_review:
+            return "NEEDS A SECOND REVIEW"
+        return "CAN BE MERGED"
 
 
 def decide(pull: PullRequest, review: Review, tech_spec: str | None) -> Decision:
     """`tech_spec` is TECH_SPEC.md as it is in main, never the version of the branch."""
-    return Decision(find_refusals(pull, review), find_exceptions(pull.changes, tech_spec))
+    refusals = find_refusals(pull, review)
+    if not all(_approved(tech_spec or "")):
+        refusals.append("the approved lists could not be read from TECH_SPEC.md in main")
+    matters = find_author_matters(pull.changes, tech_spec)
+    return Decision(
+        refusals=refusals,
+        for_author=[] if pull.approval_issue else matters,
+        approved=matters if pull.approval_issue else [],
+        controls=find_control_changes(pull.changes, tech_spec),
+        has_second_review=pull.earlier_approvals > 0,
+    )
+
+
+def review_marker(sha: str, verdict: str, serious: int) -> str:
+    """Hidden line that lets the second review find the first one."""
+    return f"<!-- merge-barrier sha={sha} verdict={verdict} serious={serious} -->"
+
+
+def count_reviews(comments: Iterable[str], sha: str) -> tuple[int, int]:
+    """Favourable and unfavourable reviews of a commit."""
+    approvals = rejections = 0
+    for comment in comments:
+        match = MARKER.search(comment.rstrip())
+        if match and match.group(1) == sha:
+            if match.group(2) == "reject" or int(match.group(3)) > 0:
+                rejections += 1
+            elif match.group(2) == "approve":
+                approvals += 1
+    return approvals, rejections
+
+
+def approval_reference(description: str) -> int | None:
+    match = re.search(r"^Author approval: #(\d+)\s*$", description, re.MULTILINE)
+    return int(match.group(1)) if match else None
 
 
 def find_refusals(pull: PullRequest, review: Review) -> list[str]:
@@ -85,6 +132,8 @@ def find_refusals(pull: PullRequest, review: Review) -> list[str]:
         problems.append(f"the CI check '{CI_CHECK}' has not finished")
     elif pull.ci_conclusion != "success":
         problems.append(f"the CI check '{CI_CHECK}' ended in {pull.ci_conclusion}")
+    if pull.earlier_rejections > 0:
+        problems.append("another review rejects this same commit: it needs a new commit")
     if review.verdict == "reject":
         problems.append("the reviewer rejects the pull request")
     if review.serious > 0:
@@ -92,42 +141,54 @@ def find_refusals(pull: PullRequest, review: Review) -> list[str]:
     return problems
 
 
-def find_exceptions(changes: tuple[Change, ...], tech_spec: str | None) -> list[str]:
-    """Changes that always wait for the author."""
+def find_control_changes(changes: tuple[Change, ...], tech_spec: str | None) -> list[str]:
+    """Changes to what watches over the project. They need two independent reviews."""
     found: list[str] = []
-    paths = sorted({p for c in changes for p in (c.path, c.previous_path) if p})
-    for path in paths:
+    addons = approved_addons(tech_spec or "")
+    for path in _paths(changes):
         if path.startswith(CONTROL_FOLDERS) or path in CONTROL_FILES:
             found.append(f"changes the controls: {path}")
-        elif path.startswith("addons/"):
-            found.append(f"changes a dependency: {path}")
-    found += _unapproved_names(changes, tech_spec)
+        elif _addon(path) in addons:
+            found.append(f"changes an approved dependency: {path}")
     for change in changes:
-        if change.path == "docs/DECISIONS.md":
-            found += [
-                f"changes a CERRADA decision: {identifier}"
-                for identifier in closed_decisions_changed(change.old or "", change.new or "")
-            ]
         if change.path == "project.godot" and _warnings(change.old) != _warnings(change.new):
             found.append("changes the GDScript warning levels")
-        if change.path.endswith((".license.txt", "LICENSE_SOURCE.txt")):
-            if SHARE_ALIKE.search(change.new or ""):
-                found.append(f"uses an amber licence: {change.path}")
     return found + _weakened_tests(changes)
 
 
-def _unapproved_names(changes: tuple[Change, ...], tech_spec: str | None) -> list[str]:
+def find_author_matters(changes: tuple[Change, ...], tech_spec: str | None) -> list[str]:
+    """Changes that only the author can approve, in an issue."""
     folders = approved_folders(tech_spec or "")
     autoloads = approved_autoloads(tech_spec or "")
-    if not folders or not autoloads:
-        return ["the approved folders and autoloads could not be read from TECH_SPEC.md in main"]
+    addons = approved_addons(tech_spec or "")
     used = {c.path.split("/")[0] for c in changes if "/" in c.path and c.new is not None}
     found = [f"adds a top-level folder not in TECH_SPEC §3: {name}/" for name in sorted(used - folders)]
+    new_addons = {_addon(path) for path in _paths(changes)} - addons - {None}
+    found += [f"adds a dependency not in TECH_SPEC §3: {name}" for name in sorted(map(str, new_addons))]
     for change in changes:
-        if change.path == "project.godot":
-            extra = declared_autoloads(change.new or "") - autoloads
+        old, new = change.old or "", change.new or ""
+        if change.path == "docs/DECISIONS.md":
+            closed = closed_decisions_changed(old, new)
+            found += [f"changes a CERRADA decision: {identifier}" for identifier in closed]
+        elif change.path == "docs/TECH_SPEC.md" and _approved(old) != _approved(new):
+            # Otherwise one pull request could approve a name and the next one use it.
+            found.append("changes the approved lists: docs/TECH_SPEC.md §3, §4")
+        elif change.path == "project.godot":
+            extra = declared_autoloads(new) - autoloads
             found += [f"adds an autoload not in TECH_SPEC §4: {name}" for name in sorted(extra)]
+        elif change.path.endswith((".license.txt", "LICENSE_SOURCE.txt")) and SHARE_ALIKE.search(new):
+            found.append(f"uses an amber licence: {change.path}")
     return found
+
+
+def _paths(changes: tuple[Change, ...]) -> list[str]:
+    return sorted({path for c in changes for path in (c.path, c.previous_path) if path})
+
+
+def _addon(path: str) -> str | None:
+    """Name of the addon. A loose file counts as an addon with its own name."""
+    parts = path.split("/")
+    return parts[1] if parts[0] == "addons" and len(parts) > 1 else None
 
 
 def _section(text: str, number: int) -> str:
@@ -142,6 +203,15 @@ def approved_folders(tech_spec: str) -> set[str]:
 
 def approved_autoloads(tech_spec: str) -> set[str]:
     return set(re.findall(r"^\| `(\w+)` \|", _section(tech_spec, 4), re.MULTILINE))
+
+
+def approved_addons(tech_spec: str) -> set[str]:
+    line = re.search(r"^[├└]── addons/(.*)$", _section(tech_spec, 3), re.MULTILINE)
+    return set(re.findall(r"([\w.-]+)/", line.group(1))) if line else set()
+
+
+def _approved(tech_spec: str) -> tuple[set[str], ...]:
+    return approved_folders(tech_spec), approved_autoloads(tech_spec), approved_addons(tech_spec)
 
 
 def declared_autoloads(project: str) -> set[str]:

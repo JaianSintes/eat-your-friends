@@ -65,7 +65,31 @@ def problem_in(command: str, agent: str, branch: str) -> str | None:
         reason = _problem_in_simple(words, agent, branch)
         if reason:
             return reason
+        # Never the other way round: a later switch can fail, so main is not forgotten.
+        # Pushing with the branch name (`git push origin feat/x`) always works.
+        if _may_enter_main(words):
+            branch = "main"
     return None
+
+
+def _may_enter_main(words: list[str]) -> bool:
+    """Whether a switch or a checkout mentions main or the previous branch, which could be main.
+
+    It also matches restoring files from main. That false alarm is harmless: pushing with
+    the branch name is always allowed.
+    """
+    if _program(words[0]) != "git":
+        return False
+    subcommand, *args = _without_global_options(words[1:]) or [""]
+    if subcommand not in ("switch", "checkout"):
+        return False
+    return any(re.search(r"^(-|@.*|(-[bBcC]|.*=)?main)$", argument) for argument in args)
+
+
+def _without_global_options(args: list[str]) -> list[str]:
+    while args and args[0].startswith("-"):
+        args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else args[1:]
+    return args
 
 
 def _feeds_a_shell(command: str, position: int) -> bool:
@@ -80,7 +104,8 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
         for argument in args:
             if " " in argument and (reason := problem_in(argument, agent, branch)):
                 return reason
-    if any(re.split(r"[\\/]", word)[-1] == "merge_pr.py" for word in words):
+    # As a file (tools/merge_pr.py) or as a module (-m merge_pr).
+    if any(re.search(r"(^|^-m|[\\/.])merge_pr(\.py)?$", word) for word in words):
         runs_it = program.startswith(("python", "py", "uv")) or program == "merge_pr.py"
         if runs_it and agent != REVIEWER:
             return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
@@ -94,10 +119,10 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
 
 
 def _problem_in_git(args: list[str], branch: str) -> str | None:
-    if any("core.hookspath" in argument.lower() for argument in args) and len(args) > 2:
+    sets_hooks = any("core.hookspath" in argument.lower() for argument in args) and len(args) > 2
+    if sets_hooks and "--get" not in args:
         return "the Git hooks are configured only by tools/setup.py"
-    while args and args[0].startswith("-"):
-        args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else args[1:]
+    args = _without_global_options(args)
     if not args:
         return None
     if "--no-verify" in args or (args[0] == "commit" and "-n" in args):
@@ -106,12 +131,41 @@ def _problem_in_git(args: list[str], branch: str) -> str | None:
         return None
     if any(option in args for option in ("--all", "--mirror", "--branches")):
         return "this push would include main"
-    positional = [argument for argument in args[1:] if not argument.startswith("-")]
-    refspecs = positional[1:]
-    targets = [spec.lstrip("+").split(":")[-1].removeprefix("refs/heads/") for spec in refspecs]
-    if "main" in targets or (branch == "main" and (not targets or "HEAD" in targets)):
+    positional = _positional(args[1:])
+    # With --repo the remote is not positional, so every argument can be a branch.
+    has_repo = any(argument.startswith("--repo") for argument in args)
+    refspecs = positional if has_repo else positional[1:]
+    forced = any(re.match(r"--force|-[a-zA-Z]*f", argument) for argument in args[1:])
+    if forced or any(spec.startswith("+") for spec in refspecs):
+        return "a forced push rewrites history: add a new commit instead"
+    targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in refspecs]
+    if "main" in targets or (branch == "main" and (not targets or {"HEAD", "@"} & set(targets))):
         return "direct push to main: open a pull request (CLAUDE.md, rule 11)"
     return None
+
+
+PUSH_OPTIONS_WITH_VALUE = (
+    "-o",
+    "--push-option",
+    "--receive-pack",
+    "--exec",
+    "--repo",
+    "--recurse-submodules",
+)
+
+
+def _positional(args: list[str]) -> list[str]:
+    """Arguments that are neither options, their values, nor redirections."""
+    found: list[str] = []
+    skip = False
+    for argument in args:
+        if skip or argument.startswith("-"):
+            skip = not skip and argument in PUSH_OPTIONS_WITH_VALUE
+        elif re.match(r"^\d*[<>]", argument):
+            skip = bool(re.fullmatch(r"\d*[<>]+", argument))
+        else:
+            found.append(argument)
+    return found
 
 
 def current_branch(directory: str) -> str:

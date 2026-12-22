@@ -1,7 +1,7 @@
 ---
 name: Question
 about: Something is not specified and affects rules, network, architecture or balance
-labels: question
+labels: question, needs-author
 ---
 
 ## Context
