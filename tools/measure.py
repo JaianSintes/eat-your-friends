@@ -65,6 +65,14 @@ def find_process(exe: Path | None, log: str) -> str:
     return f"PID eq {match.group(1)}" if match else ""
 
 
+def read_memory(process: str) -> list[float]:
+    """MiB of each process that matches a filter of `tasklist`."""
+    command = ["tasklist", "/FI", process, "/FO", "CSV", "/NH"]
+    rows = subprocess.run(command, capture_output=True, text=True, check=False).stdout
+    # Without a process there is only a message, without quotes.
+    return [parse_memory(row) for row in rows.splitlines() if row.startswith('"')]
+
+
 class MemoryWatch(threading.Thread):
     """Highest memory of the game while it runs, as Windows sees it."""
 
@@ -79,11 +87,7 @@ class MemoryWatch(threading.Thread):
             log = LOG.read_text(encoding="utf-8", errors="replace") if LOG.is_file() else ""
             process = find_process(self.exe, log)
             if process:
-                command = ["tasklist", "/FI", process, "/FO", "CSV", "/NH"]
-                rows = subprocess.run(command, capture_output=True, text=True, check=False).stdout
-                # Without a process there is only a message, without quotes.
-                found = [parse_memory(row) for row in rows.splitlines() if row.startswith('"')]
-                self.highest = max([self.highest, *found])
+                self.highest = max([self.highest, *read_memory(process)])
 
 
 def main() -> int:
@@ -98,6 +102,8 @@ def main() -> int:
         raise common.ToolError("it only runs on Windows")
     if args.exe and not args.exe.is_file():
         raise common.ToolError(f"{args.exe} does not exist")
+    if args.exe and read_memory(find_process(args.exe, "")):
+        raise common.ToolError(f"close the game first: {args.exe.name} is already open")
     common.check_godot_version()
     common.declare_extensions()
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -126,10 +132,7 @@ def main() -> int:
         result["ram_mib"] = watch.highest
     problems, _ = split_problems(output, Allowlist())
     problems += find_problems(result, args.size)
-    if run.timed_out:
-        problems.append("the game did not close on time")
-    elif run.code != 0:
-        problems.append(f"the game ended with code {run.code}")
+    problems += common.check_end(run)
     for name, value in result.items():
         print(f"{name:<12} {value:.2f}" if isinstance(value, float) else f"{name:<12} {value}")
     for problem in problems:

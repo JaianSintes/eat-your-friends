@@ -1,4 +1,7 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import export
 from lib import common
@@ -29,3 +32,34 @@ class Export(unittest.TestCase):
 
     def test_only_64_bits(self) -> None:
         self.assertEqual(len(export.check_preset(PRESET.replace("x86_64", "x86_32"))), 1)
+
+
+class CheckStart(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name) / "0.1.0-release"
+
+    def check(self, log: str, result: common.Run) -> list[str]:
+        def run(command: list[str], _timeout: float) -> common.Run:
+            Path(command[command.index("--log-file") + 1]).write_text(log, encoding="utf-8")
+            return result
+
+        with mock.patch.object(common, "run", run):
+            return export.check_start(self.folder)
+
+    def test_a_clean_start(self) -> None:
+        self.assertEqual(self.check("Godot Engine v4\n", common.Run(0, "")), [])
+
+    def test_an_error_in_the_log(self) -> None:
+        problems = self.check("Godot Engine v4\nERROR: something\n", common.Run(0, ""))
+        self.assertEqual(problems, ["ERROR: something"])
+
+    def test_a_game_that_never_started(self) -> None:
+        self.assertEqual(len(self.check("", common.Run(0, ""))), 1)
+
+    def test_a_game_that_ends_badly(self) -> None:
+        self.assertEqual(len(self.check("Godot Engine v4\n", common.Run(3, ""))), 1)
+
+    def test_a_game_that_is_not_there_is_not_running(self) -> None:
+        self.assertFalse(export.is_running(self.folder / export.EXECUTABLE))

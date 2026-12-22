@@ -45,3 +45,15 @@ class DeclareExtensions(unittest.TestCase):
     def test_without_extensions_nothing_is_written(self) -> None:
         common.declare_extensions()
         self.assertFalse(self.listed.exists())
+
+
+class CheckEnd(unittest.TestCase):
+    def test_a_normal_end(self) -> None:
+        self.assertEqual(common.check_end(common.Run(0, "")), [])
+
+    def test_an_error_code(self) -> None:
+        self.assertEqual(common.check_end(common.Run(3, "")), ["the game ended with code 3"])
+
+    def test_a_game_that_does_not_close(self) -> None:
+        result = common.Run(-1, "", timed_out=True)
+        self.assertEqual(common.check_end(result), ["the game did not close on time"])

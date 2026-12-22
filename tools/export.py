@@ -63,6 +63,17 @@ def size_in_mib(folder: Path) -> float:
     return sum(path.stat().st_size for path in folder.rglob("*") if path.is_file()) / BYTES_PER_MIB
 
 
+def is_running(executable: Path) -> bool:
+    """Windows does not let anybody write in a program that is open."""
+    if not executable.is_file():
+        return False
+    try:
+        with executable.open("r+b"):
+            return False
+    except PermissionError:
+        return True
+
+
 def check_start(folder: Path) -> list[str]:
     log = folder.with_name(f"{folder.name}.log")
     log.unlink(missing_ok=True)
@@ -72,11 +83,7 @@ def check_start(folder: Path) -> list[str]:
     problems, _ = split_problems(text, Allowlist())
     if "Godot Engine" not in text:
         problems.append("the game wrote no log: did Windows block it?")
-    if run.timed_out:
-        problems.append("the game did not close on time")
-    elif run.code != 0:
-        problems.append(f"the game ended with code {run.code}")
-    return problems
+    return problems + common.check_end(run)
 
 
 def main() -> int:
@@ -89,17 +96,21 @@ def main() -> int:
     version = read_version((common.ROOT / "project.godot").read_text(encoding="utf-8"))
     service = (common.ROOT / "autoloads" / "steam_service.gd").read_text(encoding="utf-8")
     app_id = read_app_id(service)
-    problems = check_preset((common.ROOT / "export_presets.cfg").read_text(encoding="utf-8"))
+    invalid = check_preset((common.ROOT / "export_presets.cfg").read_text(encoding="utf-8"))
+    if invalid:
+        raise common.ToolError("; ".join(invalid))
 
     kind = "debug" if args.debug else "release"
     folder = common.BUILDS / "windows" / f"{version}-{kind}"
+    if is_running(folder / EXECUTABLE):
+        raise common.ToolError(f"close the game first: {folder / EXECUTABLE}")
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     (common.BUILDS / ".gdignore").touch()
     base = [common.godot(), "--headless", "--language", "en", "--path", "."]
     common.run([*base, "--import"], 300)
     exported = common.run([*base, f"--export-{kind}", PRESET, str(folder / EXECUTABLE)], 600)
-    problems += split_problems(exported.output, Allowlist())[0]
+    problems, _ = split_problems(exported.output, Allowlist())
     if exported.code != 0 or not (folder / EXECUTABLE).is_file():
         problems.append(f"the export failed with code {exported.code}")
     else:
