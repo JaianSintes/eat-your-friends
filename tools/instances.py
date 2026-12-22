@@ -4,6 +4,11 @@
     python tools/instances.py 5            open 5 windows in the lobby; Ctrl+C or closing them ends it
     python tools/instances.py 5 --start    the same, and the match starts on its own
     python tools/instances.py 5 --check    without windows: check that all of them reach the match
+    python tools/instances.py 5 --start --latency 150
+                                           the same windows with a round trip of 150 ms
+    python tools/instances.py 5 --latency 150 --jitter 20 --measure 10
+                                           without windows: everybody walks a route for 10 seconds,
+                                           and it prints how the others move in each instance
 
 The logs go to builds/instances/.
 """
@@ -11,6 +16,7 @@ The logs go to builds/instances/.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import socket
 import subprocess
@@ -21,6 +27,7 @@ from pathlib import Path
 
 from lib import common
 from lib.engine_log import Allowlist, split_problems
+from lib.latency import LatencyRelay
 
 LOGS = common.BUILDS / "instances"
 MAX_INSTANCES = 5
@@ -29,6 +36,22 @@ LOBBY = "lobby"
 MATCH = "match"
 COLUMNS = 3
 WINDOW = (620, 400)
+# Without windows nothing limits the frames, and the instances would take the CPU from each other.
+MEASURE_FPS = 60
+# Share of the frames without a position to go to: the other player seems to stop.
+MAX_STARVED_PERCENT = 1.0
+
+
+@dataclass(frozen=True)
+class Plan:
+    count: int
+    headless: bool = True
+    starts: bool = True
+    # Milliseconds.
+    latency: float = 0.0
+    jitter: float = 0.0
+    # Seconds. 0 does not measure.
+    measure: int = 0
 
 
 @dataclass(frozen=True)
@@ -48,10 +71,10 @@ def free_port() -> int:
         return int(probe.getsockname()[1])
 
 
-def game_command(index: int, port: int, headless: bool, start_at: int = 0) -> list[str]:
-    """The first instance is the host. It starts the match with `start_at` players, unless it is 0."""
+def game_command(index: int, port: int, plan: Plan) -> list[str]:
+    """The first instance is the host."""
     command = [common.godot(), "--language", "en", "--path", "."]
-    if headless:
+    if plan.headless:
         command.append("--headless")
     else:
         width, height = WINDOW
@@ -59,8 +82,11 @@ def game_command(index: int, port: int, headless: bool, start_at: int = 0) -> li
         command += ["--windowed", "--resolution", f"{width}x{height}", "--position", position]
     role = "host" if index == 0 else "join"
     options = ["--no-steam", f"--local={role}", f"--local-port={port}"]
-    if start_at and index == 0:
-        options.append(f"--local-start={start_at}")
+    if plan.starts and index == 0:
+        options.append(f"--local-start={plan.count}")
+    if plan.measure:
+        command += ["--max-fps", str(MEASURE_FPS)]
+        options += ["--local-walk", f"--local-report={plan.measure}"]
     return [*command, "--", *options]
 
 
@@ -85,11 +111,11 @@ def find_problems(name: str, output: str, expected: int, scene: str) -> list[str
     return [f"{name}: {problem}" for problem in problems]
 
 
-def start(index: int, port: int, headless: bool, start_at: int) -> Instance:
+def start(index: int, port: int, plan: Plan) -> Instance:
     name = "host" if index == 0 else f"client{index}"
     log = LOGS / f"{name}.log"
     with log.open("wb") as output:
-        return Instance(name, common.launch(game_command(index, port, headless, start_at), output), log)
+        return Instance(name, common.launch(game_command(index, port, plan), output), log)
 
 
 def wait_for(instances: list[Instance], players: int, scene: str) -> bool:
@@ -107,26 +133,62 @@ def wait_for(instances: list[Instance], players: int, scene: str) -> bool:
     return False
 
 
-def open_session(count: int, headless: bool, keep_open: bool, starts: bool = True) -> list[str]:
+def parse_report(output: str) -> dict[str, float]:
+    match = re.search(r"^MOVE_RESULT (\{.*\})$", output, re.MULTILINE)
+    return json.loads(match.group(1)) if match else {}
+
+
+def judge_report(name: str, report: dict[str, float]) -> list[str]:
+    if not report:
+        return [f"{name}: did not finish the measurement"]
+    problems = []
+    if report["starved_percent"] > MAX_STARVED_PERCENT:
+        problems.append(f"{name}: the others stop in {report['starved_percent']:.1f} % of the frames")
+    if report["corrections"] > 0:
+        problems.append(f"{name}: {report['corrections']:.0f} valid movements were corrected")
+    return problems
+
+
+def measure(instances: list[Instance], seconds: int) -> list[str]:
+    # The report ignores the first 2 seconds.
+    limit = time.monotonic() + seconds + 10.0
+    while time.monotonic() < limit and not all(parse_report(item.output()) for item in instances):
+        time.sleep(0.2)
+    problems = []
+    for item in instances:
+        report = parse_report(item.output())
+        values = "  ".join(f"{name} {value:.1f}" for name, value in report.items())
+        print(f"{item.name:<8} {values}")
+        problems += judge_report(item.name, report)
+    return problems
+
+
+def open_session(plan: Plan) -> list[str]:
     """Return the problems found. It always closes the instances that it opened."""
     LOGS.mkdir(parents=True, exist_ok=True)
     (common.BUILDS / ".gdignore").touch()
     port = free_port()
-    start_at = count if starts else 0
-    scene = MATCH if starts else LOBBY
+    scene = MATCH if plan.starts else LOBBY
     instances: list[Instance] = []
+    relay = None
     try:
-        instances.append(start(0, port, headless, start_at))
+        instances.append(start(0, port, plan))
         if wait_for(instances, 1, LOBBY):
-            instances += [start(index, port, headless, start_at) for index in range(1, count)]
-            wait_for(instances, count, scene)
+            if plan.latency or plan.jitter:
+                relay = LatencyRelay(port, plan.latency / 1000.0, plan.jitter / 1000.0)
+                relay.start()
+            entrance = relay.port if relay else port
+            instances += [start(index, entrance, plan) for index in range(1, plan.count)]
+            wait_for(instances, plan.count, scene)
         problems = [
             problem
             for item in instances
-            for problem in find_problems(item.name, item.output(), count, scene)
+            for problem in find_problems(item.name, item.output(), plan.count, scene)
         ]
-        if keep_open and not problems:
-            print(f"{count} instances in the same session. Close the windows or press Ctrl+C.")
+        if plan.measure and not problems:
+            problems = measure(instances, plan.measure)
+        elif not plan.headless and not problems:
+            print(f"{plan.count} instances in the same session. Close the windows or press Ctrl+C.")
             for item in instances:
                 item.process.wait()
         return problems
@@ -137,6 +199,8 @@ def open_session(count: int, headless: bool, keep_open: bool, starts: bool = Tru
             if item.process.poll() is None:
                 common.kill_tree(item.process)
                 item.process.wait()
+        if relay:
+            relay.stop()
 
 
 def main() -> int:
@@ -144,6 +208,9 @@ def main() -> int:
     parser.add_argument("count", type=int, choices=range(2, MAX_INSTANCES + 1), help="instances")
     parser.add_argument("--check", action="store_true", help="check without windows and finish")
     parser.add_argument("--start", action="store_true", help="start the match when all are in")
+    parser.add_argument("--latency", type=float, default=0.0, help="round trip to the host, in ms")
+    parser.add_argument("--jitter", type=float, default=0.0, help="random extra delay, in ms")
+    parser.add_argument("--measure", type=int, default=0, help="walk without windows, in seconds")
     args = parser.parse_args()
     common.use_utf8_output()
     common.check_godot_version()
@@ -151,9 +218,16 @@ def main() -> int:
     imported = common.run([common.godot(), "--headless", "--path", ".", "--import"], 300)
     if imported.code != 0:
         raise common.ToolError(f"the import failed:\n{imported.output[-2000:]}")
-    problems = open_session(
-        args.count, headless=args.check, keep_open=not args.check, starts=args.check or args.start
+    headless = args.check or args.measure > 0
+    plan = Plan(
+        args.count,
+        headless=headless,
+        starts=headless or args.start,
+        latency=args.latency,
+        jitter=args.jitter,
+        measure=args.measure,
     )
+    problems = open_session(plan)
     for problem in problems:
         print(f"      {problem}")
     print(f"Logs: {LOGS}")

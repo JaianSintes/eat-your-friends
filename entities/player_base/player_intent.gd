@@ -1,0 +1,10 @@
+class_name PlayerIntent
+extends RefCounted
+## What the player wants to do in one physics step.
+
+## Right and forward, of length 1 at most.
+var direction: Vector2 = Vector2.ZERO
+var wants_sprint: bool = false
+var wants_crouch: bool = false
+## Only in the step in which the key is pressed.
+var wants_jump: bool = false

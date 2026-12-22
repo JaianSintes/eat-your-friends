@@ -169,7 +169,7 @@ def _is_skipped(case: ET.Element) -> bool:
 
 def run_instances() -> Result:
     count = instances.MAX_INSTANCES
-    problems = instances.open_session(count, headless=True, keep_open=False)
+    problems = instances.open_session(instances.Plan(count))
     return Result(f"{count} instances in one session", problems)
 
 

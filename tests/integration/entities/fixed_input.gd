@@ -1,0 +1,15 @@
+class_name FixedInput
+extends PlayerInput
+## Keys that the test presses.
+
+var keys: PlayerIntent = PlayerIntent.new()
+
+
+func read(_delta: float) -> PlayerIntent:
+	var now: PlayerIntent = PlayerIntent.new()
+	now.direction = keys.direction
+	now.wants_sprint = keys.wants_sprint
+	now.wants_crouch = keys.wants_crouch
+	now.wants_jump = keys.wants_jump
+	keys.wants_jump = false
+	return now

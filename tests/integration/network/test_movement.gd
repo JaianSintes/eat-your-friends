@@ -1,0 +1,93 @@
+class_name TestMovement
+extends SessionTestSuite
+## Movement between a host and its clients, over a real connection.
+
+const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+
+var _seen: Array[MovementState] = []
+var _places: Array[Vector3] = []
+
+
+func before_test() -> void:
+	super()
+	_seen.clear()
+	_places.clear()
+
+
+func test_the_host_passes_on_a_valid_movement() -> void:
+	var sessions: Array[Node] = await _create_sessions(3)
+	_add_copy(sessions[0], _id(sessions[1]))
+	_link(sessions[2]).received.connect(_on_seen.bind(_id(sessions[1])))
+	_link(sessions[1]).send(_state(1.0, Vector3(0.1, 0.0, 0.0)))
+	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+	assert_vector(_seen[0].position).is_equal_approx(Vector3(0.1, 0.0, 0.0), Vector3.ONE * 0.001)
+
+
+func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
+	var sessions: Array[Node] = await _create_sessions(3)
+	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
+	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
+	_link(sessions[2]).received.connect(_on_seen.bind(_id(sessions[1])))
+	_link(sessions[1]).send(_state(1.0, Vector3(50.0, 0.0, 0.0)))
+	assert_bool(await _until(func() -> bool: return _places.size() == 1)).is_true()
+	assert_vector(_places[0]).is_equal(Vector3.ZERO)
+	assert_int(copy.sync.corrections).is_equal(1)
+	# From the right place, the movement is accepted again.
+	_link(sessions[1]).send(_state(2.0, Vector3(0.1, 0.0, 0.0)))
+	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+	assert_float(_seen[0].position.x).is_less(1.0)
+
+
+func test_what_was_sent_before_knowing_the_correction_is_ignored() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
+	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
+	for index: int in 5:
+		_link(sessions[1]).send(_state(1.0 + index, Vector3(50.0, 0.0, 0.0)))
+	assert_bool(await _until(func() -> bool: return _places.size() == 1)).is_true()
+	await get_tree().create_timer(TIMEOUT * 0.4).timeout
+	assert_int(copy.sync.corrections).is_equal(1)
+
+
+func test_impossible_numbers_are_ignored() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	_link(sessions[0]).received.connect(_on_seen.bind(_id(sessions[1])))
+	_link(sessions[1]).send(_state(1.0, Vector3(NAN, 0.0, 0.0)))
+	_link(sessions[1]).send(_state(2.0, Vector3.ZERO))
+	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+	assert_float(_seen[0].time).is_equal(2.0)
+
+
+func test_a_late_message_is_ignored() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	_link(sessions[0]).received.connect(_on_seen.bind(_id(sessions[1])))
+	for time: float in [2.0, 1.0, 3.0]:
+		_link(sessions[1]).send(_state(time, Vector3.ZERO))
+	assert_bool(await _until(func() -> bool: return _seen.size() == 2)).is_true()
+	assert_float(_seen[0].time).is_equal(2.0)
+	assert_float(_seen[1].time).is_equal(3.0)
+
+
+func _on_seen(player_id: int, state: MovementState, expected_id: int) -> void:
+	assert_int(player_id).is_equal(expected_id)
+	_seen.append(state)
+
+
+func _state(time: float, place: Vector3) -> MovementState:
+	return MovementState.create(time, place, Vector2.ZERO, false)
+
+
+func _link(session: Node) -> MovementLink:
+	return session.get("movement")
+
+
+func _id(session: Node) -> int:
+	return session.multiplayer.get_unique_id()
+
+
+## The character of a client in the machine of the host, which is the one that checks it.
+func _add_copy(host: Node, player_id: int) -> PlayerBase:
+	var player: PlayerBase = PLAYER.instantiate()
+	host.add_child(player)
+	player.start(player_id, _link(host), null)
+	return player

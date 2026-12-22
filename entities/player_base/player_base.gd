@@ -1,0 +1,157 @@
+class_name PlayerBase
+extends CharacterBody3D
+## Body of a player: movement, posture and camera. In the machine of its owner it obeys the
+## keys; in the others it goes where the network says.
+
+## Seconds that the camera takes to go down or up. It changes nothing of the game.
+const CROUCH_TIME: float = 0.12
+
+@export var data: CharacterData
+
+var player_id: int = 0
+var is_local: bool = false
+var is_crouched: bool = false
+var intent: PlayerIntent = PlayerIntent.new()
+var stamina: Stamina
+var input: PlayerInput
+
+var _jump: JumpWindow
+var _takeoff: Vector3 = Vector3.ZERO
+var _shape: CapsuleShape3D = CapsuleShape3D.new()
+var _capsule: CapsuleMesh = CapsuleMesh.new()
+
+@onready var sync: MovementSync = $MovementSync
+@onready var _collision: CollisionShape3D = $Collision
+@onready var _visual: MeshInstance3D = $Visual
+@onready var _head: Node3D = $Head
+@onready var _camera: Camera3D = $Head/Camera
+@onready var _states: StateMachine = $StateMachine
+
+
+func _ready() -> void:
+	set_physics_process(false)
+	stamina = Stamina.new(data)
+	_jump = JumpWindow.new(data)
+	# Each player has its own: they do not crouch at the same time.
+	_collision.shape = _shape
+	_visual.mesh = _capsule
+	_camera.fov = data.fov_horizontal
+	collision_layer = CollisionLayers.INGREDIENTS
+	collision_mask = CollisionLayers.WORLD | CollisionLayers.CHEF
+	_set_height(data.body_height)
+	_head.position.y = data.camera_height
+
+
+## Call it after adding the player to the scene, already in its place.
+func start(id: int, link: MovementLink, source: PlayerInput) -> void:
+	player_id = id
+	is_local = source != null
+	input = source
+	_visual.visible = not is_local
+	if is_local:
+		_camera.make_current()
+		_states.start()
+		set_physics_process(true)
+	else:
+		# It moves in every frame, not in the physics steps.
+		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	sync.start(self, link)
+
+
+func _process(delta: float) -> void:
+	var height: float = data.camera_height_crouched if is_crouched else data.camera_height
+	var range_of_camera: float = data.camera_height - data.camera_height_crouched
+	var step: float = range_of_camera * delta / CROUCH_TIME
+	_head.position.y = move_toward(_head.position.y, height, step)
+	if is_local:
+		# The camera turns at once with the mouse, not in the next physics step.
+		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
+
+
+func _physics_process(delta: float) -> void:
+	intent = input.read(delta)
+	_states.update(delta)
+
+
+## Moves with the horizontal speed of a state. The jump and the fall are the same in all.
+func move(speed: float, delta: float) -> void:
+	var forward: Vector3 = Vector3(intent.direction.x, 0.0, -intent.direction.y)
+	var direction: Vector3 = forward.rotated(Vector3.UP, input.yaw)
+	var is_grounded: bool = is_on_floor()
+	var jumps: bool = (
+		data.can_jump and _jump.advance(delta, is_grounded, intent.wants_jump) and can_stand()
+	)
+	var horizontal: Vector3 = (
+		Motion.on_floor(direction, speed)
+		if is_grounded
+		else Motion.in_air(direction, speed, _takeoff, data.air_control)
+	)
+	if is_grounded or jumps:
+		_takeoff = horizontal
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	if jumps:
+		velocity.y = Motion.jump_speed(data.jump_height, data.gravity)
+	# Half of the gravity before moving and half after: so the height of the jump is exact.
+	velocity.y -= data.gravity * delta * 0.5
+	move_and_slide()
+	if not is_on_floor():
+		velocity.y -= data.gravity * delta * 0.5
+
+
+## State of an ingredient on the floor, according to what the player wants.
+func choose_ground_state() -> StringName:
+	if intent.wants_crouch or not can_stand():
+		return &"Crouch"
+	if intent.direction.is_zero_approx():
+		return &"Idle"
+	return &"Sprint" if intent.wants_sprint and stamina.can_sprint() else &"Walk"
+
+
+func set_crouched(value: bool) -> void:
+	if value == is_crouched:
+		return
+	is_crouched = value
+	_set_height(data.body_height_crouched if value else data.body_height)
+
+
+## Whether there is room above to stand up.
+func can_stand() -> bool:
+	if not is_crouched:
+		return true
+	var rise: Vector3 = Vector3.UP * (data.body_height - data.body_height_crouched)
+	return not test_move(global_transform, rise)
+
+
+## Highest speed in that posture, for the check of the host.
+func allowed_speed(crouched: bool) -> float:
+	return data.crouch_speed if crouched else data.sprint_speed
+
+
+func teleport(place: Vector3) -> void:
+	global_position = place
+	velocity = Vector3.ZERO
+	_takeoff = Vector3.ZERO
+	reset_physics_interpolation()
+
+
+func state_at(time: float) -> MovementState:
+	return MovementState.create(time, global_position, Vector2(input.yaw, input.pitch), is_crouched)
+
+
+## Another player: puts it where the network says.
+func show_state(state: MovementState) -> void:
+	global_position = state.position
+	_visual.rotation.y = state.look.x
+	_head.rotation = Vector3(state.look.y, state.look.x, 0.0)
+	set_crouched(state.is_crouched)
+
+
+## The origin is always at the feet.
+func _set_height(height: float) -> void:
+	_shape.radius = data.body_radius
+	_shape.height = height
+	_capsule.radius = data.body_radius
+	_capsule.height = height
+	_collision.position.y = height * 0.5
+	_visual.position.y = height * 0.5

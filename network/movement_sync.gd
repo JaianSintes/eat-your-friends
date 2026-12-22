@@ -1,0 +1,72 @@
+class_name MovementSync
+extends Node
+## Component of a player: sends its movement if it is the local one, and shows it if not.
+## On the host it also checks it. The RPCs are in MovementLink.
+
+const SENDS_PER_SECOND: int = 30
+
+## Movements that the host has not accepted.
+var corrections: int = 0
+var buffer: SnapshotBuffer = SnapshotBuffer.new()
+
+var _body: PlayerBase
+var _link: MovementLink
+## Only on the host, for the players of the others.
+var _validator: MovementValidator
+var _steps: int = 0
+
+
+func _ready() -> void:
+	set_process(false)
+	set_physics_process(false)
+
+
+func start(body: PlayerBase, link: MovementLink) -> void:
+	_body = body
+	_link = link
+	if body.is_local:
+		link.corrected.connect(body.teleport)
+		set_physics_process(true)
+		return
+	link.received.connect(_on_received)
+	if multiplayer.is_server():
+		var tolerance: float = GameConfig.balance.speed_tolerance
+		_validator = MovementValidator.new(tolerance, body.global_position, _now())
+	set_process(true)
+
+
+## After the body: this node is its child.
+func _physics_process(_delta: float) -> void:
+	_steps += 1
+	if _steps * SENDS_PER_SECOND >= Engine.physics_ticks_per_second:
+		_steps = 0
+		_link.send(_body.state_at(_now()))
+
+
+func _process(_delta: float) -> void:
+	var state: MovementState = buffer.sample(_now())
+	if state != null:
+		_body.show_state(state)
+
+
+func _on_received(player_id: int, state: MovementState) -> void:
+	if player_id != _body.player_id:
+		return
+	if _validator != null:
+		if not _validator.accept(state.position, _body.allowed_speed(state.is_crouched), _now()):
+			_reject()
+			return
+		_link.relay(player_id, state)
+	buffer.add(state, _now())
+
+
+func _reject() -> void:
+	corrections += 1
+	if OS.is_debug_build():
+		print("[net] movement of %d corrected: too fast" % _body.player_id)
+	_validator.reset(_validator.position(), _now())
+	_link.correct(_body.player_id, _validator.position())
+
+
+static func _now() -> float:
+	return Time.get_ticks_usec() / 1_000_000.0

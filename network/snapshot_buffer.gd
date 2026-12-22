@@ -1,0 +1,53 @@
+class_name SnapshotBuffer
+extends RefCounted
+## Shows another player a little in the past, between two states already received, so that it
+## moves smoothly although the packets do not arrive at a regular pace.
+
+## TECH_SPEC §7.4.
+const DELAY: float = 0.1
+const CAPACITY: int = 60
+## The clocks of two PCs do not run exactly the same: the estimate forgets slowly.
+const CLOCK_DRIFT: float = 0.001
+
+## Steps without a newer state to go to: the player seems to stop.
+var starved: int = 0
+var sampled: int = 0
+
+var _states: Array[MovementState] = []
+## Difference between our clock and the other one with the fastest packet received.
+var _offset: float = INF
+var _last_arrival: float = 0.0
+
+
+## `now` is our clock, in seconds. Old and repeated states are ignored.
+func add(state: MovementState, now: float) -> void:
+	if not _states.is_empty() and state.time <= _states[-1].time:
+		return
+	var drift: float = CLOCK_DRIFT * (now - _last_arrival) if is_finite(_offset) else 0.0
+	_offset = minf(_offset + drift, now - state.time)
+	_last_arrival = now
+	_states.append(state)
+	if _states.size() > CAPACITY:
+		_states.pop_front()
+
+
+## State to show now, or null if nothing has arrived yet.
+func sample(now: float) -> MovementState:
+	if _states.is_empty():
+		return null
+	sampled += 1
+	var time: float = now - _offset - DELAY
+	while _states.size() > 1 and _states[1].time <= time:
+		_states.pop_front()
+	var from: MovementState = _states[0]
+	if time <= from.time:
+		return from
+	if _states.size() == 1:
+		starved += 1
+		return from
+	return from.blend(_states[1], inverse_lerp(from.time, _states[1].time, time))
+
+
+## Forgets the past: the player has been moved to another place.
+func clear() -> void:
+	_states.clear()

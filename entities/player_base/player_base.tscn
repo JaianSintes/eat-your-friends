@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/player_base/player_base.gd" id="1"]
+[ext_resource type="Script" path="res://core/state_machine/state_machine.gd" id="2"]
+[ext_resource type="Script" path="res://entities/player_base/states/idle_state.gd" id="3"]
+[ext_resource type="Script" path="res://entities/player_base/states/walk_state.gd" id="4"]
+[ext_resource type="Script" path="res://entities/player_base/states/sprint_state.gd" id="5"]
+[ext_resource type="Script" path="res://entities/player_base/states/crouch_state.gd" id="6"]
+[ext_resource type="Script" path="res://entities/player_base/states/air_state.gd" id="7"]
+[ext_resource type="Script" path="res://network/movement_sync.gd" id="8"]
+[ext_resource type="Resource" path="res://data/characters/mushroom.tres" id="9"]
+
+[node name="PlayerBase" type="CharacterBody3D"]
+script = ExtResource("1")
+data = ExtResource("9")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+
+[node name="Head" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="Head"]
+keep_aspect = 0
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
+script = ExtResource("2")
+initial = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("3")
+
+[node name="Walk" type="Node" parent="StateMachine"]
+script = ExtResource("4")
+
+[node name="Sprint" type="Node" parent="StateMachine"]
+script = ExtResource("5")
+
+[node name="Crouch" type="Node" parent="StateMachine"]
+script = ExtResource("6")
+
+[node name="Air" type="Node" parent="StateMachine"]
+script = ExtResource("7")
+
+[node name="MovementSync" type="Node" parent="."]
+script = ExtResource("8")

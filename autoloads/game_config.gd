@@ -15,6 +15,8 @@ const SPANISH_IN_STEAM: Array[String] = ["spanish", "latam"]
 
 ## Only in debug builds: start a match with less than 4 players (GDD §2.2).
 var debug_allow_small_matches: bool = true
+## Setting of the player: radians for each pixel of the mouse. The settings screen comes in M7.
+var mouse_sensitivity: float = 0.0025
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
 
