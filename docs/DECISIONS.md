@@ -28,7 +28,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 
 | ID | Qué se comprueba |
 |---|---|
-| B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar |
+| B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar. La 4.24 carga en Windows y en la CI (#15) |
 | B5-D06 | Jolt |
 | B4-D14 | Técnica del contorno |
 | B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change` |
@@ -186,6 +186,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D21 | Versión en la sala | Solo se unen builds iguales | INICIAL | TECH_SPEC §7.2 | Asistente | 2026-12-22 |
 | B5-D22 | AppID | 480 hasta M9; después, propio | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 | B5-D23 | Medir en el PC del autor | 5 ms por fotograma, como margen inicial frente a la RTX 3060 | INICIAL | TECH_SPEC §11.1 | Autor | 2026-12-22 |
+| B5-D24 | Plataformas de GodotSteam | Solo las librerías de Windows y Linux de 64 bits | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
+| B5-D25 | Cuándo no se inicia Steam | Sin ventana o con `--no-steam` | INICIAL | TECH_SPEC §4 | Asistente | 2026-12-22 |
 
 ## Bloque 6 · Arquitectura
 

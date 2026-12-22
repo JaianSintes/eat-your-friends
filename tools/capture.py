@@ -34,6 +34,7 @@ def main() -> int:
         parser.error("--size must look like 1920x1080")
     common.use_utf8_output()
     common.check_godot_version()
+    common.declare_extensions()
 
     path = args.scene.removeprefix("res://")
     if not (common.ROOT / path).is_file():
@@ -49,7 +50,9 @@ def main() -> int:
     script = (common.TOOLS / "godot" / "capture_scene.gd").as_posix()
     options = ["--windowed", "--resolution", args.size, "--script", script, "--"]
     times = ",".join(str(time) for time in args.at)
-    result = common.run([*base, *options, f"res://{path}", output.as_posix(), times], args.at[-1] + 60)
+    # Without Steam: a capture must not show the author as playing.
+    values = [f"res://{path}", output.as_posix(), times, "--no-steam"]
+    result = common.run([*base, *options, *values], args.at[-1] + 60)
 
     log = output / "output.log"
     log.write_text(f"{imported.output}\n{result.output}", encoding="utf-8")
