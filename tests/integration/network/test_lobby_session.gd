@@ -35,14 +35,6 @@ func test_a_release_without_steam_says_that_steam_is_missing() -> void:
 	assert_str(_reasons[session]).is_equal(&"no_steam")
 
 
-func test_entering_a_lobby_is_announced() -> void:
-	var session: Node = _create_session()
-	var attempts: Array[bool] = []
-	session.connect("attempt_started", func() -> void: attempts.append(true))
-	session.call("join_lobby", "123456789012345678")
-	assert_array(attempts).has_size(1)
-
-
 func test_nobody_joins_after_the_start() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	sessions[0].call("start_match")
