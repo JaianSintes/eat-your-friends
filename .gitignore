@@ -1,0 +1,25 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vs/
+.vscode/
+.idea/
+
+# Copias de seguridad de Blender
+*.blend[0-9]*
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# Godot 4
+.godot/
+/android/
