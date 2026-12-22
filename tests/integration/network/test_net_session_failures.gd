@@ -74,3 +74,20 @@ func test_it_keeps_answering_with_the_game_paused() -> void:
 	var is_running: bool = session.get_node("Link").can_process()
 	get_tree().paused = false
 	assert_bool(is_running).is_true()
+
+
+## ENet discards unreliable packets when the answers get slower, and the heartbeats with them:
+## who is only slow would be expelled. It takes more than a minute, so this checks the cause.
+func test_a_slow_connection_does_not_discard_the_heartbeats() -> void:
+	var sessions: Array[Node] = await _create_sessions(3)
+	for session: Node in sessions:
+		assert_bool(await _until(_never_discards.bind(session))).is_true()
+
+
+func _never_discards(session: Node) -> bool:
+	var peer: ENetMultiplayerPeer = session.multiplayer.multiplayer_peer
+	for player_id: int in session.multiplayer.get_peers():
+		var statistic: int = ENetPacketPeer.PEER_PACKET_THROTTLE_DECELERATION
+		if peer.get_peer(player_id).get_statistic(statistic) != 0.0:
+			return false
+	return true
