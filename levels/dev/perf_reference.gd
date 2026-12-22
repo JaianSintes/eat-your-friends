@@ -14,7 +14,8 @@ const CIRCLE_RADIUS: float = 1.6
 const WARM_UP: float = 3.0
 const LAPS_PER_SECOND: float = 0.05
 const NEAREST: float = 3.0
-const FARTHEST: float = 6.0
+## Beyond 6 m the outline reaches its limit in metres.
+const FARTHEST: float = 12.0
 const BYTES_PER_MIB: float = 1048576.0
 
 var _duration: float = 0.0

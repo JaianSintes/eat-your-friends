@@ -17,15 +17,15 @@ albedo_color = Color(0.17, 0.23, 0.35, 1)
 
 [sub_resource type="BoxMesh" id="floor"]
 material = SubResource("cream")
-size = Vector3(16, 0.2, 16)
+size = Vector3(28, 0.2, 28)
 
 [sub_resource type="BoxMesh" id="wall_x"]
 material = SubResource("night")
-size = Vector3(16, 4, 0.2)
+size = Vector3(28, 4, 0.2)
 
 [sub_resource type="BoxMesh" id="wall_z"]
 material = SubResource("night")
-size = Vector3(0.2, 4, 16)
+size = Vector3(0.2, 4, 28)
 
 [sub_resource type="BoxMesh" id="counter"]
 material = SubResource("cream")
@@ -58,41 +58,41 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 mesh = SubResource("floor")
 
 [node name="WallNorth" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -14)
 mesh = SubResource("wall_x")
 
 [node name="WallSouth" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 14)
 mesh = SubResource("wall_x")
 
 [node name="WallWest" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 0)
 mesh = SubResource("wall_z")
 
 [node name="WallEast" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, 0)
 mesh = SubResource("wall_z")
 
 [node name="Counter1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, -6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, -12.5)
 mesh = SubResource("counter")
 
 [node name="Counter2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -12.5)
 mesh = SubResource("counter")
 
 [node name="Counter3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -12.5)
 mesh = SubResource("counter")
 
 [node name="Counter4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, 12.5)
 mesh = SubResource("counter")
 
 [node name="Counter5" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 12.5)
 mesh = SubResource("counter")
 
 [node name="Counter6" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 12.5)
 mesh = SubResource("counter")
