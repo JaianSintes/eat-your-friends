@@ -17,7 +17,7 @@ class DeclareExtensions(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def add(self, name: str) -> None:
-        path = self.root / "addons" / name / f"{name}.gdextension"
+        path = self.root / "addons" / name / f"{Path(name).name}.gdextension"
         path.parent.mkdir(parents=True)
         path.touch()
 
@@ -41,6 +41,11 @@ class DeclareExtensions(unittest.TestCase):
         before = self.listed.stat().st_mtime_ns
         common.declare_extensions()
         self.assertEqual(self.listed.stat().st_mtime_ns, before)
+
+    def test_it_finds_extensions_in_deeper_folders(self) -> None:
+        self.add("a/bin")
+        common.declare_extensions()
+        self.assertIn("res://addons/a/bin/bin.gdextension", self.listed.read_text(encoding="utf-8"))
 
     def test_without_extensions_nothing_is_written(self) -> None:
         common.declare_extensions()

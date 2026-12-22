@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 EventBus="*res://autoloads/event_bus.gd"
 GameConfig="*res://autoloads/game_config.gd"
 SteamService="*res://autoloads/steam_service.gd"
+NetSession="*res://autoloads/net_session.gd"
 
 [debug]
 

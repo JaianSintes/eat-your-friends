@@ -18,6 +18,7 @@ from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 
+import instances
 from lib import common, content_checks
 from lib.engine_log import Allowlist, split_problems
 
@@ -33,6 +34,7 @@ class Result:
     summary: str
     problems: list[str] = field(default_factory=list)
     ignored: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
 
 
 def scripts(files: list[str]) -> list[str]:
@@ -137,11 +139,24 @@ def run_tests() -> Result:
     cases = list(ET.parse(reports[-1]).iter("testcase"))
     if not cases:
         problems.append("no tests were run")
+    skipped = [f"{case.get('classname')} > {case.get('name')}" for case in cases if _is_skipped(case)]
+    if cases and len(skipped) == len(cases):
+        problems.append("every test was skipped")
     for case in cases:
         for fault in [*case.findall("failure"), *case.findall("error")]:
             detail = (fault.text or fault.get("message") or "").strip()
             problems.append(f"{case.get('classname')} > {case.get('name')}\n{detail}")
-    return Result(f"{len(cases)} tests", problems)
+    return Result(f"{len(cases) - len(skipped)} tests run", problems, skipped=skipped)
+
+
+def _is_skipped(case: ET.Element) -> bool:
+    return case.find("skipped") is not None
+
+
+def run_instances() -> Result:
+    count = instances.MAX_INSTANCES
+    problems = instances.open_session(count, headless=True, keep_open=False)
+    return Result(f"{count} instances in one session", problems)
 
 
 def timed(check: Callable[[], Result]) -> tuple[Result, float]:
@@ -156,6 +171,8 @@ def report(name: str, result: Result, seconds: float) -> bool:
     print(f"{'FAIL' if result.problems else ' OK '}  {name:<9} {result.summary} ({seconds:.1f} s)")
     for message in result.ignored:
         print(f"      ignored: {message}")
+    for name_of_test in result.skipped:
+        print(f"      skipped: {name_of_test}")
     for problem in result.problems:
         print("      " + problem.replace("\n", "\n      "))
     if result.problems and os.environ.get("GITHUB_ACTIONS"):
@@ -199,7 +216,9 @@ def main() -> int:
         import_result = judge_import(imported, loaded), time.monotonic() - start
         results = {name: future.result() for name, future in futures.items()}
     results["import"] = import_result
-    order = [*static, "import", "tests"]
+    # Alone: the tests of the network have short limits, and five engines would slow them down.
+    results["instances"] = timed(run_instances)
+    order = [*static, "import", "tests", "instances"]
     passed = [report(name, *results[name]) for name in order]
     print("\nVERIFY PASSED" if all(passed) else "\nVERIFY FAILED")
     return 0 if all(passed) else 1

@@ -1,0 +1,179 @@
+class_name SessionLink
+extends Node
+## Network side of the session: who joins, who leaves and who stops answering.
+##
+## The host decides. A client asks to join and waits for the answer.
+
+signal started
+signal ended(reason: StringName)
+signal player_joined(player_id: int)
+signal player_left(player_id: int)
+
+const HOST_ID: int = 1
+const SESSION_FULL: StringName = &"session_full"
+const CONNECTION_FAILED: StringName = &"connection_failed"
+const HOST_LEFT: StringName = &"host_left"
+const HOST_LOST: StringName = &"host_lost"
+const LEFT: StringName = &"left"
+## Several can be lost before somebody seems disconnected.
+const HEARTBEATS_PER_TIMEOUT: float = 10.0
+
+var _roster: SessionRoster
+var _monitor: ConnectionMonitor
+var _heartbeat_interval: float = 0.0
+var _until_heartbeat: float = 0.0
+
+
+func _ready() -> void:
+	set_process(false)
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(stop.bind(CONNECTION_FAILED))
+	multiplayer.server_disconnected.connect(stop.bind(HOST_LEFT))
+
+
+func _process(delta: float) -> void:
+	for peer_id: int in _monitor.advance(delta):
+		if not multiplayer.is_server():
+			stop(HOST_LOST if is_joined() else CONNECTION_FAILED)
+			return
+		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
+		_remove_player(peer_id)
+	_until_heartbeat -= delta
+	if _until_heartbeat <= 0.0 and is_joined():
+		_until_heartbeat = _heartbeat_interval
+		_send_heartbeat()
+
+
+func start(peer: MultiplayerPeer, timeout: float) -> void:
+	_roster = SessionRoster.new()
+	_monitor = ConnectionMonitor.new(timeout)
+	_heartbeat_interval = timeout / HEARTBEATS_PER_TIMEOUT
+	_until_heartbeat = 0.0
+	multiplayer.multiplayer_peer = peer
+	set_process(true)
+	if multiplayer.is_server():
+		_roster.add(HOST_ID)
+		started.emit()
+		player_joined.emit(HOST_ID)
+	else:
+		_monitor.track(HOST_ID)
+
+
+func stop(reason: StringName = LEFT) -> void:
+	if not is_active():
+		return
+	set_process(false)
+	_roster = null
+	# Replaced before closing it, so that its last signals do not come back here.
+	var peer: MultiplayerPeer = multiplayer.multiplayer_peer
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	peer.close()
+	ended.emit(reason)
+
+
+## There is a session or an attempt to join one.
+func is_active() -> bool:
+	return _roster != null
+
+
+## The host has accepted this player, or it is the host.
+func is_joined() -> bool:
+	return is_active() and _roster.has(multiplayer.get_unique_id())
+
+
+func players() -> PackedInt32Array:
+	return _roster.ids() if is_active() else PackedInt32Array()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_join() -> void:
+	var player_id: int = multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or _roster.has(player_id):
+		return
+	if not _roster.add(player_id):
+		# It closes on receiving this. If it does not, the monitor will: it never answers.
+		notify_rejected.rpc_id(player_id, SESSION_FULL)
+		return
+	_monitor.heard(player_id)
+	notify_accepted.rpc_id(player_id, _roster.ids())
+	for other_id: int in _others(player_id):
+		notify_player_joined.rpc_id(other_id, player_id)
+	player_joined.emit(player_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func notify_accepted(player_ids: PackedInt32Array) -> void:
+	for player_id: int in player_ids:
+		_roster.add(player_id)
+	started.emit()
+	for player_id: int in player_ids:
+		player_joined.emit(player_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func notify_rejected(reason: StringName) -> void:
+	# Deferred: this message still belongs to the connection that is going to close.
+	stop.call_deferred(reason)
+
+
+@rpc("authority", "call_remote", "reliable")
+func notify_player_joined(player_id: int) -> void:
+	if _roster.add(player_id):
+		player_joined.emit(player_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func notify_player_left(player_id: int) -> void:
+	if _roster.remove(player_id):
+		player_left.emit(player_id)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func sync_heartbeat() -> void:
+	var peer_id: int = multiplayer.get_remote_sender_id()
+	# Who has not been accepted cannot stay connected by just sending heartbeats.
+	if is_active() and (_roster.has(peer_id) or not multiplayer.is_server()):
+		_monitor.heard(peer_id)
+
+
+func _send_heartbeat() -> void:
+	if multiplayer.is_server():
+		for player_id: int in _others():
+			sync_heartbeat.rpc_id(player_id)
+	else:
+		sync_heartbeat.rpc_id(HOST_ID)
+
+
+## Accepted clients, except the one given.
+func _others(player_id: int = HOST_ID) -> PackedInt32Array:
+	var others: PackedInt32Array = []
+	for id: int in _roster.ids():
+		if id != HOST_ID and id != player_id:
+			others.append(id)
+	return others
+
+
+func _remove_player(player_id: int) -> void:
+	_monitor.forget(player_id)
+	if not _roster.remove(player_id):
+		return
+	for other_id: int in _others():
+		notify_player_left.rpc_id(other_id, player_id)
+	player_left.emit(player_id)
+
+
+func _on_peer_connected(peer_id: int) -> void:
+	if is_active() and multiplayer.is_server():
+		_monitor.track(peer_id)
+
+
+func _on_peer_disconnected(peer_id: int) -> void:
+	if is_active() and multiplayer.is_server():
+		_remove_player(peer_id)
+
+
+func _on_connected_to_server() -> void:
+	_monitor.heard(HOST_ID)
+	request_join.rpc_id(HOST_ID)
