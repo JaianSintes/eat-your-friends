@@ -2,12 +2,25 @@ extends Node
 ## Starts Steam, runs its callbacks and gives the identity of the player.
 ##
 ## Without Steam it stays disabled, without errors, and the rest of the game works the same.
+## It also gives access to the lobbies: network/steam_lobby.gd decides what to do with them.
+
+## The ID is 0 if Steam could not create it.
+signal lobby_created(lobby_id: int)
+## The rejection is empty if the player is inside.
+signal lobby_entered(lobby_id: int, rejection: StringName)
+## The player accepted an invitation, or chose to join a friend.
+signal lobby_requested(lobby_id: int)
 
 ## Test application of Valve, shared by every developer. It changes in M9 (B5-D22).
 const APP_ID: int = 480
 ## Local instances and captures use it: they must not show the author as playing.
 const NO_STEAM_ARGUMENT: String = "--no-steam"
 const HEADLESS: String = "headless"
+const LOBBY_FULL: StringName = &"session_full"
+const LOBBY_NOT_FOUND: StringName = &"lobby_not_found"
+## Steam gives up on a connection after 10 s. With a much longer limit, only the
+## `disconnect_timeout` of the game decides, as in the other transports.
+const CONNECTION_TIMEOUT_MS: int = 120_000
 
 var is_available: bool = false
 var steam_id: int = 0
@@ -55,4 +68,74 @@ func start() -> void:
 	is_available = true
 	steam_id = Steam.getSteamID()
 	player_name = Steam.getPersonaName()
+	GameConfig.use_language_of_steam(Steam.getCurrentGameLanguage())
+	Steam.setGlobalConfigValueInt32(
+		Steam.NETWORKING_CONFIG_TIMEOUT_CONNECTED, CONNECTION_TIMEOUT_MS
+	)
+	# It takes a few seconds, so it is ready before the first lobby.
+	Steam.initRelayNetworkAccess()
+	Steam.lobby_created.connect(_on_lobby_created)
+	Steam.lobby_joined.connect(_on_lobby_joined)
+	Steam.join_requested.connect(_on_join_requested)
 	set_process(true)
+
+
+## Only for friends and guests. The answer is `lobby_created`.
+func create_lobby(max_members: int) -> void:
+	Steam.createLobby(Steam.LOBBY_TYPE_FRIENDS_ONLY, max_members)
+
+
+## The answer is `lobby_entered`.
+func join_lobby(lobby_id: int) -> void:
+	Steam.joinLobby(lobby_id)
+
+
+func leave_lobby(lobby_id: int) -> void:
+	Steam.leaveLobby(lobby_id)
+
+
+func lock_lobby(lobby_id: int) -> void:
+	Steam.setLobbyJoinable(lobby_id, false)
+
+
+func set_lobby_data(lobby_id: int, key: String, value: String) -> void:
+	if not Steam.setLobbyData(lobby_id, key, value):
+		push_error("[steam] the lobby did not accept its %s" % key)
+
+
+## Empty if the lobby does not have it.
+func lobby_data(lobby_id: int, key: String) -> String:
+	return Steam.getLobbyData(lobby_id, key)
+
+
+func lobby_owner(lobby_id: int) -> int:
+	return Steam.getLobbyOwner(lobby_id)
+
+
+## Returns false if the window of Steam cannot be shown over the game.
+func invite_to_lobby(lobby_id: int) -> bool:
+	if not Steam.isOverlayEnabled():
+		return false
+	Steam.activateGameOverlayInviteDialog(lobby_id)
+	return true
+
+
+static func find_lobby_rejection(response: int) -> StringName:
+	match response:
+		Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
+			return &""
+		Steam.CHAT_ROOM_ENTER_RESPONSE_FULL:
+			return LOBBY_FULL
+	return LOBBY_NOT_FOUND
+
+
+func _on_lobby_created(result: int, lobby_id: int) -> void:
+	lobby_created.emit(lobby_id if result == Steam.RESULT_OK else 0)
+
+
+func _on_lobby_joined(lobby_id: int, _permissions: int, _is_locked: bool, response: int) -> void:
+	lobby_entered.emit(lobby_id, find_lobby_rejection(response))
+
+
+func _on_join_requested(lobby_id: int, _friend_id: int) -> void:
+	lobby_requested.emit(lobby_id)

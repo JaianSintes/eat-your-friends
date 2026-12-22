@@ -5,6 +5,12 @@ const DATA_FOLDER: String = "res://data"
 const CHEF: StringName = &"chef"
 const CHARACTERS: Array[StringName] = [CHEF, &"mushroom", &"potato", &"carrot", &"steak"]
 
+const SPANISH: String = "es"
+## Names of Steam for the Spanish of Spain and of Latin America.
+const SPANISH_IN_STEAM: Array[String] = ["spanish", "latam"]
+
+## Only in debug builds: start a match with less than 4 players (GDD §2.2).
+var debug_allow_small_matches: bool = true
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
 
@@ -33,6 +39,16 @@ func load_data(folder: String) -> PackedStringArray:
 		characters[id] = character
 		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
 	return problems
+
+
+func allows_small_matches() -> bool:
+	return OS.is_debug_build() and debug_allow_small_matches
+
+
+## The engine already uses the language of the system. Spanish wins if Steam has it.
+func use_language_of_steam(language: String) -> void:
+	if language in SPANISH_IN_STEAM:
+		TranslationServer.set_locale(SPANISH)
 
 
 func _load_resource(path: String) -> Resource:

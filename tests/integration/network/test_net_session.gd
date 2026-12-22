@@ -15,7 +15,7 @@ func test_a_sixth_player_is_rejected_with_the_reason() -> void:
 	var sixth: Node = _create_session()
 	sixth.call("join", LocalTransport.new(_port))
 	assert_bool(await _until(func() -> bool: return _reasons[sixth] != &"")).is_true()
-	assert_str(_reasons[sixth]).is_equal(SessionLink.SESSION_FULL)
+	assert_str(_reasons[sixth]).is_equal(JoinRules.SESSION_FULL)
 	assert_array(_players(sessions[0])).has_size(5)
 
 
@@ -60,7 +60,7 @@ func test_asking_to_join_twice_changes_nothing() -> void:
 	var expected: PackedInt32Array = _players(sessions[0])
 	var joined: Array[int] = []
 	sessions[0].get_node("Link").connect("player_joined", joined.append)
-	sessions[1].get_node("Link").rpc_id(SessionLink.HOST_ID, "request_join")
+	sessions[1].get_node("Link").rpc_id(SessionLink.HOST_ID, "request_join", "", "")
 	await get_tree().create_timer(TIMEOUT).timeout
 	assert_array(_players(sessions[0])).is_equal(expected)
 	assert_array(joined).is_empty()

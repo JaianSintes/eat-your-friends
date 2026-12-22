@@ -4,33 +4,40 @@ extends RefCounted
 
 const MAX_PLAYERS: int = 5
 
-var _ids: PackedInt32Array = []
+## A dictionary keeps the order in which its keys were added.
+var _names: Dictionary[int, String] = {}
 
 
 ## Returns false, without changes, if the player was already in or there is no room.
-func add(player_id: int) -> bool:
+func add(player_id: int, player_name: String = "") -> bool:
 	if is_full() or has(player_id):
 		return false
-	_ids.append(player_id)
+	_names[player_id] = player_name
 	return true
 
 
 ## Returns false if the player was not in.
 func remove(player_id: int) -> bool:
-	var index: int = _ids.find(player_id)
-	if index < 0:
-		return false
-	_ids.remove_at(index)
-	return true
+	return _names.erase(player_id)
 
 
 func has(player_id: int) -> bool:
-	return _ids.has(player_id)
+	return _names.has(player_id)
 
 
 func is_full() -> bool:
-	return _ids.size() >= MAX_PLAYERS
+	return _names.size() >= MAX_PLAYERS
 
 
 func ids() -> PackedInt32Array:
-	return _ids.duplicate()
+	return PackedInt32Array(_names.keys())
+
+
+## In the same order as `ids`.
+func names() -> PackedStringArray:
+	return PackedStringArray(_names.values())
+
+
+## Empty if the player is not in or did not say it.
+func name_of(player_id: int) -> String:
+	return _names.get(player_id, "")

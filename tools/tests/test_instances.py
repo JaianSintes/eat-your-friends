@@ -4,6 +4,8 @@ from unittest import mock
 import instances
 from lib import common
 
+READY = "[scene] lobby\n[net] players=5\n[scene] match\n"
+
 
 class Instances(unittest.TestCase):
     def command(self, index: int, headless: bool = True) -> list[str]:
@@ -24,9 +26,20 @@ class Instances(unittest.TestCase):
         self.assertEqual(instances.last_count("nothing"), 0)
 
     def test_a_missing_player_is_a_problem(self) -> None:
-        self.assertEqual(instances.find_problems("host", "[net] players=5", 5), [])
-        self.assertEqual(len(instances.find_problems("host", "[net] players=4", 5)), 1)
+        self.assertEqual(instances.find_problems("host", READY, 5, "match"), [])
+        self.assertEqual(len(instances.find_problems("host", READY.replace("5", "4"), 5, "match")), 1)
+
+    def test_staying_in_the_lobby_is_a_problem(self) -> None:
+        output = READY.replace("[scene] match\n", "")
+        self.assertEqual(len(instances.find_problems("host", output, 5, "match")), 1)
+        self.assertEqual(instances.find_problems("host", output, 5, "lobby"), [])
+
+    def test_only_the_host_starts_the_match(self) -> None:
+        with mock.patch.object(common, "godot", return_value="godot"):
+            self.assertIn("--local-start=5", instances.game_command(0, 5000, True, 5))
+            self.assertNotIn("--local-start=5", instances.game_command(1, 5000, True, 5))
+        self.assertNotIn("--local-start", " ".join(self.command(0)))
 
     def test_an_engine_error_is_a_problem(self) -> None:
-        output = "[net] players=5\nERROR: something\n"
-        self.assertEqual(len(instances.find_problems("host", output, 5)), 1)
+        output = READY + "ERROR: something\n"
+        self.assertEqual(len(instances.find_problems("host", output, 5, "match")), 1)
