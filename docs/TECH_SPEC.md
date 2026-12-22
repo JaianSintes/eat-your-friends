@@ -10,7 +10,7 @@ Especificación técnica. Los valores de juego están en `GDD.md` Anexo A, las c
 |---|---|
 | Motor | Godot **4.7.2-stable**, edición estándar (sin .NET) |
 | Lenguaje | GDScript con tipado estático obligatorio. Sin C# |
-| Render | Forward+ |
+| Render | Forward+. Cambiarlo exige una `decision-change` (`B5-D05`) |
 | Física 3D | Jolt (A CONFIRMAR en M0) |
 | Steam | GodotSteam GDExtension **4.24** |
 | Red | Anfitrión autoritativo sobre salas de Steam. Sin servidores propios |
@@ -26,7 +26,7 @@ Especificación técnica. Los valores de juego están en `GDD.md` Anexo A, las c
 | Componente | Versión | Origen |
 |---|---|---|
 | Godot Engine | 4.7.2-stable | godotengine.org |
-| GodotSteam GDExtension | 4.24 (plan B: 4.23.2) | `codeberg.org/godotsteam/godotsteam`, rama `gdextension`, o la tienda oficial de assets de Godot |
+| GodotSteam GDExtension | 4.24. Si falla en M0, 4.23.2, ya aprobada (`B5-D04`) | `codeberg.org/godotsteam/godotsteam`, rama `gdextension`, o la tienda oficial de assets de Godot |
 | gdUnit4 | 6.2.3 | `github.com/godot-gdunit-labs/gdUnit4` |
 | Formateador y linter | gdtoolkit 4.8.0 (`gdformat`, `gdlint`) | PyPI. Fijado en `tools/uv.lock` |
 | Instalador de las herramientas | uv 0.13 | `docs.astral.sh/uv`. Solo desarrollo y CI |
@@ -172,7 +172,7 @@ Una prueba automática comprueba estos mínimos y las distancias de recorrido de
 ### 5.5 Interacción
 
 - Todo lo interactuable lleva un nodo `Interactable` con: tipo, tiempo de mantener, número de usuarios y condiciones de uso.
-- El jugador lo apunta con un rayo de 2 m desde la cámara.
+- El jugador lo apunta con un rayo de `interact_ray_length` (2 m) desde la cámara.
 - `Interactable` **no declara RPC**. Avisa con señales al servicio de interacción de `network/`, que envía la petición al anfitrión (§7.3).
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2).
 
@@ -259,12 +259,14 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 | Envío de movimiento | 30 veces por segundo, no fiable y ordenado |
 | Interpolación de los demás jugadores | 100 ms de retraso |
 | Latencia objetivo | Jugable hasta 150 ms de ida y vuelta |
-| Validación | Velocidad media en 1 s de hasta 1,25 veces la máxima permitida. Si se supera, se corrige la posición |
-| Margen del agarre por latencia | 0,5 m más sobre `grab_range`, solo en la comprobación del anfitrión |
+| Validación | Velocidad media en 1 s de hasta `speed_tolerance` (1,25) veces la máxima permitida **en ese momento**. Si se supera, se corrige la posición |
+| Margen del agarre por latencia | `grab_latency_margin` (0,5 m) más sobre `grab_range`, solo en la comprobación del anfitrión |
+
+**La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
 ### 7.5 Desconexiones
 
-Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante 10 s se considera desconectado.
+Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disconnect_timeout` (10 s) se considera desconectado.
 
 ---
 
@@ -375,6 +377,7 @@ Registro de errores de Godot activado en `user://logs/`. Los avisos del juego ll
 |---|---|---|
 | PC de referencia | Clase RTX 3060 (12 GB), 6-8 núcleos, 16 GB de RAM | CERRADA |
 | FPS a 1080p, calidad Alta | 120 (8,33 ms por fotograma) | CERRADA |
+| Límite al medir en el PC del autor, más potente | 5 ms por fotograma, como margen inicial frente a la RTX 3060 | INICIAL (`B5-D23`) |
 | Suelo en hardware débil (clase GTX 1650, 1080p, calidad Baja) | 60 FPS | INICIAL (`B5-D20`) |
 | RAM / VRAM en partida | 2 GB / 2 GB | INICIAL |
 | Tamaño de instalación | 1 GB | INICIAL |
@@ -397,7 +400,7 @@ El contorno se mantiene en las tres: es la identidad visual.
 
 ### 11.3 Medición
 
-Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. Si no cumple, el hito no se cierra. Mientras no exista la cocina (M0), se usa una sala con 5 personajes de 20.000 triángulos.
+Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. Mientras no exista la cocina (M0), se usa una sala con 5 personajes de 20.000 triángulos.
 
 ---
 
@@ -409,7 +412,7 @@ Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes a
 | 2 | Sala privada y unión de otro jugador | Dos cuentas de Steam en dos PC, en la misma sala |
 | 3 | Dos jugadores moviéndose en red | Movimiento fluido en ambos con los valores de §7.4 |
 | 4 | Voz posicional | Se oye según los radios del Anexo A y se apaga al alejarse |
-| 5 | 5 personajes de 20.000 triángulos con contorno | 8,33 ms o menos en el PC de referencia |
+| 5 | 5 personajes de 20.000 triángulos con contorno | 8,33 ms o menos en el PC de referencia, o 5 ms o menos en el del autor |
 | 6 | RAM, VRAM y tamaño exportado | Dentro de §11.1 |
 
 Además, al terminar M0 deben funcionar: transporte local con 5 instancias, CI completa y la confirmación (o el cambio) de Jolt, gdUnit4 y gdtoolkit. Los resultados se anotan en `DECISIONS.md`.
