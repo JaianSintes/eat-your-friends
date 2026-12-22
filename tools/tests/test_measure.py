@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 import measure
 
@@ -11,6 +12,11 @@ class Measure(unittest.TestCase):
         for number in ("204.800 KB", "204,800 K", "204\u00a0800 KB"):
             row = f'"godot.exe","1234","Console","1","{number}"'
             self.assertEqual(measure.parse_memory(row), 200.0)
+
+    def test_the_process_is_found_by_its_number_or_by_its_name(self) -> None:
+        self.assertEqual(measure.find_process(None, "Godot\nPERF_PID 12\n"), "PID eq 12")
+        self.assertEqual(measure.find_process(None, "Godot\n"), "")
+        self.assertEqual(measure.find_process(Path("a/Game.exe"), ""), "IMAGENAME eq Game.exe")
 
     def test_the_result_is_read_among_other_lines(self) -> None:
         output = 'Godot\nPERF_RESULT {"average_ms": 2.5}\nbye\n'

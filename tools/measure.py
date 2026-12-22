@@ -3,6 +3,7 @@
 
     python tools/measure.py                 60 seconds at 1920x1080
     python tools/measure.py --no-outline    the same without the outline
+    python tools/measure.py --exe <path>    a build made with tools/export.py
 
 It opens a window and needs Windows and a GPU: it does not run in CI. Close other games
 first, and do not cover the window.
@@ -17,6 +18,7 @@ import re
 import subprocess
 import sys
 import threading
+from pathlib import Path
 
 from lib import common
 from lib.engine_log import Allowlist, split_problems
@@ -54,23 +56,34 @@ def find_problems(result: dict[str, float | str], size: str) -> list[str]:
     return problems
 
 
+def find_process(exe: Path | None, log: str) -> str:
+    """Filter of `tasklist` for the game, or empty if it is not known yet."""
+    if exe:
+        # A release build does not write its log until it closes.
+        return f"IMAGENAME eq {exe.name}"
+    match = re.search(r"^PERF_PID (\d+)", log, re.MULTILINE)
+    return f"PID eq {match.group(1)}" if match else ""
+
+
 class MemoryWatch(threading.Thread):
     """Highest memory of the game while it runs, as Windows sees it."""
 
-    def __init__(self) -> None:
+    def __init__(self, exe: Path | None) -> None:
         super().__init__(daemon=True)
+        self.exe = exe
         self.highest = 0.0
         self.finished = threading.Event()
 
     def run(self) -> None:
         while not self.finished.wait(1.0):
             log = LOG.read_text(encoding="utf-8", errors="replace") if LOG.is_file() else ""
-            match = re.search(r"^PERF_PID (\d+)", log, re.MULTILINE)
-            if match:
-                command = ["tasklist", "/FI", f"PID eq {match.group(1)}", "/FO", "CSV", "/NH"]
-                row = subprocess.run(command, capture_output=True, text=True, check=False).stdout
-                if match.group(1) in row:
-                    self.highest = max(self.highest, parse_memory(row.strip()))
+            process = find_process(self.exe, log)
+            if process:
+                command = ["tasklist", "/FI", process, "/FO", "CSV", "/NH"]
+                rows = subprocess.run(command, capture_output=True, text=True, check=False).stdout
+                # Without a process there is only a message, without quotes.
+                found = [parse_memory(row) for row in rows.splitlines() if row.startswith('"')]
+                self.highest = max([self.highest, *found])
 
 
 def main() -> int:
@@ -78,10 +91,13 @@ def main() -> int:
     parser.add_argument("--seconds", type=int, default=60)
     parser.add_argument("--size", default="1920x1080", help="window size")
     parser.add_argument("--no-outline", action="store_true")
+    parser.add_argument("--exe", type=Path, help="exported build; its first scene must be this one")
     args = parser.parse_args()
     common.use_utf8_output()
     if os.name != "nt":
         raise common.ToolError("it only runs on Windows")
+    if args.exe and not args.exe.is_file():
+        raise common.ToolError(f"{args.exe} does not exist")
     common.check_godot_version()
     common.declare_extensions()
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -89,20 +105,31 @@ def main() -> int:
     LOG.unlink(missing_ok=True)
 
     base = [common.godot(), "--language", "en", "--path", "."]
-    common.run([*base, "--headless", "--import"], 300)
-    options = ["--windowed", "--resolution", args.size, "--log-file", LOG.as_posix(), SCENE]
+    options = ["--windowed", "--resolution", args.size, "--log-file", LOG.as_posix()]
+    if args.exe:
+        # An exported game does not accept a scene in the command line.
+        command = [str(args.exe.resolve()), *options]
+    else:
+        common.run([*base, "--headless", "--import"], 300)
+        command = [*base, *options, SCENE]
     values = ["--no-steam", f"--measure={args.seconds}", *(["--no-outline"] if args.no_outline else [])]
-    watch = MemoryWatch()
+    watch = MemoryWatch(args.exe)
     watch.start()
-    run = common.run([*base, *options, "--", *values], args.seconds + 60)
+    run = common.run([*command, "--", *values], args.seconds + 60)
     watch.finished.set()
     watch.join()
 
-    result = parse_result(run.output)
+    # An exported game has no console: what it says is only in the log.
+    output = LOG.read_text(encoding="utf-8", errors="replace") if LOG.is_file() else ""
+    result = parse_result(output)
     if result:
         result["ram_mib"] = watch.highest
-    problems, _ = split_problems(run.output, Allowlist())
+    problems, _ = split_problems(output, Allowlist())
     problems += find_problems(result, args.size)
+    if run.timed_out:
+        problems.append("the game did not close on time")
+    elif run.code != 0:
+        problems.append(f"the game ended with code {run.code}")
     for name, value in result.items():
         print(f"{name:<12} {value:.2f}" if isinstance(value, float) else f"{name:<12} {value}")
     for problem in problems:

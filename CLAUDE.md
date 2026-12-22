@@ -71,7 +71,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | Abrir el editor | `godot --path . --editor` |
 | Importar assets nuevos | `godot --headless --path . --import` |
 | Lanzar N instancias locales | Pendiente: llega con el transporte local (M0) |
-| Exportar | Pendiente: llega con la comprobación 6 de M0 |
+| Exportar para Windows a `builds/windows/` y comprobar que arranca (`--debug` para depuración) | `python tools/export.py` |
 
 - **Skills:** `work-session` para una sesión larga sin supervisión, `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.
 - **`tools/merge_pr.py` solo lo ejecuta el subagente `pr-reviewer`.** Un hook bloquea a los demás.
