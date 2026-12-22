@@ -1,0 +1,19 @@
+shader_type spatial;
+// Black outline with an inverted hull: the mesh again, a bit bigger and seen from inside.
+render_mode unshaded, cull_front, shadows_disabled, skip_vertex_transform;
+
+uniform vec4 outline_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// Near the camera the width on the screen is constant; far away it is limited in metres, so
+// that a distant character does not become a black spot.
+uniform float width_per_metre : hint_range(0.0, 0.02) = 0.004;
+uniform float max_width : hint_range(0.0, 0.1) = 0.025;
+
+void vertex() {
+	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	NORMAL = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
+	VERTEX += NORMAL * min(max_width, length(VERTEX) * width_per_metre);
+}
+
+void fragment() {
+	ALBEDO = outline_color.rgb;
+}

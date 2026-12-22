@@ -388,7 +388,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 
 ### 11.2 Técnica
 
-- **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`).
+- **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
 - **Luz:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
 - **Calidades:**
 
@@ -403,6 +403,14 @@ El contorno se mantiene en las tres: es la identidad visual.
 ### 11.3 Medición
 
 Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. Mientras no exista la cocina (M0), se usa una sala con 5 personajes de 20.000 triángulos.
+
+`python tools/measure.py` hace la medición y la compara con los límites. Todavía usa el proyecto sin exportar.
+
+| Fecha | Escena | PC | Media | 1 % más lento | RAM | VRAM |
+|---|---|---|---|---|---|---|
+| 2026-12-22 | Sala de prueba de M0, 1080p, Alta | Autor (RX 9060 XT) | 1,00 ms | 1,30 ms | 449 MiB | 349 MiB |
+
+En esa sala el contorno cuesta 0,04 ms. No hay cocina, texturas reales ni red: el margen se irá gastando.
 
 ---
 

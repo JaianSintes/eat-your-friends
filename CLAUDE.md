@@ -67,6 +67,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | **Verificar todo**, igual que la CI | `python tools/verify.py` |
 | Formatear y verificar | `python tools/verify.py --fix` |
 | Capturar una escena: PNG y registro en `builds/captures/` | `python tools/capture.py res://ruta/escena.tscn --at 0.5,2` |
+| Medir el rendimiento: 60 s con ventana, solo en Windows | `python tools/measure.py` |
 | Abrir el editor | `godot --path . --editor` |
 | Importar assets nuevos | `godot --headless --path . --import` |
 | Lanzar N instancias locales | Pendiente: llega con el transporte local (M0) |
