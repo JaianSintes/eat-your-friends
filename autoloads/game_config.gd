@@ -2,7 +2,8 @@ extends Node
 ## Loads the resources of data/ and gives access to them. They do not change during a match.
 
 const DATA_FOLDER: String = "res://data"
-const CHARACTERS: Array[StringName] = [&"chef", &"mushroom", &"potato", &"carrot", &"steak"]
+const CHEF: StringName = &"chef"
+const CHARACTERS: Array[StringName] = [CHEF, &"mushroom", &"potato", &"carrot", &"steak"]
 
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
@@ -30,7 +31,7 @@ func load_data(folder: String) -> PackedStringArray:
 			problems.append("%s is missing or is not a CharacterData" % path)
 			continue
 		characters[id] = character
-		problems.append_array(_with_path(path, character.find_problems()))
+		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
 	return problems
 
 

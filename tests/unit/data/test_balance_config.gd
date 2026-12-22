@@ -48,6 +48,11 @@ func test_zero_is_only_valid_where_it_means_something() -> void:
 	assert_array(_balance.find_problems()).has_size(1)
 
 
+func test_the_hunger_phases_must_be_in_order() -> void:
+	_balance.hunger_phase_start = [720.0, 360.0, 0.0]
+	assert_array(_balance.find_problems()).has_size(1)
+
+
 func test_inverted_radii_are_reported() -> void:
 	_balance.voice_clear_radius = _balance.voice_max_radius + 1.0
 	assert_array(_balance.find_problems()).has_size(1)

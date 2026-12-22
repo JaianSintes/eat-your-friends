@@ -91,6 +91,10 @@ func find_problems() -> PackedStringArray:
 			var value: float = get(field)
 			if value <= 0.0:
 				problems.append("%s must be greater than 0" % field)
+	for index: int in range(1, hunger_phase_start.size()):
+		if hunger_phase_start[index] <= hunger_phase_start[index - 1]:
+			problems.append("hunger_phase_start must grow from one phase to the next")
+			break
 	for pair: Array in ASCENDING:
 		var smaller: StringName = pair[0]
 		var greater: StringName = pair[1]

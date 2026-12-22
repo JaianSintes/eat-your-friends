@@ -5,8 +5,6 @@ extends Resource
 ## A field that does not apply to a character stays at 0: the chef has no stamina, and its
 ## standing speed comes from BalanceConfig.chef_speed_by_phase.
 
-## The chef can be captured by nobody.
-const NEVER_CAPTURED: int = 0
 const COMMON: Array[StringName] = [
 	&"crouch_speed",
 	&"body_height",
@@ -29,7 +27,9 @@ const ONLY_INGREDIENTS: Array[StringName] = [
 	&"air_control",
 	&"flashlight_range",
 	&"flashlight_angle",
+	&"captures_to_eliminate",
 ]
+const ONLY_CHEF: Array[StringName] = [&"step_height"]
 
 @export_group("Movement")
 @export var walk_speed: float
@@ -62,24 +62,27 @@ const ONLY_INGREDIENTS: Array[StringName] = [
 @export var captures_to_eliminate: int
 
 
-func is_ingredient() -> bool:
-	return captures_to_eliminate != NEVER_CAPTURED
-
-
-## Fields without a valid value. Empty when everything is right.
-func find_problems() -> PackedStringArray:
+## Fields without a valid value. Empty when everything is right. The role comes from outside:
+## deduced from the data, an ingredient with a missing field would pass as a chef.
+func find_problems(is_chef: bool) -> PackedStringArray:
 	var problems: PackedStringArray = []
-	var needed: Array[StringName] = COMMON.duplicate()
-	if is_ingredient():
-		needed.append_array(ONLY_INGREDIENTS)
-	for field: StringName in needed:
-		var value: float = get(field)
-		if value <= 0.0:
+	for field: StringName in COMMON + (ONLY_CHEF if is_chef else ONLY_INGREDIENTS):
+		if _number(field) <= 0.0:
 			problems.append("%s must be greater than 0" % field)
-	if captures_to_eliminate < 0:
-		problems.append("captures_to_eliminate cannot be negative")
+	for field: StringName in ONLY_INGREDIENTS if is_chef else ONLY_CHEF:
+		if _number(field) != 0.0:
+			problems.append("%s does not apply to this character" % field)
+	if can_jump == is_chef:
+		problems.append("can_jump must be true for the ingredients and false for the chef")
+	if not is_chef and not (crouch_speed < walk_speed and walk_speed < sprint_speed):
+		problems.append("the speeds must grow: crouch_speed, walk_speed, sprint_speed")
 	if body_height_crouched >= body_height:
 		problems.append("body_height_crouched must be less than body_height")
 	if camera_height >= body_height or camera_height_crouched >= body_height_crouched:
 		problems.append("the camera must be inside the body")
 	return problems
+
+
+func _number(field: StringName) -> float:
+	var value: float = get(field)
+	return value

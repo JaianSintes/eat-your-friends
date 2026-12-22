@@ -6,14 +6,14 @@ const INGREDIENTS: Array[String] = ["mushroom", "potato", "carrot", "steak"]
 
 
 func test_every_ingredient_has_the_values_of_annex_a() -> void:
-	var fields: Dictionary = DocumentTable.fields_in(
-		DocumentTable.rows_after(GDD, "A.2 `CharacterData`"), 0
-	)
+	var rows: Array[PackedStringArray] = DocumentTable.rows_after(GDD, "A.2 `CharacterData`")
 	for id: String in INGREDIENTS:
-		# The only exception of the table: the steak needs three captures.
-		fields["captures_to_eliminate"] = 3.0 if id == "steak" else 2.0
+		var fields: Dictionary = DocumentTable.fields_in(rows, 0)
+		if id == "steak":
+			fields["captures_to_eliminate"] = DocumentTable.exception_in(
+				rows, 0, "captures_to_eliminate", "Filete"
+			)
 		_assert_fields(id, fields)
-		assert_bool(_load(id).can_jump).is_true()
 
 
 func test_the_chef_has_the_values_of_annex_a() -> void:
@@ -33,26 +33,53 @@ func test_there_are_no_fields_outside_annex_a() -> void:
 
 func test_the_values_of_the_game_are_valid() -> void:
 	for id: String in INGREDIENTS + ["chef"]:
-		assert_array(_load(id).find_problems()).override_failure_message(id).is_empty()
+		var problems: PackedStringArray = _load(id).find_problems(id == "chef")
+		assert_array(problems).override_failure_message(id).is_empty()
 
 
-func test_only_the_chef_is_never_captured() -> void:
-	assert_bool(_load("chef").is_ingredient()).is_false()
-	assert_bool(_load("carrot").is_ingredient()).is_true()
+func test_each_missing_field_of_an_ingredient_is_reported() -> void:
+	_assert_missing_fields_are_reported("potato", false)
 
 
-func test_an_ingredient_without_stamina_is_reported() -> void:
+func test_each_missing_field_of_the_chef_is_reported() -> void:
+	_assert_missing_fields_are_reported("chef", true)
+
+
+func test_an_ingredient_is_not_a_valid_chef_nor_the_other_way_round() -> void:
+	assert_array(_load("potato").find_problems(true)).is_not_empty()
+	assert_array(_load("chef").find_problems(false)).is_not_empty()
+
+
+func test_only_the_ingredients_jump() -> void:
 	var potato: CharacterData = _load("potato").duplicate()
-	potato.stamina_duration = 0.0
-	assert_array(potato.find_problems()).contains_exactly(
-		["stamina_duration must be greater than 0"]
-	)
+	potato.can_jump = false
+	assert_array(potato.find_problems(false)).has_size(1)
+	var chef: CharacterData = _load("chef").duplicate()
+	chef.can_jump = true
+	assert_array(chef.find_problems(true)).has_size(1)
+
+
+func test_a_sprint_slower_than_walking_is_reported() -> void:
+	var potato: CharacterData = _load("potato").duplicate()
+	potato.sprint_speed = potato.walk_speed - 1.0
+	assert_array(potato.find_problems(false)).has_size(1)
 
 
 func test_a_camera_outside_the_body_is_reported() -> void:
 	var chef: CharacterData = _load("chef").duplicate()
 	chef.camera_height = chef.body_height
-	assert_array(chef.find_problems()).has_size(1)
+	assert_array(chef.find_problems(true)).has_size(1)
+
+
+func _assert_missing_fields_are_reported(id: String, is_chef: bool) -> void:
+	for field: String in DocumentTable.exported_fields(_load(id)):
+		var character: CharacterData = _load(id).duplicate()
+		var value: float = character.get(field)
+		if value == 0.0:
+			continue
+		character.set(field, type_convert(0, typeof(character.get(field))))
+		var problems: String = "\n".join(character.find_problems(is_chef))
+		assert_str(problems).contains(field)
 
 
 func _load(id: String) -> CharacterData:

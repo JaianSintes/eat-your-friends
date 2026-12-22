@@ -36,6 +36,16 @@ func test_an_invalid_resource_is_reported_with_its_path() -> void:
 	assert_str(problems[0]).contains("balance_config.tres: chef_spawn_min_path_distance")
 
 
+func test_an_ingredient_without_captures_does_not_pass_as_a_chef() -> void:
+	var folder: String = create_temp_dir("no_captures")
+	DirAccess.make_dir_recursive_absolute(folder.path_join("characters"))
+	var steak: CharacterData = load("res://data/characters/steak.tres").duplicate()
+	steak.captures_to_eliminate = 0
+	ResourceSaver.save(steak, folder.path_join("characters/steak.tres"))
+	var problems: PackedStringArray = _load_data(folder)
+	assert_str("\n".join(problems)).contains("steak.tres: captures_to_eliminate")
+
+
 func test_only_approved_autoloads_are_registered() -> void:
 	for property: Dictionary in ProjectSettings.get_property_list():
 		var setting: String = property["name"]

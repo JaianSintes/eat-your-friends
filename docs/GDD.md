@@ -597,6 +597,7 @@ Los cuatro comparten todos los valores salvo `captures_to_eliminate`.
 | `stamina_duration` | 4 | s |
 | `stamina_regen_delay` | 1,5 | s |
 | `stamina_refill_time` | 3 | s |
+| `can_jump` | Sí | — |
 | `jump_height` | 1,3 | m |
 | `gravity` | 18 | m/s² |
 | `coyote_time` | 0,15 | s |

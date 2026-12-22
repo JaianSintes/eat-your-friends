@@ -38,13 +38,23 @@ static func fields_in(rows: Array[PackedStringArray], first_column: int) -> Dict
 		var text: String = row[first_column + 1].get_slice("(", 0).replace(",", ".")
 		var values: PackedFloat64Array = []
 		for value: String in text.split("/"):
-			values.append(0.0 if value.strip_edges() == "No" else value.to_float())
+			values.append(1.0 if value.strip_edges() == "Sí" else value.to_float())
 		for index: int in names.size():
 			if names.size() == 1 and values.size() > 1:
 				fields[names[index]] = values
 			else:
 				fields[names[index]] = values[index]
 	return fields
+
+
+## Value of a field for one character, written as a note: 2 (Filete: 3).
+static func exception_in(
+	rows: Array[PackedStringArray], first_column: int, field: String, character: String
+) -> float:
+	for row: PackedStringArray in rows:
+		if names_in(row[first_column]).has(field):
+			return row[first_column + 1].get_slice(character + ":", 1).to_float()
+	return 0.0
 
 
 ## Names of the exported variables of a resource.
