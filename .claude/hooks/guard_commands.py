@@ -1,0 +1,135 @@
+"""PreToolUse hook for Bash and PowerShell: blocks commands that skip the review.
+
+It avoids mistakes, it is not a security boundary. The Git pre-push hook in
+tools/git_hooks/ is the second barrier against pushes to main.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shlex
+import subprocess
+import sys
+
+REVIEWER = "pr-reviewer"
+SEPARATORS = re.compile(r"[;&|()\n{}`]+")
+SHELLS = ("bash", "sh", "zsh", "pwsh", "powershell")
+WRAPPERS = ("sudo", "env", "command", "exec", "time", "nohup", "timeout", "xargs", "&", "$")
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?^\s*\2\s*$", re.DOTALL | re.MULTILINE)
+
+
+def simple_commands(command: str) -> list[list[str]] | None:
+    """Split a command line into simple commands. None if it cannot be understood."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n{}`")
+    lexer.whitespace = " \t\r"
+    lexer.escape = ""  # Windows paths use backslashes.
+    lexer.commenters = ""
+    lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        return None
+    commands: list[list[str]] = [[]]
+    for token in tokens:
+        if SEPARATORS.fullmatch(token):
+            commands.append([])
+        else:
+            commands[-1].append(token)
+    return [_unwrap(words) for words in commands if words]
+
+
+def _unwrap(words: list[str]) -> list[str]:
+    while words and (words[0] in WRAPPERS or re.match(r"^\w+=|^\d+[smh]?$|^\$$", words[0])):
+        words = words[1:]
+    return words
+
+
+def _program(word: str) -> str:
+    return re.split(r"[\\/]", word)[-1].lower().removesuffix(".exe").removesuffix(".cmd")
+
+
+def problem_in(command: str, agent: str, branch: str) -> str | None:
+    """Return why the command is blocked, or None."""
+    # The body of a heredoc is data, unless a shell runs it.
+    text = HEREDOC.sub(
+        lambda m: m.group(0) if _feeds_a_shell(command, m.start()) else m.group(3), command
+    )
+    commands = simple_commands(text)
+    if commands is None:
+        # Unknown syntax: be strict, a false alarm only costs rewriting the command.
+        commands = [_unwrap(re.split(r"[\s'\"]+", part.strip())) for part in SEPARATORS.split(text)]
+    for words in commands:
+        if not words:
+            continue
+        reason = _problem_in_simple(words, agent, branch)
+        if reason:
+            return reason
+    return None
+
+
+def _feeds_a_shell(command: str, position: int) -> bool:
+    line = command[:position].rpartition("\n")[2]
+    first = _unwrap(SEPARATORS.split(line)[-1].split())
+    return bool(first) and _program(first[0]) in SHELLS
+
+
+def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
+    program, args = _program(words[0]), words[1:]
+    if program in SHELLS:
+        for argument in args:
+            if " " in argument and (reason := problem_in(argument, agent, branch)):
+                return reason
+    if any(re.split(r"[\\/]", word)[-1] == "merge_pr.py" for word in words):
+        runs_it = program.startswith(("python", "py", "uv")) or program == "merge_pr.py"
+        if runs_it and agent != REVIEWER:
+            return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
+    if program == "gh" and args[:2] == ["pr", "merge"]:
+        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
+    if program == "gh" and args[:1] == ["api"] and re.search(r"pulls/\d+/merge|/merges\b", " ".join(args)):
+        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
+    if program == "git":
+        return _problem_in_git(args, branch)
+    return None
+
+
+def _problem_in_git(args: list[str], branch: str) -> str | None:
+    if any("core.hookspath" in argument.lower() for argument in args) and len(args) > 2:
+        return "the Git hooks are configured only by tools/setup.py"
+    while args and args[0].startswith("-"):
+        args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else args[1:]
+    if not args:
+        return None
+    if "--no-verify" in args or (args[0] == "commit" and "-n" in args):
+        return "--no-verify skips the hooks"
+    if args[0] != "push":
+        return None
+    if any(option in args for option in ("--all", "--mirror", "--branches")):
+        return "this push would include main"
+    positional = [argument for argument in args[1:] if not argument.startswith("-")]
+    refspecs = positional[1:]
+    targets = [spec.lstrip("+").split(":")[-1].removeprefix("refs/heads/") for spec in refspecs]
+    if "main" in targets or (branch == "main" and (not targets or "HEAD" in targets)):
+        return "direct push to main: open a pull request (CLAUDE.md, rule 11)"
+    return None
+
+
+def current_branch(directory: str) -> str:
+    result = subprocess.run(
+        ["git", "branch", "--show-current"], cwd=directory or None, capture_output=True, text=True, check=False
+    )
+    return result.stdout.strip()
+
+
+def main() -> int:
+    event = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+    command = event.get("tool_input", {}).get("command", "")
+    reason = problem_in(command, event.get("agent_type", ""), current_branch(event.get("cwd", "")))
+    if reason is None:
+        return 0
+    sys.stderr.buffer.write(f"BLOCKED: {reason}\n".encode())
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
