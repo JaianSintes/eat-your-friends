@@ -28,10 +28,10 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 
 | ID | Qué se comprueba |
 |---|---|
-| B5-D04 | GodotSteam 4.24 con Godot 4.7.2 (plan B: 4.23.2) |
+| B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar |
 | B5-D06 | Jolt |
 | B4-D14 | Técnica del contorno |
-| B5-D05, B5-D08, B5-D10 | Forward+ a 120 FPS y presupuesto de memoria |
+| B5-D05, B5-D08, B5-D10, B5-D23 | Forward+ a 120 FPS y presupuesto de memoria. Si no cumple, `decision-change` |
 | B5-D16, B5-D17 | Voz: calidad, retardo y coste para el anfitrión |
 | B5-D18 | Sincronización del movimiento |
 
@@ -100,7 +100,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B3-D11 | Linterna | Útil solo en el almacén; batería infinita | CERRADA | GDD §4.2 | Autor | 2026-12-18 |
 | B3-D12 | Chef: tamaño y velocidad | Notablemente mayor; 6,5 m/s constantes; no pierde velocidad cargando | CERRADA | GDD §5.1 | Autor | 2026-12-18 |
 | B3-D13 | Agarre | Instantáneo, 1,8 m y ±45°; 1 s de espera al fallar | CERRADA | GDD §5.2 | Autor | 2026-12-18 |
-| B3-D14 | Olfato | 2 s quieto, 10 m, 30 s de enfriamiento, con sonido | CERRADA | GDD §5.3 | Autor | 2026-12-18 |
+| B3-D14 | Olfato | 2 s quieto, 10 m, 30 s de enfriamiento, con sonido que se oye hasta el radio que revela en cada fase | CERRADA | GDD §5.3 | Autor | 2026-12-18 |
 | B3-D15 | Radios de voz y pasos | Voz 5/15 m y 2/6 m con paredes; pasos 2/6/12 m | INICIAL | GDD §9 | Autor | 2026-12-18 |
 | B3-D16 | Sistema de tareas | 4: 2 individuales y 2 cooperativas de 2 personas; ubicación variable | CERRADA | GDD §7.1 | Autor | 2026-12-18 |
 | B3-D17 | Las cuatro tareas | Fusible, reja, montacargas y dos interruptores | CERRADA | GDD §7.2 | Autor | 2026-12-18 |
@@ -123,7 +123,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B3-D34 | Objetivo de interés (Visión) | Tarea u objeto, después macerando, después salida | INICIAL | GDD §4.3 | Asistente | 2026-12-22 |
 | B3-D35 | Linterna y chef | El chef ve la luz y no tiene linterna | INICIAL | GDD §4.2 | Asistente | 2026-12-22 |
 | B3-D36 | Señal de hambre | Rugido de tripas global y más vapor en el chef | INICIAL | GDD §5.4 | Asistente | 2026-12-22 |
-| B3-D37 | Alcance del Olfato | Atraviesa muebles, no muros, hasta la fase 3 | INICIAL | GDD §5.3 | Asistente | 2026-12-22 |
+| B3-D37 | Alcance del Olfato | Atraviesa muebles, no muros, hasta la fase 3. Desde entonces, 6 m tras un muro, también su sonido | INICIAL | GDD §5.3 | Asistente | 2026-12-22 |
 | B3-D38 | Objeto caído | Cae al perderlo; vuelve a su origen a los 5 s si es inaccesible | INICIAL | GDD §7.1 | Asistente | 2026-12-22 |
 | B3-D39 | Información de tareas | El chef ve la zona de cada tarea; los ingredientes, solo qué hacer | INICIAL | GDD §5.5 | Asistente | 2026-12-22 |
 | B3-D40 | Choque entre ingredientes | No chocan entre sí | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
@@ -148,7 +148,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B4-D12 | Primera persona | Solo manos: un modelo para ingredientes y otro para el chef | INICIAL | GDD §10.2 | Asistente | 2026-12-22 |
 | B4-D13 | Límite gore | Comida cocinada, sin sangre, vísceras ni heridas | INICIAL | GDD §6.4 | Asistente | 2026-12-22 |
 | B4-D14 | Contorno | Solo personajes; malla invertida como primera opción | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
-| B4-D15 | Capas de música | Base, tensión (solo la oyen los ingredientes) y hambre | INICIAL | GDD §11.1 | Asistente | 2026-12-22 |
+| B4-D15 | Capas de música | Base, tensión (solo la oyen los ingredientes) y hambre. Con el chef agachado, la tensión va de 6 a 2 m | INICIAL | GDD §11.1 | Asistente | 2026-12-22 |
 | B4-D16 | Lista de efectos | Mínimos por grupo | INICIAL | GDD §11.2 | Asistente | 2026-12-22 |
 | B4-D17 | Paleta | Seis colores base y uno por personaje | INICIAL | GDD §10.1 | Asistente | 2026-12-22 |
 | B4-D18 | Origen del arte | Assets con licencia permitida y modelos hechos en Blender con un agente de IA | CERRADA | GDD §10.3 | Autor | 2026-12-22 |
@@ -165,11 +165,11 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D01 | Lenguaje | GDScript con tipado estático; sin C# | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
 | B5-D02 | Dimensión | 3D en primera persona | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
 | B5-D03 | Motor | Godot 4.7.2-stable, edición estándar | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
-| B5-D04 | Steam | GodotSteam GDExtension 4.24, de Codeberg | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
-| B5-D05 | Render | Forward+; se reabre si M0 no cumple | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
+| B5-D04 | Steam | GodotSteam GDExtension 4.24, de Codeberg. 4.23.2 aprobada como plan B si falla en M0 | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
+| B5-D05 | Render | Forward+. Cambiarlo exige `decision-change`, también si M0 no cumple | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
 | B5-D06 | Física | Jolt | A CONFIRMAR (M0) | TECH_SPEC §1 | Asistente | 2026-12-18 |
 | B5-D07 | Sistema | Windows de 64 bits | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
-| B5-D08 | FPS | 120 a 1080p | CERRADA | TECH_SPEC §11.1 | Autor | 2026-12-18 |
+| B5-D08 | FPS | 120 a 1080p. Cambiarlo exige `decision-change`, también si M0 no cumple | CERRADA | TECH_SPEC §11.1 | Autor | 2026-12-18 |
 | B5-D09 | PC de referencia | Clase RTX 3060, 6-8 núcleos, 16 GB | CERRADA | TECH_SPEC §11.1 | Autor | 2026-12-18 |
 | B5-D10 | Recursos | 2 GB RAM, 2 GB VRAM, 1 GB instalado | INICIAL | TECH_SPEC §11.1 | Autor | 2026-12-18 |
 | B5-D11 | Modelo de red | Anfitrión autoritativo, sin servidores | CERRADA | TECH_SPEC §7 | Autor | 2026-12-18 |
@@ -179,11 +179,12 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D15 | Godot 4.8 | No se migra durante el MVP; se reconsidera tras M5 | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
 | B5-D16 | Implementación de la voz | API de voz de GodotSteam y reproducción propia, sin GodotSteamKit | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D17 | Transporte de la voz | Canal no fiable a través del anfitrión, que filtra por distancia | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
-| B5-D18 | Sincronización | 30 envíos por segundo, 100 ms de interpolación, hasta 150 ms de latencia | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
+| B5-D18 | Sincronización | 30 envíos por segundo, 100 ms de interpolación, hasta 150 ms de latencia. El límite de velocidad cuenta la habilidad activa y los empujones | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
 | B5-D19 | Atenuación y oclusión | De 0 a −30 dB en línea recta; filtro de 1500 Hz tras un muro | INICIAL | TECH_SPEC §8.2 | Asistente | 2026-12-22 |
 | B5-D20 | Suelo de rendimiento | 60 FPS en clase GTX 1650, 1080p y calidad Baja | INICIAL | TECH_SPEC §11.1 | Asistente | 2026-12-22 |
 | B5-D21 | Versión en la sala | Solo se unen builds iguales | INICIAL | TECH_SPEC §7.2 | Asistente | 2026-12-22 |
 | B5-D22 | AppID | 480 hasta M9; después, propio | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
+| B5-D23 | Medir en el PC del autor | 5 ms por fotograma, como margen inicial frente a la RTX 3060 | INICIAL | TECH_SPEC §11.1 | Autor | 2026-12-22 |
 
 ## Bloque 6 · Arquitectura
 
@@ -311,6 +312,11 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | 2026-12-22 | B8-D14 | «Solo fusiona el revisor» (CLAUDE.md) | Las excepciones las fusiona el autor | Contradecía CODING_GUIDELINES §9.5 |
 | 2026-12-22 | B8-D14, B8-D16, B8-D17 | Las excepciones las fusiona el autor a mano | Las fusiona el revisor; el autor contesta en issues | El autor necesita sesiones largas sin pausas |
 | 2026-12-22 | B2-D25 | No se empieza un hito con comprobaciones pendientes del anterior | Se puede avanzar un hito | La prueba de Steam de M0 necesita dos personas y pararía el trabajo |
+| 2026-12-22 | B3-D14, B3-D37 | El Olfato se oía a 8 m | Se oye hasta el radio que revela: 10 / 13 / 13 m, y 6 m tras un muro en la fase 3 | Revelaba a quien no podía oírlo |
+| 2026-12-22 | B4-D15 | Con el chef agachado, la tensión solo tenía inicio (6 m) | De 6 a 2 m | Faltaba la transición |
+| 2026-12-22 | B5-D04 | 4.23.2, plan B sin aprobar | Aprobada de antemano | No parar M0 si falla la 4.24 |
+| 2026-12-22 | B5-D05, B5-D08 | Se reabrían si M0 no cumplía | Cambiarlas exige `decision-change` | Constaban como CERRADAS y a la vez por validar |
+| 2026-12-22 | B5-D18 | Límite fijo de 1,25 veces la velocidad máxima | Cuenta la habilidad activa y los empujones | Corregía jugadas legales |
 | 2026-12-22 | B4-D18 | ABIERTA | CERRADA | El autor define el origen del arte |
 | 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
 
