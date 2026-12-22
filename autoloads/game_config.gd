@@ -5,12 +5,22 @@ const DATA_FOLDER: String = "res://data"
 const CHEF: StringName = &"chef"
 const CHARACTERS: Array[StringName] = [CHEF, &"mushroom", &"potato", &"carrot", &"steak"]
 
+## Generated on import. In the project settings they would be asked for before that, and a
+## clean clone would start with errors.
+const TEXTS: String = "localization/translations.%s.translation"
+const LANGUAGES: Array[String] = ["en", "es"]
+const SPANISH: String = "es"
+## Names of Steam for the Spanish of Spain and of Latin America.
+const SPANISH_IN_STEAM: Array[String] = ["spanish", "latam"]
+
+## Only in debug builds: start a match with less than 4 players (GDD §2.2).
+var debug_allow_small_matches: bool = true
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
 
 
 func _ready() -> void:
-	for problem: String in load_data(DATA_FOLDER):
+	for problem: String in load_texts(DATA_FOLDER) + load_data(DATA_FOLDER):
 		push_error("[config] %s" % problem)
 
 
@@ -33,6 +43,29 @@ func load_data(folder: String) -> PackedStringArray:
 		characters[id] = character
 		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
 	return problems
+
+
+## Adds the texts of every language and returns the problems found.
+func load_texts(folder: String) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for language: String in LANGUAGES:
+		var path: String = folder.path_join(TEXTS % language)
+		var texts: Translation = _load_resource(path) as Translation
+		if texts == null:
+			problems.append("%s is missing" % path)
+		else:
+			TranslationServer.add_translation(texts)
+	return problems
+
+
+func allows_small_matches() -> bool:
+	return OS.is_debug_build() and debug_allow_small_matches
+
+
+## The engine already uses the language of the system. Spanish wins if Steam has it.
+func use_language_of_steam(language: String) -> void:
+	if language in SPANISH_IN_STEAM:
+		TranslationServer.set_locale(SPANISH)
 
 
 func _load_resource(path: String) -> Resource:

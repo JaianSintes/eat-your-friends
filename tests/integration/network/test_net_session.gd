@@ -15,7 +15,7 @@ func test_a_sixth_player_is_rejected_with_the_reason() -> void:
 	var sixth: Node = _create_session()
 	sixth.call("join", LocalTransport.new(_port))
 	assert_bool(await _until(func() -> bool: return _reasons[sixth] != &"")).is_true()
-	assert_str(_reasons[sixth]).is_equal(SessionLink.SESSION_FULL)
+	assert_str(_reasons[sixth]).is_equal(JoinRules.SESSION_FULL)
 	assert_array(_players(sessions[0])).has_size(5)
 
 
@@ -46,6 +46,19 @@ func test_one_can_enter_while_others_leave() -> void:
 	assert_bool(await _all_see(3, [sessions[0], sessions[3], another])).is_true()
 
 
+func test_the_place_is_free_as_soon_as_the_host_knows_that_somebody_left() -> void:
+	# Another player can ask to join in the same frame, before anybody is told.
+	var sessions: Array[Node] = await _create_sessions(5)
+	var counts: Array[int] = []
+	sessions[0].multiplayer.peer_disconnected.connect(
+		func(_id: int) -> void: counts.append(_players(sessions[0]).size())
+	)
+	sessions[2].call("leave")
+	assert_bool(await _until(func() -> bool: return not counts.is_empty())).is_true()
+	assert_int(counts[0]).is_equal(4)
+	assert_bool(await _all_see(4, [sessions[0], sessions[1], sessions[3], sessions[4]])).is_true()
+
+
 func test_everybody_leaves_when_the_host_leaves() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
 	sessions[0].call("leave")
@@ -60,7 +73,7 @@ func test_asking_to_join_twice_changes_nothing() -> void:
 	var expected: PackedInt32Array = _players(sessions[0])
 	var joined: Array[int] = []
 	sessions[0].get_node("Link").connect("player_joined", joined.append)
-	sessions[1].get_node("Link").rpc_id(SessionLink.HOST_ID, "request_join")
+	sessions[1].get_node("Link").rpc_id(SessionLink.HOST_ID, "request_join", "", "")
 	await get_tree().create_timer(TIMEOUT).timeout
 	assert_array(_players(sessions[0])).is_equal(expected)
 	assert_array(joined).is_empty()

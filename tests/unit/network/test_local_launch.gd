@@ -7,9 +7,12 @@ func test_without_arguments_nothing_starts() -> void:
 
 
 func test_role_and_port_are_read() -> void:
-	var launch: LocalLaunch = LocalLaunch.parse(["--no-steam", "--local=join", "--local-port=5000"])
+	var launch: LocalLaunch = LocalLaunch.parse(
+		["--no-steam", "--local=join", "--local-port=5000", "--local-start=4"]
+	)
 	assert_str(launch.role).is_equal(LocalLaunch.JOIN)
 	assert_int(launch.port).is_equal(5000)
+	assert_int(launch.start_at).is_equal(4)
 
 
 func test_values_that_are_not_valid_are_ignored() -> void:

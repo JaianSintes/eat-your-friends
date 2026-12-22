@@ -191,7 +191,9 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D25 | Cuándo no se inicia Steam | Sin ventana o con `--no-steam` | INICIAL | TECH_SPEC §4 | Asistente | 2026-12-22 |
 | B5-D26 | Detectar una desconexión | Señal de vida propia, diez veces por `disconnect_timeout` | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-22 |
 | B5-D27 | Mensajes entre clientes | Desactivados: todo pasa por el anfitrión | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
-| B5-D28 | Escena principal provisional | La sala de rendimiento, hasta que exista el menú | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
+| B5-D28 | Escena principal | El menú. La sala de rendimiento se abre con `--measure` | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
+| B5-D29 | Sala de Steam | Solo para amigos e invitados. Su código es el identificador de Steam | INICIAL | TECH_SPEC §7.2 | Asistente | 2026-12-22 |
+| B5-D30 | Partidas pequeñas al probar | `debug_allow_small_matches` está activo en las compilaciones de depuración | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
 
 ## Bloque 6 · Arquitectura
 
@@ -326,5 +328,6 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | 2026-12-22 | B5-D18 | Límite fijo de 1,25 veces la velocidad máxima | Cuenta la habilidad activa y los empujones | Corregía jugadas legales |
 | 2026-12-22 | B4-D18 | ABIERTA | CERRADA | El autor define el origen del arte |
 | 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
+| 2026-12-22 | B5-D28 | La sala de rendimiento, hasta que exista el menú | El menú | Ya existe el menú (#17) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

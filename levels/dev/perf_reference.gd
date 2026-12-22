@@ -59,6 +59,13 @@ func _process(delta: float) -> void:
 	_last_frame = now
 
 
+static func is_requested(arguments: PackedStringArray) -> bool:
+	for argument: String in arguments:
+		if argument.begins_with(MEASURE):
+			return true
+	return false
+
+
 ## The same route every time: around the characters, from near to far.
 func _move_camera() -> void:
 	var angle: float = _elapsed * LAPS_PER_SECOND * TAU

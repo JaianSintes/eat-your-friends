@@ -4,26 +4,53 @@ extends Node
 ## It has no rules and no RPC: network/ does the work, over any transport.
 
 signal session_started
+## Also when an attempt to create or to join fails.
 signal session_ended(reason: StringName)
+signal match_started
+
+const NO_STEAM: StringName = &"no_steam"
 
 ## Seconds without an answer until somebody counts as disconnected.
 var disconnect_timeout: float = 0.0
+## Only who has the same one can join.
+var version: String = ""
 
 var _link: SessionLink
+var _match: MatchLink
+var _lobby: SteamLobby
+var _local_port: int = 0
+var _start_at: int = 0
 
 
 func _ready() -> void:
 	# With the game paused, it must keep answering the others.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	disconnect_timeout = GameConfig.balance.disconnect_timeout
+	version = ProjectSettings.get_setting("application/config/version")
+	# The same names in every instance: the RPCs find each other by path.
 	_link = SessionLink.new()
-	# The same name in every instance: the RPCs find each other by path.
 	_link.name = "Link"
 	add_child(_link)
+	_match = MatchLink.new()
+	_match.name = "Match"
+	add_child(_match)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
 	_link.player_joined.connect(_on_player_joined)
 	_link.player_left.connect(_on_player_left)
+	_match.started.connect(match_started.emit)
+	_lobby = SteamLobby.new(SteamService, version)
+	_lobby.opened.connect(_on_lobby_opened)
+	_lobby.found.connect(_on_lobby_found)
+	_lobby.failed.connect(_on_ended)
+	SteamService.lobby_requested.connect(_on_lobby_requested)
+
+
+## The connection closes before Steam does: the autoloads leave in the opposite order.
+func _exit_tree() -> void:
+	if is_active():
+		multiplayer.multiplayer_peer.close()
+	_lobby.leave()
 
 
 func host(transport: SessionTransport) -> Error:
@@ -34,32 +61,102 @@ func join(transport: SessionTransport) -> Error:
 	return _start(transport, transport.create_client)
 
 
-func leave() -> void:
-	_link.stop()
-
-
-## Starts the session that the command line asks for. Used by tools/instances.py.
-func launch(arguments: PackedStringArray) -> void:
-	var options: LocalLaunch = LocalLaunch.parse(arguments)
-	if options.role.is_empty():
+## With Steam, or inside this PC in debug builds. If it fails, `session_ended` says why.
+func create_lobby() -> void:
+	if is_busy():
 		return
-	var transport: LocalTransport = LocalTransport.new(options.port)
-	var error: Error = host(transport) if options.role == LocalLaunch.HOST else join(transport)
-	if error != OK:
-		push_error("[net] the local session did not start: %s" % error_string(error))
+	if _lobby.is_available():
+		_lobby.open()
+	else:
+		_play_locally(LocalLaunch.HOST, LocalTransport.DEFAULT_PORT)
+
+
+## The code is the one that `lobby_code` gives to who is inside.
+func join_lobby(code: String) -> void:
+	if is_busy():
+		return
+	if _lobby.is_available():
+		_lobby.enter(code)
+	else:
+		var port: int = LobbyData.parse_code(code)
+		_play_locally(LocalLaunch.JOIN, port if port > 0 else LocalTransport.DEFAULT_PORT)
+
+
+func leave() -> void:
+	if is_active():
+		_link.stop()
+	elif is_busy():
+		_on_ended(SessionLink.LEFT)
+
+
+## Only the host, with enough players.
+func start_match() -> void:
+	if not can_start_match():
+		return
+	_link.is_locked = true
+	_lobby.lock()
+	_match.start(players())
+
+
+## Starts the session that the command line asks for: a local one, for tools/instances.py, or
+## the lobby of an invitation of Steam.
+func launch(arguments: PackedStringArray, user_arguments: PackedStringArray) -> void:
+	var options: LocalLaunch = LocalLaunch.parse(user_arguments)
+	var invitation: int = LobbyData.find_invitation(arguments)
+	if not options.role.is_empty():
+		_start_at = options.start_at
+		_play_locally(options.role, options.port)
+	elif invitation != 0:
+		join_lobby(str(invitation))
 
 
 func is_active() -> bool:
 	return _link.is_active()
 
 
+## There is a session, or an attempt to create it or to join it.
+func is_busy() -> bool:
+	return is_active() or _lobby.is_active()
+
+
 func is_host() -> bool:
 	return is_active() and multiplayer.is_server()
+
+
+func can_start_match() -> bool:
+	return (
+		is_host()
+		and not _link.is_locked
+		and JoinRules.can_start(players().size(), GameConfig.allows_small_matches())
+	)
+
+
+## Whether this game can play with others: with Steam, or in a debug build.
+func can_play() -> bool:
+	return _lobby.is_available() or LocalTransport.new().is_available()
 
 
 ## Network IDs, in order of arrival. Empty without a session.
 func players() -> PackedInt32Array:
 	return _link.players()
+
+
+func player_name(player_id: int) -> String:
+	return _link.name_of(player_id)
+
+
+## What the others paste to join.
+func lobby_code() -> String:
+	return _lobby.code() if _lobby.is_active() else str(_local_port)
+
+
+func can_invite() -> bool:
+	return _lobby.is_active()
+
+
+## Returns false if Steam cannot show its window: then the code has to be shared.
+func invite() -> bool:
+	return _lobby.invite()
 
 
 func _start(transport: SessionTransport, create: Callable) -> Error:
@@ -70,8 +167,37 @@ func _start(transport: SessionTransport, create: Callable) -> Error:
 	var peer: MultiplayerPeer = create.call()
 	if peer == null:
 		return ERR_CANT_CREATE
-	_link.start(peer, disconnect_timeout)
+	_link.start(peer, disconnect_timeout, version, SteamService.player_name)
 	return OK
+
+
+func _play_locally(role: String, port: int) -> void:
+	var transport: LocalTransport = LocalTransport.new(port)
+	_local_port = port
+	_check(host(transport) if role == LocalLaunch.HOST else join(transport))
+
+
+func _check(error: Error) -> void:
+	if error == ERR_UNAVAILABLE:
+		_on_ended(NO_STEAM)
+	elif error != OK:
+		push_error("[net] the session did not start: %s" % error_string(error))
+		_on_ended(SessionLink.CONNECTION_FAILED)
+
+
+func _on_lobby_opened() -> void:
+	_check(host(SteamTransport.new()))
+
+
+func _on_lobby_found(host_steam_id: int) -> void:
+	_check(join(SteamTransport.new(host_steam_id)))
+
+
+## Nobody is taken out of a session by an invitation: it has to be accepted again later.
+func _on_lobby_requested(lobby_id: int) -> void:
+	if is_busy():
+		print("[net] invitation ignored: there is already a session")
+	join_lobby(str(lobby_id))
 
 
 func _on_started() -> void:
@@ -80,6 +206,7 @@ func _on_started() -> void:
 
 
 func _on_ended(reason: StringName) -> void:
+	_lobby.leave()
 	print("[net] ended: %s" % reason)
 	session_ended.emit(reason)
 
@@ -87,6 +214,8 @@ func _on_ended(reason: StringName) -> void:
 func _on_player_joined(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
 	EventBus.player_joined.emit(player_id)
+	if _start_at > 0 and players().size() == _start_at:
+		start_match()
 
 
 func _on_player_left(player_id: int) -> void:

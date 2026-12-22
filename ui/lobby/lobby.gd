@@ -1,0 +1,66 @@
+class_name LobbyScreen
+extends Control
+## Who is in the lobby, how to invite others and the button to start.
+
+@onready var _players_title: Label = %PlayersTitle
+@onready var _players: VBoxContainer = %Players
+@onready var _code: Label = %Code
+@onready var _copy: Button = %Copy
+@onready var _invite: Button = %Invite
+@onready var _start: Button = %Start
+@onready var _hint: Label = %Hint
+@onready var _message: Label = %Message
+@onready var _leave: Button = %Leave
+
+
+func _ready() -> void:
+	_copy.pressed.connect(_on_copy_pressed)
+	_invite.pressed.connect(_on_invite_pressed)
+	_start.pressed.connect(NetSession.start_match)
+	_leave.pressed.connect(NetSession.leave)
+	EventBus.player_joined.connect(_show_players.unbind(1))
+	EventBus.player_left.connect(_show_players.unbind(1))
+	_code.text = tr("UI_LOBBY_CODE") % NetSession.lobby_code()
+	_invite.visible = NetSession.can_invite()
+	_start.visible = NetSession.is_host()
+	_show_players()
+
+
+func _show_players() -> void:
+	for label: Node in _players.get_children():
+		label.queue_free()
+	var player_ids: PackedInt32Array = NetSession.players()
+	for index: int in player_ids.size():
+		var label: Label = Label.new()
+		# A name is not a key of the translations.
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.text = _describe(player_ids[index], index)
+		_players.add_child(label)
+	var counts: Array[int] = [player_ids.size(), SessionRoster.MAX_PLAYERS]
+	_players_title.text = tr("UI_LOBBY_PLAYERS") % counts
+	_start.disabled = not NetSession.can_start_match()
+	_hint.text = _find_hint()
+
+
+func _describe(player_id: int, index: int) -> String:
+	var text: String = NetSession.player_name(player_id)
+	if text.is_empty():
+		text = tr("UI_LOBBY_PLAYER") % (index + 1)
+	if player_id == SessionLink.HOST_ID:
+		text = tr("UI_LOBBY_HOST") % text
+	return tr("UI_LOBBY_YOU") % text if player_id == multiplayer.get_unique_id() else text
+
+
+func _find_hint() -> String:
+	if not NetSession.is_host():
+		return "UI_LOBBY_WAITING"
+	return tr("UI_LOBBY_MISSING") % JoinRules.MIN_PLAYERS if _start.disabled else ""
+
+
+func _on_copy_pressed() -> void:
+	DisplayServer.clipboard_set(NetSession.lobby_code())
+	_message.text = "UI_LOBBY_COPIED"
+
+
+func _on_invite_pressed() -> void:
+	_message.text = "" if NetSession.invite() else "UI_LOBBY_NO_OVERLAY"
