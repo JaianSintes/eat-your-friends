@@ -128,6 +128,11 @@ func allowed_speed(crouched: bool) -> float:
 	return data.crouch_speed if crouched else data.sprint_speed
 
 
+## Where this player speaks and hears from.
+func head() -> Node3D:
+	return _head
+
+
 func teleport(place: Vector3) -> void:
 	global_position = place
 	velocity = Vector3.ZERO

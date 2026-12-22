@@ -1,0 +1,81 @@
+class_name VoiceSpeaker
+extends Node3D
+## Plays the voice of one player: from its place in the match, or without a place in the lobby.
+
+const BUS: StringName = &"Voice"
+## Silence before the first packet: it leaves time for the ones that come late.
+const DELAY: float = 0.1
+## More than this waiting to sound would be a voice too old: it is discarded.
+const LONGEST_WAIT: float = 0.5
+## Its own filter for far sounds is off with this frequency.
+const NO_FILTER_HZ: float = 20500.0
+
+var _playback: AudioStreamGeneratorPlayback
+var _capacity: int = 0
+var _placed: AudioStreamPlayer3D
+var _clear_radius: float = 0.0
+var _max_radius: float = 0.0
+
+
+## Without radii, it sounds the same everywhere.
+static func create(clear_radius: float = 0.0, max_radius: float = 0.0) -> VoiceSpeaker:
+	var speaker: VoiceSpeaker = VoiceSpeaker.new()
+	speaker._clear_radius = clear_radius
+	speaker._max_radius = max_radius
+	return speaker
+
+
+func _ready() -> void:
+	var stream: AudioStreamGenerator = AudioStreamGenerator.new()
+	stream.mix_rate = VoiceDevice.SAMPLE_RATE
+	stream.buffer_length = LONGEST_WAIT
+	if _max_radius > 0.0:
+		_placed = AudioStreamPlayer3D.new()
+		_placed.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+		_placed.attenuation_filter_cutoff_hz = NO_FILTER_HZ
+		_placed.volume_db = Attenuation.SILENCE_DB
+		_placed.stream = stream
+		_placed.bus = BUS
+		add_child(_placed)
+		_placed.play()
+		_playback = _placed.get_stream_playback()
+	else:
+		var flat: AudioStreamPlayer = AudioStreamPlayer.new()
+		flat.stream = stream
+		flat.bus = BUS
+		add_child(flat)
+		flat.play()
+		_playback = flat.get_stream_playback()
+	_capacity = _playback.get_frames_available()
+
+
+func _process(_delta: float) -> void:
+	if _placed == null:
+		return
+	var listener: Camera3D = get_viewport().get_camera_3d()
+	if listener != null:
+		_placed.volume_db = volume_from(listener.global_position)
+
+
+func volume_from(place: Vector3) -> float:
+	var distance: float = global_position.distance_to(place)
+	return Attenuation.volume_db(distance, _clear_radius, _max_radius)
+
+
+## There is something left to sound.
+func is_sounding() -> bool:
+	return _playback.get_frames_available() < _capacity
+
+
+## Samples of 16 bits, one channel.
+func play(sound: PackedByteArray) -> void:
+	var frames: PackedVector2Array = []
+	if not is_sounding():
+		frames.resize(roundi(DELAY * VoiceDevice.SAMPLE_RATE))
+	var start: int = frames.size()
+	var count: int = sound.size() >> 1
+	frames.resize(start + count)
+	for index: int in count:
+		frames[start + index] = Vector2.ONE * (sound.decode_s16(index * 2) / 32768.0)
+	if _playback.can_push_buffer(frames.size()):
+		_playback.push_buffer(frames)

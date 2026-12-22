@@ -1,0 +1,94 @@
+class_name TestVoiceChat
+extends GdUnitTestSuite
+## What reaches this machine sounds from the right place. The sound itself is for a person.
+
+const SPEAKER: int = 7
+
+var _chat: VoiceChat
+var _changes: Array[bool] = []
+
+
+func before_test() -> void:
+	_changes.clear()
+	_chat = auto_free(VoiceChat.new())
+	add_child(_chat)
+	EventBus.player_speaking_changed.connect(_on_speaking_changed)
+
+
+func after_test() -> void:
+	EventBus.player_speaking_changed.disconnect(_on_speaking_changed)
+
+
+func test_a_voice_sounds_and_says_who_speaks() -> void:
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	await get_tree().process_frame
+	assert_array(_changes).is_equal([true])
+	assert_int(_speakers(_chat).size()).is_equal(1)
+	_chat.remove(SPEAKER)
+	assert_array(_changes).is_equal([true, false])
+
+
+func test_in_the_match_it_sounds_from_the_head_of_who_speaks() -> void:
+	var head: Node3D = auto_free(Node3D.new())
+	add_child(head)
+	head.position = Vector3(10.0, 0.0, 0.0)
+	_chat.place(SPEAKER, head)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	var speaker: VoiceSpeaker = _speakers(head)[0]
+	assert_float(speaker.volume_from(Vector3(5.0, 0.0, 0.0))).is_equal(0.0)
+	assert_float(speaker.volume_from(Vector3.ZERO)).is_equal_approx(-15.0, 0.001)
+	assert_float(speaker.volume_from(Vector3(-5.0, 0.0, 0.0))).is_equal(Attenuation.SILENCE_DB)
+	assert_dict(NetSession.voice.places.call()).is_equal({SPEAKER: head.global_position})
+
+
+func test_in_the_match_who_has_no_place_does_not_sound() -> void:
+	var head: Node3D = auto_free(Node3D.new())
+	add_child(head)
+	_chat.place(SPEAKER, head)
+	NetSession.voice.received.emit(SPEAKER + 1, _tone(0.05))
+	assert_int(_speakers(_chat).size() + _speakers(head).size()).is_equal(0)
+
+
+func test_a_character_that_disappears_takes_its_voice_with_it() -> void:
+	var head: Node3D = Node3D.new()
+	add_child(head)
+	_chat.place(SPEAKER, head)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	await get_tree().process_frame
+	head.free()
+	await get_tree().process_frame
+	assert_array(_changes).is_equal([true, false])
+	assert_dict(_chat.find_places()).is_empty()
+
+
+func test_a_wrong_packet_creates_nothing() -> void:
+	NetSession.voice.received.emit(SPEAKER, PackedByteArray([1, 2, 3]))
+	assert_int(_speakers(_chat).size()).is_equal(0)
+
+
+func test_after_leaving_the_match_the_places_are_forgotten() -> void:
+	var head: Node3D = auto_free(Node3D.new())
+	add_child(head)
+	_chat.place(SPEAKER, head)
+	_chat.free()
+	assert_bool(NetSession.voice.places.is_valid()).is_false()
+
+
+func test_the_voice_has_its_own_bus() -> void:
+	for bus: StringName in [&"Music", &"SFX", VoiceSpeaker.BUS, &"UI"]:
+		assert_int(AudioServer.get_bus_index(bus)).is_greater(0)
+
+
+func _tone(seconds: float) -> PackedByteArray:
+	var tone: ToneVoice = ToneVoice.new(SPEAKER)
+	tone.start()
+	return tone.read(seconds)
+
+
+func _speakers(parent: Node) -> Array[Node]:
+	return parent.find_children("*", "VoiceSpeaker", false, false)
+
+
+func _on_speaking_changed(player_id: int, is_speaking: bool) -> void:
+	assert_int(player_id).is_equal(SPEAKER)
+	_changes.append(is_speaking)

@@ -1,0 +1,98 @@
+class_name VoiceChat
+extends Node
+## Voice of a scene: sends the one of the local player and plays the ones of the others.
+##
+## In the lobby everybody hears everybody. In the match, `place` says where each one is.
+
+const PUSH_TO_TALK: StringName = &"push_to_talk"
+
+var _link: VoiceLink
+var _device: VoiceDevice
+var _capture: VoiceCapture
+var _speakers: Dictionary[int, VoiceSpeaker] = {}
+## Heads of the players. Empty in the lobby.
+var _places: Dictionary[int, Node3D] = {}
+var _speaking: Dictionary[int, bool] = {}
+
+
+func _ready() -> void:
+	var device: VoiceDevice = ToneVoice.new(multiplayer.get_unique_id())
+	if SteamService.is_available:
+		device = SteamVoice.new()
+	start(NetSession.voice, device)
+
+
+func start(link: VoiceLink, device: VoiceDevice) -> void:
+	_link = link
+	_device = device
+	_capture = VoiceCapture.new(device, GameConfig.voice_threshold_db)
+	_link.received.connect(_on_received)
+	EventBus.player_left.connect(remove)
+
+
+func _exit_tree() -> void:
+	_capture.stop()
+	_link.places = Callable()
+
+
+func _process(delta: float) -> void:
+	var is_key_held: bool = Input.is_action_pressed(PUSH_TO_TALK)
+	var packet: PackedByteArray = _capture.advance(delta, GameConfig.is_push_to_talk, is_key_held)
+	if not packet.is_empty():
+		_link.send(packet)
+	_set_speaking(multiplayer.get_unique_id(), _capture.is_speaking)
+	for player_id: int in _speakers:
+		_set_speaking(player_id, _speakers[player_id].is_sounding())
+
+
+## From now on that player speaks from there, and hears from there.
+func place(player_id: int, head: Node3D) -> void:
+	_places[player_id] = head
+	# The speaker is its child: it goes away with it.
+	head.tree_exiting.connect(remove.bind(player_id), CONNECT_ONE_SHOT)
+	_link.places = find_places
+
+
+func remove(player_id: int) -> void:
+	if _speakers.has(player_id):
+		_speakers[player_id].queue_free()
+		_speakers.erase(player_id)
+	_places.erase(player_id)
+	_set_speaking(player_id, false)
+
+
+func find_places() -> Dictionary[int, Vector3]:
+	var places: Dictionary[int, Vector3] = {}
+	for player_id: int in _places:
+		places[player_id] = _places[player_id].global_position
+	return places
+
+
+func _on_received(player_id: int, packet: PackedByteArray) -> void:
+	# In the match, a voice without a place does not sound: the player is not there yet.
+	if not _places.is_empty() and not _places.has(player_id):
+		return
+	var sound: PackedByteArray = _device.decode(packet)
+	if not sound.is_empty():
+		_find_speaker(player_id).play(sound)
+
+
+func _find_speaker(player_id: int) -> VoiceSpeaker:
+	if _speakers.has(player_id):
+		return _speakers[player_id]
+	var speaker: VoiceSpeaker
+	if _places.has(player_id):
+		var balance: BalanceConfig = GameConfig.balance
+		speaker = VoiceSpeaker.create(balance.voice_clear_radius, balance.voice_max_radius)
+		_places[player_id].add_child(speaker)
+	else:
+		speaker = VoiceSpeaker.create()
+		add_child(speaker)
+	_speakers[player_id] = speaker
+	return speaker
+
+
+func _set_speaking(player_id: int, value: bool) -> void:
+	if _speaking.get(player_id, false) != value:
+		_speaking[player_id] = value
+		EventBus.player_speaking_changed.emit(player_id, value)

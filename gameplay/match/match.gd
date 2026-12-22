@@ -8,6 +8,7 @@ const SPAWN_GROUP: StringName = &"spawn_ingredient"
 var _players: Dictionary[int, PlayerBase] = {}
 
 @onready var _leave: Button = %Leave
+@onready var _voice: VoiceChat = $VoiceChat
 
 
 func _ready() -> void:
@@ -52,6 +53,7 @@ func _add_player(player_id: int, index: int) -> void:
 		source = RouteInput.create_if_requested()
 		player.add_child(source)
 	player.start(player_id, NetSession.movement, source)
+	_voice.place(player_id, player.head())
 
 
 func _remove_player(player_id: int) -> void:

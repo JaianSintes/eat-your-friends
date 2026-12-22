@@ -16,6 +16,8 @@ var disconnect_timeout: float = 0.0
 var version: String = ""
 ## The characters send and receive their movement through it.
 var movement: MovementLink
+## The same for their voices.
+var voice: VoiceLink
 
 var _link: SessionLink
 var _match: MatchLink
@@ -39,6 +41,10 @@ func _ready() -> void:
 	movement = MovementLink.new()
 	movement.name = "Movement"
 	add_child(movement)
+	voice = VoiceLink.new()
+	voice.name = "Voice"
+	add_child(voice)
+	voice.start(players, GameConfig.balance.voice_max_radius)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
 	_link.player_joined.connect(_on_player_joined)
@@ -206,6 +212,7 @@ func _on_lobby_requested(lobby_id: int) -> void:
 
 
 func _on_started() -> void:
+	voice.reset()
 	print("[net] started as %s" % ("host" if is_host() else "client"))
 	session_started.emit()
 
