@@ -55,6 +55,8 @@ def problem_in(command: str, agent: str, branch: str) -> str | None:
     text = HEREDOC.sub(
         lambda m: m.group(0) if _feeds_a_shell(command, m.start()) else m.group(3), command
     )
+    # Braces separate commands, but not in ${N} nor in {owner}, {repo} and {branch} of gh.
+    text = re.sub(r"\{(\w+)\}", lambda m: branch if m.group(1) == "branch" else m.group(1), text)
     commands = simple_commands(text)
     if commands is None:
         # Unknown syntax: be strict, a false alarm only costs rewriting the command.
@@ -109,23 +111,33 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
         runs_it = program.startswith(("python", "py", "uv")) or program == "merge_pr.py"
         if runs_it and agent != REVIEWER:
             return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
-    if program == "gh" and args[:2] == ["pr", "merge"]:
-        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
-    if program == "gh" and args[:1] == ["api"]:
-        return _problem_in_api(args[1:])
+    if program == "gh":
+        return _problem_in_gh(args)
     if program == "git":
         return _problem_in_git(args, branch)
     return None
 
 
+def _problem_in_gh(args: list[str]) -> str | None:
+    # The repository can be named before the subcommand: gh pr -R owner/repo merge 5.
+    subcommands = [
+        argument
+        for previous, argument in zip(["", *args], args, strict=False)
+        if not argument.startswith("-") and previous not in ("-R", "--repo")
+    ]
+    if subcommands[:2] == ["pr", "merge"]:
+        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
+    return _problem_in_api(args) if subcommands[:1] == ["api"] else None
+
+
 def _problem_in_api(args: list[str]) -> str | None:
     text = " ".join(args)
-    if re.search(r"pulls/\d+/merge\b|/merges\b", text):
+    if re.search(r"pulls/[^/\s]+/merge\b|/merges\b", text):
         return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
     if "graphql" in args:
         if re.search(r"merge\w*pullrequest|automerge|mergebranch|(update|delete)refs?\b|createcommit", text, re.I):
             return "merges and changes of branches do not go through the API"
-        if "--input" in text or re.search(r"\bquery=@", text):
+        if "--input" in text or re.search(r"\bquery=[@$]", text):
             return "write the GraphQL query in the command, so that it can be checked"
         return None
     method = re.search(r"(?:-X|--method)[ =]?(\w+)", text)

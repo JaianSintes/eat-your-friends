@@ -38,7 +38,20 @@ BLOCKED = (
     "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'",
     "gh api graphql -f query='mutation { enablePullRequestAutoMerge(input: {}) { clientMutationId } }'",
     "gh api graphql -f query='mutation { updateRef(input: {}) { clientMutationId } }'",
+    "gh api -X PUT repos/{owner}/{repo}/pulls/5/merge",
+    "gh api -X PUT 'repos/{owner}/{repo}/pulls/5/merge'",
+    "gh api -X PATCH repos/{owner}/{repo}/git/refs/heads/main -f sha=abc",
+    "gh api -X PUT repos/{owner}/{repo}/contents/a.md -f message=x",
+    "gh api -X PUT repos/o/r/pulls/$N/merge",
+    "gh api -X PUT repos/o/r/pulls/${N}/merge",
+    "gh pr -R o/r merge 5",
+    "gh -R o/r pr merge 5",
+    "gh pr --repo=o/r merge 5",
+    "{ git push origin main; }",
+    "& {git push origin main}",
     "gh api graphql -F query=@merge.graphql",
+    'gh api graphql -f query="$(cat merge.graphql)"',
+    'gh api graphql -f query="$QUERY"',
     "gh api graphql --input merge.json",
     "gh api -X PATCH repos/o/r/git/refs/heads/main -f sha=abc",
     "gh api repos/o/r/git/refs/heads/main -f sha=abc",
@@ -81,6 +94,10 @@ ALLOWED = (
     "gh pr view 5 --json state",
     "gh api repos/o/r/pulls/5/files",
     "gh api repos/o/r/git/refs/heads/main",
+    "gh api repos/{owner}/{repo}/pulls/5/files",
+    "gh api graphql -f query='query($id: ID!) { node(id: $id) { id } }' -f id=x",
+    "gh pr -R o/r view 5",
+    "gh api -X PATCH repos/{owner}/{repo}/git/refs/heads/{branch} -f sha=abc",
     "gh api repos/o/r/contents/a.md --jq .sha",
     "gh api -X GET search/issues -f q=main",
     "gh api graphql -f query='{ viewer { login } }'",
@@ -143,6 +160,10 @@ class Guard(unittest.TestCase):
         ):
             with self.subTest(command=command):
                 self.assertIsNotNone(guard.problem_in(command, "", "main"))
+
+    def test_the_branch_placeholder_of_gh_can_be_main(self) -> None:
+        command = "gh api -X PATCH repos/{owner}/{repo}/git/refs/heads/{branch} -f sha=abc"
+        self.assertIsNotNone(guard.problem_in(command, "", "main"))
 
     def test_naming_the_task_branch_always_works(self) -> None:
         command = "git switch -c feat/y && git push -u origin feat/y"
