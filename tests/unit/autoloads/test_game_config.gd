@@ -55,3 +55,7 @@ func test_only_approved_autoloads_are_registered() -> void:
 
 func _load_data(folder: String) -> PackedStringArray:
 	return _config.call("load_data", folder)
+
+
+func test_missing_texts_are_reported() -> void:
+	assert_array(GameConfig.load_texts("res://tests")).has_size(GameConfig.LANGUAGES.size())

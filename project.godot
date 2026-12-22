@@ -83,10 +83,6 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 
 theme/custom="res://ui/theme/main_theme.tres"
 
-[internationalization]
-
-locale/translations=PackedStringArray("res://data/localization/translations.en.translation", "res://data/localization/translations.es.translation")
-
 [physics]
 
 3d/physics_engine="Jolt Physics"

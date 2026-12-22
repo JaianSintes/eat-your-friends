@@ -5,6 +5,10 @@ const DATA_FOLDER: String = "res://data"
 const CHEF: StringName = &"chef"
 const CHARACTERS: Array[StringName] = [CHEF, &"mushroom", &"potato", &"carrot", &"steak"]
 
+## Generated on import. In the project settings they would be asked for before that, and a
+## clean clone would start with errors.
+const TEXTS: String = "localization/translations.%s.translation"
+const LANGUAGES: Array[String] = ["en", "es"]
 const SPANISH: String = "es"
 ## Names of Steam for the Spanish of Spain and of Latin America.
 const SPANISH_IN_STEAM: Array[String] = ["spanish", "latam"]
@@ -16,7 +20,7 @@ var characters: Dictionary[StringName, CharacterData] = {}
 
 
 func _ready() -> void:
-	for problem: String in load_data(DATA_FOLDER):
+	for problem: String in load_texts(DATA_FOLDER) + load_data(DATA_FOLDER):
 		push_error("[config] %s" % problem)
 
 
@@ -38,6 +42,19 @@ func load_data(folder: String) -> PackedStringArray:
 			continue
 		characters[id] = character
 		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
+	return problems
+
+
+## Adds the texts of every language and returns the problems found.
+func load_texts(folder: String) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for language: String in LANGUAGES:
+		var path: String = folder.path_join(TEXTS % language)
+		var texts: Translation = _load_resource(path) as Translation
+		if texts == null:
+			problems.append("%s is missing" % path)
+		else:
+			TranslationServer.add_translation(texts)
 	return problems
 
 
