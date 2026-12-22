@@ -38,6 +38,8 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 - **No se migra a Godot 4.8** durante el MVP (`B5-D15`). La 4.8 salió el 10 de diciembre de 2026, después de la versión de GodotSteam que usamos. Se reconsidera al cerrar M5. Las versiones de mantenimiento 4.7.x sí se aceptan si corrigen un fallo que nos afecte.
 - Una dependencia solo se actualiza por un motivo concreto, en su propio PR y repitiendo las comprobaciones de §12 que correspondan.
 - Los addons se guardan en el repositorio, en `addons/`, para que cualquiera compile exactamente lo mismo. No se edita su código.
+- De GodotSteam solo se guardan las librerías de Windows y Linux de 64 bits, las del juego y la CI (`B5-D24`).
+- Godot 4.7.2 puede cerrarse con un fallo si descubre una extensión durante la primera importación de un clon. Depende del contenido: ocurre siempre en proyectos pequeños, y en este solo al quitar gdUnit4. Por precaución, `setup.py`, `verify.py` y `capture.py` la declaran antes en `.godot/extension_list.cfg`.
 - gdtoolkit se ejecuta como módulo de Python (`python -m gdtoolkit.formatter`), no con sus `.exe`: no están firmados y Smart App Control los bloquea en Windows.
 - **No instalar SteamMultiplayerPeer de ExpressoBits.** Registra las mismas clases que GodotSteam y entran en conflicto.
 - Ninguna dependencia nueva sin aprobación del autor.
@@ -116,7 +118,7 @@ Lista **cerrada** de seis (`B6-D04`). Añadir otro exige aprobación.
 | `SceneRouter` | Cambia entre menú, sala, partida y resultados | No decide cuándo termina una partida |
 
 - **El estado de la partida no vive en un autoload.** Vive en el nodo `MatchController` de la escena de partida y se destruye con ella.
-- `SteamService` debe funcionar **sin Steam**: si no puede iniciarse (CI, instancias locales), queda en modo desactivado, sin errores, y solo se ofrece el transporte local en compilaciones de depuración.
+- `SteamService` debe funcionar **sin Steam**: si no puede iniciarse (CI, instancias locales), queda en modo desactivado, sin errores. Tampoco se inicia sin ventana (pruebas y CI) ni con el argumento `--no-steam` (capturas e instancias locales), para no mostrar al autor jugando (`B5-D25`). En esos casos solo se ofrece el transporte local en compilaciones de depuración.
 
 ---
 

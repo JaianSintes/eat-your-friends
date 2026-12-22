@@ -77,6 +77,22 @@ def check_godot_version() -> None:
         raise ToolError(f"Godot {GODOT_VERSION} is required, found: {version[-1:] or 'nothing'}")
 
 
+def declare_extensions() -> None:
+    """Tell Godot which extensions exist before its first import.
+
+    Godot 4.7.2 can crash when it finds a new one in the middle of the first import of a
+    clean clone. It depends on the content: small projects always crash, and this one only
+    without gdUnit4. With the list already written it loads them at the start.
+    """
+    found = sorted(path.relative_to(ROOT).as_posix() for path in ROOT.glob("addons/*/*.gdextension"))
+    listed = ROOT / ".godot" / "extension_list.cfg"
+    text = "".join(f"res://{path}\n" for path in found)
+    if not found or (listed.is_file() and listed.read_text(encoding="utf-8").split() == text.split()):
+        return
+    listed.parent.mkdir(exist_ok=True)
+    listed.write_text(text, encoding="utf-8", newline="\n")
+
+
 def gdtoolkit(program: str, *args: str) -> list[str]:
     """Command for `gdformat` or `gdlint`, run as a module.
 
