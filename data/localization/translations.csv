@@ -28,6 +28,6 @@ UI_REASON_MATCH_IN_PROGRESS,The match has already started.,La partida ya ha empe
 UI_REASON_LOBBY_NOT_FOUND,There is no lobby with that code.,No hay ninguna sala con ese código.
 UI_REASON_LOBBY_FAILED,Steam could not create the lobby. Try again.,Steam no ha podido crear la sala. Prueba otra vez.
 UI_REASON_CONNECTION_FAILED,The host does not answer.,El anfitrión no responde.
-UI_REASON_HOST_LEFT,The host has closed the lobby.,El anfitrión ha cerrado la sala.
+UI_REASON_HOST_LEFT,The connection with the host was closed.,Se ha cerrado la conexión con el anfitrión.
 UI_REASON_HOST_LOST,The connection with the host was lost.,Se ha perdido la conexión con el anfitrión.
 UI_REASON_NO_STEAM,Steam is not running. Open it and start the game again.,Steam no está abierto. Ábrelo y vuelve a iniciar el juego.

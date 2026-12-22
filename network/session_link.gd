@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 			stop(HOST_LOST if is_joined() else CONNECTION_FAILED)
 			return
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
-		_departures.append(peer_id)
+		_depart(peer_id)
 	_announce_changes()
 	if _roster != session:
 		return
@@ -214,10 +214,8 @@ func _announce_changes() -> void:
 	var departures: PackedInt32Array = _departures.duplicate()
 	_arrivals.clear()
 	_departures.clear()
-	# First everybody leaves, so that nothing is sent to who is no longer there.
-	for player_id: int in departures:
-		_monitor.forget(player_id)
-	departures = _only(departures, _roster.remove)
+	# Who enters and leaves in the same frame is not announced.
+	departures = _only(departures, func(id: int) -> bool: return not arrivals.has(id))
 	arrivals = _only(arrivals, _roster.has)
 	for player_id: int in departures:
 		for other_id: int in _others():
@@ -236,6 +234,13 @@ func _announce_changes() -> void:
 			player_joined.emit(player_id)
 
 
+## The place is free at once, for who asks to join in the same frame. The rest know it later.
+func _depart(player_id: int) -> void:
+	_monitor.forget(player_id)
+	if _roster.remove(player_id):
+		_departures.append(player_id)
+
+
 func _only(player_ids: PackedInt32Array, condition: Callable) -> PackedInt32Array:
 	var chosen: PackedInt32Array = []
 	for player_id: int in player_ids:
@@ -251,7 +256,7 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if is_active() and multiplayer.is_server():
-		_departures.append(peer_id)
+		_depart(peer_id)
 
 
 func _on_connected_to_server() -> void:

@@ -46,6 +46,19 @@ func test_one_can_enter_while_others_leave() -> void:
 	assert_bool(await _all_see(3, [sessions[0], sessions[3], another])).is_true()
 
 
+func test_the_place_is_free_as_soon_as_the_host_knows_that_somebody_left() -> void:
+	# Another player can ask to join in the same frame, before anybody is told.
+	var sessions: Array[Node] = await _create_sessions(5)
+	var counts: Array[int] = []
+	sessions[0].multiplayer.peer_disconnected.connect(
+		func(_id: int) -> void: counts.append(_players(sessions[0]).size())
+	)
+	sessions[2].call("leave")
+	assert_bool(await _until(func() -> bool: return not counts.is_empty())).is_true()
+	assert_int(counts[0]).is_equal(4)
+	assert_bool(await _all_see(4, [sessions[0], sessions[1], sessions[3], sessions[4]])).is_true()
+
+
 func test_everybody_leaves_when_the_host_leaves() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
 	sessions[0].call("leave")
