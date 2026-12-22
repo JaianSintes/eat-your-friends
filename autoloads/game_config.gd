@@ -1,0 +1,45 @@
+extends Node
+## Loads the resources of data/ and gives access to them. They do not change during a match.
+
+const DATA_FOLDER: String = "res://data"
+const CHARACTERS: Array[StringName] = [&"chef", &"mushroom", &"potato", &"carrot", &"steak"]
+
+var balance: BalanceConfig
+var characters: Dictionary[StringName, CharacterData] = {}
+
+
+func _ready() -> void:
+	for problem: String in load_data(DATA_FOLDER):
+		push_error("[config] %s" % problem)
+
+
+## Loads everything and returns the problems found. Empty when everything is right.
+func load_data(folder: String) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	var path: String = folder.path_join("balance/balance_config.tres")
+	balance = _load_resource(path) as BalanceConfig
+	if balance == null:
+		problems.append("%s is missing or is not a BalanceConfig" % path)
+	else:
+		problems.append_array(_with_path(path, balance.find_problems()))
+	characters.clear()
+	for id: StringName in CHARACTERS:
+		path = folder.path_join("characters/%s.tres" % id)
+		var character: CharacterData = _load_resource(path) as CharacterData
+		if character == null:
+			problems.append("%s is missing or is not a CharacterData" % path)
+			continue
+		characters[id] = character
+		problems.append_array(_with_path(path, character.find_problems()))
+	return problems
+
+
+func _load_resource(path: String) -> Resource:
+	return ResourceLoader.load(path) if ResourceLoader.exists(path) else null
+
+
+func _with_path(path: String, problems: PackedStringArray) -> PackedStringArray:
+	var result: PackedStringArray = []
+	for problem: String in problems:
+		result.append("%s: %s" % [path, problem])
+	return result
