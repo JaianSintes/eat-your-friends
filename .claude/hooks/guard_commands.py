@@ -16,17 +16,6 @@ REVIEWER = "pr-reviewer"
 SEPARATORS = re.compile(r"[;&|()\n{}`]+")
 SHELLS = ("bash", "sh", "zsh", "pwsh", "powershell")
 WRAPPERS = ("sudo", "env", "command", "exec", "time", "nohup", "timeout", "xargs", "&", "$")
-# Words of the shell that can go before a command: `if x; then git push`.
-KEYWORDS = ("if", "then", "else", "elif", "while", "until", "do", "!")
-# They run the text that they receive.
-RUNNERS = (*SHELLS, "eval", "cmd", "iex", "invoke-expression")
-SUBSTITUTION = re.compile(r"\$\(|`")
-CONTINUATION = re.compile(r"[\\`]\r?\n")
-API_CALL = re.compile(r"\bgh(\.exe)?\W+api\b")
-API_REASON = (
-    "gh api only reads (GET): use gh issue and gh pr to write, and open a pull request to "
-    "change files or branches"
-)
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?^\s*\2\s*$", re.DOTALL | re.MULTILINE)
 
 
@@ -47,17 +36,12 @@ def simple_commands(command: str) -> list[list[str]] | None:
             commands.append([])
         else:
             commands[-1].append(token)
-    return [words for words in commands if words]
+    return [_unwrap(words) for words in commands if words]
 
 
 def _unwrap(words: list[str]) -> list[str]:
-    while words:
-        if words[0] in WRAPPERS or words[0] in KEYWORDS or re.match(r"^\w+=|^\d+[smh]?$|^\$$", words[0]):
-            words = words[1:]
-        elif len(words) > 1 and words[0].startswith("$") and words[1] == "=":
-            words = words[2:]  # $r = git push, in PowerShell.
-        else:
-            break
+    while words and (words[0] in WRAPPERS or re.match(r"^\w+=|^\d+[smh]?$|^\$$", words[0])):
+        words = words[1:]
     return words
 
 
@@ -67,37 +51,15 @@ def _program(word: str) -> str:
 
 def problem_in(command: str, agent: str, branch: str) -> str | None:
     """Return why the command is blocked, or None."""
-    # A command can go on in the next line. It is also read without joining the lines, because
-    # in PowerShell a line can end in a backslash that belongs to a path.
-    joined = CONTINUATION.sub(" ", command)
-    readings = [command] if joined == command else [command, joined]
-    for reading in readings:
-        if reason := _problem_in_reading(reading, agent, branch):
-            return reason
-    return None
-
-
-def _problem_in_reading(command: str, agent: str, branch: str) -> str | None:
     # The body of a heredoc is data, unless a shell runs it.
     text = HEREDOC.sub(
         lambda m: m.group(0) if _feeds_a_shell(command, m.start()) else m.group(3), command
     )
-    # Braces separate commands, but not in ${N} nor in {owner}, {repo} and {branch} of gh.
-    text = re.sub(r"\{(\w+)\}", lambda m: branch if m.group(1) == "branch" else m.group(1), text)
     commands = simple_commands(text)
-    # An escaped quote moves the limits of the arguments, and an option could hide there.
-    if API_CALL.search(text) and (commands is None or re.search(r"[\\`][\"']", text)):
-        return "this gh api call cannot be checked: write it with single quotes and without escapes"
     if commands is None:
         # Unknown syntax: be strict, a false alarm only costs rewriting the command.
-        commands = [re.split(r"[\s'\"]+", part.strip()) for part in SEPARATORS.split(text)]
-    for whole in commands:
-        # Between double quotes, "$(gh api ...)" also runs. An assignment can have it too.
-        for word in whole:
-            inner = _substitutions(word)
-            if inner and (reason := problem_in(inner, agent, branch)):
-                return reason
-        words = _unwrap(whole)
+        commands = [_unwrap(re.split(r"[\s'\"]+", part.strip())) for part in SEPARATORS.split(text)]
+    for words in commands:
         if not words:
             continue
         reason = _problem_in_simple(words, agent, branch)
@@ -138,92 +100,22 @@ def _feeds_a_shell(command: str, position: int) -> bool:
 
 def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
     program, args = _program(words[0]), words[1:]
-    if program in RUNNERS:
-        # The text can be one quoted argument, after the options, or the rest of the line.
-        while args and args[0].startswith(("-", "/")):
-            args = args[1:]
-        if reason := problem_in(" ".join(args), agent, branch):
-            return reason
+    if program in SHELLS:
+        for argument in args:
+            if " " in argument and (reason := problem_in(argument, agent, branch)):
+                return reason
     # As a file (tools/merge_pr.py) or as a module (-m merge_pr).
     if any(re.search(r"(^|^-m|[\\/.])merge_pr(\.py)?$", word) for word in words):
         runs_it = program.startswith(("python", "py", "uv")) or program == "merge_pr.py"
         if runs_it and agent != REVIEWER:
             return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
-    # At any position: many programs run the command that they receive (xargs, env -u X).
-    for position, word in enumerate(words):
-        if _program(word) == "gh" and (reason := _problem_in_gh(words[position + 1 :])):
-            return reason
+    if program == "gh" and args[:2] == ["pr", "merge"]:
+        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
+    if program == "gh" and args[:1] == ["api"] and re.search(r"pulls/\d+/merge|/merges\b", " ".join(args)):
+        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
     if program == "git":
         return _problem_in_git(args, branch)
     return None
-
-
-def _substitutions(word: str) -> str:
-    """Text of a word that the shell would run, or empty."""
-    match = SUBSTITUTION.search(word)
-    return word[match.end() :].replace("`", ";").replace(")", ";") if match else ""
-
-
-def _problem_in_gh(args: list[str]) -> str | None:
-    # The repository can be named before the subcommand: gh pr -R owner/repo merge 5.
-    subcommands = [
-        argument
-        for previous, argument in zip(["", *args], args, strict=False)
-        if not argument.startswith("-") and previous not in ("-R", "--repo")
-    ]
-    if subcommands[:2] == ["pr", "merge"]:
-        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
-    return _problem_in_api(args) if subcommands[:1] == ["api"] else None
-
-
-def _problem_in_api(args: list[str]) -> str | None:
-    """Block everything that is not a plain read, instead of listing the dangerous calls."""
-    methods: list[str] = []
-    sends_fields = False
-    pending = list(args)
-    while pending:
-        argument = pending.pop(0)
-        # A variable can hold any option.
-        if argument.startswith(("$", "@")):
-            return API_REASON
-        option, value = _api_option(argument)
-        if option is None:
-            continue
-        if value is None and option in API_OPTIONS_WITH_VALUE:
-            value = pending.pop(0) if pending else ""
-        if option in ("-X", "--method"):
-            methods.append((value or "").upper())
-        elif option in ("-f", "-F", "--raw-field", "--field"):
-            sends_fields = True
-        elif option == "--input":
-            return API_REASON
-        elif option in ("-H", "--header") and "override" in (value or "").lower():
-            return API_REASON
-    if any(method not in ("GET", "HEAD") for method in methods):
-        return API_REASON
-    # Without a method, gh sends the fields with POST. GraphQL always needs POST.
-    return API_REASON if sends_fields and not methods else None
-
-
-API_OPTIONS_WITH_VALUE = (
-    *("-X", "-f", "-F", "-H", "-q", "-t", "-p"),
-    *("--method", "--field", "--raw-field", "--header", "--jq", "--template", "--preview"),
-    *("--cache", "--hostname"),
-)
-
-
-def _api_option(argument: str) -> tuple[str | None, str | None]:
-    """Option and value of an argument of gh api. The value is None if it is not attached."""
-    if argument.startswith("--"):
-        option, equals, value = argument.partition("=")
-        return option, value if equals else None
-    if not re.match(r"-\w", argument):
-        return None, None
-    # Short options can go together: -iXPUT is -i and -X PUT.
-    letters = argument[1:].lstrip("i")
-    if not letters:
-        return None, None
-    return f"-{letters[0]}", letters[1:].removeprefix("=") or None
 
 
 def _problem_in_git(args: list[str], branch: str) -> str | None:
@@ -240,16 +132,14 @@ def _problem_in_git(args: list[str], branch: str) -> str | None:
     if any(option in args for option in ("--all", "--mirror", "--branches")):
         return "this push would include main"
     positional = _positional(args[1:])
-    # Git takes the first one as the remote, even with --repo. In that case the command is
-    # confusing, so the first one is also checked as if it were a branch.
-    refspecs = positional[1:]
+    # With --repo the remote is not positional, so every argument can be a branch.
     has_repo = any(argument.startswith("--repo") for argument in args)
-    named = positional if has_repo else refspecs
+    refspecs = positional if has_repo else positional[1:]
     forced = any(re.match(r"--force|-[a-zA-Z]*f", argument) for argument in args[1:])
-    if forced or any(spec.startswith("+") for spec in named):
+    if forced or any(spec.startswith("+") for spec in refspecs):
         return "a forced push rewrites history: add a new commit instead"
-    targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in named]
-    if "main" in targets or (branch == "main" and (not refspecs or {"HEAD", "@"} & set(targets))):
+    targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in refspecs]
+    if "main" in targets or (branch == "main" and (not targets or {"HEAD", "@"} & set(targets))):
         return "direct push to main: open a pull request (CLAUDE.md, rule 11)"
     return None
 

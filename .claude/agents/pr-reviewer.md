@@ -20,7 +20,7 @@ mktemp -d "<temporary folder>/review-<n>-XXXXXX"
 - Its name (`review-<n>-` and six characters) is your identifier for the barrier. Use the same one if you have to repeat the command.
 - When you finish, delete only that folder, writing its full path.
 
-Commands start in the root of the repository: do not begin them with `cd`. `gh api` only reads. If a command is blocked, do not look for a way around it: say in the report what you could not check.
+Commands start in the root of the repository: do not begin them with `cd`. Use `gh api` only to read. If a command is blocked, do not look for a way around it: say in the report what you could not check.
 
 ## Steps
 
