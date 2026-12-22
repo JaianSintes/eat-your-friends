@@ -67,43 +67,120 @@ class PreviousBuild(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.folder = Path(folder.name) / "0.1.0-release"
-        self.folder.mkdir()
-        for name in ("game.exe", "game.pck"):
-            (self.folder / name).touch()
+        self.root = Path(folder.name)
+        self.folder = self.root / "windows" / "0.1.0-release"
+        self.new = export.sibling(self.folder, "new")
+        self.create(self.folder, "previous")
+        patch = mock.patch.object(export, "RELEASE_TIMEOUT", 0.0)
+        patch.start()
+        self.addCleanup(patch.stop)
 
-    def test_it_is_deleted(self) -> None:
-        export.remove_previous(self.folder)
-        self.assertEqual(list(self.folder.parent.iterdir()), [])
+    def create(self, folder: Path, content: str) -> None:
+        folder.mkdir(parents=True)
+        for name in (export.EXECUTABLE, "EatYourFriends.pck"):
+            (folder / name).write_text(content, encoding="ascii")
 
-    def test_the_first_export_has_nothing_to_delete(self) -> None:
-        export.remove_previous(self.folder.with_name("0.2.0-release"))
-        self.assertTrue(self.folder.exists())
+    def contents(self) -> set[str]:
+        """Content of every file of the build. More than one is a mix of two builds."""
+        files = [path for path in self.folder.iterdir() if path.name != "steam_appid.txt"]
+        self.assertEqual(len(files), 2)
+        return {path.read_text(encoding="ascii") for path in files}
 
-    def test_nothing_changes_if_something_is_using_it(self) -> None:
+    def folders(self) -> list[str]:
+        return sorted(path.name for path in self.folder.parent.iterdir() if path.is_dir())
+
+    def export(self, code: int = 0, start: tuple[str, ...] = ()) -> int:
+        """Run the whole tool with an engine that only writes the files."""
+
+        def run(command: list[str], _timeout: float) -> common.Run:
+            if "--import" in command:
+                return common.Run(0, "")
+            target = Path(command[-1]).parent
+            for name in (export.EXECUTABLE, "EatYourFriends.pck"):
+                (target / name).write_text("new", encoding="ascii")
+            return common.Run(code, "")
+
         with (
-            mock.patch.object(Path, "rename", side_effect=PermissionError),
-            self.assertRaisesRegex(common.ToolError, "close the game"),
+            mock.patch("sys.argv", ["export.py"]),
+            mock.patch.object(common, "BUILDS", self.root),
+            mock.patch.object(common, "check_godot_version"),
+            mock.patch.object(common, "declare_extensions"),
+            mock.patch.object(common, "godot", return_value="godot"),
+            mock.patch.object(common, "run", run),
+            mock.patch.object(export, "read_version", return_value="0.1.0"),
+            mock.patch.object(export, "check_start", return_value=list(start)),
+            mock.patch.object(export, "can_start", return_value=True),
+            mock.patch("builtins.print"),
         ):
-            export.remove_previous(self.folder)
-        self.assertEqual(len(list(self.folder.iterdir())), 2)
+            return export.main()
+
+    def test_a_good_export_replaces_it(self) -> None:
+        self.assertEqual(self.export(), 0)
+        self.assertEqual(self.contents(), {"new"})
+        self.assertEqual(self.folders(), ["0.1.0-release"])
+
+    def test_the_first_export_has_nothing_to_replace(self) -> None:
+        self.create(self.new, "new")
+        first = self.folder.with_name("0.2.0-release")
+        export.replace_build(self.new, first)
+        self.assertEqual(self.folders(), ["0.1.0-release", "0.2.0-release"])
+
+    def test_a_failed_export_keeps_it(self) -> None:
+        self.assertEqual(self.export(code=1), 1)
+        self.assertEqual(self.contents(), {"previous"})
+
+    def test_a_build_that_does_not_start_keeps_it(self) -> None:
+        self.assertEqual(self.export(start=("ERROR: something",)), 1)
+        self.assertEqual(self.contents(), {"previous"})
+
+    def test_an_export_works_after_a_failed_one(self) -> None:
+        self.export(code=1)
+        self.assertEqual(self.export(), 0)
+        self.assertEqual(self.contents(), {"new"})
+
+    def test_if_the_new_one_cannot_be_moved_the_previous_one_comes_back(self) -> None:
+        self.create(self.new, "new")
+        rename = Path.rename
+
+        def fail(source: Path, target: Path) -> Path:
+            if source == self.new:
+                raise PermissionError
+            return rename(source, target)
+
+        with (
+            mock.patch.object(Path, "rename", fail),
+            self.assertRaisesRegex(common.ToolError, "release.new"),
+        ):
+            export.replace_build(self.new, self.folder)
+        self.assertEqual(self.contents(), {"previous"})
 
     @unittest.skipUnless(os.name == "nt", "Only Windows protects open files")
-    def test_windows_protects_every_file(self) -> None:
-        for name in ("game.exe", "game.pck"):
-            with (self.folder / name).open("rb"), self.assertRaises(common.ToolError):
-                export.remove_previous(self.folder)
-            self.assertEqual(len(list(self.folder.iterdir())), 2, name)
+    def test_nothing_changes_with_the_game_open(self) -> None:
+        self.create(self.new, "new")
+        for name in (export.EXECUTABLE, "EatYourFriends.pck"):
+            with (
+                (self.folder / name).open("rb"),
+                self.assertRaisesRegex(common.ToolError, "0.1.0-release$"),
+            ):
+                export.replace_build(self.new, self.folder)
+            self.assertEqual(self.contents(), {"previous"}, name)
+
+    def test_the_message_names_the_leftover_folder_in_use(self) -> None:
+        self.create(self.new, "new")
+        for suffix in ("old", "new"):
+            leftover = export.sibling(self.folder, suffix)
+            leftover.mkdir(exist_ok=True)
+            with (
+                mock.patch.object(export.shutil, "rmtree", side_effect=PermissionError),
+                self.assertRaisesRegex(common.ToolError, f"release.{suffix}$"),
+            ):
+                export.remove_leftover(leftover)
 
     def test_with_an_invalid_preset_nothing_is_touched(self) -> None:
         with (
-            mock.patch("sys.argv", ["export.py"]),
-            mock.patch.object(common, "check_godot_version"),
-            mock.patch.object(common, "run") as run,
             mock.patch.object(export, "check_preset", return_value=["encrypted"]),
-            mock.patch.object(export, "remove_previous") as remove,
             self.assertRaisesRegex(common.ToolError, "encrypted"),
         ):
-            export.main()
-        run.assert_not_called()
-        remove.assert_not_called()
+            self.export()
+        self.assertEqual(self.folders(), ["0.1.0-release"])
+        self.assertEqual(self.contents(), {"previous"})

@@ -437,7 +437,7 @@ Además, al terminar M0 deben funcionar: transporte local con 5 instancias, CI c
 ## 13. Compilación y publicación
 
 - Exportación para Windows de 64 bits, con versión SemVer 0.x por hito y etiqueta en git.
-- `python tools/export.py` exporta, comprueba que no haya nada cifrado y que el tamaño cumpla §11.1, y abre el juego para ver que arranca sin errores. La versión sale de `config/version`, en `project.godot`. Necesita las plantillas de exportación de esa versión de Godot. No se ejecuta en la CI.
+- `python tools/export.py` exporta, comprueba que no haya nada cifrado y que el tamaño cumpla §11.1, y abre el juego para ver que arranca sin errores. Solo entonces sustituye a la exportación anterior: si algo falla, la anterior no cambia. La versión sale de `config/version`, en `project.godot`. Necesita las plantillas de exportación de esa versión de Godot. No se ejecuta en la CI.
 - Un juego exportado no acepta una escena por la línea de comandos: abre siempre la principal. Hasta que exista el menú, es `levels/dev/perf_reference.tscn` (`B5-D28`).
 - Hasta M9 se usa el **AppID 480**. El archivo `steam_appid.txt` acompaña solo a las compilaciones de desarrollo y playtest, nunca a la de la tienda.
 - La subida a Steam es manual.

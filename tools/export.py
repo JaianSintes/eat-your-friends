@@ -4,7 +4,8 @@
     python tools/export.py            release build
     python tools/export.py --debug    debug build, with the local transport and the debug options
 
-The result goes to builds/windows/<version>-<kind>/. It needs the export templates of this
+The result goes to builds/windows/<version>-<kind>/, and it only replaces the previous build
+if everything went well: until then it is in a folder ending in .new. It needs the export templates of this
 Godot version, and it does not run in CI.
 """
 
@@ -16,6 +17,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 
 from lib import common
@@ -28,6 +30,8 @@ MAX_SIZE_MIB = 1024.0
 SEMVER = re.compile(r'^config/version="(\d+\.\d+\.\d+)"$', re.MULTILINE)
 APP_ID = re.compile(r"^const APP_ID: int = (\d+)$", re.MULTILINE)
 BYTES_PER_MIB = 1024 * 1024
+# The game has just been closed, and Windows can take a moment to let its files go.
+RELEASE_TIMEOUT = 5.0
 
 
 def read_version(project: str) -> str:
@@ -63,17 +67,49 @@ def size_in_mib(folder: Path) -> float:
     return sum(path.stat().st_size for path in folder.rglob("*") if path.is_file()) / BYTES_PER_MIB
 
 
-def remove_previous(folder: Path) -> None:
-    """Delete the previous build, or change nothing if something is using it."""
-    old = folder.with_name(f"{folder.name}.old")
-    shutil.rmtree(old, ignore_errors=True)
+def sibling(folder: Path, suffix: str) -> Path:
+    return folder.with_name(f"{folder.name}.{suffix}")
+
+
+def remove_leftover(folder: Path) -> None:
+    """Delete what an export that did not finish left behind."""
     if folder.exists():
         try:
-            # Windows does not move a folder with an open file, so it is all or nothing.
-            folder.rename(old)
+            shutil.rmtree(folder)
         except OSError as error:
             raise common.ToolError(f"close the game or what is using {folder}") from error
-        shutil.rmtree(old, ignore_errors=True)
+
+
+def move(source: Path, target: Path) -> None:
+    """Windows does not move a folder with an open file, so it is all or nothing."""
+    limit = time.monotonic() + RELEASE_TIMEOUT
+    while True:
+        try:
+            source.rename(target)
+            return
+        except OSError as error:
+            if time.monotonic() > limit:
+                raise common.ToolError(f"close the game or what is using {source}") from error
+            time.sleep(0.2)
+
+
+def replace_build(new: Path, folder: Path) -> None:
+    """Put the new build in the place of the previous one, or change nothing."""
+    old = sibling(folder, "old")
+    remove_leftover(old)
+    if folder.exists():
+        move(folder, old)
+    try:
+        move(new, folder)
+    except common.ToolError:
+        if old.exists():
+            old.rename(folder)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
+
+
+def can_start() -> bool:
+    return os.name == "nt"
 
 
 def check_start(folder: Path) -> list[str]:
@@ -104,28 +140,34 @@ def main() -> int:
 
     kind = "debug" if args.debug else "release"
     folder = common.BUILDS / "windows" / f"{version}-{kind}"
-    remove_previous(folder)
-    folder.mkdir(parents=True)
+    new = sibling(folder, "new")
+    remove_leftover(new)
+    new.mkdir(parents=True)
     (common.BUILDS / ".gdignore").touch()
     base = [common.godot(), "--headless", "--language", "en", "--path", "."]
     common.run([*base, "--import"], 300)
-    exported = common.run([*base, f"--export-{kind}", PRESET, str(folder / EXECUTABLE)], 600)
+    exported = common.run([*base, f"--export-{kind}", PRESET, str(new / EXECUTABLE)], 600)
     problems, _ = split_problems(exported.output, Allowlist())
-    if exported.code != 0 or not (folder / EXECUTABLE).is_file():
+    if exported.code != 0 or not (new / EXECUTABLE).is_file():
         problems.append(f"the export failed with code {exported.code}")
     else:
         # Development and playtest builds carry it. The one of the store must not (TECH_SPEC §13).
-        (folder / "steam_appid.txt").write_text(app_id, encoding="ascii")
-        size = size_in_mib(folder)
-        print(f"{folder}\n{size:.0f} MiB")
+        (new / "steam_appid.txt").write_text(app_id, encoding="ascii")
+        size = size_in_mib(new)
+        print(f"{size:.0f} MiB")
         if size > MAX_SIZE_MIB:
             problems.append(f"{size:.0f} MiB, the limit is {MAX_SIZE_MIB:.0f}")
-        if os.name == "nt":
-            problems += check_start(folder)
+        if can_start():
+            problems += check_start(new)
         else:
             print("The start is not checked: it needs Windows")
     for problem in problems:
         print(f"      {problem}")
+    if problems:
+        print(f"The previous build, if there was one, has not changed. The rejected one is in {new}")
+    else:
+        replace_build(new, folder)
+        print(folder)
     print("EXPORT FAILED" if problems else "EXPORT DONE")
     return 1 if problems else 0
 
