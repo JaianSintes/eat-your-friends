@@ -63,10 +63,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 290)
 layout_mode = 2
 
-[node name="PushToTalk" type="CheckBox" parent="Center/Content"]
+[node name="PushToTalk" type="Button" parent="Center/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "UI_LOBBY_PUSH_TO_TALK"
+toggle_mode = true
+text = "UI_LOBBY_OPEN_MICROPHONE"
 
 [node name="Start" type="Button" parent="Center/Content"]
 unique_name_in_owner = true

@@ -46,7 +46,11 @@ func send(packet: PackedByteArray) -> void:
 @rpc("any_peer", "call_remote", "unreliable", CHANNEL)
 func sync_voice(number: int, packet: PackedByteArray) -> void:
 	var player_id: int = multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or packet.is_empty() or packet.size() > MAX_PACKET:
+	if not multiplayer.is_server() or packet.is_empty():
+		return
+	if packet.size() > MAX_PACKET:
+		if OS.is_debug_build():
+			print("[voice] packet of %d ignored: too big" % player_id)
 		return
 	if _is_new(player_id, number):
 		_pass_on(player_id, number, packet)

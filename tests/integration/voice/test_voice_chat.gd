@@ -61,6 +61,40 @@ func test_a_character_that_disappears_takes_its_voice_with_it() -> void:
 	assert_dict(_chat.find_places()).is_empty()
 
 
+func test_the_volume_follows_the_camera() -> void:
+	var head: Node3D = auto_free(Node3D.new())
+	add_child(head)
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	camera.position = Vector3(10.0, 0.0, 0.0)
+	_chat.place(SPEAKER, head)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var players: Array[Node] = _speakers(head)[0].find_children(
+		"*", "AudioStreamPlayer3D", true, false
+	)
+	assert_float((players[0] as AudioStreamPlayer3D).volume_db).is_equal_approx(-15.0, 0.001)
+
+
+func test_what_would_sound_too_late_is_discarded() -> void:
+	for _packet: int in 20:
+		NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	var speaker: VoiceSpeaker = _speakers(_chat)[0]
+	assert_float(speaker.waiting()).is_between(0.3, VoiceSpeaker.LONGEST_WAIT)
+
+
+func test_the_key_sends_the_voice() -> void:
+	var sent: int = NetSession.voice.get("_sent")
+	EventBus.player_speaking_changed.disconnect(_on_speaking_changed)
+	Input.action_press(VoiceChat.PUSH_TO_TALK)
+	await get_tree().create_timer(VoiceCapture.READ_INTERVAL * 3.0).timeout
+	Input.action_release(VoiceChat.PUSH_TO_TALK)
+	EventBus.player_speaking_changed.connect(_on_speaking_changed)
+	assert_int(NetSession.voice.get("_sent")).is_greater(sent)
+
+
 func test_a_wrong_packet_creates_nothing() -> void:
 	NetSession.voice.received.emit(SPEAKER, PackedByteArray([1, 2, 3]))
 	assert_int(_speakers(_chat).size()).is_equal(0)

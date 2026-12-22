@@ -5,13 +5,14 @@ extends Control
 const SPEAKING_COLOR: Color = Color(0.45, 0.9, 0.45)
 
 var _labels: Dictionary[int, Label] = {}
+var _speaking: Dictionary[int, bool] = {}
 
 @onready var _players_title: Label = %PlayersTitle
 @onready var _players: VBoxContainer = %Players
 @onready var _code: Label = %Code
 @onready var _copy: Button = %Copy
 @onready var _invite: Button = %Invite
-@onready var _push_to_talk: CheckBox = %PushToTalk
+@onready var _push_to_talk: Button = %PushToTalk
 @onready var _start: Button = %Start
 @onready var _hint: Label = %Hint
 @onready var _message: Label = %Message
@@ -25,6 +26,7 @@ func _ready() -> void:
 	_leave.pressed.connect(NetSession.leave)
 	_push_to_talk.button_pressed = GameConfig.is_push_to_talk
 	_push_to_talk.toggled.connect(_on_push_to_talk_toggled)
+	_show_microphone()
 	EventBus.player_speaking_changed.connect(_show_speaking)
 	EventBus.player_joined.connect(_show_players.unbind(1))
 	EventBus.player_left.connect(_show_players.unbind(1))
@@ -46,6 +48,7 @@ func _show_players() -> void:
 		label.text = _describe(player_ids[index], index)
 		_players.add_child(label)
 		_labels[player_ids[index]] = label
+		_color(player_ids[index])
 	var counts: Array[int] = [player_ids.size(), SessionRoster.MAX_PLAYERS]
 	_players_title.text = tr("UI_LOBBY_PLAYERS") % counts
 	_start.disabled = not NetSession.can_start_match()
@@ -53,7 +56,13 @@ func _show_players() -> void:
 
 
 func _show_speaking(player_id: int, is_speaking: bool) -> void:
+	_speaking[player_id] = is_speaking
+	_color(player_id)
+
+
+func _color(player_id: int) -> void:
 	if _labels.has(player_id):
+		var is_speaking: bool = _speaking.get(player_id, false)
 		_labels[player_id].modulate = SPEAKING_COLOR if is_speaking else Color.WHITE
 
 
@@ -74,6 +83,12 @@ func _find_hint() -> String:
 
 func _on_push_to_talk_toggled(is_on: bool) -> void:
 	GameConfig.is_push_to_talk = is_on
+	_show_microphone()
+
+
+func _show_microphone() -> void:
+	var is_open: bool = not GameConfig.is_push_to_talk
+	_push_to_talk.text = "UI_LOBBY_OPEN_MICROPHONE" if is_open else "UI_LOBBY_PUSH_TO_TALK"
 
 
 func _on_copy_pressed() -> void:
