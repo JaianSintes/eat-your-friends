@@ -38,6 +38,39 @@ func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
 	assert_float(_seen[0].position.x).is_less(1.0)
 
 
+func test_moving_forward_from_each_correction_is_not_faster() -> void:
+	const SECONDS: float = 1.5
+	var sessions: Array[Node] = await _create_sessions(2)
+	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
+	_link(sessions[0]).received.connect(_on_seen.bind(_id(sessions[1])))
+	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
+	_places.append(Vector3.ZERO)
+	var start: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < SECONDS * 1000.0:
+		_places[-1] += Vector3.RIGHT * 7.0
+		_link(sessions[1]).send(_state(Time.get_ticks_msec() / 1000.0, _places[-1]))
+		await get_tree().process_frame
+	assert_int(copy.sync.corrections).is_greater(1)
+	var limit: float = copy.allowed_speed(false) * GameConfig.balance.speed_tolerance
+	assert_float(copy.global_position.x).is_less(limit * (SECONDS + 1.0))
+
+
+func test_who_is_not_accepted_sees_nothing() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	var stranger: Node = _create_session()
+	var link: Node = stranger.get_node("Link")
+	stranger.multiplayer.connected_to_server.disconnect(Callable(link, "_on_connected_to_server"))
+	stranger.call("join", LocalTransport.new(_port))
+	var peers: Callable = func() -> int: return sessions[0].multiplayer.get_peers().size()
+	assert_bool(await _until(func() -> bool: return peers.call() == 2)).is_true()
+	_link(stranger).received.connect(_on_seen_by_stranger)
+	_link(sessions[1]).received.connect(_on_seen.bind(SessionLink.HOST_ID))
+	_link(sessions[0]).send(_state(1.0, Vector3.ZERO))
+	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+	await get_tree().create_timer(TIMEOUT * 0.2).timeout
+	assert_array(_places).is_empty()
+
+
 func test_what_was_sent_before_knowing_the_correction_is_ignored() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
@@ -71,6 +104,10 @@ func test_a_late_message_is_ignored() -> void:
 func _on_seen(player_id: int, state: MovementState, expected_id: int) -> void:
 	assert_int(player_id).is_equal(expected_id)
 	_seen.append(state)
+
+
+func _on_seen_by_stranger(_player_id: int, state: MovementState) -> void:
+	_places.append(state.position)
 
 
 func _state(time: float, place: Vector3) -> MovementState:

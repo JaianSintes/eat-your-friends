@@ -38,6 +38,7 @@ func _ready() -> void:
 	add_child(_match)
 	movement = MovementLink.new()
 	movement.name = "Movement"
+	movement.get_players = players
 	add_child(movement)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)

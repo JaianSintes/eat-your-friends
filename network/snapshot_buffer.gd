@@ -46,8 +46,3 @@ func sample(now: float) -> MovementState:
 		starved += 1
 		return from
 	return from.blend(_states[1], inverse_lerp(from.time, _states[1].time, time))
-
-
-## Forgets the past: the player has been moved to another place.
-func clear() -> void:
-	_states.clear()
