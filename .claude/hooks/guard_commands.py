@@ -73,18 +73,17 @@ def problem_in(command: str, agent: str, branch: str) -> str | None:
 
 
 def _may_enter_main(words: list[str]) -> bool:
-    """Whether a command can leave the repository on main."""
+    """Whether a switch or a checkout mentions main or the previous branch, which could be main.
+
+    It also matches restoring files from main. That false alarm is harmless: pushing with
+    the branch name is always allowed.
+    """
     if _program(words[0]) != "git":
         return False
     subcommand, *args = _without_global_options(words[1:]) or [""]
-    if subcommand not in ("switch", "checkout") or "--" in args:
-        return False  # With `--`, checkout restores files and stays on the branch.
-    names = [argument for argument in args if argument == "-" or not argument.startswith("-")]
-    creates = any(option in args for option in ("-b", "-B", "-c", "-C", "--create", "--force-create"))
-    if not names or (len(names) > 1 and not creates):
-        return False  # Several names without creating a branch are files to restore.
-    # `-` is the previous branch, which could be main.
-    return names[0] in ("main", "-", "@{-1}")
+    if subcommand not in ("switch", "checkout"):
+        return False
+    return any(re.search(r"^(-|@.*|(-[bBcC]|.*=)?main)$", argument) for argument in args)
 
 
 def _without_global_options(args: list[str]) -> list[str]:
@@ -131,14 +130,28 @@ def _problem_in_git(args: list[str], branch: str) -> str | None:
         return None
     if any(option in args for option in ("--all", "--mirror", "--branches")):
         return "this push would include main"
-    positional = [argument for argument in args[1:] if not argument.startswith("-")]
+    positional = _positional(args[1:])
     # With --repo the remote is not positional, so every argument can be a branch.
     has_repo = any(argument.startswith("--repo") for argument in args)
     refspecs = positional if has_repo else positional[1:]
     targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in refspecs]
-    if "main" in targets or (branch == "main" and (not targets or "HEAD" in targets)):
+    if "main" in targets or (branch == "main" and (not targets or {"HEAD", "@"} & set(targets))):
         return "direct push to main: open a pull request (CLAUDE.md, rule 11)"
     return None
+
+
+def _positional(args: list[str]) -> list[str]:
+    """Arguments that are neither options, their values, nor redirections."""
+    found: list[str] = []
+    skip = False
+    for argument in args:
+        if skip or argument.startswith("-"):
+            skip = not skip and argument in ("-o", "--push-option", "--receive-pack", "--exec")
+        elif re.match(r"^\d*[<>]", argument):
+            skip = bool(re.fullmatch(r"\d*[<>]+", argument))
+        else:
+            found.append(argument)
+    return found
 
 
 def current_branch(directory: str) -> str:

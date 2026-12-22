@@ -46,6 +46,12 @@ BLOCKED = (
     "git checkout main; git push origin",
     "git -C . switch main && git push",
     "git switch - && git push",
+    "git checkout @{-1} && git push",
+    "git switch main 2>/dev/null; git push",
+    "git checkout main -- && git push",
+    "git switch --create=main && git push",
+    "git switch -cmain && git push",
+    "git push -o ci.skip origin main",
     "git switch main && git switch feat/y; git push",
 )
 ALLOWED = (
@@ -63,9 +69,10 @@ ALLOWED = (
     "git add tools/merge_pr.py",
     "git log -n 5",
     "git switch main && git switch -c feat/y && git push -u origin feat/y",
-    "git checkout main -- docs/a.md && git push",
-    "git checkout main docs/a.md && git push",
-    "git switch -c feat/y main && git push",
+    "git checkout main -- docs/a.md && git push origin feat/x",
+    "git switch -c feat/y main && git push -u origin feat/y",
+    "git push origin feat/x 2>&1 | tail -1",
+    "git push > out.txt",
     "git switch feat/y && git push origin HEAD",
     "git push --repo=origin feat/x",
 )
@@ -83,7 +90,15 @@ class Guard(unittest.TestCase):
                 self.assertIsNone(guard.problem_in(command, "", "feat/x"))
 
     def test_plain_push_depends_on_the_branch(self) -> None:
-        for command in ("git push", "git push origin", "git push origin HEAD"):
+        for command in (
+            "git push",
+            "git push origin",
+            "git push origin HEAD",
+            "git push origin @",
+            "git push origin 2>&1",
+            "git push origin > out.txt",
+            "git push -o ci.skip origin",
+        ):
             with self.subTest(command=command):
                 self.assertIsNotNone(guard.problem_in(command, "", "main"))
                 self.assertIsNone(guard.problem_in(command, "", "feat/x"))

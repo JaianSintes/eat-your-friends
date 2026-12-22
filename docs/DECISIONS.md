@@ -81,6 +81,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B2-D22 | Sala y voz en M0 | M0 deja una sala mínima y voz básica; M5 las completa. Playtests desde M2 | INICIAL | GDD §2.3 | Asistente | 2026-12-22 |
 | B2-D23 | Dimensiones y requisitos del mapa | Interior de 45 × 30 m y callejón de 45 × 12 m; lista de requisitos del nivel | INICIAL | GDD §8.1 | Asistente | 2026-12-22 |
 | B2-D24 | Ingrediente del chef sorteado | Todos eligen en la sala; el chef libera el suyo para quien no tenga | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
+| B2-D25 | Avance entre hitos | Si solo faltan comprobaciones del autor, se puede empezar el hito siguiente, nunca dos | CERRADA | GDD §2.3 | Autor | 2026-12-22 |
 
 ## Bloque 3 · Mecánicas
 
@@ -247,9 +248,11 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B8-D10 | Extensiones de LFS | Lista cerrada; 50 MB por archivo | INICIAL | CODING_GUIDELINES §5.2 | Asistente | 2026-12-22 |
 | B8-D11 | Plantillas | task, decision-change, question, bug y PR | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
 | B8-D12 | Archivos versionados | Incluye .uid, .import y addons/ | INICIAL | CODING_GUIDELINES §5.1 | Asistente | 2026-12-22 |
-| B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde; hay excepciones que esperan al autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
-| B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. Las carpetas y autoloads ya aprobados en TECH_SPEC no son excepción | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde. **Excepciones modificadas por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
+| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten; lo irreversible se deniega. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 
 ## Bloque 9 · Pruebas y calidad
 
@@ -305,6 +308,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | 2026-12-22 | B8-D05, B8-D13 | Solo fusiona el autor | Fusiona un agente revisor | El autor prefiere automatizar y probar por tramos |
 | 2026-12-22 | B9-D01 | gdUnit4, A CONFIRMAR | gdUnit4 6.2.3 y gdtoolkit 4.8.0, INICIAL | Funcionan con Godot 4.7.2 |
 | 2026-12-22 | B8-D14 | «Solo fusiona el revisor» (CLAUDE.md) | Las excepciones las fusiona el autor | Contradecía CODING_GUIDELINES §9.5 |
+| 2026-12-22 | B8-D14, B8-D16, B8-D17 | Las excepciones las fusiona el autor a mano | Las fusiona el revisor; el autor contesta en issues | El autor necesita sesiones largas sin pausas |
+| 2026-12-22 | B2-D25 | No se empieza un hito con comprobaciones pendientes del anterior | Se puede avanzar un hito | La prueba de Steam de M0 necesita dos personas y pararía el trabajo |
 | 2026-12-22 | B4-D18 | ABIERTA | CERRADA | El autor define el origen del arte |
 | 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
 

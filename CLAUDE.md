@@ -17,7 +17,7 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 
 ## Reglas inviolables
 
-1. **No cambies una decisión CERRADA.** Abre una issue `decision-change` con el motivo y una alternativa, y espera respuesta.
+1. **No cambies una decisión CERRADA.** Abre una issue `decision-change` con el motivo y una alternativa, y sigue con otra cosa hasta que el autor responda.
 2. **Ningún número de balance en el código.** Viven en `data/`, con los nombres del Anexo A del GDD.
 3. **Ningún texto visible escrito a mano.** Todo sale de `translations.csv`, en inglés y español.
 4. **Seis autoloads y ninguno más:** `EventBus`, `GameConfig`, `SteamService`, `NetSession`, `AudioManager`, `SceneRouter`.
@@ -27,7 +27,7 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 8. **Ningún nodo de fuera de la propia escena por ruta.** Usa señales, grupos o el EventBus.
 9. **Ningún asset sin ficha.** Licencias verdes, adelante; ámbar, pregunta; rojas, nunca (`CODING_GUIDELINES.md` §10).
 10. **Ninguna dependencia nueva, carpeta de primer nivel ni autoload** sin aprobación.
-11. **Nunca hagas push directo a `main`.** Un PR lo fusiona el agente revisor, nunca quien lo ha escrito, y con las condiciones de `CODING_GUIDELINES.md` §9.5. Los de su lista de excepciones los fusiona el autor en GitHub.
+11. **Nunca hagas push directo a `main`.** Un PR lo fusiona el agente revisor, nunca quien lo ha escrito, y con las condiciones de `CODING_GUIDELINES.md` §9.5. Los que cambian los controles necesitan dos revisores.
 12. **No hay bots ni IA.** El chef es una persona: no programes detección, conos de visión ni persecución automática.
 
 ## Cómo trabajar
@@ -43,9 +43,11 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 ## Si algo no está especificado
 
 - **Detalle menor y local** (el tamaño de un icono, un texto): elige lo razonable, anótalo en `DECISIONS.md` como INICIAL y dilo en el PR.
-- **Afecta a una decisión cerrada, la red, la arquitectura, el balance o las reglas del juego:** detente y abre una issue `question`.
+- **Afecta a una decisión cerrada, la red, la arquitectura, el balance o las reglas del juego:** no lo decidas tú: abre una issue `question` y sigue con lo que no dependa de ella.
 - **Está A CONFIRMAR:** impleméntalo como está escrito y de forma que sea fácil de cambiar.
-- **Está ABIERTA:** no lo implementes. Pregunta.
+- **Está ABIERTA:** no lo implementes. Pregunta en una issue.
+
+**Las preguntas no detienen el trabajo.** Llevan la etiqueta `needs-author`, las opciones y tu recomendación. No uses diálogos para preguntar en una sesión sin supervisión.
 
 ## Lo que no puedes comprobar tú
 
@@ -70,7 +72,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | Lanzar N instancias locales | Pendiente: llega con el transporte local (M0) |
 | Exportar | Pendiente: llega con la comprobación 6 de M0 |
 
-- **Skills:** `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.
+- **Skills:** `work-session` para una sesión larga sin supervisión, `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.
 - **`tools/merge_pr.py` solo lo ejecuta el subagente `pr-reviewer`.** Un hook bloquea a los demás.
 - Godot puede terminar con código 0 aunque haya errores. No des nada por bueno sin `verify.py` o sin leer el registro.
 - `verify.py` falla ante cualquier error o aviso del motor. Solo se ignora lo que esté en `tools/import_allowlist.txt`, con su motivo y su versión.

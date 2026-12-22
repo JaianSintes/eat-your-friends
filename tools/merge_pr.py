@@ -7,7 +7,11 @@ Reads the review report from standard input, publishes it with the result of the
 automatic conditions of docs/CODING_GUIDELINES.md section 9.5, and merges only if
 all of them hold. With --dry-run it neither publishes nor merges.
 
-Exit codes: 0 merged (or it could be, with --dry-run), 2 refused, 3 waits for the author.
+It must run with tools/ and .claude/ as they are in main, so that a pull request
+cannot soften the barrier that judges it.
+
+Exit codes: 0 merged (or it could be, with --dry-run), 2 refused, 3 waits for the
+author, 4 needs a second independent review.
 """
 
 from __future__ import annotations
@@ -20,7 +24,25 @@ import sys
 from typing import Any
 
 from lib import common
-from lib.merge_rules import CI_CHECK, Change, Decision, PullRequest, Review, decide
+from lib.merge_rules import (
+    CI_CHECK,
+    Change,
+    Decision,
+    PullRequest,
+    Review,
+    approval_reference,
+    count_approvals,
+    decide,
+    review_marker,
+)
+
+APPROVED_LABEL = "author-approved"
+EXIT_CODES = {
+    "CAN BE MERGED": 0,
+    "REFUSED": 2,
+    "WAITS FOR THE AUTHOR": 3,
+    "NEEDS A SECOND REVIEW": 4,
+}
 
 
 def gh(*args: str, text: str | None = None) -> str:
@@ -32,11 +54,31 @@ def gh(*args: str, text: str | None = None) -> str:
     return result.stdout
 
 
+def check_barrier_is_from_main() -> None:
+    folders = ("--", "tools", ".claude")
+    changed = common.git("diff", "--name-only", "origin/main", *folders).split()
+    changed += common.git("ls-files", "--others", "--exclude-standard", *folders).split()
+    if changed:
+        raise common.ToolError(
+            f"the barrier must run from an updated main, and these differ: {', '.join(changed[:5])}"
+        )
+
+
+def load_approval(description: str) -> int | None:
+    """The issue named in the description, only if it has the approval label."""
+    issue = approval_reference(description)
+    if issue is None:
+        return None
+    labels = json.loads(gh("issue", "view", str(issue), "--json", "labels"))["labels"]
+    return issue if any(label["name"] == APPROVED_LABEL for label in labels) else None
+
+
 def load_pull(number: int) -> PullRequest:
-    fields = "title,state,isDraft,baseRefName,headRefOid"
+    fields = "title,state,isDraft,baseRefName,headRefOid,body,comments"
     info: dict[str, Any] = json.loads(gh("pr", "view", str(number), "--json", fields))
     sha = info["headRefOid"]
     common.git("fetch", "--quiet", "origin", "main", f"refs/pull/{number}/head")
+    check_barrier_is_from_main()
     base = common.git("merge-base", "origin/main", sha).strip()
     behind = int(common.git("rev-list", "--count", f"{sha}..origin/main"))
     return PullRequest(
@@ -48,6 +90,8 @@ def load_pull(number: int) -> PullRequest:
         behind_by=behind,
         ci_conclusion=load_ci(sha),
         changes=load_changes(base, sha),
+        approval_issue=load_approval(info["body"]),
+        earlier_approvals=count_approvals((c["body"] for c in info["comments"]), sha),
     )
 
 
@@ -89,12 +133,17 @@ def show(revision: str, path: str) -> str:
     return result.stdout.decode("utf-8", "replace") if result.returncode == 0 else ""
 
 
-def summary(decision: Decision, review: Review) -> str:
+def summary(decision: Decision, pull: PullRequest, review: Review) -> str:
     lines = [f"### Merge barrier: {decision.outcome}", f"Reviewed commit: {review.sha}"]
     lines += [f"- Refused: {reason}" for reason in decision.refusals]
-    lines += [f"- For the author: {reason}" for reason in decision.exceptions[:20]]
-    if len(decision.exceptions) > 20:
-        lines.append(f"- … and {len(decision.exceptions) - 20} more exceptions")
+    lines += [f"- For the author: {reason}" for reason in decision.for_author]
+    if pull.approval_issue:
+        lines.append(f"- Approval of the author: #{pull.approval_issue}")
+    lines += [f"- Two reviews: {reason}" for reason in decision.controls[:20]]
+    if len(decision.controls) > 20:
+        lines.append(f"- … and {len(decision.controls) - 20} more")
+    if decision.controls:
+        lines.append(f"- Favourable reviews of this commit before this one: {pull.earlier_approvals}")
     return "\n".join(lines)
 
 
@@ -117,15 +166,15 @@ def main() -> int:
     pull = load_pull(args.number)
     decision = decide(pull, review, show("origin/main", "docs/TECH_SPEC.md"))
     if review.verdict == "author":
-        decision.exceptions.append("the reviewer asks for the author, see the report")
-    text = summary(decision, review)
+        decision.for_author.append("the reviewer asks for the author, see the report")
+    text = summary(decision, pull, review)
     print(text)
     if not args.dry_run:
-        gh("pr", "comment", str(args.number), "--body-file", "-", text=f"{report}\n\n---\n{text}\n")
-    if decision.refusals:
-        return 2
-    if decision.exceptions:
-        return 3
+        marker = review_marker(args.sha, args.verdict, args.serious)
+        body = f"{report}\n\n---\n{text}\n\n{marker}\n"
+        gh("pr", "comment", str(args.number), "--body-file", "-", text=body)
+    if decision.outcome != "CAN BE MERGED":
+        return EXIT_CODES[decision.outcome]
     if args.dry_run:
         print("Dry run: nothing was published or merged.")
         return 0
