@@ -10,7 +10,7 @@ from lib.merge_rules import (
     approved_addons,
     approved_autoloads,
     approved_folders,
-    count_approvals,
+    count_reviews,
     decide,
     review_marker,
 )
@@ -49,6 +49,9 @@ class Refusals(unittest.TestCase):
     def test_unfavourable_review_is_refused(self) -> None:
         self.assertEqual(self.outcome(Review(SHA, "reject", 0)), "REFUSED")
         self.assertEqual(self.outcome(Review(SHA, "approve", 1)), "REFUSED")
+
+    def test_a_rejected_commit_cannot_be_rescued_by_another_review(self) -> None:
+        self.assertEqual(self.outcome(earlier_rejections=1, earlier_approvals=1), "REFUSED")
 
     def test_commit_pushed_after_the_review_is_refused(self) -> None:
         self.assertEqual(self.outcome(Review("b" * 40, "approve", 0)), "REFUSED")
@@ -98,12 +101,18 @@ class SpecialChanges(unittest.TestCase):
         self.assert_two_reviews(Change("core/utils/x.py", "a", "a", previous_path="tools/x.py"))
 
     def test_only_unapproved_dependencies_wait(self) -> None:
-        self.assert_waits(Change("addons/other/plugin.gd", new="x"))
+        for path in ("addons/other/plugin.gd", "addons/other.gdextension", "addons/gdUnit4.gd"):
+            with self.subTest(path=path):
+                self.assert_waits(Change(path, new="x"))
         self.assert_two_reviews(Change("addons/godotsteam/godotsteam.gdextension", new="x"))
 
     def test_approval_of_the_author_does_not_replace_the_reviews(self) -> None:
         change = Change("tools/verify.py", "a", "b")
         self.assertEqual(self.outcome(change, approval_issue=9), "NEEDS A SECOND REVIEW")
+
+    def test_the_summary_keeps_what_the_author_approved(self) -> None:
+        pull = replace(GOOD, changes=(Change("addons/other/a.gd", new="x"),), approval_issue=9)
+        self.assertEqual(len(decide(pull, APPROVED, TECH_SPEC).approved), 1)
 
     def test_a_second_review_does_not_replace_the_author(self) -> None:
         change = Change("addons/other/plugin.gd", new="x")
@@ -182,7 +191,7 @@ class PublishedReviews(unittest.TestCase):
             review_marker(SHA, "approve", 2),
             f"quoted {review_marker(SHA, 'approve', 0)} in the middle",
         ]
-        self.assertEqual(count_approvals(comments, SHA), 1)
+        self.assertEqual(count_reviews(comments, SHA), (1, 2))
 
     def test_approval_reference_must_be_its_own_line(self) -> None:
         self.assertEqual(approval_reference("Closes #3\nAuthor approval: #12\n"), 12)

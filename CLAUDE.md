@@ -34,7 +34,7 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 
 1. Una issue, una rama, un PR. Trabaja en una sola tarea a la vez.
 2. Antes de empezar, lee la issue, los apartados que enlaza y el estado de sus decisiones.
-3. Sigue el orden de los hitos (`GDD.md` §2.3). No adelantes trabajo de hitos posteriores.
+3. Sigue el orden de los hitos (`GDD.md` §2.3). Si al actual solo le faltan comprobaciones del autor, puedes empezar el siguiente, nunca ir dos por delante.
 4. Escribe las reglas como clases puras con sus pruebas y después conéctalas a escenas y red.
 5. Si toca red, pruébalo con 2 o más instancias locales.
 6. Repasa la definición de terminado (`CODING_GUIDELINES.md` §9.1) antes de abrir el PR.

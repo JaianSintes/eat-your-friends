@@ -252,7 +252,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
 | B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
-| B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten; lo irreversible se deniega. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 
 ## Bloque 9 · Pruebas y calidad
 

@@ -15,6 +15,7 @@ CONTROL_FILES = ("CLAUDE.md", "gdlintrc", "docs/CODING_GUIDELINES.md")
 TITLE = re.compile(r"(feat|fix|chore|docs|test|refactor|perf|build|ci|style|revert)(\([\w-]+\))?!?: .+")
 DECISION = re.compile(r"^\|\s*(B\d+-D\d+)\s*\|")
 TEST_FUNCTION = re.compile(r"^\s*(?:static\s+)?func\s+(test_\w+)", re.MULTILINE)
+MARKER = re.compile(r"<!-- merge-barrier sha=(\w+) verdict=(\w+) serious=(\d+) -->\Z")
 SHARE_ALIKE = re.compile(r"^license:.*\bSA\b", re.MULTILINE | re.IGNORECASE)
 
 
@@ -41,8 +42,9 @@ class PullRequest:
     changes: tuple[Change, ...]
     # Issue with the approval of the author that the description names, if it is valid.
     approval_issue: int | None = None
-    # Favourable reviews already published for the head commit.
+    # Reviews already published for the head commit.
     earlier_approvals: int = 0
+    earlier_rejections: int = 0
 
 
 @dataclass(frozen=True)
@@ -56,6 +58,8 @@ class Review:
 class Decision:
     refusals: list[str] = field(default_factory=list)
     for_author: list[str] = field(default_factory=list)
+    # Matters of the author that an issue already approves.
+    approved: list[str] = field(default_factory=list)
     controls: list[str] = field(default_factory=list)
     has_second_review: bool = False
 
@@ -75,9 +79,11 @@ def decide(pull: PullRequest, review: Review, tech_spec: str | None) -> Decision
     refusals = find_refusals(pull, review)
     if not all(_approved(tech_spec or "")):
         refusals.append("the approved lists could not be read from TECH_SPEC.md in main")
+    matters = find_author_matters(pull.changes, tech_spec)
     return Decision(
         refusals=refusals,
-        for_author=[] if pull.approval_issue else find_author_matters(pull.changes, tech_spec),
+        for_author=[] if pull.approval_issue else matters,
+        approved=matters if pull.approval_issue else [],
         controls=find_control_changes(pull.changes, tech_spec),
         has_second_review=pull.earlier_approvals > 0,
     )
@@ -88,8 +94,17 @@ def review_marker(sha: str, verdict: str, serious: int) -> str:
     return f"<!-- merge-barrier sha={sha} verdict={verdict} serious={serious} -->"
 
 
-def count_approvals(comments: Iterable[str], sha: str) -> int:
-    return sum(comment.rstrip().endswith(review_marker(sha, "approve", 0)) for comment in comments)
+def count_reviews(comments: Iterable[str], sha: str) -> tuple[int, int]:
+    """Favourable and unfavourable reviews of a commit."""
+    approvals = rejections = 0
+    for comment in comments:
+        match = MARKER.search(comment.rstrip())
+        if match and match.group(1) == sha:
+            if match.group(2) == "reject" or int(match.group(3)) > 0:
+                rejections += 1
+            elif match.group(2) == "approve":
+                approvals += 1
+    return approvals, rejections
 
 
 def approval_reference(description: str) -> int | None:
@@ -117,6 +132,8 @@ def find_refusals(pull: PullRequest, review: Review) -> list[str]:
         problems.append(f"the CI check '{CI_CHECK}' has not finished")
     elif pull.ci_conclusion != "success":
         problems.append(f"the CI check '{CI_CHECK}' ended in {pull.ci_conclusion}")
+    if pull.earlier_rejections > 0:
+        problems.append("another review rejects this same commit: it needs a new commit")
     if review.verdict == "reject":
         problems.append("the reviewer rejects the pull request")
     if review.serious > 0:
@@ -169,8 +186,9 @@ def _paths(changes: tuple[Change, ...]) -> list[str]:
 
 
 def _addon(path: str) -> str | None:
-    match = re.match(r"addons/([^/]+)/", path)
-    return match.group(1) if match else None
+    """Name of the addon. A loose file counts as an addon with its own name."""
+    parts = path.split("/")
+    return parts[1] if parts[0] == "addons" and len(parts) > 1 else None
 
 
 def _section(text: str, number: int) -> str:

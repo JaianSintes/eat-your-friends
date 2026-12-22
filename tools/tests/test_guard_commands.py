@@ -22,6 +22,10 @@ BLOCKED = (
     "bash <<'EOF'\ngit push origin main\nEOF",
     '& "C:\\Program Files\\Git\\cmd\\git.exe" push origin main',
     "git push --all origin",
+    "git push --force origin feat/x",
+    "git push origin feat/x --force-with-lease",
+    "git push -uf origin feat/x",
+    "git push origin +feat/x",
     "git push --mirror",
     "git push --no-verify origin feat/x",
     "git commit --no-verify -m x",
@@ -62,6 +66,8 @@ ALLOWED = (
     "git commit -F - <<'EOF'\nfix: block gh pr merge\n\ngit push origin main; it's blocked\nEOF",
     "git log origin/main..HEAD",
     "git config core.hooksPath",
+    "git config --get core.hooksPath",
+    "git push --follow-tags origin feat/x",
     "git switch main && git pull --ff-only",
     "gh pr view 5 --json state",
     "gh api repos/o/r/pulls/5/files",
@@ -75,6 +81,7 @@ ALLOWED = (
     "git push > out.txt",
     "git switch feat/y && git push origin HEAD",
     "git push --repo=origin feat/x",
+    "git push --repo origin feat/x",
 )
 
 
@@ -98,6 +105,10 @@ class Guard(unittest.TestCase):
             "git push origin 2>&1",
             "git push origin > out.txt",
             "git push -o ci.skip origin",
+            "git push --repo origin",
+            "git push -u --repo origin --tags",
+            "git push --repo=origin",
+            "git push --recurse-submodules check origin",
         ):
             with self.subTest(command=command):
                 self.assertIsNotNone(guard.problem_in(command, "", "main"))

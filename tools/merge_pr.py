@@ -31,7 +31,7 @@ from lib.merge_rules import (
     PullRequest,
     Review,
     approval_reference,
-    count_approvals,
+    count_reviews,
     decide,
     review_marker,
 )
@@ -81,6 +81,7 @@ def load_pull(number: int) -> PullRequest:
     check_barrier_is_from_main()
     base = common.git("merge-base", "origin/main", sha).strip()
     behind = int(common.git("rev-list", "--count", f"{sha}..origin/main"))
+    approvals, rejections = count_reviews((c["body"] for c in info["comments"]), sha)
     return PullRequest(
         title=info["title"],
         is_open=info["state"] == "OPEN",
@@ -91,7 +92,8 @@ def load_pull(number: int) -> PullRequest:
         ci_conclusion=load_ci(sha),
         changes=load_changes(base, sha),
         approval_issue=load_approval(info["body"]),
-        earlier_approvals=count_approvals((c["body"] for c in info["comments"]), sha),
+        earlier_approvals=approvals,
+        earlier_rejections=rejections,
     )
 
 
@@ -137,8 +139,7 @@ def summary(decision: Decision, pull: PullRequest, review: Review) -> str:
     lines = [f"### Merge barrier: {decision.outcome}", f"Reviewed commit: {review.sha}"]
     lines += [f"- Refused: {reason}" for reason in decision.refusals]
     lines += [f"- For the author: {reason}" for reason in decision.for_author]
-    if pull.approval_issue:
-        lines.append(f"- Approval of the author: #{pull.approval_issue}")
+    lines += [f"- Approved by the author in #{pull.approval_issue}: {r}" for r in decision.approved]
     lines += [f"- Two reviews: {reason}" for reason in decision.controls[:20]]
     if len(decision.controls) > 20:
         lines.append(f"- … and {len(decision.controls) - 20} more")

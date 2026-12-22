@@ -119,7 +119,8 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
 
 
 def _problem_in_git(args: list[str], branch: str) -> str | None:
-    if any("core.hookspath" in argument.lower() for argument in args) and len(args) > 2:
+    sets_hooks = any("core.hookspath" in argument.lower() for argument in args) and len(args) > 2
+    if sets_hooks and "--get" not in args:
         return "the Git hooks are configured only by tools/setup.py"
     args = _without_global_options(args)
     if not args:
@@ -134,10 +135,23 @@ def _problem_in_git(args: list[str], branch: str) -> str | None:
     # With --repo the remote is not positional, so every argument can be a branch.
     has_repo = any(argument.startswith("--repo") for argument in args)
     refspecs = positional if has_repo else positional[1:]
+    forced = any(re.match(r"--force|-[a-zA-Z]*f", argument) for argument in args[1:])
+    if forced or any(spec.startswith("+") for spec in refspecs):
+        return "a forced push rewrites history: add a new commit instead"
     targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in refspecs]
     if "main" in targets or (branch == "main" and (not targets or {"HEAD", "@"} & set(targets))):
         return "direct push to main: open a pull request (CLAUDE.md, rule 11)"
     return None
+
+
+PUSH_OPTIONS_WITH_VALUE = (
+    "-o",
+    "--push-option",
+    "--receive-pack",
+    "--exec",
+    "--repo",
+    "--recurse-submodules",
+)
 
 
 def _positional(args: list[str]) -> list[str]:
@@ -146,7 +160,7 @@ def _positional(args: list[str]) -> list[str]:
     skip = False
     for argument in args:
         if skip or argument.startswith("-"):
-            skip = not skip and argument in ("-o", "--push-option", "--receive-pack", "--exec")
+            skip = not skip and argument in PUSH_OPTIONS_WITH_VALUE
         elif re.match(r"^\d*[<>]", argument):
             skip = bool(re.fullmatch(r"\d*[<>]+", argument))
         else:

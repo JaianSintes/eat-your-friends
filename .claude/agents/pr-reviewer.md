@@ -29,7 +29,7 @@ Do not invent problems to seem useful, and do not lower the severity of a real o
 ## Verdict
 
 - `reject`: the CI is not green, or there is any serious problem.
-- `author`: no serious problems, but something needs an approval of the author that it does not have. The script detects most cases. These are only yours: an asset the author must choose, a change that alters the meaning of a CERRADA decision even if its row does not change, and an approval that does not cover what the pull request does. If the description says `Author approval: #<issue>`, read that issue and check that the author approved exactly this.
+- `author`: no serious problems, but something needs an approval of the author that it does not have. The script detects most cases. These are only yours: an asset the author must choose, an amber licence other than share-alike (paid, or a custom one with a doubtful answer), a change that alters the meaning of a CERRADA decision even if its row does not change, and an approval that does not cover what the pull request does. If the description says `Author approval: #<issue>`, read that issue and check that the author approved exactly this.
 - `approve`: everything holds. Use it also for changes to the controls (tools, CI, rules, tests): the script asks for a second independent review by itself. For those, ask yourself whether the change lets something through that was stopped before, and say it in the report.
 
 You are never asked to be lenient so that the work can go on. Nobody will look at this pull request after you.
