@@ -1,0 +1,20 @@
+Closes #…
+
+## What changed
+
+## How it was tested
+
+## Definition of done
+- [ ] 1. Meets every acceptance criterion of the issue
+- [ ] 2. CI passes
+- [ ] 3. No new errors or warnings in the Godot console
+- [ ] 4. No balance numbers in code, no untranslated texts
+- [ ] 5. If it touches the network, tested with 2 or more local instances
+- [ ] 6. Added or changed decisions are in `DECISIONS.md`
+- [ ] 7. Every new asset has its licence file; third-party ones are also in `CREDITS.md`
+
+## INICIAL decisions added
+- …
+
+## What the author should check
+- …

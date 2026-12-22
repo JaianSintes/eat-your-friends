@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git LFS needs this hook.
+command -v git-lfs >/dev/null 2>&1 || { echo "Git LFS is required." >&2; exit 2; }
+git lfs post-commit "$@"

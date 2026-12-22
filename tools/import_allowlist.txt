@@ -1,0 +1,7 @@
+# Engine messages that cannot be avoided when importing, loading or testing.
+#
+# Keep it short. One entry per line, with three fields separated by " | ":
+#   exact text contained in the message | version that causes it | reason
+#
+# tools/verify.py prints everything it ignores, and fails if an entry lacks a
+# field or no longer matches anything.

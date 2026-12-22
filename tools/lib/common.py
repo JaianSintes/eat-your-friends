@@ -1,0 +1,109 @@
+"""Shared helpers: paths, processes with a time limit and the Godot executable."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOLS = ROOT / "tools"
+BUILDS = ROOT / "builds"
+GODOT_VERSION = "4.7.2.stable"
+GDTOOLKIT_MODULES = {"gdformat": "gdtoolkit.formatter", "gdlint": "gdtoolkit.linter"}
+
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+class ToolError(Exception):
+    """A problem with the environment, not with the project."""
+
+
+@dataclass(frozen=True)
+class Run:
+    code: int
+    output: str
+    timed_out: bool = False
+
+
+def run(command: list[str], timeout: float, env: dict[str, str] | None = None) -> Run:
+    """Run a command, merge its output and never wait longer than `timeout` seconds."""
+    process = subprocess.Popen(
+        command,
+        cwd=ROOT,
+        env={**os.environ, **(env or {})},
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        start_new_session=os.name != "nt",
+    )
+    try:
+        raw, _ = process.communicate(timeout=timeout)
+        return Run(process.returncode, _clean(raw))
+    except subprocess.TimeoutExpired:
+        _kill_tree(process)
+        raw, _ = process.communicate()
+        return Run(-1, _clean(raw), timed_out=True)
+
+
+def _clean(raw: bytes) -> str:
+    return ANSI.sub("", raw.decode("utf-8", "replace")).replace("\r\n", "\n")
+
+
+def _kill_tree(process: subprocess.Popen[bytes]) -> None:
+    # On Windows `godot` can be a .cmd launcher: killing it would leave the engine running.
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True, check=False
+        )
+    else:
+        os.killpg(process.pid, 9)
+
+
+def godot() -> str:
+    path = os.environ.get("GODOT_BIN") or shutil.which("godot")
+    if not path:
+        raise ToolError("Godot was not found. Add `godot` to PATH or set GODOT_BIN.")
+    return path
+
+
+def check_godot_version() -> None:
+    version = run([godot(), "--version"], 30).output.strip().splitlines()
+    if not version or not version[-1].startswith(GODOT_VERSION):
+        raise ToolError(f"Godot {GODOT_VERSION} is required, found: {version[-1:] or 'nothing'}")
+
+
+def gdtoolkit(program: str, *args: str) -> list[str]:
+    """Command for `gdformat` or `gdlint`, run as a module.
+
+    The .exe launchers that pip and uv generate are unsigned, and Smart App Control
+    blocks them on Windows. The Python executable is signed.
+    """
+    python = TOOLS / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not python.is_file():
+        raise ToolError("The Python tools are not installed. Run `python tools/setup.py`.")
+    return [str(python), "-m", GDTOOLKIT_MODULES[program], *args]
+
+
+def git(*args: str) -> str:
+    result = subprocess.run(
+        ["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False
+    )
+    if result.returncode != 0:
+        raise ToolError(f"git {' '.join(args)}: {result.stderr.strip()}")
+    return result.stdout
+
+
+def project_files() -> list[str]:
+    """Versioned files plus new ones that Git does not ignore, relative to the root."""
+    listed = git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    return sorted({name for name in listed.split("\0") if name and (ROOT / name).is_file()})
+
+
+def use_utf8_output() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]

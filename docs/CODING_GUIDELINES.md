@@ -96,13 +96,13 @@ Zonas: `main_kitchen`, `storage`, `cold_room`, `dining_room`, `staff_room`, `loa
 
 - Repositorio privado en GitHub. `main` siempre abre y funciona.
 - Una rama corta por tarea: `feat/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/…`, `docs/…`.
-- Todo entra por pull request. Lo fusiona el **agente revisor**, con squash, según §9.5.
+- Todo entra por pull request. Lo fusiona el **agente revisor**, con squash, según §9.5. Las excepciones de ese apartado las fusiona el autor.
 - **Conventional Commits** en inglés: `feat(chef): add smell ability`. Ámbito: la carpeta del sistema (`chef`, `network`, `tasks`, `ui`, `voice`, `data`…).
 - Un commit, un propósito. Nada de archivos sin relación con la tarea.
 - **Una tarea a la vez.** Se permite trabajo en paralelo solo si las issues declaran sus carpetas y no comparten escenas ni recursos.
 - Versiones SemVer 0.x, una etiqueta por hito (`v0.3.0`).
 
-> **La protección de `main` puede no ser técnica.** GitHub solo ofrece ramas protegidas en repositorios privados con planes de pago. Con el plan gratuito, nada impide un push a `main`: la regla depende de que se cumpla.
+> **La protección de `main` es local** (`B8-D15`). GitHub solo ofrece ramas protegidas en repositorios privados con planes de pago. Hay cuatro barreras: un hook de Claude Code, un hook `pre-push` de Git, las reglas de permisos y `tools/merge_pr.py`. Evitan errores, pero no son un bloqueo del servidor: no actúan en un clon donde no se haya ejecutado `python tools/setup.py`.
 
 ### 5.1 Qué se versiona
 
@@ -140,6 +140,12 @@ GitHub Actions ejecuta en cada PR, en Linux y sin interfaz:
 3. Pruebas de gdUnit4.
 4. Comprobación de textos: toda clave tiene inglés y español.
 5. Comprobación de licencias: todo archivo de `assets/` tiene su ficha, y todo el que sea de terceros aparece en `CREDITS.md`.
+
+Todo eso lo hace **un único comando, `python tools/verify.py`**, el mismo en local y en la CI.
+
+- **Un código de salida 0 de Godot no demuestra nada:** puede importar un proyecto con errores de sintaxis sin avisar. `verify.py` carga cada script y escena, lee el registro y exige que se haya ejecutado al menos una prueba.
+- Todos los avisos de GDScript están configurados como errores en `project.godot` (`B9-D10`), porque en modo sin interfaz los avisos no se muestran.
+- Un aviso inevitable del motor se añade a `tools/import_allowlist.txt` con su texto concreto, su versión y su motivo. La comprobación no se relaja. Una entrada que ya no coincide con nada hace fallar la verificación.
 
 La CI no tiene Steam ni GPU. El proyecto debe abrirse y pasar las pruebas sin ellos.
 
@@ -285,11 +291,15 @@ El revisor publica su informe como comentario y fusiona con squash. No corrige c
 
 **Excepciones: esperan al autor**
 
+El revisor publica su informe y se detiene. **Las fusiona el autor, a mano, en la web de GitHub** (`B8-D14`): el agente usa la misma cuenta, así que un comentario de aprobación no demostraría quién lo escribió.
+
 - Cambian una decisión CERRADA.
-- Añaden una dependencia, un autoload o una carpeta de primer nivel.
+- Añaden una dependencia, o un autoload o una carpeta de primer nivel que no estén ya aprobados en `TECH_SPEC.md` §4 y §3.
 - Usan un asset ámbar, o uno que el autor deba elegir (§10.4 y §10.5).
-- Modifican los controles: `.claude/`, `tools/`, la CI, `CLAUDE.md` o las reglas de este apartado. Nadie relaja las normas que lo vigilan.
+- Modifican los controles: `.claude/`, `tools/`, `.github/`, `CLAUDE.md`, `gdlintrc`, este documento o el nivel de los avisos de GDScript. Nadie relaja las normas que lo vigilan.
 - Borran o desactivan pruebas.
+
+**Cómo se aplica.** `tools/merge_pr.py` comprueba por su cuenta la CI, el commit revisado, que la rama esté al día y las excepciones, publica el informe y solo entonces fusiona. Solo puede ejecutarlo el revisor. Las listas de carpetas y autoloads aprobados se leen de `main`, nunca de la rama.
 
 **Después de fusionar**
 
