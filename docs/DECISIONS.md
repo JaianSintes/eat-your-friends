@@ -259,7 +259,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
 | B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
-| B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
+| B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge`, borrar el repositorio y escribir con `gh api`, que solo lee. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 
 ## Bloque 9 · Pruebas y calidad
 
@@ -324,5 +324,6 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | 2026-12-22 | B5-D18 | Límite fijo de 1,25 veces la velocidad máxima | Cuenta la habilidad activa y los empujones | Corregía jugadas legales |
 | 2026-12-22 | B4-D18 | ABIERTA | CERRADA | El autor define el origen del arte |
 | 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
+| 2026-12-22 | B8-D18 | `gh api` podía escribir | Solo lee | Las formas de fusionar por la API no se podían enumerar (#11). Lo autorizó el autor |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

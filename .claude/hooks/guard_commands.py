@@ -16,6 +16,11 @@ REVIEWER = "pr-reviewer"
 SEPARATORS = re.compile(r"[;&|()\n{}`]+")
 SHELLS = ("bash", "sh", "zsh", "pwsh", "powershell")
 WRAPPERS = ("sudo", "env", "command", "exec", "time", "nohup", "timeout", "xargs", "&", "$")
+# Words of the shell that can go before a command: `if x; then git push`.
+KEYWORDS = ("if", "then", "else", "elif", "while", "until", "do", "!")
+# They run the text that they receive.
+RUNNERS = (*SHELLS, "eval", "cmd", "iex", "invoke-expression")
+SUBSTITUTION = re.compile(r"\$\(|`")
 CONTINUATION = re.compile(r"[\\`]\r?\n")
 API_CALL = re.compile(r"\bgh(\.exe)?\W+api\b")
 API_REASON = (
@@ -42,12 +47,17 @@ def simple_commands(command: str) -> list[list[str]] | None:
             commands.append([])
         else:
             commands[-1].append(token)
-    return [_unwrap(words) for words in commands if words]
+    return [words for words in commands if words]
 
 
 def _unwrap(words: list[str]) -> list[str]:
-    while words and (words[0] in WRAPPERS or re.match(r"^\w+=|^\d+[smh]?$|^\$$", words[0])):
-        words = words[1:]
+    while words:
+        if words[0] in WRAPPERS or words[0] in KEYWORDS or re.match(r"^\w+=|^\d+[smh]?$|^\$$", words[0]):
+            words = words[1:]
+        elif len(words) > 1 and words[0].startswith("$") and words[1] == "=":
+            words = words[2:]  # $r = git push, in PowerShell.
+        else:
+            break
     return words
 
 
@@ -80,8 +90,14 @@ def _problem_in_reading(command: str, agent: str, branch: str) -> str | None:
         return "this gh api call cannot be checked: write it with single quotes and without escapes"
     if commands is None:
         # Unknown syntax: be strict, a false alarm only costs rewriting the command.
-        commands = [_unwrap(re.split(r"[\s'\"]+", part.strip())) for part in SEPARATORS.split(text)]
-    for words in commands:
+        commands = [re.split(r"[\s'\"]+", part.strip()) for part in SEPARATORS.split(text)]
+    for whole in commands:
+        # Between double quotes, "$(gh api ...)" also runs. An assignment can have it too.
+        for word in whole:
+            inner = _substitutions(word)
+            if inner and (reason := problem_in(inner, agent, branch)):
+                return reason
+        words = _unwrap(whole)
         if not words:
             continue
         reason = _problem_in_simple(words, agent, branch)
@@ -122,20 +138,30 @@ def _feeds_a_shell(command: str, position: int) -> bool:
 
 def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
     program, args = _program(words[0]), words[1:]
-    if program in SHELLS:
-        for argument in args:
-            if " " in argument and (reason := problem_in(argument, agent, branch)):
-                return reason
+    if program in RUNNERS:
+        # The text can be one quoted argument, after the options, or the rest of the line.
+        while args and args[0].startswith(("-", "/")):
+            args = args[1:]
+        if reason := problem_in(" ".join(args), agent, branch):
+            return reason
     # As a file (tools/merge_pr.py) or as a module (-m merge_pr).
     if any(re.search(r"(^|^-m|[\\/.])merge_pr(\.py)?$", word) for word in words):
         runs_it = program.startswith(("python", "py", "uv")) or program == "merge_pr.py"
         if runs_it and agent != REVIEWER:
             return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
-    if program == "gh":
-        return _problem_in_gh(args)
+    # At any position: many programs run the command that they receive (xargs, env -u X).
+    for position, word in enumerate(words):
+        if _program(word) == "gh" and (reason := _problem_in_gh(words[position + 1 :])):
+            return reason
     if program == "git":
         return _problem_in_git(args, branch)
     return None
+
+
+def _substitutions(word: str) -> str:
+    """Text of a word that the shell would run, or empty."""
+    match = SUBSTITUTION.search(word)
+    return word[match.end() :].replace("`", ";").replace(")", ";") if match else ""
 
 
 def _problem_in_gh(args: list[str]) -> str | None:
