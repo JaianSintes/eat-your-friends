@@ -39,6 +39,19 @@ func test_the_speeds_are_the_ones_of_the_table() -> void:
 	assert_float(walker.stamina.fraction()).is_equal(1.0)
 
 
+## What is drawn, and not only the node: the interpolation of the physics made it judder.
+func test_the_camera_turns_at_once_with_the_mouse() -> void:
+	var player: PlayerBase = _add_player(0.0)
+	var camera: Camera3D = player.get_node("Head/Camera")
+	for _frame: int in 30:
+		player.input.turn(Vector2(0.05, 0.0))
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var drawn: Basis = camera.get_global_transform_interpolated().basis
+		var difference: float = angle_difference(drawn.get_euler().y, player.input.yaw)
+		assert_float(difference).is_equal_approx(0.0, 0.001)
+
+
 func test_the_jump_reaches_the_height_of_the_table() -> void:
 	var player: PlayerBase = _add_player(0.0)
 	await _wait(5)

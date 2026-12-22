@@ -64,7 +64,8 @@ func _process(delta: float) -> void:
 	var step: float = range_of_camera * delta / CROUCH_TIME
 	_head.position.y = move_toward(_head.position.y, height, step)
 	if is_local:
-		# The camera turns at once with the mouse, not in the next physics step.
+		# The camera turns at once with the mouse, not in the next physics step. The head is not
+		# interpolated for this reason; its place still is, because it is the one of the body.
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
 
 

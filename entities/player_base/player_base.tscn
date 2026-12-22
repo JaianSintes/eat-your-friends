@@ -19,6 +19,7 @@ data = ExtResource("9")
 [node name="Visual" type="MeshInstance3D" parent="."]
 
 [node name="Head" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 
 [node name="Camera" type="Camera3D" parent="Head"]
 keep_aspect = 0

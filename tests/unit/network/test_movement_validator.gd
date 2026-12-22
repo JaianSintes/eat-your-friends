@@ -41,6 +41,17 @@ func test_a_jump_through_the_map_is_rejected_without_changes() -> void:
 	assert_vector(_validator.position()).is_equal(Vector3.ZERO)
 
 
+## Who jumps again after each rejection does not go further than who walks.
+func test_the_rejections_give_no_advantage() -> void:
+	const SECONDS: float = 5.0
+	for jump: float in [1.0, 4.0, 8.0]:
+		before_test()
+		for index: int in range(1, roundi(SECONDS / STEP) + 1):
+			var target: Vector3 = _validator.position() + Vector3.RIGHT * jump
+			_validator.accept(target, SPEED, index * STEP)
+		assert_float(_validator.position().x).is_less(SPEED * TOLERANCE * (SECONDS + 1.0))
+
+
 func test_a_cut_in_the_connection_is_not_punished() -> void:
 	assert_int(_walk(SPEED, SPEED, 2.0)).is_equal(0)
 	var target: Vector3 = _validator.position() + Vector3.RIGHT * SPEED * 3.0

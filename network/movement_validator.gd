@@ -4,6 +4,9 @@ extends RefCounted
 ## speed in one second cannot exceed the one allowed at each moment, with a tolerance.
 ##
 ## Only the horizontal movement counts: falling has no limit of speed.
+##
+## A rejection changes nothing: what was travelled in the last second still counts. If it did
+## not, somebody could move forward from one correction to the next.
 
 const WINDOW: float = 1.0
 
@@ -16,13 +19,8 @@ var _steps: Array[Vector4] = []
 
 func _init(tolerance: float, start: Vector3, now: float) -> void:
 	_tolerance = tolerance
-	reset(start, now)
-
-
-func reset(start: Vector3, now: float) -> void:
 	_position = start
 	_time = now
-	_steps.clear()
 
 
 ## Last valid position.
