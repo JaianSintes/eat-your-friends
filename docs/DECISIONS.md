@@ -26,15 +26,17 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 
 ### Del prototipo técnico (M0)
 
+Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo puede comprobar el autor (#3).
+
 | ID | Qué se comprueba |
 |---|---|
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar. La 4.24 carga en Windows y en la CI (#15) |
-| B5-D06 | Jolt |
 | B4-D14 | Técnica del contorno. La malla invertida cumple en rendimiento (#20); falta que el autor vea el aspecto |
 | B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21) |
 | B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21) |
-| B5-D16, B5-D17 | Voz: calidad, retardo y coste para el anfitrión |
-| B5-D18 | Sincronización del movimiento |
+| B5-D29 | Sala de Steam. Con una cuenta se crea con sus datos (#17); falta que entre una segunda cuenta en otro PC |
+| B5-D18 | Sincronización del movimiento. Con 5 instancias y 150 ms de latencia, ningún fotograma se quedó sin datos y no hubo correcciones (#18); falta que el autor diga si se siente fluido |
+| B5-D16, B5-D17 | Voz. Cuesta unos 50 µs por paquete de 50 ms (#19); falta oír la calidad y el retardo con micrófonos reales |
 
 
 ## Bloque 1 · Concepto y pilares
@@ -171,7 +173,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D03 | Motor | Godot 4.7.2-stable, edición estándar | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
 | B5-D04 | Steam | GodotSteam GDExtension 4.24, de Codeberg. 4.23.2 aprobada como plan B si falla en M0 | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
 | B5-D05 | Render | Forward+. Cambiarlo exige `decision-change`, también si M0 no cumple | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
-| B5-D06 | Física | Jolt | A CONFIRMAR (M0) | TECH_SPEC §1 | Asistente | 2026-12-18 |
+| B5-D06 | Física | Jolt. Comprobado en M0 | INICIAL | TECH_SPEC §1 | Asistente | 2026-12-22 |
 | B5-D07 | Sistema | Windows de 64 bits | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
 | B5-D08 | FPS | 120 a 1080p. Cambiarlo exige `decision-change`, también si M0 no cumple | CERRADA | TECH_SPEC §11.1 | Autor | 2026-12-18 |
 | B5-D09 | PC de referencia | Clase RTX 3060, 6-8 núcleos, 16 GB | CERRADA | TECH_SPEC §11.1 | Autor | 2026-12-18 |
@@ -334,5 +336,6 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
 | 2026-12-22 | B5-D18 | El canal ordenaba los paquetes | Se ordenan por jugador | El orden del canal es común a todos y cortaba el movimiento (#18) |
 | 2026-12-22 | B5-D28 | La sala de rendimiento, hasta que exista el menú | El menú | Ya existe el menú (#17) |
+| 2026-12-22 | B5-D06 | Jolt, A CONFIRMAR | Jolt, INICIAL | El salto y las velocidades cumplen el Anexo A del GDD, y 5 instancias se mueven sin correcciones (#18) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
