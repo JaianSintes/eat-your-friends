@@ -16,6 +16,12 @@ REVIEWER = "pr-reviewer"
 SEPARATORS = re.compile(r"[;&|()\n{}`]+")
 SHELLS = ("bash", "sh", "zsh", "pwsh", "powershell")
 WRAPPERS = ("sudo", "env", "command", "exec", "time", "nohup", "timeout", "xargs", "&", "$")
+CONTINUATION = re.compile(r"[\\`]\r?\n")
+API_CALL = re.compile(r"\bgh(\.exe)?\W+api\b")
+API_REASON = (
+    "gh api only reads (GET): use gh issue and gh pr to write, and open a pull request to "
+    "change files or branches"
+)
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?^\s*\2\s*$", re.DOTALL | re.MULTILINE)
 
 
@@ -51,6 +57,17 @@ def _program(word: str) -> str:
 
 def problem_in(command: str, agent: str, branch: str) -> str | None:
     """Return why the command is blocked, or None."""
+    # A command can go on in the next line. It is also read without joining the lines, because
+    # in PowerShell a line can end in a backslash that belongs to a path.
+    joined = CONTINUATION.sub(" ", command)
+    readings = [command] if joined == command else [command, joined]
+    for reading in readings:
+        if reason := _problem_in_reading(reading, agent, branch):
+            return reason
+    return None
+
+
+def _problem_in_reading(command: str, agent: str, branch: str) -> str | None:
     # The body of a heredoc is data, unless a shell runs it.
     text = HEREDOC.sub(
         lambda m: m.group(0) if _feeds_a_shell(command, m.start()) else m.group(3), command
@@ -58,6 +75,9 @@ def problem_in(command: str, agent: str, branch: str) -> str | None:
     # Braces separate commands, but not in ${N} nor in {owner}, {repo} and {branch} of gh.
     text = re.sub(r"\{(\w+)\}", lambda m: branch if m.group(1) == "branch" else m.group(1), text)
     commands = simple_commands(text)
+    # An escaped quote moves the limits of the arguments, and an option could hide there.
+    if API_CALL.search(text) and (commands is None or re.search(r"[\\`][\"']", text)):
+        return "this gh api call cannot be checked: write it with single quotes and without escapes"
     if commands is None:
         # Unknown syntax: be strict, a false alarm only costs rewriting the command.
         commands = [_unwrap(re.split(r"[\s'\"]+", part.strip())) for part in SEPARATORS.split(text)]
@@ -131,21 +151,53 @@ def _problem_in_gh(args: list[str]) -> str | None:
 
 
 def _problem_in_api(args: list[str]) -> str | None:
-    text = " ".join(args)
-    if re.search(r"pulls/[^/\s]+/merge\b|/merges\b", text):
-        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
-    if "graphql" in args:
-        if re.search(r"merge\w*pullrequest|automerge|mergebranch|(update|delete)refs?\b|createcommit", text, re.I):
-            return "merges and changes of branches do not go through the API"
-        if "--input" in text or re.search(r"\bquery=[@$]", text):
-            return "write the GraphQL query in the command, so that it can be checked"
-        return None
-    method = re.search(r"(?:-X|--method)[ =]?(\w+)", text)
-    has_fields = re.search(r"(^| )(-[fF]|--field|--raw-field|--input)", text)
-    writes = method.group(1).upper() != "GET" if method else has_fields
-    if writes and re.search(r"heads/main\b|/contents/", text):
-        return "changes of main or of files do not go through the API: open a pull request"
-    return None
+    """Block everything that is not a plain read, instead of listing the dangerous calls."""
+    methods: list[str] = []
+    sends_fields = False
+    pending = list(args)
+    while pending:
+        argument = pending.pop(0)
+        # A variable can hold any option.
+        if argument.startswith(("$", "@")):
+            return API_REASON
+        option, value = _api_option(argument)
+        if option is None:
+            continue
+        if value is None and option in API_OPTIONS_WITH_VALUE:
+            value = pending.pop(0) if pending else ""
+        if option in ("-X", "--method"):
+            methods.append((value or "").upper())
+        elif option in ("-f", "-F", "--raw-field", "--field"):
+            sends_fields = True
+        elif option == "--input":
+            return API_REASON
+        elif option in ("-H", "--header") and "override" in (value or "").lower():
+            return API_REASON
+    if any(method not in ("GET", "HEAD") for method in methods):
+        return API_REASON
+    # Without a method, gh sends the fields with POST. GraphQL always needs POST.
+    return API_REASON if sends_fields and not methods else None
+
+
+API_OPTIONS_WITH_VALUE = (
+    *("-X", "-f", "-F", "-H", "-q", "-t", "-p"),
+    *("--method", "--field", "--raw-field", "--header", "--jq", "--template", "--preview"),
+    *("--cache", "--hostname"),
+)
+
+
+def _api_option(argument: str) -> tuple[str | None, str | None]:
+    """Option and value of an argument of gh api. The value is None if it is not attached."""
+    if argument.startswith("--"):
+        option, equals, value = argument.partition("=")
+        return option, value if equals else None
+    if not re.match(r"-\w", argument):
+        return None, None
+    # Short options can go together: -iXPUT is -i and -X PUT.
+    letters = argument[1:].lstrip("i")
+    if not letters:
+        return None, None
+    return f"-{letters[0]}", letters[1:].removeprefix("=") or None
 
 
 def _problem_in_git(args: list[str], branch: str) -> str | None:

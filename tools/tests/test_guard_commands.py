@@ -57,6 +57,34 @@ BLOCKED = (
     "gh api repos/o/r/git/refs/heads/main -f sha=abc",
     "gh api --method=DELETE repos/o/r/git/refs/heads/main",
     "gh api -XPUT repos/o/r/contents/a.md -f message=x",
+    "gh api /graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
+    "gh api https://api.github.com/graphql -f query='{ viewer { login } }'",
+    "gh api graphql -f query='{ viewer { login } }'",
+    "gh api -X POST repos/o/r/branches/main/rename -f new_name=x",
+    "gh api repos/o/r/issues/5/comments -f body=heads",
+    "gh api repos/o/r/issues/5/comments --raw-field=body=x",
+    "gh api repos/o/r/issues/5/comments --input body.json",
+    "gh api -X GET --input body.json repos/o/r/issues",
+    "gh api -X patch repos/o/r",
+    "gh api -X=DELETE repos/o/r",
+    "gh api -iXPUT repos/o/r/pulls/5/merge",
+    "gh api -if a=b repos/o/r/issues",
+    "gh api --method $METHOD repos/o/r",
+    "gh api $OPTIONS repos/o/r",
+    "gh api @options",
+    "gh api -X GET -X PUT repos/o/r/pulls/5/merge",
+    "gh api -H 'X-HTTP-Method-Override: PUT' repos/o/r/pulls/5/merge",
+    "gh api --jq -X --method PUT repos/o/r/pulls/5/merge",
+    "gh api repos/o/r \\\n  -X PUT",
+    "gh api repos/o/r `\n  -X PUT",
+    "gh api repos/o/r `\r\n  -X PUT",
+    'gh api repos/o/r --jq "a \\"|\\" b" -X PUT',
+    'gh api repos/o/r --jq "a `"|`" b" -X PUT',
+    "gh api repos/o/r --jq 'a -X PUT",
+    'bash -c "gh api -X PUT repos/o/r/pulls/5/merge"',
+    "gh pr \\\n  merge 5",
+    "git push \\\n  origin main",
+    "cd C:\\dir\\\ngit push origin main",
     "python tools/merge_pr.py 5 --dry-run",
     "python tools\\merge_pr.py 5",
     "timeout 60 python3 ./tools/merge_pr.py 5",
@@ -95,13 +123,17 @@ ALLOWED = (
     "gh api repos/o/r/pulls/5/files",
     "gh api repos/o/r/git/refs/heads/main",
     "gh api repos/{owner}/{repo}/pulls/5/files",
-    "gh api graphql -f query='query($id: ID!) { node(id: $id) { id } }' -f id=x",
     "gh pr -R o/r view 5",
-    "gh api -X PATCH repos/{owner}/{repo}/git/refs/heads/{branch} -f sha=abc",
     "gh api repos/o/r/contents/a.md --jq .sha",
+    "gh api -i repos/o/r",
+    "gh api --method=get repos/o/r/issues -f state=all",
+    "gh api -X HEAD repos/o/r/contents/a.md",
+    "gh api repos/o/r/pulls --paginate --jq '.[] | select(.draft) | .number'",
+    "gh api repos/o/r/pulls \\\n  --jq '.[].title'",
+    "gh api -H 'Accept: application/vnd.github.raw' repos/o/r/contents/a.md",
+    "gh api repos/o/r/commits -q '.[0].sha' && gh pr view 5 -X",
+    "gh issue comment 5 --body-file - <<'EOF'\nUse \"gh api -X PUT\" and it's \\\"done\\\"\nEOF",
     "gh api -X GET search/issues -f q=main",
-    "gh api graphql -f query='{ viewer { login } }'",
-    "gh api repos/o/r/issues/5/comments -f body=heads",
     "cat tools/merge_pr.py",
     "git add tools/merge_pr.py",
     "git log -n 5",
@@ -160,10 +192,6 @@ class Guard(unittest.TestCase):
         ):
             with self.subTest(command=command):
                 self.assertIsNotNone(guard.problem_in(command, "", "main"))
-
-    def test_the_branch_placeholder_of_gh_can_be_main(self) -> None:
-        command = "gh api -X PATCH repos/{owner}/{repo}/git/refs/heads/{branch} -f sha=abc"
-        self.assertIsNotNone(guard.problem_in(command, "", "main"))
 
     def test_naming_the_task_branch_always_works(self) -> None:
         command = "git switch -c feat/y && git push -u origin feat/y"
