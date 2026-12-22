@@ -307,7 +307,7 @@ Detalles (`B5-D32`, INICIAL):
 - Paquetes de 50 ms, de 1200 bytes como máximo para que la red no los divida, por el canal 2. Los numera quien habla, y uno atrasado se descarta.
 - Con el micrófono abierto, se envía mientras el volumen supere `voice_threshold_db` (−45 dB) y 0,4 s más, para no cortar palabras. Con pulsar para hablar, **el micrófono permanece cerrado** hasta que se pulsa la tecla.
 - Quien escucha espera 0,1 s antes de empezar a reproducir, para absorber retrasos, y descarta lo que acumule más de 0,5 s.
-- Sin pantalla de ajustes hasta M7, el modo se elige con una casilla de la sala. La sala marca en verde a quien habla.
+- Sin pantalla de ajustes hasta M7, el modo se elige con un botón de la sala, que dice cuál está activo. La sala marca en verde a quien habla.
 
 ### 8.2 Atenuación y oclusión
 

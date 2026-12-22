@@ -29,6 +29,12 @@ func test_a_code_that_is_no_port_finds_no_lobby() -> void:
 	assert_str(_reasons[session]).is_equal(LobbyData.LOBBY_NOT_FOUND)
 
 
+func test_a_release_without_steam_says_that_steam_is_missing() -> void:
+	var session: Node = _create_session()
+	session.call("join_lobby", "123456789012345678", false)
+	assert_str(_reasons[session]).is_equal(&"no_steam")
+
+
 func test_nobody_joins_after_the_start() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	sessions[0].call("start_match")
