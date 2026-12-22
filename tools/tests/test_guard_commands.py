@@ -35,6 +35,14 @@ BLOCKED = (
     "python tools\\merge_pr.py 5",
     "timeout 60 python3 ./tools/merge_pr.py 5",
     "uv run --project tools python tools/merge_pr.py 5",
+    "cd tools && python -m merge_pr 5",
+    "python -m tools.merge_pr 5",
+    "git push --repo=origin main",
+    "git push --repo origin main",
+    "git push origin heads/main",
+    "git push origin HEAD:heads/main",
+    "git switch main && git push",
+    "git checkout main; git push origin",
 )
 ALLOWED = (
     "git push -u origin feat/12-main-menu",
@@ -50,6 +58,9 @@ ALLOWED = (
     "cat tools/merge_pr.py",
     "git add tools/merge_pr.py",
     "git log -n 5",
+    "git switch main && git switch -c feat/y && git push",
+    "git switch feat/y && git push origin HEAD",
+    "git push --repo=origin feat/x",
 )
 
 

@@ -108,6 +108,9 @@ def find_exceptions(changes: tuple[Change, ...], tech_spec: str | None) -> list[
                 f"changes a CERRADA decision: {identifier}"
                 for identifier in closed_decisions_changed(change.old or "", change.new or "")
             ]
+        if change.path == "docs/TECH_SPEC.md" and _approved(change.old) != _approved(change.new):
+            # Otherwise one pull request could approve a name and the next one use it.
+            found.append("changes the approved folders or autoloads: docs/TECH_SPEC.md §3, §4")
         if change.path == "project.godot" and _warnings(change.old) != _warnings(change.new):
             found.append("changes the GDScript warning levels")
         if change.path.endswith((".license.txt", "LICENSE_SOURCE.txt")):
@@ -142,6 +145,10 @@ def approved_folders(tech_spec: str) -> set[str]:
 
 def approved_autoloads(tech_spec: str) -> set[str]:
     return set(re.findall(r"^\| `(\w+)` \|", _section(tech_spec, 4), re.MULTILINE))
+
+
+def _approved(tech_spec: str | None) -> tuple[set[str], set[str]]:
+    return approved_folders(tech_spec or ""), approved_autoloads(tech_spec or "")
 
 
 def declared_autoloads(project: str) -> set[str]:

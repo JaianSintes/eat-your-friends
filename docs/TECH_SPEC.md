@@ -17,7 +17,7 @@ Especificación técnica. Los valores de juego están en `GDD.md` Anexo A, las c
 | Voz | API de voz de Steam a través de GodotSteam, con reproducción 3D propia |
 | Plataforma | Windows de 64 bits en Steam |
 | Rendimiento | 120 FPS a 1080p en el PC de referencia |
-| Pruebas | gdUnit4 en Godot sin interfaz (A CONFIRMAR en M0) |
+| Pruebas | gdUnit4 en Godot sin interfaz |
 
 ---
 

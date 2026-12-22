@@ -1,6 +1,8 @@
 ; Engine configuration file.
-; Every GDScript warning is an error: a headless run does not print warnings,
-; so CI would never see them otherwise. See docs/CODING_GUIDELINES.md section 2.
+; The GDScript warnings that are on by default, plus the typing ones, are errors:
+; a headless run does not print warnings, so CI would never see them otherwise.
+; Three stay off, as in the engine: inferred_declaration (`:=` is static typing),
+; return_value_discarded and missing_await. See docs/CODING_GUIDELINES.md section 6.
 
 config_version=5
 

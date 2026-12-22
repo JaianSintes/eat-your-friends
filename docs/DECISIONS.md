@@ -264,7 +264,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B9-D07 | Séptima comprobación | Todo asset nuevo, con ficha y en CREDITS.md | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-22 |
 | B9-D08 | Formato de criterios | GIVEN / WHEN / THEN con valores medibles | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
 | B9-D09 | Plantilla de playtest | Tabla por partida y preguntas del hito | INICIAL | CODING_GUIDELINES §9.4 | Asistente | 2026-12-22 |
-| B9-D10 | Avisos de GDScript | Todos los activos por defecto y los de tipado cuentan como errores | INICIAL | CODING_GUIDELINES §6 | Asistente | 2026-12-22 |
+| B9-D10 | Avisos de GDScript | Los activos por defecto y los de tipado cuentan como errores, salvo `inferred_declaration` | INICIAL | CODING_GUIDELINES §6 | Asistente | 2026-12-22 |
 | B9-D11 | Avisos inevitables del motor | Lista corta de ignorados, con versión y motivo; la comprobación no se relaja | CERRADA | CODING_GUIDELINES §6 | Autor | 2026-12-22 |
 
 ## Bloque 10 · Documentación

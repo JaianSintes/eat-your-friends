@@ -104,6 +104,20 @@ class Exceptions(unittest.TestCase):
         project = '[autoload]\n\nScoreKeeper="*res://autoloads/score_keeper.gd"\n\n[debug]\n'
         self.assert_waits(Change("project.godot", "", project))
 
+    def test_changing_the_approved_lists_waits(self) -> None:
+        path = "docs/TECH_SPEC.md"
+        folder = TECH_SPEC.replace("├── core/\n", "├── core/\n├── scripts/\n")
+        autoload = TECH_SPEC.replace("| `EventBus` |", "| `ScoreKeeper` | x | y |\n| `EventBus` |", 1)
+        self.assertNotIn(TECH_SPEC, (folder, autoload))
+        self.assert_waits(Change(path, TECH_SPEC, folder))
+        self.assert_waits(Change(path, TECH_SPEC, autoload))
+        self.assert_waits(Change(path, TECH_SPEC, None))
+
+    def test_other_changes_in_the_tech_spec_do_not_wait(self) -> None:
+        edited = TECH_SPEC.replace("100 ms de retraso", "120 ms de retraso")
+        self.assertNotEqual(edited, TECH_SPEC)
+        self.assert_merges(Change("docs/TECH_SPEC.md", TECH_SPEC, edited))
+
     def test_nothing_is_approved_without_the_lists(self) -> None:
         change = Change("network/transport.gd", new="x")
         self.assertEqual(self.outcome(change, tech_spec=None), "WAITS FOR THE AUTHOR")

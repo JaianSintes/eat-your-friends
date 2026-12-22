@@ -144,7 +144,7 @@ GitHub Actions ejecuta en cada PR, en Linux y sin interfaz:
 Todo eso lo hace **un único comando, `python tools/verify.py`**, el mismo en local y en la CI.
 
 - **Un código de salida 0 de Godot no demuestra nada:** puede importar un proyecto con errores de sintaxis sin avisar. `verify.py` carga cada script y escena, lee el registro y exige que se haya ejecutado al menos una prueba.
-- Todos los avisos de GDScript están configurados como errores en `project.godot` (`B9-D10`), porque en modo sin interfaz los avisos no se muestran.
+- Los avisos de GDScript que Godot trae activos y los de tipado están configurados como errores en `project.godot` (`B9-D10`), porque en modo sin interfaz los avisos no se muestran. Siguen desactivados, como en el motor, `inferred_declaration` (`:=` también es tipado estático), `return_value_discarded` y `missing_await`.
 - Un aviso inevitable del motor se añade a `tools/import_allowlist.txt` con su texto concreto, su versión y su motivo. La comprobación no se relaja. Una entrada que ya no coincide con nada hace fallar la verificación.
 
 La CI no tiene Steam ni GPU. El proyecto debe abrirse y pasar las pruebas sin ellos.
@@ -296,7 +296,7 @@ El revisor publica su informe y se detiene. **Las fusiona el autor, a mano, en l
 - Cambian una decisión CERRADA.
 - Añaden una dependencia, o un autoload o una carpeta de primer nivel que no estén ya aprobados en `TECH_SPEC.md` §4 y §3.
 - Usan un asset ámbar, o uno que el autor deba elegir (§10.4 y §10.5).
-- Modifican los controles: `.claude/`, `tools/`, `.github/`, `CLAUDE.md`, `gdlintrc`, este documento o el nivel de los avisos de GDScript. Nadie relaja las normas que lo vigilan.
+- Modifican los controles: `.claude/`, `tools/`, `.github/`, `CLAUDE.md`, `gdlintrc`, este documento, las listas de `TECH_SPEC.md` §3 y §4 o el nivel de los avisos de GDScript. Nadie relaja las normas que lo vigilan.
 - Borran o desactivan pruebas.
 
 **Cómo se aplica.** `tools/merge_pr.py` comprueba por su cuenta la CI, el commit revisado, que la rama esté al día y las excepciones, publica el informe y solo entonces fusiona. Solo puede ejecutarlo el revisor. Las listas de carpetas y autoloads aprobados se leen de `main`, nunca de la rama.

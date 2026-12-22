@@ -65,7 +65,16 @@ def problem_in(command: str, agent: str, branch: str) -> str | None:
         reason = _problem_in_simple(words, agent, branch)
         if reason:
             return reason
+        branch = _branch_after(words, branch)
     return None
+
+
+def _branch_after(words: list[str], branch: str) -> str:
+    """Follow `git switch` and `git checkout`, so a later plain `git push` is judged well."""
+    if _program(words[0]) != "git" or not {"switch", "checkout"} & set(words[1:]):
+        return branch
+    names = [word for word in words[1:] if not word.startswith("-") and word not in ("switch", "checkout")]
+    return names[0] if names else branch
 
 
 def _feeds_a_shell(command: str, position: int) -> bool:
@@ -80,7 +89,8 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
         for argument in args:
             if " " in argument and (reason := problem_in(argument, agent, branch)):
                 return reason
-    if any(re.split(r"[\\/]", word)[-1] == "merge_pr.py" for word in words):
+    # As a file (tools/merge_pr.py) or as a module (-m merge_pr).
+    if any(re.search(r"(^|[\\/.])merge_pr(\.py)?$", word) for word in words):
         runs_it = program.startswith(("python", "py", "uv")) or program == "merge_pr.py"
         if runs_it and agent != REVIEWER:
             return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
@@ -107,8 +117,10 @@ def _problem_in_git(args: list[str], branch: str) -> str | None:
     if any(option in args for option in ("--all", "--mirror", "--branches")):
         return "this push would include main"
     positional = [argument for argument in args[1:] if not argument.startswith("-")]
-    refspecs = positional[1:]
-    targets = [spec.lstrip("+").split(":")[-1].removeprefix("refs/heads/") for spec in refspecs]
+    # With --repo the remote is not positional, so every argument can be a branch.
+    has_repo = any(argument.startswith("--repo") for argument in args)
+    refspecs = positional if has_repo else positional[1:]
+    targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in refspecs]
     if "main" in targets or (branch == "main" and (not targets or "HEAD" in targets)):
         return "direct push to main: open a pull request (CLAUDE.md, rule 11)"
     return None
