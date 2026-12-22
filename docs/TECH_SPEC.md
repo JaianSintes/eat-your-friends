@@ -1,0 +1,424 @@
+# TECH_SPEC — Eat your friends!
+
+Especificación técnica. Los valores de juego están en `GDD.md` Anexo A, las convenciones de código en `CODING_GUIDELINES.md` y el estado de cada decisión en `DECISIONS.md`.
+
+---
+
+## 1. Resumen
+
+| Área | Decisión |
+|---|---|
+| Motor | Godot **4.7.2-stable**, edición estándar (sin .NET) |
+| Lenguaje | GDScript con tipado estático obligatorio. Sin C# |
+| Render | Forward+ |
+| Física 3D | Jolt (A CONFIRMAR en M0) |
+| Steam | GodotSteam GDExtension **4.24** |
+| Red | Anfitrión autoritativo sobre salas de Steam. Sin servidores propios |
+| Voz | API de voz de Steam a través de GodotSteam, con reproducción 3D propia |
+| Plataforma | Windows de 64 bits en Steam |
+| Rendimiento | 120 FPS a 1080p en el PC de referencia |
+| Pruebas | gdUnit4 en Godot sin interfaz (A CONFIRMAR en M0) |
+
+---
+
+## 2. Versiones y dependencias
+
+| Componente | Versión | Origen |
+|---|---|---|
+| Godot Engine | 4.7.2-stable | godotengine.org |
+| GodotSteam GDExtension | 4.24 (plan B: 4.23.2) | `codeberg.org/godotsteam/godotsteam`, rama `gdextension`, o la tienda oficial de assets de Godot |
+| gdUnit4 | La última 6.x que declare compatibilidad con Godot 4.7 | `github.com/godot-gdunit-labs/gdUnit4` |
+| Formateador y linter | gdtoolkit (`gdformat`, `gdlint`), última 4.x | PyPI |
+
+La versión exacta de gdUnit4 y de gdtoolkit se fija en M0 y se anota en esta tabla.
+
+**Política de versiones**
+
+- **No se migra a Godot 4.8** durante el MVP (`B5-D15`). La 4.8 salió el 10 de diciembre de 2026, después de la versión de GodotSteam que usamos. Se reconsidera al cerrar M5. Las versiones de mantenimiento 4.7.x sí se aceptan si corrigen un fallo que nos afecte.
+- Una dependencia solo se actualiza por un motivo concreto, en su propio PR y repitiendo las comprobaciones de §12 que correspondan.
+- Los addons se guardan en el repositorio, en `addons/`, para que cualquiera compile exactamente lo mismo. No se edita su código.
+- **No instalar SteamMultiplayerPeer de ExpressoBits.** Registra las mismas clases que GodotSteam y entran en conflicto.
+- Ninguna dependencia nueva sin aprobación del autor.
+
+---
+
+## 3. Estructura de carpetas
+
+```
+/
+├── CLAUDE.md
+├── CREDITS.md
+├── README.md
+├── project.godot
+├── export_presets.cfg
+├── .gitignore / .gitattributes / .editorconfig
+├── .github/               CI y plantillas
+├── .claude/               Hooks, skills y agente revisor
+├── tools/                 Verificación, capturas, instancias (con .gdignore)
+├── docs/                  Estos documentos            (con .gdignore)
+├── art_source/            Fuentes .blend, .kra…       (con .gdignore)
+├── _candidates/           Assets por aprobar, sin versionar (con .gdignore)
+├── addons/                godotsteam/, gdUnit4/
+├── autoloads/             Los 6 autoloads
+├── core/
+│   ├── state_machine/     StateMachine, State
+│   ├── components/        Interactable y otros nodos reutilizables
+│   └── utils/
+├── entities/
+│   ├── player_base/       Escena base: movimiento, cámara, estados comunes
+│   ├── chef/
+│   └── ingredients/
+│       ├── mushroom/  potato/  carrot/  steak/
+├── abilities/
+│   ├── camouflage/  roll/  vision/  dash/  smell/
+├── gameplay/
+│   ├── match/             Reglas, fases y condiciones de victoria
+│   ├── tasks/             fuse/  grate/  freight_lift/  twin_switches/
+│   ├── capture/           Agarre, transporte, macerado y rescate
+│   ├── cooking_station/
+│   ├── exit/
+│   └── hunger/
+├── levels/
+│   ├── kitchen/           kitchen.tscn y una subescena por zona
+│   └── dev/               Escena de rendimiento y salas de prueba
+├── network/               Transporte, sala, sincronización, validación
+├── voice/                 Captura, reproducción y oclusión de la voz
+├── ui/                    menus/  lobby/  hud/  results/  settings/  theme/
+├── data/
+│   ├── balance/           balance_config.tres
+│   ├── characters/        chef, mushroom, potato, carrot, steak
+│   ├── abilities/         camouflage, roll, vision, dash, smell
+│   └── localization/      translations.csv
+├── assets/
+│   ├── art/  audio/  fonts/  shaders/
+└── tests/                 unit/  integration/
+```
+
+- Los nombres de carpetas y archivos van **en inglés** (`B6-D15`). Sustituye a los nombres en español (`seta/`, `camuflaje/`…) del borrador del Bloque 6, que contradecían `B10-D05`.
+- Una carpeta nueva de primer nivel exige una decisión aprobada.
+
+---
+
+## 4. Autoloads
+
+Lista **cerrada** de seis (`B6-D04`). Añadir otro exige aprobación.
+
+| Autoload | Responsabilidad | No hace |
+|---|---|---|
+| `EventBus` | Declara los eventos globales de §6 | No guarda estado ni lógica |
+| `GameConfig` | Carga y da acceso a los recursos de `data/`. Carga, valida y guarda los ajustes del jugador (§9.1), remapeo e idioma incluidos | No cambia valores de balance en partida |
+| `SteamService` | Inicia Steam y atiende sus callbacks. Salas, amigos, nombres y captura de voz | No conoce las reglas del juego |
+| `NetSession` | Punto de acceso a la sesión: crear, unirse, salir, lista de jugadores, roles y transporte (§7.1) | No contiene reglas. Delega en `network/` |
+| `AudioManager` | Único punto que reproduce música, efectos no posicionales y sonidos de interfaz. Controla los buses | No reproduce la voz |
+| `SceneRouter` | Cambia entre menú, sala, partida y resultados | No decide cuándo termina una partida |
+
+- **El estado de la partida no vive en un autoload.** Vive en el nodo `MatchController` de la escena de partida y se destruye con ella.
+- `SteamService` debe funcionar **sin Steam**: si no puede iniciarse (CI, instancias locales), queda en modo desactivado, sin errores, y solo se ofrece el transporte local en compilaciones de depuración.
+
+---
+
+## 5. Arquitectura del juego
+
+### 5.1 Principios
+
+1. **Las reglas se separan de las escenas.** La lógica de victoria, capturas, hambre, tareas y salida va en clases puras, sin nodos ni red (`B6-D20`). Reciben datos y tiempo, y devuelven el nuevo estado. Así se prueban sin interfaz.
+2. **Composición.** Un personaje es la escena base más componentes. Las habilidades son nodos hijos intercambiables.
+3. **El anfitrión decide y los clientes muestran.** Un cliente pide; nunca aplica por su cuenta un cambio de reglas.
+4. **Los datos mandan.** Los números viven en `data/`.
+
+### 5.2 Escenas principales
+
+| Escena | Contenido |
+|---|---|
+| `player_base.tscn` | Cuerpo físico, cámara, `StateMachine`, rayo de interacción, emisor de voz, sincronizador, soporte de habilidad |
+| `chef.tscn` y una por ingrediente | Heredan de `player_base` y añaden modelo, manos, datos y habilidad |
+| `match.tscn` | `MatchController`, el nivel, los jugadores y el HUD |
+| `kitchen.tscn` | Una subescena por zona y los nodos marcadores |
+
+### 5.3 Máquinas de estados
+
+Nodo `StateMachine` con un nodo hijo por estado. Solo hay un estado activo, y los cambios pasan siempre por la máquina.
+
+| Máquina | Estados |
+|---|---|
+| Ingrediente | `Idle`, `Walk`, `Sprint`, `Crouch`, `Air`, `UsingAbility`, `Carried`, `Marinating`, `Eliminated`, `Escaped` |
+| Chef | `Idle`, `Walk`, `Crouch`, `Air` (solo caídas), `Smelling` |
+| Partida | `Waiting`, `Playing`, `ExitOpen`, `ExitClosed`, `LastSurvivor`, `Finished` |
+
+- «Cargando a alguien» **no** es un estado del chef, sino una condición que convive con caminar o agacharse.
+- El estado de la salida (sin abrir, abierta, cerrada) se guarda **aparte** de la fase, porque el último superviviente puede coincidir con cualquiera de los tres.
+
+### 5.4 Nivel
+
+El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
+
+| Grupo | Uso | Mínimo en el nivel |
+|---|---|---|
+| `spawn_ingredient` | Aparición de los ingredientes | 4 puntos juntos |
+| `spawn_chef` | Aparición del chef | 1 |
+| `station_post` | Puestos de la estación | 4, uno por ingrediente |
+| `task_fuse_item` / `task_fuse_panel` | Fusible y cuadro | 4 / 2 |
+| `task_grate` | Rejas | 3 |
+| `task_lift_lever` | Palancas del montacargas | 2 |
+| `task_switch` | Interruptores | 4, en al menos 3 salas |
+| `exit_door` | Salida | 1 |
+| `zone` | Volúmenes que dan nombre a cada zona | 6 |
+
+Una prueba automática comprueba estos mínimos y las distancias de recorrido del Anexo A.
+
+### 5.5 Interacción
+
+- Todo lo interactuable lleva un nodo `Interactable` con: tipo, tiempo de mantener, número de usuarios y condiciones de uso.
+- El jugador lo apunta con un rayo de 2 m desde la cámara.
+- `Interactable` **no declara RPC**. Avisa con señales al servicio de interacción de `network/`, que envía la petición al anfitrión (§7.3).
+- El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2).
+
+---
+
+## 6. EventBus
+
+Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabla en el mismo PR. Los emite cada máquina **localmente** cuando conoce el hecho: el bus no viaja por la red.
+
+| Evento | Datos |
+|---|---|
+| `match_phase_changed` | fase anterior, fase nueva |
+| `match_finished` | resultados por jugador |
+| `match_aborted` | motivo |
+| `role_assigned` | jugador, rol, ingrediente |
+| `ingredient_grabbed` | ingrediente, número de capturas |
+| `marinating_started` | ingrediente, puesto, duración |
+| `ingredient_rescued` | ingrediente, rescatador |
+| `ingredient_eliminated` | ingrediente, motivo |
+| `ingredient_escaped` | ingrediente |
+| `task_progressed` | tarea, progreso de 0 a 1 |
+| `task_completed` | tarea, jugador o jugadores |
+| `task_item_picked_up` / `task_item_dropped` | tarea, jugador, posición |
+| `exit_opened` / `exit_closed` | duración / — |
+| `hunger_phase_changed` | fase |
+| `ingredients_revealed` | posiciones (solo en el cliente del chef) |
+| `ability_activated` / `ability_ended` | jugador, habilidad |
+| `smell_started` / `smell_revealed` | — / ingredientes |
+| `player_joined` / `player_left` | jugador |
+| `player_speaking_changed` | jugador, habla o no |
+| `settings_changed` | sección |
+| `error_reported` | clave de texto |
+
+---
+
+## 7. Red
+
+### 7.1 Transporte
+
+`NetSession` ofrece la misma interfaz sobre dos transportes:
+
+| Transporte | Uso | Disponible en |
+|---|---|---|
+| `steam` | Salas y conexión de Steam mediante el MultiplayerPeer de GodotSteam | Todas las compilaciones |
+| `local` | ENet en el mismo PC, sin Steam | Solo depuración y CI |
+
+El juego no puede distinguir cuál está activo. Con un argumento de línea de comandos se abren N instancias locales que se unen solas a la misma partida.
+
+### 7.2 Sala
+
+- La crea el **anfitrión** y es de solo amigos o por invitación. Máximo 5 jugadores.
+- Datos de la sala: identificador propio del juego, **versión de la build** y estado (en sala o en partida).
+- **Solo se unen jugadores con la misma versión.** Si no coincide, se muestra un aviso claro (`B5-D21`).
+- Mientras se use el AppID 480 (compartido por todos los desarrolladores), el identificador propio filtra las salas ajenas. Se ofrece también **copiar y pegar el código de la sala**, porque con ese AppID las invitaciones de Steam pueden abrir el programa de ejemplo de Valve si el juego no está ya en marcha.
+
+### 7.3 Autoridad
+
+| Aspecto | Autoridad |
+|---|---|
+| Fases, victoria, hambre, tareas, salida, capturas, macerado, rescate y enfriamientos | Anfitrión |
+| Movimiento, cámara y postura propios | Cada cliente. El anfitrión comprueba que sea verosímil |
+| Posición de un ingrediente cargado o macerando | Anfitrión. El cliente deja de enviar movimiento |
+| Sorteos (chef, tareas) | Anfitrión |
+
+Nombres de los RPC (`B6-D17`):
+
+| Prefijo | Dirección | Fiable | Ejemplo |
+|---|---|---|---|
+| `request_` | Cliente → anfitrión | Sí | `request_grab` |
+| `notify_` | Anfitrión → uno o todos | Sí | `notify_ingredient_grabbed` |
+| `sync_` | Continuo | No | `sync_movement` |
+
+- **Los RPC solo se declaran en `network/` y `gameplay/`** (`B6-D16`). Los componentes de `core/`, `entities/`, `abilities/`, `voice/` y `ui/` se comunican por señales con los nodos de red. El sincronizador de movimiento y el de habilidades son componentes de `network/` que se añaden a la escena del jugador.
+- El anfitrión comprueba siempre quién envía, su rol, su estado, la distancia y el enfriamiento. Una petición no válida se ignora y se registra.
+- El anfitrión también juega: sus peticiones siguen el mismo camino que las de un cliente.
+
+### 7.4 Movimiento
+
+Valores INICIALES, se miden en M0 (`B5-D18`):
+
+| Parámetro | Valor |
+|---|---|
+| Física | 60 pasos por segundo, con interpolación activada |
+| Envío de movimiento | 30 veces por segundo, no fiable y ordenado |
+| Interpolación de los demás jugadores | 100 ms de retraso |
+| Latencia objetivo | Jugable hasta 150 ms de ida y vuelta |
+| Validación | Velocidad media en 1 s de hasta 1,25 veces la máxima permitida. Si se supera, se corrige la posición |
+| Margen del agarre por latencia | 0,5 m más sobre `grab_range`, solo en la comprobación del anfitrión |
+
+### 7.5 Desconexiones
+
+Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante 10 s se considera desconectado.
+
+---
+
+## 8. Voz y audio
+
+### 8.1 Voz
+
+**Cambio sobre el Bloque 5** (`B5-D16`). El nodo `SteamVoice` no forma parte de GodotSteam, sino de **GodotSteamKit**, un addon aparte. Además, reproduce el sonido sin posición, y nosotros necesitamos voz 3D. Por eso se usa **la API de voz de Steam que expone GodotSteam** para capturar, comprimir y descomprimir, y la reproducción se hace en `voice/`. La decisión de fondo (voz de Steam, sin sistema de captura propio) no cambia.
+
+Recorrido de un paquete de voz:
+
+1. El cliente captura si el micrófono está abierto y supera el umbral, o si se mantiene pulsar para hablar.
+2. Envía el audio comprimido al anfitrión por un canal **no fiable** y propio (`B5-D17`, INICIAL).
+3. El anfitrión decide a quién lo reenvía:
+   - De un jugador activo: a los activos en `voice_max_radius` y a los espectadores que sigan a alguno de ellos o al que habla.
+   - De un espectador: **solo a otros espectadores**.
+   - En la sala y en resultados: a todos.
+4. Cada cliente descomprime y reproduce en un emisor 3D sujeto al personaje que habla. La voz de otro espectador se reproduce sin posición.
+
+El transporte local no tiene voz de Steam. En su lugar emite un tono de prueba, para comprobar reenvío, distancias y oclusión.
+
+### 8.2 Atenuación y oclusión
+
+Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el juego; la atenuación propia de Godot se desactiva.
+
+1. Hasta el radio de claridad, volumen completo. Los pasos y efectos no tienen radio de claridad: atenúan desde 0 m.
+2. Entre el radio de claridad y el máximo, el volumen baja en línea recta de 0 a −30 dB.
+3. Más allá del máximo, silencio.
+4. Si un muro (capa `world_walls`) corta la línea entre emisor y oyente, se usan los radios a través de paredes y un filtro paso bajo de 1500 Hz.
+5. La oclusión se comprueba 10 veces por segundo y se suaviza en 0,15 s.
+
+### 8.3 Buses
+
+`Master` → `Music`, `SFX`, `Voice`, `UI`. Un control de volumen por bus. La voz tiene además volumen y silencio por jugador.
+
+---
+
+## 9. Sistemas transversales
+
+### 9.1 Ajustes
+
+- Un único archivo, `user://settings.cfg`, con un número de versión del formato.
+- Si falta, está dañado o es de una versión desconocida, se usan los valores por defecto y se conserva una copia del archivo anterior.
+- Se guardan solo ajustes. No hay partidas guardadas, estadísticas ni Steam Cloud en el MVP.
+
+### 9.2 Acciones y teclas por defecto (`B7-D10`)
+
+| Acción | Tecla | Quién |
+|---|---|---|
+| `move_forward`, `move_back`, `move_left`, `move_right` | W, S, A, D | Ambos |
+| `jump` | Espacio | Ingrediente |
+| `sprint` | Mayús izq. | Ingrediente |
+| `crouch` | Ctrl izq. | Ambos |
+| `interact` | E | Ingrediente |
+| `grab` | E | Chef (agarrar y colocar en el puesto) |
+| `ability` | Q | Ingrediente |
+| `smell` | Q | Chef |
+| `disguise_1` … `disguise_4` | 1, 2, 3, 4 | Seta |
+| `flashlight` | F | Ingrediente |
+| `push_to_talk` | V | Ambos |
+| `toggle_mute` | M | Ambos |
+| `task_panel` | Tab (mantener) | Ambos |
+| `menu` | Esc | Ambos |
+| `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |
+
+Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` comparten la E sin chocar**. El detector de conflictos solo avisa si dos acciones **del mismo rol** comparten tecla. Todas son remapeables salvo `menu`.
+
+### 9.3 Localización
+
+- `data/localization/translations.csv`, con las columnas `keys`, `en`, `es`. Inglés como idioma base.
+- Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `TASK_FUSE_NAME`.
+- Idioma inicial: español si Steam o el sistema están en español; si no, inglés.
+
+### 9.4 Interfaz
+
+- Nodos Control con **un único Theme** (`ui/theme/`). Diseño sobre 1920 × 1080, escalado a otras resoluciones. En otros formatos la interfaz no debe romperse, aunque no se optimiza.
+- La interfaz lee el estado y escucha el EventBus. **No contiene reglas ni emite RPC**: llama a `NetSession` y emite señales.
+
+### 9.5 Registro
+
+Registro de errores de Godot activado en `user://logs/`. Los avisos del juego llevan delante el sistema entre corchetes, por ejemplo `[net]`. Los rechazos del anfitrión se registran solo en depuración.
+
+---
+
+## 10. Colisiones
+
+| N.º | Capa | Contenido | Choca con |
+|---|---|---|---|
+| 1 | `world_walls` | Muros, suelos, techos y puertas cerradas | 3, 4 |
+| 2 | `world_props` | Muebles, cajas, encimeras | 3, 4 |
+| 3 | `ingredients` | Cuerpos de los ingredientes | 1, 2, 4 |
+| 4 | `chef` | Cuerpo del chef | 1, 2, 3 |
+| 5 | `interactables` | Volúmenes de interacción | Nada. La consulta el rayo de interacción |
+| 6 | `triggers` | Salida, zonas y montacargas | Nada. Detectan 3 y 4 |
+
+- Los ingredientes no chocan entre sí. Un ingrediente cargado o macerando no choca con nada.
+- **Muro frente a mueble es una distinción de juego**, no estética: los muros bloquean el agarre, el olfato y la voz; los muebles, no. Cada pieza del nivel va en su capa correcta.
+- Los interactuables que también son objetos sólidos tienen, además, un cuerpo en la capa 2.
+- El código usa siempre el nombre de la capa, nunca el número.
+
+---
+
+## 11. Render y rendimiento
+
+### 11.1 Objetivos
+
+| Medida | Límite | Estado |
+|---|---|---|
+| PC de referencia | Clase RTX 3060 (12 GB), 6-8 núcleos, 16 GB de RAM | CERRADA |
+| FPS a 1080p, calidad Alta | 120 (8,33 ms por fotograma) | CERRADA |
+| Suelo en hardware débil (clase GTX 1650, 1080p, calidad Baja) | 60 FPS | INICIAL (`B5-D20`) |
+| RAM / VRAM en partida | 2 GB / 2 GB | INICIAL |
+| Tamaño de instalación | 1 GB | INICIAL |
+
+El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orientativo y se comprueba con algún amigo durante los playtests.
+
+### 11.2 Técnica
+
+- **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`).
+- **Luz:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
+- **Calidades:**
+
+| | Baja | Media | Alta |
+|---|---|---|---|
+| Escala de resolución | 75 % | 100 % | 100 % |
+| Antialias | No | MSAA 2× | MSAA 4× |
+| Sombra de la linterna | No | Sí | Sí, alta resolución |
+
+El contorno se mantiene en las tres: es la identidad visual.
+
+### 11.3 Medición
+
+Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. Si no cumple, el hito no se cierra. Mientras no exista la cocina (M0), se usa una sala con 5 personajes de 20.000 triángulos.
+
+---
+
+## 12. Hito M0: comprobaciones
+
+| # | Comprobación | Éxito |
+|---|---|---|
+| 1 | Godot 4.7.2 con GodotSteam 4.24 | Steam se inicia sin errores, y el proyecto también abre sin Steam |
+| 2 | Sala privada y unión de otro jugador | Dos cuentas de Steam en dos PC, en la misma sala |
+| 3 | Dos jugadores moviéndose en red | Movimiento fluido en ambos con los valores de §7.4 |
+| 4 | Voz posicional | Se oye según los radios del Anexo A y se apaga al alejarse |
+| 5 | 5 personajes de 20.000 triángulos con contorno | 8,33 ms o menos en el PC de referencia |
+| 6 | RAM, VRAM y tamaño exportado | Dentro de §11.1 |
+
+Además, al terminar M0 deben funcionar: transporte local con 5 instancias, CI completa y la confirmación (o el cambio) de Jolt, gdUnit4 y gdtoolkit. Los resultados se anotan en `DECISIONS.md`.
+
+**La comprobación 2 necesita a otra persona**, o una segunda cuenta de Steam en otro PC: el agente no puede hacerla solo.
+
+---
+
+## 13. Compilación y publicación
+
+- Exportación para Windows de 64 bits, con versión SemVer 0.x por hito y etiqueta en git.
+- Hasta M9 se usa el **AppID 480**. El archivo `steam_appid.txt` acompaña solo a las compilaciones de desarrollo y playtest, nunca a la de la tienda.
+- La subida a Steam es manual.
+- **No se aplica el envoltorio DRM de Steam** a la build (`B4-D22`). Es opcional, y las licencias CC-BY prohíben añadir medidas técnicas que restrinjan la obra. Por el mismo motivo **no se cifra el archivo `.pck`** al exportar. El juego sigue necesitando Steam para las salas y la voz.
+- En M9 se rellena la encuesta de contenido de Steam, que pide declarar el contenido hecho con IA generativa que llega al jugador (`B4-D20`).

@@ -1,0 +1,60 @@
+# Eat your friends!
+
+Juego multijugador asimétrico (1 chef contra 3-4 ingredientes) en Godot 4.7.2 con GDScript, para Steam. Comedia y caos, primera persona, voz de proximidad.
+
+Este archivo es el punto de entrada. **Léelo entero al empezar cada sesión** y abre después solo los apartados que necesite la tarea.
+
+## Dónde está cada cosa
+
+| Necesitas… | Lee |
+|---|---|
+| Qué hace una mecánica y sus valores | `docs/GDD.md`. Los números, en su Anexo A |
+| Red, voz, autoloads, eventos, capas, teclas, rendimiento | `docs/TECH_SPEC.md` |
+| Nombres, estilo, git, pruebas, assets y licencias | `docs/CODING_GUIDELINES.md` |
+| Si algo está decidido, por quién y en qué estado | `docs/DECISIONS.md` |
+
+Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en diseño o `TECH_SPEC.md` en técnica, y por último `CODING_GUIDELINES.md`. **Avisa siempre de la contradicción.**
+
+## Reglas inviolables
+
+1. **No cambies una decisión CERRADA.** Abre una issue `decision-change` con el motivo y una alternativa, y espera respuesta.
+2. **Ningún número de balance en el código.** Viven en `data/`, con los nombres del Anexo A del GDD.
+3. **Ningún texto visible escrito a mano.** Todo sale de `translations.csv`, en inglés y español.
+4. **Seis autoloads y ninguno más:** `EventBus`, `GameConfig`, `SteamService`, `NetSession`, `AudioManager`, `SceneRouter`.
+5. **El anfitrión decide las reglas.** Un cliente pide con `request_*`; nunca aplica el resultado por su cuenta.
+6. **Los RPC solo se declaran en `network/` y `gameplay/`.** La interfaz nunca emite RPC.
+7. **Tipado estático en todo.** Sin C#.
+8. **Ningún nodo de fuera de la propia escena por ruta.** Usa señales, grupos o el EventBus.
+9. **Ningún asset sin ficha.** Licencias verdes, adelante; ámbar, pregunta; rojas, nunca (`CODING_GUIDELINES.md` §10).
+10. **Ninguna dependencia nueva, carpeta de primer nivel ni autoload** sin aprobación.
+11. **Nunca hagas push directo a `main`.** Un PR solo lo fusiona el agente revisor, nunca quien lo ha escrito, y con las condiciones de `CODING_GUIDELINES.md` §9.5.
+12. **No hay bots ni IA.** El chef es una persona: no programes detección, conos de visión ni persecución automática.
+
+## Cómo trabajar
+
+1. Una issue, una rama, un PR. Trabaja en una sola tarea a la vez.
+2. Antes de empezar, lee la issue, los apartados que enlaza y el estado de sus decisiones.
+3. Sigue el orden de los hitos (`GDD.md` §2.3). No adelantes trabajo de hitos posteriores.
+4. Escribe las reglas como clases puras con sus pruebas y después conéctalas a escenas y red.
+5. Si toca red, pruébalo con 2 o más instancias locales.
+6. Repasa la definición de terminado (`CODING_GUIDELINES.md` §9.1) antes de abrir el PR.
+7. Abre el PR y lanza al agente revisor. Si lo fusiona, anota lo que deba probar el autor en la issue `Pending author checks`.
+
+## Si algo no está especificado
+
+- **Detalle menor y local** (el tamaño de un icono, un texto): elige lo razonable, anótalo en `DECISIONS.md` como INICIAL y dilo en el PR.
+- **Afecta a una decisión cerrada, la red, la arquitectura, el balance o las reglas del juego:** detente y abre una issue `question`.
+- **Está A CONFIRMAR:** impleméntalo como está escrito y de forma que sea fácil de cambiar.
+- **Está ABIERTA:** no lo implementes. Pregunta.
+
+## Lo que no puedes comprobar tú
+
+Pídeselo al autor y no lo des por hecho: cómo suena un audio, si algo es divertido, si el movimiento se siente bien, cualquier prueba con Steam real entre dos cuentas y el rendimiento en el PC de referencia.
+
+## Idioma
+
+Habla con el autor en **español**. Código, comentarios, commits, issues y PR en **inglés**. Los documentos de `docs/`, en español.
+
+## Comandos
+
+Complétalo en M0 con los comandos reales: abrir el proyecto, lanzar N instancias locales, ejecutar pruebas, formato, lint y exportar.

@@ -1,0 +1,305 @@
+# DECISIONS — Eat your friends!
+
+Registro único de decisiones. Los demás documentos citan estos IDs.
+
+## Cómo se usa
+
+| Estado | Significado | Qué hace el agente |
+|---|---|---|
+| **CERRADA** | Decidida | La cumple. Para cambiarla, issue `decision-change` |
+| **INICIAL** | Punto de partida aceptado | La implementa. Los valores de balance se ajustan tras un playtest |
+| **A CONFIRMAR** | Escrita, pendiente de validar | La implementa de forma fácil de cambiar. Con «(M0)», la valida el prototipo |
+| **ABIERTA** | Sin decidir | No la implementa. Pregunta |
+
+- **Decide:** «Autor» si la tomó o aprobó él; «Asistente» si se cerró en preproducción con su permiso para decidir los detalles. Estas últimas son las primeras que conviene cuestionar si algo no encaja.
+- Los ID no se reutilizan. Una decisión nueva sigue la numeración de su bloque.
+- En una decisión CERRADA sobre una mecánica, los **números** siguen siendo ajustables en `data/` tras un playtest. Lo cerrado es la regla.
+- Al cambiar una decisión se actualiza su fila y se añade una línea al historial del final.
+
+## Pendientes
+
+### Del autor
+
+| ID | Qué falta | Antes de |
+|---|---|---|
+| — | Cuenta de Steamworks y App ID propio | M9 |
+
+### Del prototipo técnico (M0)
+
+| ID | Qué se comprueba |
+|---|---|
+| B5-D04 | GodotSteam 4.24 con Godot 4.7.2 (plan B: 4.23.2) |
+| B5-D06 | Jolt |
+| B9-D01 | gdUnit4 y gdtoolkit con Godot 4.7 |
+| B4-D14 | Técnica del contorno |
+| B5-D05, B5-D08, B5-D10 | Forward+ a 120 FPS y presupuesto de memoria |
+| B5-D16, B5-D17 | Voz: calidad, retardo y coste para el anfitrión |
+| B5-D18 | Sincronización del movimiento |
+
+
+## Bloque 1 · Concepto y pilares
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B1-D01 | Nombre | Eat your friends! | CERRADA | GDD §1 | Autor | 2026-12-18 |
+| B1-D02 | Género | Party game multijugador asimétrico, «friendslop» | CERRADA | GDD §1 | Autor | 2026-12-18 |
+| B1-D03 | Tono | Comedia y caos total; el terror es solo estética | CERRADA | GDD §1 | Autor | 2026-12-18 |
+| B1-D04 | Premisa | Cocina de restaurante cerrado, de noche; chef contra ingredientes | CERRADA | GDD §1.2 | Autor | 2026-12-18 |
+| B1-D05 | Rol de chef | Lo es desde el inicio; nadie se transforma | CERRADA | GDD §1.2 | Autor | 2026-12-18 |
+| B1-D06 | Contexto social | Remoto, cada jugador en su casa | CERRADA | GDD §1 | Autor | 2026-12-18 |
+| B1-D07 | Voz integrada | Propia del juego, desde la primera versión jugable | CERRADA | GDD §9 | Autor | 2026-12-18 |
+| B1-D08 | Tienda | Steam | CERRADA | GDD §1 | Autor | 2026-12-18 |
+| B1-D09 | Público | Un único perfil: amigos casuales y creadores de contenido | CERRADA | GDD §1 | Autor | 2026-12-18 |
+| B1-D10 | Posicionamiento | Sin definirse contra competidores | CERRADA | GDD §1.3 | Autor | 2026-12-18 |
+| B1-D11 | Pilares | Caos, voz, terror de mentira, cero curva, comer y ser comido | CERRADA | GDD §1.3 | Autor | 2026-12-18 |
+| B1-D12 | Explicar el juego | Tarjeta de rol durante la carga y pantalla «Cómo se juega»; sin tutorial | INICIAL | GDD §8.3 | Asistente | 2026-12-22 |
+
+## Bloque 2 · Alcance
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B2-D01 | Composición | 1 chef y 3 o 4 ingredientes | CERRADA | GDD §2.2 | Autor | 2026-12-18 |
+| B2-D02 | Bots e IA | No hay, y no se aplazan: se descartan | CERRADA | GDD §2.1 | Autor | 2026-12-18 |
+| B2-D03 | Mínimo | 4 jugadores | CERRADA | GDD §2.2 | Autor | 2026-12-18 |
+| B2-D04 | Asignación del chef | Por preferencia; azar entre interesados o entre todos | CERRADA | GDD §2.2 | Autor | 2026-12-18 |
+| B2-D05 | Mapa | Uno: cocina, interior y exterior | CERRADA | GDD §8.1 | Autor | 2026-12-18 |
+| B2-D06 | Rutas de escape | Una, con una sola salida | CERRADA | GDD §7 | Autor | 2026-12-18 |
+| B2-D07 | Victoria | Individual y no excluyente; chef, por eliminar a quienes no escaparon | CERRADA | GDD §3.3 | Autor | 2026-12-18 |
+| B2-D08 | Traición | Emergente, sin botón de sabotaje | CERRADA | GDD §1.3 | Autor | 2026-12-18 |
+| B2-D09 | Captura | Una fase de macerado con rescate; excepción del Filete | CERRADA | GDD §6 | Autor | 2026-12-18 |
+| B2-D10 | Escalada | Hambre por fases acumulativas | CERRADA | GDD §5.4 | Autor | 2026-12-18 |
+| B2-D11 | Duración | 15 a 20 minutos | CERRADA | GDD §1.1 | Autor | 2026-12-18 |
+| B2-D12 | Salas | Solo privadas en el MVP | CERRADA | GDD §2.1 | Autor | 2026-12-18 |
+| B2-D13 | Plataforma | Steam con voz integrada | CERRADA | GDD §1.1 | Autor | 2026-12-18 |
+| B2-D14 | Roster | Seta, Patata, Zanahoria y Filete | CERRADA | GDD §4 | Autor | 2026-12-18 |
+| B2-D15 | Cosméticos | Después del MVP | CERRADA | GDD §2.1 | Autor | 2026-12-18 |
+| B2-D16 | Zonas | Cocina, almacén, cámara frigorífica, comedor, oficina y zona de carga | INICIAL | GDD §8.1 | Asistente | 2026-12-18 |
+| B2-D17 | Elección de ingrediente | Libre y sin repetir | CERRADA | GDD §2.2 | Autor | 2026-12-18 |
+| B2-D18 | Salida | 30 s, aviso global y cierre definitivo | CERRADA | GDD §7.3 | Autor | 2026-12-18 |
+| B2-D19 | Desconexión | Ingrediente: eliminado. Chef o anfitrión: fin de la partida | CERRADA | GDD §3.4 | Autor | 2026-12-18 |
+| B2-D20 | Red | Anfitrión autoritativo con salas de Steam | CERRADA | TECH_SPEC §7 | Autor | 2026-12-18 |
+| B2-D21 | Roadmap | M0 a M9 en orden, sin fechas | CERRADA | GDD §2.3 | Autor | 2026-12-19 |
+| B2-D22 | Sala y voz en M0 | M0 deja una sala mínima y voz básica; M5 las completa. Playtests desde M2 | INICIAL | GDD §2.3 | Asistente | 2026-12-22 |
+| B2-D23 | Dimensiones y requisitos del mapa | Interior de 45 × 30 m y callejón de 45 × 12 m; lista de requisitos del nivel | INICIAL | GDD §8.1 | Asistente | 2026-12-22 |
+| B2-D24 | Ingrediente del chef sorteado | Todos eligen en la sala; el chef libera el suyo para quien no tenga | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
+
+## Bloque 3 · Mecánicas
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B3-D01 | Cámara | 3D en primera persona en ambos roles | CERRADA | GDD §1.1 | Autor | 2026-12-18 |
+| B3-D02 | Voz de proximidad | Universal, chef incluido | CERRADA | GDD §9 | Autor | 2026-12-18 |
+| B3-D03 | Micrófono | Abierto o pulsar para hablar | CERRADA | GDD §9 | Autor | 2026-12-18 |
+| B3-D04 | Inicio | Ingredientes juntos, chef lejos, sin periodo de gracia | CERRADA | GDD §3.1 | Autor | 2026-12-18 |
+| B3-D05 | Límite de tiempo | No hay | CERRADA | GDD §3.3 | Autor | 2026-12-18 |
+| B3-D06 | Quien escapa | Pasa a espectador, sin voz para los activos | CERRADA | GDD §8.5 | Autor | 2026-12-18 |
+| B3-D07 | Último superviviente | Revelado cada 10 s; gana a los 90 s; si lo capturan, eliminado al instante | CERRADA | GDD §3.3 | Autor | 2026-12-18 |
+| B3-D08 | Chef con escapes | Puede ganar aunque escapen casi todos | CERRADA | GDD §3.3 | Autor | 2026-12-18 |
+| B3-D09 | Movimiento del ingrediente | 4,0 / 6,5 / 2,0 m/s y 4 s de resistencia | INICIAL | GDD §4.1, An. A | Autor | 2026-12-18 |
+| B3-D10 | Salto | Normal, 1,3 m; sin vault | CERRADA | GDD §4.1, An. A | Autor | 2026-12-18 |
+| B3-D11 | Linterna | Útil solo en el almacén; batería infinita | CERRADA | GDD §4.2 | Autor | 2026-12-18 |
+| B3-D12 | Chef: tamaño y velocidad | Notablemente mayor; 6,5 m/s constantes; no pierde velocidad cargando | CERRADA | GDD §5.1 | Autor | 2026-12-18 |
+| B3-D13 | Agarre | Instantáneo, 1,8 m y ±45°; 1 s de espera al fallar | CERRADA | GDD §5.2 | Autor | 2026-12-18 |
+| B3-D14 | Olfato | 2 s quieto, 10 m, 30 s de enfriamiento, con sonido | CERRADA | GDD §5.3 | Autor | 2026-12-18 |
+| B3-D15 | Radios de voz y pasos | Voz 5/15 m y 2/6 m con paredes; pasos 2/6/12 m | INICIAL | GDD §9 | Autor | 2026-12-18 |
+| B3-D16 | Sistema de tareas | 4: 2 individuales y 2 cooperativas de 2 personas; ubicación variable | CERRADA | GDD §7.1 | Autor | 2026-12-18 |
+| B3-D17 | Las cuatro tareas | Fusible, reja, montacargas y dos interruptores | CERRADA | GDD §7.2 | Autor | 2026-12-18 |
+| B3-D18 | Macerado | 90 s con rescate manteniendo pulsado | CERRADA | GDD §6.1 | Autor | 2026-12-18 |
+| B3-D19 | Estación | Una zona con un puesto independiente por ingrediente | CERRADA | GDD §6.3 | Autor | 2026-12-18 |
+| B3-D20 | Excepción del Filete | Se elimina a la 3.ª captura; los demás, a la 2.ª | CERRADA | GDD §6.2 | Autor | 2026-12-18 |
+| B3-D21 | Hambre | Fases a los 0, 6 y 12 min | CERRADA | GDD §5.4 | Autor | 2026-12-18 |
+| B3-D22 | Balance por jugadores | Igual con 3 que con 4 ingredientes en el MVP | CERRADA | GDD §2.2 | Autor | 2026-12-18 |
+| B3-D23 | Habilidades | Camuflaje, Rodar, Visión y Embestida; activas, no estadísticas | CERRADA | GDD §4.3 | Autor | 2026-12-18 |
+| B3-D24 | Nadie libre | Si no queda ningún ingrediente libre, los capturados quedan eliminados al instante | CERRADA | GDD §3.3 | Autor | 2026-12-22 |
+| B3-D25 | Tras cerrarse la salida | Con 2 o más en juego, el chef recibe sus posiciones cada 10 s. Se revisará en los playtests | INICIAL | GDD §3.3 | Autor | 2026-12-22 |
+| B3-D26 | Olfato y Camuflaje | El Olfato revela a la Seta camuflada, y el chef puede agarrarla | CERRADA | GDD §4.3 | Autor | 2026-12-22 |
+| B3-D27 | Salto del chef | No salta; sube escalones de 0,4 m | CERRADA | GDD §5.1 | Autor | 2026-12-22 |
+| B3-D28 | «Cono de visión» del chef | Es su campo de visión (120°), no un detector. Los 20 m son un límite del nivel | INICIAL | GDD §5.1 | Asistente | 2026-12-22 |
+| B3-D29 | Dimensiones de los cuerpos | Ingrediente 1,0 × 0,3 m; chef 2,2 × 0,5 m (altura × radio) | INICIAL | GDD An. A | Asistente | 2026-12-22 |
+| B3-D30 | Parámetros de las tareas | 3 s, 20 s, 4 s y ventana de 3 s; interruptores a 25 m | INICIAL | GDD §7.2 | Asistente | 2026-12-22 |
+| B3-D31 | Dónde está la salida | Puerta de la zona de carga, con una luz por tarea; tareas en cualquier orden | INICIAL | GDD §7.3 | Asistente | 2026-12-22 |
+| B3-D32 | Tiempo de rescate | 2,5 s; se reinicia al soltar | INICIAL | GDD §6.1 | Asistente | 2026-12-22 |
+| B3-D33 | Reglas del transporte | Uno a la vez, sin soltar, sin agarrar ni oler; el capturado puede hablar | INICIAL | GDD §6.1 | Asistente | 2026-12-22 |
+| B3-D34 | Objetivo de interés (Visión) | Tarea u objeto, después macerando, después salida | INICIAL | GDD §4.3 | Asistente | 2026-12-22 |
+| B3-D35 | Linterna y chef | El chef ve la luz y no tiene linterna | INICIAL | GDD §4.2 | Asistente | 2026-12-22 |
+| B3-D36 | Señal de hambre | Rugido de tripas global y más vapor en el chef | INICIAL | GDD §5.4 | Asistente | 2026-12-22 |
+| B3-D37 | Alcance del Olfato | Atraviesa muebles, no muros, hasta la fase 3 | INICIAL | GDD §5.3 | Asistente | 2026-12-22 |
+| B3-D38 | Objeto caído | Cae al perderlo; vuelve a su origen a los 5 s si es inaccesible | INICIAL | GDD §7.1 | Asistente | 2026-12-22 |
+| B3-D39 | Información de tareas | El chef ve la zona de cada tarea; los ingredientes, solo qué hacer | INICIAL | GDD §5.5 | Asistente | 2026-12-22 |
+| B3-D40 | Choque entre ingredientes | No chocan entre sí | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
+| B3-D41 | Detalles de habilidades | Disfraz con 1-4, velocidades de Rodar y empuje de Embestida | INICIAL | GDD §4.3, An. A | Asistente | 2026-12-22 |
+| B3-D42 | Pasos del chef | 12 m de pie, 2 m agachado | INICIAL | GDD §9 | Asistente | 2026-12-22 |
+
+## Bloque 4 · Arte, audio y assets
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B4-D01 | Estilo | Cartoon 3D, tipo Pixar y Overcooked | CERRADA | GDD §10.1 | Autor | 2026-12-18 |
+| B4-D02 | Shader | Cel-shading con contorno negro en personajes | CERRADA | GDD §10.1 | Autor | 2026-12-18 |
+| B4-D03 | Iluminación | Vibrante; el almacén, único lugar oscuro | CERRADA | GDD §10.1 | Autor | 2026-12-18 |
+| B4-D04 | Resolución | 16:9: 1080p, 1440p y 4K | CERRADA | GDD §10.1 | Autor | 2026-12-18 |
+| B4-D05 | Esqueleto de ingredientes | Compartido por los cuatro | CERRADA | GDD §10.2 | Autor | 2026-12-18 |
+| B4-D06 | Esqueleto del chef | Propio | CERRADA | GDD §10.2 | Autor | 2026-12-18 |
+| B4-D07 | Música | De cocina, juguetona y dinámica por capas | CERRADA | GDD §11.1 | Autor | 2026-12-18 |
+| B4-D08 | Sonidos de personaje | Propios y no verbales | CERRADA | GDD §11.2 | Autor | 2026-12-18 |
+| B4-D09 | Formato 3D | glTF 2.0, entregado como .glb | CERRADA | CODING_GUIDELINES §5.2 | Autor | 2026-12-18 |
+| B4-D10 | Presupuesto de arte | 15.000-20.000 triángulos, texturas 2K y 1K, 30 fps | INICIAL | GDD §10.4 | Autor | 2026-12-18 |
+| B4-D11 | Cuerpo de los ingredientes | Cuerpo casi rígido con cara y extremidades comunes | INICIAL | GDD §10.2 | Asistente | 2026-12-22 |
+| B4-D12 | Primera persona | Solo manos: un modelo para ingredientes y otro para el chef | INICIAL | GDD §10.2 | Asistente | 2026-12-22 |
+| B4-D13 | Límite gore | Comida cocinada, sin sangre, vísceras ni heridas | INICIAL | GDD §6.4 | Asistente | 2026-12-22 |
+| B4-D14 | Contorno | Solo personajes; malla invertida como primera opción | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
+| B4-D15 | Capas de música | Base, tensión (solo la oyen los ingredientes) y hambre | INICIAL | GDD §11.1 | Asistente | 2026-12-22 |
+| B4-D16 | Lista de efectos | Mínimos por grupo | INICIAL | GDD §11.2 | Asistente | 2026-12-22 |
+| B4-D17 | Paleta | Seis colores base y uno por personaje | INICIAL | GDD §10.1 | Asistente | 2026-12-22 |
+| B4-D18 | Origen del arte | Assets con licencia permitida y modelos hechos en Blender con un agente de IA | CERRADA | GDD §10.3 | Autor | 2026-12-22 |
+| B4-D19 | Licencias de assets | Lista verde, ámbar y roja; ficha obligatoria y CREDITS.md para los de terceros | CERRADA | CODING_GUIDELINES §10 | Autor | 2026-12-22 |
+| B4-D20 | Contenido con IA | Blender con agente, aprobado; otros generadores, caso a caso. Marcado en su ficha y declarado en Steam | CERRADA | CODING_GUIDELINES §10.5 | Autor | 2026-12-22 |
+| B4-D21 | Selección de audio | El agente propone 3 opciones; el autor escucha y elige | CERRADA | CODING_GUIDELINES §10.4 | Autor | 2026-12-22 |
+| B4-D22 | DRM de Steam | No se usa ni se cifra el .pck, por las condiciones de CC-BY | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
+| B4-D23 | Piloto de arte | La Seta completa, de Blender al juego, antes de cerrar M4 | INICIAL | GDD §10.3 | Asistente | 2026-12-22 |
+
+## Bloque 5 · Técnica
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B5-D01 | Lenguaje | GDScript con tipado estático; sin C# | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
+| B5-D02 | Dimensión | 3D en primera persona | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
+| B5-D03 | Motor | Godot 4.7.2-stable, edición estándar | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
+| B5-D04 | Steam | GodotSteam GDExtension 4.24, de Codeberg | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
+| B5-D05 | Render | Forward+; se reabre si M0 no cumple | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
+| B5-D06 | Física | Jolt | A CONFIRMAR (M0) | TECH_SPEC §1 | Asistente | 2026-12-18 |
+| B5-D07 | Sistema | Windows de 64 bits | CERRADA | TECH_SPEC §1 | Autor | 2026-12-18 |
+| B5-D08 | FPS | 120 a 1080p | CERRADA | TECH_SPEC §11.1 | Autor | 2026-12-18 |
+| B5-D09 | PC de referencia | Clase RTX 3060, 6-8 núcleos, 16 GB | CERRADA | TECH_SPEC §11.1 | Autor | 2026-12-18 |
+| B5-D10 | Recursos | 2 GB RAM, 2 GB VRAM, 1 GB instalado | INICIAL | TECH_SPEC §11.1 | Autor | 2026-12-18 |
+| B5-D11 | Modelo de red | Anfitrión autoritativo, sin servidores | CERRADA | TECH_SPEC §7 | Autor | 2026-12-18 |
+| B5-D12 | Desconexión | Ver B2-D19; sin reconexión ni migración | CERRADA | GDD §3.4 | Autor | 2026-12-18 |
+| B5-D13 | Voz | Voz de Steam, reproducida en 3D. **Modificada por B5-D16** | CERRADA | TECH_SPEC §8.1 | Autor | 2026-12-18 |
+| B5-D14 | Prototipo técnico | Aprobado como M0 | CERRADA | TECH_SPEC §12 | Autor | 2026-12-18 |
+| B5-D15 | Godot 4.8 | No se migra durante el MVP; se reconsidera tras M5 | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
+| B5-D16 | Implementación de la voz | API de voz de GodotSteam y reproducción propia, sin GodotSteamKit | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
+| B5-D17 | Transporte de la voz | Canal no fiable a través del anfitrión, que filtra por distancia | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
+| B5-D18 | Sincronización | 30 envíos por segundo, 100 ms de interpolación, hasta 150 ms de latencia | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
+| B5-D19 | Atenuación y oclusión | De 0 a −30 dB en línea recta; filtro de 1500 Hz tras un muro | INICIAL | TECH_SPEC §8.2 | Asistente | 2026-12-22 |
+| B5-D20 | Suelo de rendimiento | 60 FPS en clase GTX 1650, 1080p y calidad Baja | INICIAL | TECH_SPEC §11.1 | Asistente | 2026-12-22 |
+| B5-D21 | Versión en la sala | Solo se unen builds iguales | INICIAL | TECH_SPEC §7.2 | Asistente | 2026-12-22 |
+| B5-D22 | AppID | 480 hasta M9; después, propio | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
+
+## Bloque 6 · Arquitectura
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B6-D01 | Carpetas | Híbridas, por funcionalidad | CERRADA | TECH_SPEC §3 | Autor | 2026-12-18 |
+| B6-D02 | Nombres | Guía oficial de GDScript | CERRADA | CODING_GUIDELINES §1 | Autor | 2026-12-18 |
+| B6-D03 | Comunicación | Señales locales y un EventBus | CERRADA | TECH_SPEC §6 | Autor | 2026-12-18 |
+| B6-D04 | Autoloads | Seis, lista cerrada | CERRADA | TECH_SPEC §4 | Autor | 2026-12-18 |
+| B6-D05 | Estados | Un nodo por estado | CERRADA | TECH_SPEC §5.3 | Autor | 2026-12-18 |
+| B6-D06 | Personajes | Escena base y habilidades como nodos | CERRADA | TECH_SPEC §5.2 | Autor | 2026-12-18 |
+| B6-D07 | Datos | Recursos .tres tipados | CERRADA | GDD An. A | Autor | 2026-12-18 |
+| B6-D08 | Autoridad | El anfitrión, las reglas; cada cliente, su movimiento | CERRADA | TECH_SPEC §7.3 | Autor | 2026-12-18 |
+| B6-D09 | Nivel | Subescenas por zona y marcadores por grupo | CERRADA | TECH_SPEC §5.4 | Autor | 2026-12-18 |
+| B6-D10 | Interacción | Interactable y rayo corto | CERRADA | TECH_SPEC §5.5 | Autor | 2026-12-18 |
+| B6-D11 | Colisiones | Capas con nombre y tabla fija | CERRADA | TECH_SPEC §10 | Autor | 2026-12-18 |
+| B6-D12 | Flujo | Menú, sala, partida, resultados, sala | CERRADA | GDD §8.4 | Autor | 2026-12-18 |
+| B6-D13 | Árbol y reglas de código | Aprobados. **Nombres modificados por B6-D15** | CERRADA | TECH_SPEC §3 | Autor | 2026-12-18 |
+| B6-D14 | Ajustes del jugador | En GameConfig | CERRADA | TECH_SPEC §4 | Autor | 2026-12-18 |
+| B6-D15 | Carpetas en inglés | Se traducen las que estaban en español y se añaden addons/, docs/, art_source/ y _candidates/ | INICIAL | TECH_SPEC §3 | Asistente | 2026-12-22 |
+| B6-D16 | RPC e Interactable | Interactable no declara RPC; los nodos de network/ traducen sus señales | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
+| B6-D17 | Nombres de RPC | request_, notify_ y sync_ | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
+| B6-D18 | Tabla de capas | Seis capas; se separan muros y muebles | INICIAL | TECH_SPEC §10 | Asistente | 2026-12-22 |
+| B6-D19 | Eventos del EventBus | Lista inicial | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-22 |
+| B6-D20 | Reglas puras | La lógica de juego va en clases sin nodos ni red | INICIAL | TECH_SPEC §5.1 | Asistente | 2026-12-22 |
+| B6-D21 | Entorno del agente | `.claude/` (hooks, skills y revisor) y `tools/` (verificación, capturas e instancias) | CERRADA | TECH_SPEC §3 | Autor | 2026-12-22 |
+
+## Bloque 7 · Sistemas transversales e interfaz
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B7-D01 | Guardado | Solo ajustes, en un archivo con versión | CERRADA | TECH_SPEC §9.1 | Autor | 2026-12-18 |
+| B7-D02 | Controles | Teclado y ratón, con remapeo completo | CERRADA | TECH_SPEC §9.2 | Autor | 2026-12-18 |
+| B7-D03 | Idiomas | Español e inglés, desde tablas | CERRADA | TECH_SPEC §9.3 | Autor | 2026-12-18 |
+| B7-D04 | Buses | Master, Música, Efectos, Voz e Interfaz | CERRADA | TECH_SPEC §8.3 | Autor | 2026-12-18 |
+| B7-D05 | Modos de micrófono | Abierto con umbral (por defecto) o pulsar para hablar | CERRADA | GDD §9 | Autor | 2026-12-18 |
+| B7-D06 | Interfaz | HUD minimalista, un Theme, sin pausa | CERRADA | GDD §8.2 | Autor | 2026-12-18 |
+| B7-D07 | Avisos del último superviviente | Aviso, cuenta atrás y pulso al ser revelado | CERRADA | GDD §8.2 | Autor | 2026-12-18 |
+| B7-D08 | Espectador | Sigue a jugadores vivos | CERRADA | GDD §8.5 | Autor | 2026-12-18 |
+| B7-D09 | Voz de los eliminados | No los oyen los activos | CERRADA | GDD §8.5 | Autor | 2026-12-18 |
+| B7-D10 | Teclas por defecto | Tabla completa; E y Q compartidas entre roles | INICIAL | TECH_SPEC §9.2 | Asistente | 2026-12-22 |
+| B7-D11 | Pantalla de sala | Lista, preferencia de chef, ingredientes, Listo, invitar y expulsar | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
+| B7-D12 | Pantalla de resultados | Una fila por jugador, con desenlace y victoria | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
+| B7-D13 | Lista de ajustes | Ver tabla | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
+| B7-D14 | Silenciar jugadores | Volumen y silencio por persona | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
+| B7-D15 | Voz entre espectadores | Se oyen entre sí | INICIAL | GDD §8.5 | Asistente | 2026-12-22 |
+
+## Bloque 8 · Control de versiones
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B8-D01 | Alojamiento | GitHub, privado | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-18 |
+| B8-D02 | Ramas | main estable y una rama por tarea | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-18 |
+| B8-D03 | Commits | Conventional Commits en inglés | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-18 |
+| B8-D04 | Archivos pesados | Git LFS | CERRADA | CODING_GUIDELINES §5.2 | Autor | 2026-12-18 |
+| B8-D05 | CI | Formato, lint y pruebas, obligatorias para fusionar. **Aprobación modificada por B8-D13** | CERRADA | CODING_GUIDELINES §6 | Autor | 2026-12-18 |
+| B8-D06 | Tareas | Una issue por tarea, con criterios | CERRADA | CODING_GUIDELINES §8 | Autor | 2026-12-18 |
+| B8-D07 | Versiones | SemVer 0.x por hito; subida manual | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-18 |
+| B8-D08 | Paralelismo | Una tarea a la vez por defecto | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-18 |
+| B8-D09 | Origen de GodotSteam | Repositorio oficial en Codeberg | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
+| B8-D10 | Extensiones de LFS | Lista cerrada; 50 MB por archivo | INICIAL | CODING_GUIDELINES §5.2 | Asistente | 2026-12-22 |
+| B8-D11 | Plantillas | task, decision-change, question, bug y PR | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
+| B8-D12 | Archivos versionados | Incluye .uid, .import y addons/ | INICIAL | CODING_GUIDELINES §5.1 | Asistente | 2026-12-22 |
+| B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde; hay excepciones que esperan al autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+
+## Bloque 9 · Pruebas y calidad
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B9-D01 | Framework | gdUnit4 | A CONFIRMAR (M0) | TECH_SPEC §2 | Autor | 2026-12-18 |
+| B9-D02 | Cobertura | Reglas y datos, automáticas; lo sensorial, a mano | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-18 |
+| B9-D03 | Pruebas de red | Transporte local; Steam real en hitos | CERRADA | TECH_SPEC §7.1 | Autor | 2026-12-18 |
+| B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07** | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-18 |
+| B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22) | CERRADA | GDD §12 | Autor | 2026-12-18 |
+| B9-D06 | Rendimiento | Escena de referencia en cada hito | CERRADA | TECH_SPEC §11.3 | Autor | 2026-12-18 |
+| B9-D07 | Séptima comprobación | Todo asset nuevo, con ficha y en CREDITS.md | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-22 |
+| B9-D08 | Formato de criterios | GIVEN / WHEN / THEN con valores medibles | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
+| B9-D09 | Plantilla de playtest | Tabla por partida y preguntas del hito | INICIAL | CODING_GUIDELINES §9.4 | Asistente | 2026-12-22 |
+
+## Bloque 10 · Documentación
+
+| ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
+|---|---|---|---|---|---|---|
+| B10-D01 | Registro | Un único DECISIONS.md con IDs fijos | CERRADA | DECISIONS | Autor | 2026-12-18 |
+| B10-D02 | Ubicación | docs/ y CLAUDE.md en la raíz | CERRADA | CLAUDE | Autor | 2026-12-18 |
+| B10-D03 | Cambios | El agente propone, el autor aprueba | CERRADA | CODING_GUIDELINES §9.3 | Autor | 2026-12-18 |
+| B10-D04 | Ambigüedad | Lo menor se decide y se anota; lo demás se pregunta | CERRADA | CLAUDE | Autor | 2026-12-18 |
+| B10-D05 | Idiomas de trabajo | Código en inglés, documentos en español | CERRADA | CODING_GUIDELINES §4 | Autor | 2026-12-18 |
+| B10-D06 | Glosario | Nombres oficiales en inglés | INICIAL | CODING_GUIDELINES §3 | Asistente | 2026-12-22 |
+| B10-D07 | Prioridad entre documentos | DECISIONS, después GDD o TECH_SPEC, después CODING_GUIDELINES | INICIAL | CLAUDE | Asistente | 2026-12-22 |
+
+## Contradicciones resueltas al redactar
+
+| Contradicción | Resolución |
+|---|---|
+| El chef tenía un «cono de visión» de 120° y 20 m, pero es una persona y no hay IA que detecte | Es su campo de visión y un límite para el nivel (B3-D28) |
+| Los identificadores van en inglés, pero el árbol aprobado tenía carpetas en español | Carpetas en inglés (B6-D15) |
+| Los playtests por Steam son en cada hito, pero la sala y la voz llegaban en M5 | Sala mínima y voz básica en M0 (B2-D22) |
+| Los RPC solo pueden ir en dos carpetas, e Interactable está en otra | Interactable no declara RPC (B6-D16) |
+| La música avisa de que el chef está cerca, y el chef también la oiría | La capa de tensión es solo para los ingredientes, y se reduce si el chef va agachado (B4-D15) |
+| `SteamVoice` se daba por incluido en GodotSteam y con sonido 3D | Es de otro addon y no es posicional. Se usa la API directamente (B5-D16) |
+| El Olfato no atravesaba paredes: solo revelaba lo que ya se ve | Atraviesa muebles y disfraces, no muros (B3-D37) |
+| Dos ingredientes escondidos tras cerrarse la salida podían alargar la partida sin fin | Revelado periódico (B3-D25) |
+
+## Historial de cambios
+
+| Fecha | ID | Antes | Después | Motivo |
+|---|---|---|---|---|
+| 2026-12-18 | B5-D04 | GodotSteam 4.23.2 | 4.24 | Versión vigente en la tienda oficial |
+| 2026-12-22 | B5-D13 | Nodo SteamVoice | API de voz y reproducción propia (B5-D16) | El nodo no es de GodotSteam ni es posicional |
+| 2026-12-22 | B6-D13 | Carpetas en español | En inglés (B6-D15) | Contradecía B10-D05 |
+| 2026-12-22 | B9-D04 | Seis comprobaciones | Siete (B9-D07) | Política de licencias |
+| 2026-12-22 | B3-D24, B3-D26, B3-D27 | A CONFIRMAR | CERRADAS | Confirmadas por el autor |
+| 2026-12-22 | B3-D25 | A CONFIRMAR | INICIAL | Aceptada; el autor prevé cambiarla en la fase de pruebas |
+| 2026-12-22 | B8-D05, B8-D13 | Solo fusiona el autor | Fusiona un agente revisor | El autor prefiere automatizar y probar por tramos |
+| 2026-12-22 | B4-D18 | ABIERTA | CERRADA | El autor define el origen del arte |
+| 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
+
+Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
