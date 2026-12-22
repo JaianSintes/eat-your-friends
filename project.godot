@@ -9,7 +9,15 @@ config_version=5
 [application]
 
 config/name="Eat your friends!"
+run/main_scene="res://levels/dev/perf_reference.tscn"
+config/version="0.1.0"
 config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+EventBus="*res://autoloads/event_bus.gd"
+GameConfig="*res://autoloads/game_config.gd"
+SteamService="*res://autoloads/steam_service.gd"
 
 [debug]
 

@@ -170,6 +170,7 @@ def main() -> int:
     args = parser.parse_args()
     common.use_utf8_output()
     common.check_godot_version()
+    common.declare_extensions()
     common.BUILDS.mkdir(exist_ok=True)
     (common.BUILDS / ".gdignore").touch()
     files = common.project_files()

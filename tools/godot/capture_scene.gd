@@ -1,12 +1,13 @@
 extends SceneTree
 ## Opens a scene in a window and saves screenshots. Launched by tools/capture.py.
 ##
-## User arguments: <scene> <output directory> <comma separated seconds>
+## User arguments: <scene> <output directory> <comma separated seconds>. The ones after
+## them are for the game.
 
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.size() != 3:
+	if args.size() < 3:
 		push_error("Expected: <scene> <output directory> <seconds>")
 		quit(2)
 		return

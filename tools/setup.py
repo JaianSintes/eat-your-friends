@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prepare a fresh clone. Safe to repeat.
 
-Installs the Python tools and activates the versioned Git hooks, which block direct
+Installs the Python tools, declares the Godot extensions and activates the versioned Git hooks, which block direct
 pushes to main and keep Git LFS working.
 """
 
@@ -23,6 +23,7 @@ def main() -> int:
         raise common.ToolError("uv was not found. See README.md.")
     subprocess.run([uv, "sync", "--frozen", "--project", str(common.TOOLS)], check=True)
     common.git("config", "core.hooksPath", "tools/git_hooks")
+    common.declare_extensions()
     print("Ready. Run `python tools/verify.py`.")
     return 0
 

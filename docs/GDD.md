@@ -123,7 +123,7 @@ Reglas del roadmap:
 |---|---|---|
 | Espera (`waiting`) | Carga, asignación de roles y aparición | Todos han cargado |
 | En curso (`playing`) | Tareas, caza, captura y rescate | Se completan las 4 tareas, queda un solo ingrediente o no queda ninguno |
-| Salida abierta (`exit_open`) | La salida está abierta 30 s | Pasan los 30 s o no quedan ingredientes en juego |
+| Salida abierta (`exit_open`) | La salida está abierta 30 s | Pasan los 30 s, queda un solo ingrediente o ninguno |
 | Salida cerrada (`exit_closed`) | La salida no vuelve a abrirse. El chef recibe la posición de quienes quedan | Queda un solo ingrediente o ninguno |
 | Último superviviente (`last_survivor`) | Un único ingrediente intenta aguantar 90 s | Sobrevive, escapa o es capturado |
 | Fin (`finished`) | Resultados | — |
@@ -237,7 +237,7 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si fall
 
 ### 5.3 Olfato (`Smell`)
 
-- El chef se queda quieto 2 s oliendo. Una inhalación exagerada avisa en 8 m a la redonda. Si se mueve antes, se cancela sin gastar enfriamiento.
+- El chef se queda quieto 2 s oliendo. Una inhalación exagerada avisa a la redonda, **hasta el mismo radio que revela** en esa fase (§5.4): quien puede ser revelado, puede oírlo. Si se mueve antes, se cancela sin gastar enfriamiento.
 - Al terminar, ve durante 3 s la silueta de los ingredientes que estaban en el radio.
 - **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para encontrar a quien se esconde en la misma sala, que es justo a quien no puede ver.
 - Mejora con el hambre (§5.4). No se puede usar mientras carga a alguien.
@@ -249,8 +249,8 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 | Fase | Desde | Cambios |
 |---|---|---|
 | 1 · Apetito (`peckish`) | 0 min | Valores base |
-| 2 · Hambre (`hungry`) | 6 min | Olfato: enfriamiento de 20 s y radio de 13 m |
-| 3 · Hambre voraz (`ravenous`) | 12 min | Olfato: enfriamiento de 12 s y atraviesa muros hasta 6 m. Velocidad de 7,0 m/s |
+| 2 · Hambre (`hungry`) | 6 min | Olfato: enfriamiento de 20 s y radio de 13 m, también para el sonido que avisa |
+| 3 · Hambre voraz (`ravenous`) | 12 min | Olfato: enfriamiento de 12 s y atraviesa muros hasta 6 m, también para el sonido que avisa. Velocidad de 7,0 m/s |
 
 **Señal de cambio de fase** (`B3-D36`): un rugido de tripas que se oye en todo el mapa y, desde entonces, el chef echa más vapor. No hay barra ni texto.
 
@@ -422,10 +422,10 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Pasos caminando | — | 6 m |
 | Pasos esprintando | — | 12 m |
 | Pasos del chef | — | 12 m de pie, 2 m agachado |
-| Olfato | — | 8 m |
+| Olfato | — | Radio de revelado de la fase: 10 / 13 / 13 m |
 | Serrar la reja | — | 12 m |
 
-A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
+A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela.
 
 > El Bloque 3 no fijaba el radio de los pasos del chef de pie: solo hablaba de «caminar» (6 m). Como el chef se mueve a la velocidad de un esprint, se le aplica el radio de esprint, 12 m (`B3-D42`, INICIAL).
 
@@ -488,7 +488,7 @@ Cadenciosa y juguetona, de cocina, con percusión y ritmo ligero. Tres capas sin
 | Capa | Quién la oye | Cuándo |
 |---|---|---|
 | Base | Todos | Siempre, a volumen bajo |
-| Tensión | **Solo cada ingrediente** | Según la distancia al chef: empieza a 15 m y es máxima a 6 m. Si el chef va agachado, empieza a 6 m |
+| Tensión | **Solo cada ingrediente** | Según la distancia al chef: empieza a 15 m y es máxima a 6 m. Si el chef va agachado, empieza a 6 m y es máxima a 2 m |
 | Hambre | Todos | Desde la fase 3 |
 
 El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La reducción cuando va agachado evita que la música delate su sigilo. Un espectador oye la mezcla del jugador al que sigue.
@@ -543,7 +543,10 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 |---|---|---|---|
 | Partida | `chef_spawn_min_path_distance` | 35 | m |
 | Partida | `load_timeout` | 30 | s |
+| Partida | `disconnect_timeout` | 10 | s |
 | Partida | `results_duration` | 20 | s |
+| Movimiento | `speed_tolerance` | 1,25 | × |
+| Interacción | `interact_ray_length` | 2 | m |
 | Salida | `exit_open_duration` | 30 | s |
 | Salida | `exit_closed_reveal_interval` | 10 | s |
 | Último | `last_survivor_duration` | 90 | s |
@@ -555,11 +558,12 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Agarre | `grab_half_angle` | 45 | ° |
 | Agarre | `grab_max_height` | 2,7 | m |
 | Agarre | `grab_miss_cooldown` | 1 | s |
+| Agarre | `grab_latency_margin` | 0,5 | m |
 | Olfato | `smell_channel_time` | 2 | s |
 | Olfato | `smell_reveal_duration` | 3 | s |
-| Olfato | `smell_sound_radius` | 8 | m |
 | Hambre | `hunger_phase_start` | 0 / 360 / 720 | s |
 | Hambre | `smell_radius_by_phase` | 10 / 13 / 13 | m |
+| Hambre | `smell_sound_radius_by_phase` | 10 / 13 / 13 | m |
 | Hambre | `smell_cooldown_by_phase` | 30 / 20 / 12 | s |
 | Hambre | `smell_wall_radius_by_phase` | 0 / 0 / 6 | m |
 | Hambre | `chef_speed_by_phase` | 6,5 / 6,5 / 7,0 | m/s |
@@ -573,11 +577,13 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Tareas | `item_respawn_delay` | 5 | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
-| Ruido | `footstep_radius_crouch` / `_walk` / `_sprint` | 2 / 6 / 12 | m |
-| Ruido | `chef_footstep_radius_stand` / `_crouch` | 12 / 2 | m |
+| Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
+| Ruido | `chef_footstep_radius_stand` / `chef_footstep_radius_crouch` | 12 / 2 | m |
 | Ruido | `sfx_wall_radius_factor` | 0,4 | × |
 | Música | `music_tension_start` / `music_tension_full` | 15 / 6 | m |
-| Música | `music_tension_start_chef_crouched` | 6 | m |
+| Música | `music_tension_start_chef_crouched` / `music_tension_full_chef_crouched` | 6 / 2 | m |
+
+Cuando `smell_wall_radius_by_phase` es mayor que 0, fija también hasta dónde se oye el Olfato tras un muro, en lugar de `sfx_wall_radius_factor`.
 
 ### A.2 `CharacterData` de los ingredientes (`data/characters/*.tres`)
 
@@ -591,6 +597,7 @@ Los cuatro comparten todos los valores salvo `captures_to_eliminate`.
 | `stamina_duration` | 4 | s |
 | `stamina_regen_delay` | 1,5 | s |
 | `stamina_refill_time` | 3 | s |
+| `can_jump` | Sí | — |
 | `jump_height` | 1,3 | m |
 | `gravity` | 18 | m/s² |
 | `coyote_time` | 0,15 | s |

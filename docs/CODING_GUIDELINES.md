@@ -37,7 +37,7 @@ Se sigue la guía de estilo oficial de GDScript.
 
 ## 2. Reglas de código
 
-1. **Una clase por archivo**, con `class_name`. El archivo se llama como la clase, en snake_case.
+1. **Una clase por archivo**, con `class_name`. El archivo se llama como la clase, en snake_case. Los autoloads no llevan `class_name`: Godot no deja que coincida con el nombre del autoload.
 2. **Tipado estático obligatorio** en variables, parámetros, retornos y colecciones. Los avisos de tipado del editor se tratan como errores.
 3. **Un script no accede por ruta a nodos de fuera de su escena.** Señales, grupos o EventBus.
 4. **Los RPC solo se declaran en `network/` y `gameplay/`.**

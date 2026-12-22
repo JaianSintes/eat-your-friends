@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="BalanceConfig" format=3]
+
+[ext_resource type="Script" path="res://data/balance/balance_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+chef_spawn_min_path_distance = 35.0
+load_timeout = 30.0
+disconnect_timeout = 10.0
+results_duration = 20.0
+speed_tolerance = 1.25
+interact_ray_length = 2.0
+exit_open_duration = 30.0
+exit_closed_reveal_interval = 10.0
+last_survivor_duration = 90.0
+last_survivor_reveal_interval = 10.0
+reveal_silhouette_duration = 2.0
+marinate_duration = 90.0
+rescue_hold_time = 2.5
+grab_range = 1.8
+grab_half_angle = 45.0
+grab_max_height = 2.7
+grab_miss_cooldown = 1.0
+grab_latency_margin = 0.5
+smell_channel_time = 2.0
+smell_reveal_duration = 3.0
+hunger_phase_start = PackedFloat64Array(0, 360, 720)
+smell_radius_by_phase = PackedFloat64Array(10, 13, 13)
+smell_sound_radius_by_phase = PackedFloat64Array(10, 13, 13)
+smell_cooldown_by_phase = PackedFloat64Array(30, 20, 12)
+smell_wall_radius_by_phase = PackedFloat64Array(0, 0, 6)
+chef_speed_by_phase = PackedFloat64Array(6.5, 6.5, 7)
+tasks_required = 4
+fuse_install_hold = 3.0
+grate_total_time = 20.0
+grate_noise_radius = 12.0
+freight_lift_inner_hold = 4.0
+twin_switch_window = 3.0
+twin_switch_min_path_distance = 25.0
+item_respawn_delay = 5.0
+voice_clear_radius = 5.0
+voice_max_radius = 15.0
+voice_wall_clear_radius = 2.0
+voice_wall_max_radius = 6.0
+footstep_radius_crouch = 2.0
+footstep_radius_walk = 6.0
+footstep_radius_sprint = 12.0
+chef_footstep_radius_stand = 12.0
+chef_footstep_radius_crouch = 2.0
+sfx_wall_radius_factor = 0.4
+music_tension_start = 15.0
+music_tension_full = 6.0
+music_tension_start_chef_crouched = 6.0
+music_tension_full_chef_crouched = 2.0
