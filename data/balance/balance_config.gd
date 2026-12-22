@@ -1,0 +1,115 @@
+class_name BalanceConfig
+extends Resource
+## Numbers of the game rules (GDD, Annex A.1). The values live only in balance_config.tres.
+
+const HUNGER_PHASES: int = 3
+## Fields where zero is a valid value: no wall reach, and the first phase starts at once.
+const CAN_BE_ZERO: Array[StringName] = [&"hunger_phase_start", &"smell_wall_radius_by_phase"]
+## Pairs that only make sense in this order: the first one is the smaller.
+const ASCENDING: Array[Array] = [
+	[&"voice_clear_radius", &"voice_max_radius"],
+	[&"voice_wall_clear_radius", &"voice_wall_max_radius"],
+	[&"footstep_radius_crouch", &"footstep_radius_walk"],
+	[&"footstep_radius_walk", &"footstep_radius_sprint"],
+	[&"chef_footstep_radius_crouch", &"chef_footstep_radius_stand"],
+	[&"music_tension_full", &"music_tension_start"],
+	[&"music_tension_full_chef_crouched", &"music_tension_start_chef_crouched"],
+]
+
+@export_group("Match")
+@export var chef_spawn_min_path_distance: float
+@export var load_timeout: float
+@export var disconnect_timeout: float
+@export var results_duration: float
+@export var speed_tolerance: float
+@export var interact_ray_length: float
+
+@export_group("Exit and last survivor")
+@export var exit_open_duration: float
+@export var exit_closed_reveal_interval: float
+@export var last_survivor_duration: float
+@export var last_survivor_reveal_interval: float
+@export var reveal_silhouette_duration: float
+
+@export_group("Capture and grab")
+@export var marinate_duration: float
+@export var rescue_hold_time: float
+@export var grab_range: float
+@export var grab_half_angle: float
+@export var grab_max_height: float
+@export var grab_miss_cooldown: float
+@export var grab_latency_margin: float
+
+@export_group("Smell and hunger")
+@export var smell_channel_time: float
+@export var smell_reveal_duration: float
+@export var hunger_phase_start: PackedFloat64Array
+@export var smell_radius_by_phase: PackedFloat64Array
+@export var smell_sound_radius_by_phase: PackedFloat64Array
+@export var smell_cooldown_by_phase: PackedFloat64Array
+@export var smell_wall_radius_by_phase: PackedFloat64Array
+@export var chef_speed_by_phase: PackedFloat64Array
+
+@export_group("Tasks")
+@export var tasks_required: int
+@export var fuse_install_hold: float
+@export var grate_total_time: float
+@export var grate_noise_radius: float
+@export var freight_lift_inner_hold: float
+@export var twin_switch_window: float
+@export var twin_switch_min_path_distance: float
+@export var item_respawn_delay: float
+
+@export_group("Voice, noise and music")
+@export var voice_clear_radius: float
+@export var voice_max_radius: float
+@export var voice_wall_clear_radius: float
+@export var voice_wall_max_radius: float
+@export var footstep_radius_crouch: float
+@export var footstep_radius_walk: float
+@export var footstep_radius_sprint: float
+@export var chef_footstep_radius_stand: float
+@export var chef_footstep_radius_crouch: float
+@export var sfx_wall_radius_factor: float
+@export var music_tension_start: float
+@export var music_tension_full: float
+@export var music_tension_start_chef_crouched: float
+@export var music_tension_full_chef_crouched: float
+
+
+## Fields without a valid value. Empty when everything is right.
+func find_problems() -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for property: Dictionary in get_property_list():
+		var usage: int = property["usage"]
+		if not usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			continue
+		var field: StringName = property["name"]
+		if property["type"] == TYPE_PACKED_FLOAT64_ARRAY:
+			problems.append_array(_problems_by_phase(field))
+		else:
+			var value: float = get(field)
+			if value <= 0.0:
+				problems.append("%s must be greater than 0" % field)
+	for index: int in range(1, hunger_phase_start.size()):
+		if hunger_phase_start[index] <= hunger_phase_start[index - 1]:
+			problems.append("hunger_phase_start must grow from one phase to the next")
+			break
+	for pair: Array in ASCENDING:
+		var smaller: StringName = pair[0]
+		var greater: StringName = pair[1]
+		var low: float = get(smaller)
+		var high: float = get(greater)
+		if low >= high:
+			problems.append("%s must be less than %s" % [smaller, greater])
+	return problems
+
+
+func _problems_by_phase(field: StringName) -> PackedStringArray:
+	var values: PackedFloat64Array = get(field)
+	if values.size() != HUNGER_PHASES:
+		return ["%s needs one value for each of the %d phases" % [field, HUNGER_PHASES]]
+	for value: float in values:
+		if value < 0.0 or (value == 0.0 and field not in CAN_BE_ZERO):
+			return ["%s has a value that is not valid: %s" % [field, value]]
+	return []

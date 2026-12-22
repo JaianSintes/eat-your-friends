@@ -262,7 +262,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 | Validación | Velocidad media en 1 s de hasta `speed_tolerance` (1,25) veces la máxima permitida **en ese momento**. Si se supera, se corrige la posición |
 | Margen del agarre por latencia | `grab_latency_margin` (0,5 m) más sobre `grab_range`, solo en la comprobación del anfitrión |
 
-**La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
+**La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
 ### 7.5 Desconexiones
 
@@ -408,7 +408,7 @@ Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes a
 
 | # | Comprobación | Éxito |
 |---|---|---|
-| 1 | Godot 4.7.2 con GodotSteam 4.24 | Steam se inicia sin errores, y el proyecto también abre sin Steam |
+| 1 | Godot 4.7.2 con GodotSteam 4.24, o 4.23.2 si falla | Steam se inicia sin errores, y el proyecto también abre sin Steam |
 | 2 | Sala privada y unión de otro jugador | Dos cuentas de Steam en dos PC, en la misma sala |
 | 3 | Dos jugadores moviéndose en red | Movimiento fluido en ambos con los valores de §7.4 |
 | 4 | Voz posicional | Se oye según los radios del Anexo A y se apaga al alejarse |

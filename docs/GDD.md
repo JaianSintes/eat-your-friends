@@ -544,9 +544,9 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Partida | `chef_spawn_min_path_distance` | 35 | m |
 | Partida | `load_timeout` | 30 | s |
 | Partida | `disconnect_timeout` | 10 | s |
+| Partida | `results_duration` | 20 | s |
 | Movimiento | `speed_tolerance` | 1,25 | × |
 | Interacción | `interact_ray_length` | 2 | m |
-| Partida | `results_duration` | 20 | s |
 | Salida | `exit_open_duration` | 30 | s |
 | Salida | `exit_closed_reveal_interval` | 10 | s |
 | Último | `last_survivor_duration` | 90 | s |
@@ -577,11 +577,13 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Tareas | `item_respawn_delay` | 5 | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
-| Ruido | `footstep_radius_crouch` / `_walk` / `_sprint` | 2 / 6 / 12 | m |
-| Ruido | `chef_footstep_radius_stand` / `_crouch` | 12 / 2 | m |
+| Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
+| Ruido | `chef_footstep_radius_stand` / `chef_footstep_radius_crouch` | 12 / 2 | m |
 | Ruido | `sfx_wall_radius_factor` | 0,4 | × |
 | Música | `music_tension_start` / `music_tension_full` | 15 / 6 | m |
 | Música | `music_tension_start_chef_crouched` / `music_tension_full_chef_crouched` | 6 / 2 | m |
+
+Cuando `smell_wall_radius_by_phase` es mayor que 0, fija también hasta dónde se oye el Olfato tras un muro, en lugar de `sfx_wall_radius_factor`.
 
 ### A.2 `CharacterData` de los ingredientes (`data/characters/*.tres`)
 
@@ -595,6 +597,7 @@ Los cuatro comparten todos los valores salvo `captures_to_eliminate`.
 | `stamina_duration` | 4 | s |
 | `stamina_regen_delay` | 1,5 | s |
 | `stamina_refill_time` | 3 | s |
+| `can_jump` | Sí | — |
 | `jump_height` | 1,3 | m |
 | `gravity` | 18 | m/s² |
 | `coyote_time` | 0,15 | s |

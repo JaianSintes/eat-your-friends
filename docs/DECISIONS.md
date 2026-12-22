@@ -31,7 +31,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar |
 | B5-D06 | Jolt |
 | B4-D14 | Técnica del contorno |
-| B5-D05, B5-D08, B5-D10, B5-D23 | Forward+ a 120 FPS y presupuesto de memoria. Si no cumple, `decision-change` |
+| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change` |
+| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor |
 | B5-D16, B5-D17 | Voz: calidad, retardo y coste para el anfitrión |
 | B5-D18 | Sincronización del movimiento |
 
