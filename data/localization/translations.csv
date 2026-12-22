@@ -1,0 +1,33 @@
+keys,en,es
+UI_MENU_TITLE,Eat your friends!,Eat your friends!
+UI_MENU_CREATE,Create lobby,Crear sala
+UI_MENU_CODE,Lobby code,Código de la sala
+UI_MENU_JOIN,Join,Unirse
+UI_MENU_QUIT,Quit,Salir
+UI_MENU_CONNECTING,Connecting…,Conectando…
+UI_MENU_CANCEL,Cancel,Cancelar
+UI_MENU_VERSION,Version %s,Versión %s
+UI_LOBBY_TITLE,Lobby,Sala
+UI_LOBBY_PLAYERS,Players: %d of %d,Jugadores: %d de %d
+UI_LOBBY_PLAYER,Player %d,Jugador %d
+UI_LOBBY_HOST,%s (host),%s (anfitrión)
+UI_LOBBY_YOU,%s · you,%s · tú
+UI_LOBBY_CODE,Code: %s,Código: %s
+UI_LOBBY_COPY,Copy code,Copiar código
+UI_LOBBY_COPIED,Code copied. Send it to your friends.,Código copiado. Envíaselo a tus amigos.
+UI_LOBBY_INVITE,Invite friends,Invitar amigos
+UI_LOBBY_NO_OVERLAY,Steam cannot open its window here. Copy the code and send it to your friends.,Steam no puede abrir su ventana aquí. Copia el código y envíaselo a tus amigos.
+UI_LOBBY_START,Start,Empezar
+UI_LOBBY_WAITING,Waiting for the host to start,Esperando a que empiece el anfitrión
+UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como mínimo
+UI_LOBBY_LEAVE,Leave,Salir de la sala
+UI_MATCH_LEAVE,Leave the match,Abandonar la partida
+UI_REASON_SESSION_FULL,The lobby is full.,La sala está llena.
+UI_REASON_VERSION_MISMATCH,The host has another version of the game. You all need the same one.,El anfitrión tiene otra versión del juego. Todos necesitáis la misma.
+UI_REASON_MATCH_IN_PROGRESS,The match has already started.,La partida ya ha empezado.
+UI_REASON_LOBBY_NOT_FOUND,There is no lobby with that code.,No hay ninguna sala con ese código.
+UI_REASON_LOBBY_FAILED,Steam could not create the lobby. Try again.,Steam no ha podido crear la sala. Prueba otra vez.
+UI_REASON_CONNECTION_FAILED,The host does not answer.,El anfitrión no responde.
+UI_REASON_HOST_LEFT,The connection with the host was closed.,Se ha cerrado la conexión con el anfitrión.
+UI_REASON_HOST_LOST,The connection with the host was lost.,Se ha perdido la conexión con el anfitrión.
+UI_REASON_NO_STEAM,Steam is not running. Open it and start the game again.,Steam no está abierto. Ábrelo y vuelve a iniciar el juego.

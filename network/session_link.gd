@@ -10,7 +10,6 @@ signal player_joined(player_id: int)
 signal player_left(player_id: int)
 
 const HOST_ID: int = 1
-const SESSION_FULL: StringName = &"session_full"
 const CONNECTION_FAILED: StringName = &"connection_failed"
 const HOST_LEFT: StringName = &"host_left"
 const HOST_LOST: StringName = &"host_lost"
@@ -19,7 +18,12 @@ const ALREADY_JOINED: StringName = &"already_joined"
 ## Several can be lost before somebody seems disconnected.
 const HEARTBEATS_PER_TIMEOUT: float = 10.0
 
+## The match has started: nobody else can join.
+var is_locked: bool = false
+
 var _roster: SessionRoster
+var _version: String = ""
+var _player_name: String = ""
 var _monitor: ConnectionMonitor
 var _heartbeat_interval: float = 0.0
 var _until_heartbeat: float = 0.0
@@ -48,7 +52,7 @@ func _process(delta: float) -> void:
 			stop(HOST_LOST if is_joined() else CONNECTION_FAILED)
 			return
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
-		_departures.append(peer_id)
+		_depart(peer_id)
 	_announce_changes()
 	if _roster != session:
 		return
@@ -58,7 +62,12 @@ func _process(delta: float) -> void:
 		_send_heartbeat()
 
 
-func start(peer: MultiplayerPeer, timeout: float) -> void:
+func start(
+	peer: MultiplayerPeer, timeout: float, version: String, player_name: String = ""
+) -> void:
+	is_locked = false
+	_version = version
+	_player_name = player_name
 	_roster = SessionRoster.new()
 	_monitor = ConnectionMonitor.new(timeout)
 	_heartbeat_interval = timeout / HEARTBEATS_PER_TIMEOUT
@@ -69,7 +78,7 @@ func start(peer: MultiplayerPeer, timeout: float) -> void:
 	multiplayer.multiplayer_peer = peer
 	set_process(true)
 	if multiplayer.is_server():
-		_roster.add(HOST_ID)
+		_roster.add(HOST_ID, JoinRules.clean_name(player_name))
 		_announce_start()
 	else:
 		_monitor.track(HOST_ID)
@@ -101,27 +110,35 @@ func players() -> PackedInt32Array:
 	return _roster.ids() if is_active() else PackedInt32Array()
 
 
+func name_of(player_id: int) -> String:
+	return _roster.name_of(player_id) if is_active() else ""
+
+
 @rpc("any_peer", "call_remote", "reliable")
-func request_join() -> void:
+func request_join(version: String, player_name: String) -> void:
 	var player_id: int = multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server():
 		return
 	if _roster.has(player_id):
 		_log_rejection(player_id, ALREADY_JOINED)
 		return
-	if not _roster.add(player_id):
-		_log_rejection(player_id, SESSION_FULL)
+	var rejection: StringName = JoinRules.find_rejection(
+		version, _version, is_locked, _roster.is_full()
+	)
+	if not rejection.is_empty():
+		_log_rejection(player_id, rejection)
 		# It closes on receiving this. If it does not, the monitor will: it never answers.
-		notify_rejected.rpc_id(player_id, SESSION_FULL)
+		notify_rejected.rpc_id(player_id, rejection)
 		return
+	_roster.add(player_id, JoinRules.clean_name(player_name))
 	_monitor.heard(player_id)
 	_arrivals.append(player_id)
 
 
 @rpc("authority", "call_remote", "reliable")
-func notify_accepted(player_ids: PackedInt32Array) -> void:
-	for player_id: int in player_ids:
-		_roster.add(player_id)
+func notify_accepted(player_ids: PackedInt32Array, names: PackedStringArray) -> void:
+	for index: int in player_ids.size():
+		_roster.add(player_ids[index], names[index])
 	_announce_start()
 
 
@@ -132,8 +149,8 @@ func notify_rejected(reason: StringName) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func notify_player_joined(player_id: int) -> void:
-	if _roster.add(player_id):
+func notify_player_joined(player_id: int, player_name: String) -> void:
+	if _roster.add(player_id, player_name):
 		player_joined.emit(player_id)
 
 
@@ -161,8 +178,7 @@ func _announce_start() -> void:
 
 
 func _log_rejection(player_id: int, reason: StringName) -> void:
-	if OS.is_debug_build():
-		print("[net] rejected %d: %s" % [player_id, reason])
+	print("[net] rejected %d: %s" % [player_id, reason])
 
 
 func _send_heartbeat() -> void:
@@ -197,26 +213,31 @@ func _announce_changes() -> void:
 	var departures: PackedInt32Array = _departures.duplicate()
 	_arrivals.clear()
 	_departures.clear()
-	# First everybody leaves, so that nothing is sent to who is no longer there.
-	for player_id: int in departures:
-		_monitor.forget(player_id)
-	departures = _only(departures, _roster.remove)
+	# Who enters and leaves in the same frame is not announced.
+	departures = _only(departures, func(id: int) -> bool: return not arrivals.has(id))
 	arrivals = _only(arrivals, _roster.has)
 	for player_id: int in departures:
 		for other_id: int in _others():
 			if not arrivals.has(other_id):
 				notify_player_left.rpc_id(other_id, player_id)
 	for player_id: int in arrivals:
-		notify_accepted.rpc_id(player_id, _roster.ids())
+		notify_accepted.rpc_id(player_id, _roster.ids(), _roster.names())
 		for other_id: int in _others(player_id):
 			if not arrivals.has(other_id):
-				notify_player_joined.rpc_id(other_id, player_id)
+				notify_player_joined.rpc_id(other_id, player_id, name_of(player_id))
 	for player_id: int in departures:
 		if _roster == session:
 			player_left.emit(player_id)
 	for player_id: int in arrivals:
 		if _roster == session:
 			player_joined.emit(player_id)
+
+
+## The place is free at once, for who asks to join in the same frame. The rest know it later.
+func _depart(player_id: int) -> void:
+	_monitor.forget(player_id)
+	if _roster.remove(player_id):
+		_departures.append(player_id)
 
 
 func _only(player_ids: PackedInt32Array, condition: Callable) -> PackedInt32Array:
@@ -234,9 +255,9 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if is_active() and multiplayer.is_server():
-		_departures.append(peer_id)
+		_depart(peer_id)
 
 
 func _on_connected_to_server() -> void:
 	_monitor.heard(HOST_ID)
-	request_join.rpc_id(HOST_ID)
+	request_join.rpc_id(HOST_ID, _version, _player_name)

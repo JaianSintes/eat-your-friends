@@ -1,0 +1,59 @@
+class_name MainMenu
+extends Control
+## First screen: create a lobby or join one with its code.
+
+const REASON_KEY: String = "UI_REASON_%s"
+
+@onready var _create: Button = %Create
+@onready var _code: LineEdit = %Code
+@onready var _join: Button = %Join
+@onready var _cancel: Button = %Cancel
+@onready var _quit: Button = %Quit
+@onready var _message: Label = %Message
+@onready var _version: Label = %Version
+
+
+func _ready() -> void:
+	_create.pressed.connect(_on_create_pressed)
+	_join.pressed.connect(_on_join_pressed)
+	_code.text_submitted.connect(_on_join_pressed.unbind(1))
+	_cancel.pressed.connect(NetSession.leave)
+	_quit.pressed.connect(get_tree().quit)
+	NetSession.session_ended.connect(_show_reason)
+	_version.text = tr("UI_MENU_VERSION") % NetSession.version
+	_show_reason(SceneRouter.take_reason())
+	if _message.text.is_empty() and not NetSession.can_play():
+		_show_reason(NetSession.NO_STEAM)
+	_create.grab_focus()
+
+
+## The key of a reason to end a session.
+static func key_of(reason: StringName) -> String:
+	return REASON_KEY % String(reason).to_upper()
+
+
+func _on_create_pressed() -> void:
+	_message.text = "UI_MENU_CONNECTING"
+	NetSession.create_lobby()
+	_update_buttons()
+
+
+func _on_join_pressed() -> void:
+	_message.text = "UI_MENU_CONNECTING"
+	NetSession.join_lobby(_code.text)
+	_update_buttons()
+
+
+func _show_reason(reason: StringName) -> void:
+	var has_message: bool = reason != &"" and reason != SessionLink.LEFT
+	_message.text = key_of(reason) if has_message else ""
+	_update_buttons()
+
+
+func _update_buttons() -> void:
+	var is_busy: bool = NetSession.is_busy()
+	var is_disabled: bool = is_busy or not NetSession.can_play()
+	_create.disabled = is_disabled
+	_join.disabled = is_disabled
+	_code.editable = not is_disabled
+	_cancel.visible = is_busy

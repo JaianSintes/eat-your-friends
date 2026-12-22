@@ -14,6 +14,15 @@ func test_players_keep_their_order_of_arrival() -> void:
 	assert_array(_roster.ids()).is_equal(PackedInt32Array([1, 30, 20]))
 
 
+func test_each_player_has_a_name() -> void:
+	_roster.add(1, "Ana")
+	_roster.add(30)
+	assert_str(_roster.name_of(1)).is_equal("Ana")
+	assert_str(_roster.name_of(30)).is_empty()
+	assert_str(_roster.name_of(7)).is_empty()
+	assert_array(_roster.names()).is_equal(PackedStringArray(["Ana", ""]))
+
+
 func test_a_sixth_player_does_not_fit() -> void:
 	for player_id: int in [1, 2, 3, 4, 5]:
 		assert_bool(_roster.add(player_id)).is_true()

@@ -1,0 +1,78 @@
+class_name TestTexts
+extends GdUnitTestSuite
+## Every text of the interface comes from the table.
+
+const TABLE: String = "res://data/localization/translations.csv"
+const FOLDERS: Array[String] = ["res://ui", "res://gameplay", "res://autoloads", "res://network"]
+const REASONS: Array[StringName] = [
+	JoinRules.SESSION_FULL,
+	JoinRules.VERSION_MISMATCH,
+	JoinRules.MATCH_IN_PROGRESS,
+	LobbyData.LOBBY_NOT_FOUND,
+	SteamLobby.LOBBY_FAILED,
+	SessionLink.CONNECTION_FAILED,
+	SessionLink.HOST_LEFT,
+	SessionLink.HOST_LOST,
+	&"no_steam",
+]
+
+
+func after_test() -> void:
+	TranslationServer.set_locale("en")
+
+
+func test_every_reason_has_its_text() -> void:
+	for reason: StringName in REASONS:
+		assert_array(_keys()).contains([MainMenu.key_of(reason)])
+
+
+func test_every_key_in_use_is_in_the_table() -> void:
+	var pattern: RegEx = RegEx.create_from_string('"(UI_[A-Z0-9_]+[A-Z0-9])"')
+	var used: int = 0
+	for path: String in _files():
+		for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
+			used += 1
+			assert_array(_keys()).contains([found.get_string(1)])
+	assert_int(used).is_greater(0)
+
+
+func test_the_texts_of_the_scenes_are_keys() -> void:
+	var pattern: RegEx = RegEx.create_from_string('(?m)^(?:placeholder_)?text = "(.*)"$')
+	for path: String in _files():
+		for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
+			assert_array(_keys()).contains([found.get_string(1)])
+
+
+func test_the_game_speaks_both_languages() -> void:
+	TranslationServer.set_locale("en")
+	assert_str(tr("UI_MENU_JOIN")).is_equal("Join")
+	TranslationServer.set_locale("es")
+	assert_str(tr("UI_MENU_JOIN")).is_equal("Unirse")
+
+
+func test_spanish_in_steam_changes_the_language() -> void:
+	TranslationServer.set_locale("en")
+	GameConfig.use_language_of_steam("german")
+	assert_str(TranslationServer.get_locale()).is_equal("en")
+	GameConfig.use_language_of_steam("latam")
+	assert_str(TranslationServer.get_locale()).is_equal("es")
+
+
+func _keys() -> PackedStringArray:
+	var keys: PackedStringArray = []
+	for line: String in FileAccess.get_file_as_string(TABLE).split("\n"):
+		keys.append(line.get_slice(",", 0))
+	return keys
+
+
+func _files() -> PackedStringArray:
+	var files: PackedStringArray = []
+	var pending: Array[String] = FOLDERS.duplicate()
+	while not pending.is_empty():
+		var folder: String = pending.pop_back()
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() in ["gd", "tscn"]:
+				files.append(folder.path_join(file))
+		for child: String in DirAccess.get_directories_at(folder):
+			pending.append(folder.path_join(child))
+	return files

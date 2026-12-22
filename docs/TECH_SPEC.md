@@ -221,7 +221,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `steam` | Salas y conexión de Steam mediante el MultiplayerPeer de GodotSteam | Todas las compilaciones |
 | `local` | ENet en el mismo PC, sin Steam | Solo depuración y CI |
 
-El juego no puede distinguir cuál está activo. `python tools/instances.py N` abre N instancias locales que se unen solas a la misma sesión. Con `--check` lo comprueba sin ventanas, y así lo hace `verify.py`, también en la CI.
+El juego no puede distinguir cuál está activo. `python tools/instances.py N` abre N instancias locales que se unen solas a la misma sala; con `--start`, además, empieza la partida. Con `--check` comprueba sin ventanas que todas llegan a la partida, y así lo hace `verify.py`, también en la CI.
 
 El transporte `local` solo escucha en `127.0.0.1` y admite unas pocas conexiones de más, para que quien no cabe reciba el motivo.
 
@@ -229,6 +229,8 @@ El transporte `local` solo escucha en `127.0.0.1` y admite unas pocas conexiones
 
 - La crea el **anfitrión** y es de solo amigos o por invitación. Máximo 5 jugadores.
 - Datos de la sala: identificador propio del juego, **versión de la build** y estado (en sala o en partida).
+- **El código de la sala** es su identificador de Steam, de 18 cifras (`B5-D29`).
+- Al pedir la entrada, el cliente envía su versión y su nombre. El anfitrión comprueba la versión, que la partida no haya empezado y que quede sitio, en ese orden, y limpia el nombre. Esa comprobación vale para los dos transportes; en Steam se mira además antes de conectar.
 - **Solo se unen jugadores con la misma versión.** Si no coincide, se muestra un aviso claro (`B5-D21`).
 - Mientras se use el AppID 480 (compartido por todos los desarrolladores), el identificador propio filtra las salas ajenas. Se ofrece también **copiar y pegar el código de la sala**, porque con ese AppID las invitaciones de Steam pueden abrir el programa de ejemplo de Valve si el juego no está ya en marcha.
 
@@ -344,6 +346,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 - `data/localization/translations.csv`, con las columnas `keys`, `en`, `es`. Inglés como idioma base.
 - Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `TASK_FUSE_NAME`.
 - Idioma inicial: español si Steam o el sistema están en español; si no, inglés.
+- `GameConfig` carga las traducciones al arrancar. No van en los ajustes del proyecto: se generan al importar, y un clon limpio empezaría con errores.
 
 ### 9.4 Interfaz
 
@@ -438,7 +441,7 @@ Además, al terminar M0 deben funcionar: transporte local con 5 instancias, CI c
 
 - Exportación para Windows de 64 bits, con versión SemVer 0.x por hito y etiqueta en git.
 - `python tools/export.py` exporta, comprueba que no haya nada cifrado y que el tamaño cumpla §11.1, y abre el juego para ver que arranca sin errores. Solo entonces sustituye a la exportación anterior: si algo falla, la anterior no cambia. La versión sale de `config/version`, en `project.godot`. Necesita las plantillas de exportación de esa versión de Godot. No se ejecuta en la CI.
-- Un juego exportado no acepta una escena por la línea de comandos: abre siempre la principal. Hasta que exista el menú, es `levels/dev/perf_reference.tscn` (`B5-D28`).
+- Un juego exportado no acepta una escena por la línea de comandos: abre siempre el menú. Con `-- --measure=<segundos>` pasa a la sala de rendimiento (`B5-D28`).
 - Hasta M9 se usa el **AppID 480**. El archivo `steam_appid.txt` acompaña solo a las compilaciones de desarrollo y playtest, nunca a la de la tienda.
 - La subida a Steam es manual.
 - **No se aplica el envoltorio DRM de Steam** a la build (`B4-D22`). Es opcional, y las licencias CC-BY prohíben añadir medidas técnicas que restrinjan la obra. Por el mismo motivo **no se cifra el archivo `.pck`** al exportar. El juego sigue necesitando Steam para las salas y la voz.
