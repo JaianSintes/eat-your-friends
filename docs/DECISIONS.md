@@ -30,7 +30,6 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 |---|---|
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2 (plan B: 4.23.2) |
 | B5-D06 | Jolt |
-| B9-D01 | gdUnit4 y gdtoolkit con Godot 4.7 |
 | B4-D14 | Técnica del contorno |
 | B5-D05, B5-D08, B5-D10 | Forward+ a 120 FPS y presupuesto de memoria |
 | B5-D16, B5-D17 | Voz: calidad, retardo y coste para el anfitrión |
@@ -210,6 +209,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B6-D19 | Eventos del EventBus | Lista inicial | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-22 |
 | B6-D20 | Reglas puras | La lógica de juego va en clases sin nodos ni red | INICIAL | TECH_SPEC §5.1 | Asistente | 2026-12-22 |
 | B6-D21 | Entorno del agente | `.claude/` (hooks, skills y revisor) y `tools/` (verificación, capturas e instancias) | CERRADA | TECH_SPEC §3 | Autor | 2026-12-22 |
+| B6-D22 | Herramientas de Python | uv instala las versiones fijadas en `tools/uv.lock`. `builds/` guarda lo generado | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
 
 ## Bloque 7 · Sistemas transversales e interfaz
 
@@ -248,12 +248,14 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B8-D11 | Plantillas | task, decision-change, question, bug y PR | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
 | B8-D12 | Archivos versionados | Incluye .uid, .import y addons/ | INICIAL | CODING_GUIDELINES §5.1 | Asistente | 2026-12-22 |
 | B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde; hay excepciones que esperan al autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. Las carpetas y autoloads ya aprobados en TECH_SPEC no son excepción | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
 
 ## Bloque 9 · Pruebas y calidad
 
 | ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
 |---|---|---|---|---|---|---|
-| B9-D01 | Framework | gdUnit4 | A CONFIRMAR (M0) | TECH_SPEC §2 | Autor | 2026-12-18 |
+| B9-D01 | Framework | gdUnit4 6.2.3, con gdtoolkit 4.8.0. Comprobados en M0 con Godot 4.7.2 | INICIAL | TECH_SPEC §2 | Autor | 2026-12-22 |
 | B9-D02 | Cobertura | Reglas y datos, automáticas; lo sensorial, a mano | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-18 |
 | B9-D03 | Pruebas de red | Transporte local; Steam real en hitos | CERRADA | TECH_SPEC §7.1 | Autor | 2026-12-18 |
 | B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07** | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-18 |
@@ -262,6 +264,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B9-D07 | Séptima comprobación | Todo asset nuevo, con ficha y en CREDITS.md | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-22 |
 | B9-D08 | Formato de criterios | GIVEN / WHEN / THEN con valores medibles | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
 | B9-D09 | Plantilla de playtest | Tabla por partida y preguntas del hito | INICIAL | CODING_GUIDELINES §9.4 | Asistente | 2026-12-22 |
+| B9-D10 | Avisos de GDScript | Todos los activos por defecto y los de tipado cuentan como errores | INICIAL | CODING_GUIDELINES §6 | Asistente | 2026-12-22 |
+| B9-D11 | Avisos inevitables del motor | Lista corta de ignorados, con versión y motivo; la comprobación no se relaja | CERRADA | CODING_GUIDELINES §6 | Autor | 2026-12-22 |
 
 ## Bloque 10 · Documentación
 
@@ -299,6 +303,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | 2026-12-22 | B3-D24, B3-D26, B3-D27 | A CONFIRMAR | CERRADAS | Confirmadas por el autor |
 | 2026-12-22 | B3-D25 | A CONFIRMAR | INICIAL | Aceptada; el autor prevé cambiarla en la fase de pruebas |
 | 2026-12-22 | B8-D05, B8-D13 | Solo fusiona el autor | Fusiona un agente revisor | El autor prefiere automatizar y probar por tramos |
+| 2026-12-22 | B9-D01 | gdUnit4, A CONFIRMAR | gdUnit4 6.2.3 y gdtoolkit 4.8.0, INICIAL | Funcionan con Godot 4.7.2 |
+| 2026-12-22 | B8-D14 | «Solo fusiona el revisor» (CLAUDE.md) | Las excepciones las fusiona el autor | Contradecía CODING_GUIDELINES §9.5 |
 | 2026-12-22 | B4-D18 | ABIERTA | CERRADA | El autor define el origen del arte |
 | 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
 

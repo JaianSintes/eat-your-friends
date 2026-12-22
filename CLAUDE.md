@@ -27,7 +27,7 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 8. **Ningún nodo de fuera de la propia escena por ruta.** Usa señales, grupos o el EventBus.
 9. **Ningún asset sin ficha.** Licencias verdes, adelante; ámbar, pregunta; rojas, nunca (`CODING_GUIDELINES.md` §10).
 10. **Ninguna dependencia nueva, carpeta de primer nivel ni autoload** sin aprobación.
-11. **Nunca hagas push directo a `main`.** Un PR solo lo fusiona el agente revisor, nunca quien lo ha escrito, y con las condiciones de `CODING_GUIDELINES.md` §9.5.
+11. **Nunca hagas push directo a `main`.** Un PR lo fusiona el agente revisor, nunca quien lo ha escrito, y con las condiciones de `CODING_GUIDELINES.md` §9.5. Los de su lista de excepciones los fusiona el autor en GitHub.
 12. **No hay bots ni IA.** El chef es una persona: no programes detección, conos de visión ni persecución automática.
 
 ## Cómo trabajar
@@ -38,7 +38,7 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 4. Escribe las reglas como clases puras con sus pruebas y después conéctalas a escenas y red.
 5. Si toca red, pruébalo con 2 o más instancias locales.
 6. Repasa la definición de terminado (`CODING_GUIDELINES.md` §9.1) antes de abrir el PR.
-7. Abre el PR y lanza al agente revisor. Si lo fusiona, anota lo que deba probar el autor en la issue `Pending author checks`.
+7. Abre el PR y lanza al agente revisor con la skill `close-pr`. Si lo fusiona, anota lo que deba probar el autor en la issue `Pending author checks`.
 
 ## Si algo no está especificado
 
@@ -57,4 +57,20 @@ Habla con el autor en **español**. Código, comentarios, commits, issues y PR e
 
 ## Comandos
 
-Complétalo en M0 con los comandos reales: abrir el proyecto, lanzar N instancias locales, ejecutar pruebas, formato, lint y exportar.
+Desde la raíz del repositorio. En Linux, `python3`.
+
+| Para… | Comando |
+|---|---|
+| Preparar un clon nuevo (una vez) | `python tools/setup.py` |
+| **Verificar todo**, igual que la CI | `python tools/verify.py` |
+| Formatear y verificar | `python tools/verify.py --fix` |
+| Capturar una escena: PNG y registro en `builds/captures/` | `python tools/capture.py res://ruta/escena.tscn --at 0.5,2` |
+| Abrir el editor | `godot --path . --editor` |
+| Importar assets nuevos | `godot --headless --path . --import` |
+| Lanzar N instancias locales | Pendiente: llega con el transporte local (M0) |
+| Exportar | Pendiente: llega con la comprobación 6 de M0 |
+
+- **Skills:** `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.
+- **`tools/merge_pr.py` solo lo ejecuta el subagente `pr-reviewer`.** Un hook bloquea a los demás.
+- Godot puede terminar con código 0 aunque haya errores. No des nada por bueno sin `verify.py` o sin leer el registro.
+- `verify.py` falla ante cualquier error o aviso del motor. Solo se ignora lo que esté en `tools/import_allowlist.txt`, con su motivo y su versión.

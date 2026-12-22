@@ -27,16 +27,18 @@ Especificación técnica. Los valores de juego están en `GDD.md` Anexo A, las c
 |---|---|---|
 | Godot Engine | 4.7.2-stable | godotengine.org |
 | GodotSteam GDExtension | 4.24 (plan B: 4.23.2) | `codeberg.org/godotsteam/godotsteam`, rama `gdextension`, o la tienda oficial de assets de Godot |
-| gdUnit4 | La última 6.x que declare compatibilidad con Godot 4.7 | `github.com/godot-gdunit-labs/gdUnit4` |
-| Formateador y linter | gdtoolkit (`gdformat`, `gdlint`), última 4.x | PyPI |
+| gdUnit4 | 6.2.3 | `github.com/godot-gdunit-labs/gdUnit4` |
+| Formateador y linter | gdtoolkit 4.8.0 (`gdformat`, `gdlint`) | PyPI. Fijado en `tools/uv.lock` |
+| Instalador de las herramientas | uv 0.13 | `docs.astral.sh/uv`. Solo desarrollo y CI |
 
-La versión exacta de gdUnit4 y de gdtoolkit se fija en M0 y se anota en esta tabla.
+gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 que funciona con la 4.7.2.
 
 **Política de versiones**
 
 - **No se migra a Godot 4.8** durante el MVP (`B5-D15`). La 4.8 salió el 10 de diciembre de 2026, después de la versión de GodotSteam que usamos. Se reconsidera al cerrar M5. Las versiones de mantenimiento 4.7.x sí se aceptan si corrigen un fallo que nos afecte.
 - Una dependencia solo se actualiza por un motivo concreto, en su propio PR y repitiendo las comprobaciones de §12 que correspondan.
 - Los addons se guardan en el repositorio, en `addons/`, para que cualquiera compile exactamente lo mismo. No se edita su código.
+- gdtoolkit se ejecuta como módulo de Python (`python -m gdtoolkit.formatter`), no con sus `.exe`: no están firmados y Smart App Control los bloquea en Windows.
 - **No instalar SteamMultiplayerPeer de ExpressoBits.** Registra las mismas clases que GodotSteam y entran en conflicto.
 - Ninguna dependencia nueva sin aprobación del autor.
 
@@ -51,13 +53,14 @@ La versión exacta de gdUnit4 y de gdtoolkit se fija en M0 y se anota en esta ta
 ├── README.md
 ├── project.godot
 ├── export_presets.cfg
-├── .gitignore / .gitattributes / .editorconfig
+├── .gitignore / .gitattributes / .editorconfig / gdlintrc
 ├── .github/               CI y plantillas
 ├── .claude/               Hooks, skills y agente revisor
 ├── tools/                 Verificación, capturas, instancias (con .gdignore)
 ├── docs/                  Estos documentos            (con .gdignore)
 ├── art_source/            Fuentes .blend, .kra…       (con .gdignore)
 ├── _candidates/           Assets por aprobar, sin versionar (con .gdignore)
+├── builds/                Exportaciones, capturas e informes, sin versionar (con .gdignore)
 ├── addons/                godotsteam/, gdUnit4/
 ├── autoloads/             Los 6 autoloads
 ├── core/
