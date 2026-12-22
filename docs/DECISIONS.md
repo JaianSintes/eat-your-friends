@@ -130,6 +130,8 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B3-D40 | Choque entre ingredientes | No chocan entre sí | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D41 | Detalles de habilidades | Disfraz con 1-4, velocidades de Rodar y empuje de Embestida | INICIAL | GDD §4.3, An. A | Asistente | 2026-12-22 |
 | B3-D42 | Pasos del chef | 12 m de pie, 2 m agachado | INICIAL | GDD §9 | Asistente | 2026-12-22 |
+| B3-D43 | Resistencia agotada | Hay que soltar la tecla de esprintar para volver a hacerlo | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
+| B3-D44 | Control en el aire | `air_control` es la parte de la velocidad que obedece a las teclas; el resto es la del despegue | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -181,7 +183,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D15 | Godot 4.8 | No se migra durante el MVP; se reconsidera tras M5 | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
 | B5-D16 | Implementación de la voz | API de voz de GodotSteam y reproducción propia, sin GodotSteamKit | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D17 | Transporte de la voz | Canal no fiable a través del anfitrión, que filtra por distancia | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
-| B5-D18 | Sincronización | 30 envíos por segundo, 100 ms de interpolación, hasta 150 ms de latencia. El límite de velocidad cuenta la habilidad activa y los empujones | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
+| B5-D18 | Sincronización | 30 envíos por segundo, 100 ms de interpolación, hasta 150 ms de latencia. El orden se comprueba por jugador. El límite de velocidad cuenta la habilidad activa y los empujones | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
 | B5-D19 | Atenuación y oclusión | De 0 a −30 dB en línea recta; filtro de 1500 Hz tras un muro | INICIAL | TECH_SPEC §8.2 | Asistente | 2026-12-22 |
 | B5-D20 | Suelo de rendimiento | 60 FPS en clase GTX 1650, 1080p y calidad Baja | INICIAL | TECH_SPEC §11.1 | Asistente | 2026-12-22 |
 | B5-D21 | Versión en la sala | Solo se unen builds iguales | INICIAL | TECH_SPEC §7.2 | Asistente | 2026-12-22 |
@@ -194,6 +196,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D28 | Escena principal | El menú. La sala de rendimiento se abre con `--measure` | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 | B5-D29 | Sala de Steam | Solo para amigos e invitados. Su código es el identificador de Steam | INICIAL | TECH_SPEC §7.2 | Asistente | 2026-12-22 |
 | B5-D30 | Partidas pequeñas al probar | `debug_allow_small_matches` está activo en las compilaciones de depuración | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
+| B5-D31 | Mensajes del movimiento | En un nodo de la sesión, no en la escena del jugador | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
 
 ## Bloque 6 · Arquitectura
 
@@ -328,6 +331,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | 2026-12-22 | B5-D18 | Límite fijo de 1,25 veces la velocidad máxima | Cuenta la habilidad activa y los empujones | Corregía jugadas legales |
 | 2026-12-22 | B4-D18 | ABIERTA | CERRADA | El autor define el origen del arte |
 | 2026-12-22 | B4-D19 | Solo CC0, CC-BY y similares; SA y licencias propias rechazadas | Niveles verde, ámbar y rojo | No cerrar la puerta a licencias utilizables |
+| 2026-12-22 | B5-D18 | El canal ordenaba los paquetes | Se ordenan por jugador | El orden del canal es común a todos y cortaba el movimiento (#18) |
 | 2026-12-22 | B5-D28 | La sala de rendimiento, hasta que exista el menú | El menú | Ya existe el menú (#17) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

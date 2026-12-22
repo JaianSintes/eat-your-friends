@@ -263,13 +263,18 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 | Parámetro | Valor |
 |---|---|
 | Física | 60 pasos por segundo, con interpolación activada |
-| Envío de movimiento | 30 veces por segundo, no fiable y ordenado |
+| Envío de movimiento | 30 veces por segundo, no fiable, por un canal propio. El orden se comprueba **por jugador**, no en el canal |
 | Interpolación de los demás jugadores | 100 ms de retraso |
 | Latencia objetivo | Jugable hasta 150 ms de ida y vuelta |
 | Validación | Velocidad media en 1 s de hasta `speed_tolerance` (1,25) veces la máxima permitida **en ese momento**. Si se supera, se corrige la posición |
 | Margen del agarre por latencia | `grab_latency_margin` (0,5 m) más sobre `grab_range`, solo en la comprobación del anfitrión |
 
 **La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
+
+- **Los RPC del movimiento están en `MovementLink`**, un nodo de la sesión, y no en la escena del jugador (`B5-D31`). Así un mensaje que llega antes de cargar la partida, o después de salir, se ignora sin errores.
+- **El orden del canal no sirve aquí**: es común a todos los jugadores. Un paquete adelantado de uno descartaba los de los demás y, con 20 ms de variación, se veían parados en el 6 % de los fotogramas.
+- **Solo se valida el movimiento horizontal.** La altura no se comprueba todavía: un cliente modificado podría volar.
+- **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
 
 ### 7.5 Desconexiones
 

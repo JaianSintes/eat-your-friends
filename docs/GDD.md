@@ -176,7 +176,7 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velocidad: su esprint iguala al chef, pero se agota. Los valores están en el Anexo A.
 
-- **Esprintar** consume resistencia. Al agotarse, camina. Se recarga tras 1,5 s sin esprintar.
+- **Esprintar** consume resistencia. Al agotarse, camina, y hay que soltar la tecla para volver a esprintar (`B3-D43`). Se recarga tras 1,5 s sin esprintar.
 - **Agacharse** reduce la velocidad y el ruido, y permite cruzar huecos por los que el chef no cabe.
 - **Saltar**: salto normal, con coyote time y buffer. No hay «vault» ni trepar.
 - Los ingredientes **no chocan entre sí** (`B3-D40`), para que nadie bloquee un hueco ni haya tirones en red. Sí chocan con el chef y con el escenario.
