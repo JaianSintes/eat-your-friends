@@ -30,9 +30,9 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 |---|---|
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar. La 4.24 carga en Windows y en la CI (#15) |
 | B5-D06 | Jolt |
-| B4-D14 | Técnica del contorno |
-| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change` |
-| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor |
+| B4-D14 | Técnica del contorno. La malla invertida cumple en rendimiento (#20); falta que el autor vea el aspecto |
+| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21) |
+| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21) |
 | B5-D16, B5-D17 | Voz: calidad, retardo y coste para el anfitrión |
 | B5-D18 | Sincronización del movimiento |
 
@@ -158,6 +158,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B4-D21 | Selección de audio | El agente propone 3 opciones; el autor escucha y elige | CERRADA | CODING_GUIDELINES §10.4 | Autor | 2026-12-22 |
 | B4-D22 | DRM de Steam | No se usa ni se cifra el .pck, por las condiciones de CC-BY | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 | B4-D23 | Piloto de arte | La Seta completa, de Blender al juego, antes de cerrar M4 | INICIAL | GDD §10.3 | Asistente | 2026-12-22 |
+| B4-D24 | Grosor del contorno | Constante en pantalla cerca de la cámara y limitado a 2,5 cm lejos | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
 
 ## Bloque 5 · Técnica
 
@@ -190,6 +191,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 | B5-D25 | Cuándo no se inicia Steam | Sin ventana o con `--no-steam` | INICIAL | TECH_SPEC §4 | Asistente | 2026-12-22 |
 | B5-D26 | Detectar una desconexión | Señal de vida propia, diez veces por `disconnect_timeout` | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-22 |
 | B5-D27 | Mensajes entre clientes | Desactivados: todo pasa por el anfitrión | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
+| B5-D28 | Escena principal provisional | La sala de rendimiento, hasta que exista el menú | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 
 ## Bloque 6 · Arquitectura
 

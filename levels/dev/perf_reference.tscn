@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/dev/perf_reference.gd" id="1"]
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.17, 0.23, 0.35, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.97, 0.92, 0.85, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.97, 0.92, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="night"]
+albedo_color = Color(0.17, 0.23, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="floor"]
+material = SubResource("cream")
+size = Vector3(28, 0.2, 28)
+
+[sub_resource type="BoxMesh" id="wall_x"]
+material = SubResource("night")
+size = Vector3(28, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="wall_z"]
+material = SubResource("night")
+size = Vector3(0.2, 4, 28)
+
+[sub_resource type="BoxMesh" id="counter"]
+material = SubResource("cream")
+size = Vector3(2.4, 1, 0.8)
+
+[node name="PerfReference" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 5, 0)
+light_energy = 0.8
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 4)
+current = true
+fov = 59.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.2, 0)
+light_energy = 3.0
+shadow_enabled = true
+spot_range = 12.0
+spot_angle = 22.5
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("floor")
+
+[node name="WallNorth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -14)
+mesh = SubResource("wall_x")
+
+[node name="WallSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 14)
+mesh = SubResource("wall_x")
+
+[node name="WallWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 0)
+mesh = SubResource("wall_z")
+
+[node name="WallEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, 0)
+mesh = SubResource("wall_z")
+
+[node name="Counter1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, -12.5)
+mesh = SubResource("counter")
+
+[node name="Counter2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -12.5)
+mesh = SubResource("counter")
+
+[node name="Counter3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -12.5)
+mesh = SubResource("counter")
+
+[node name="Counter4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5, 12.5)
+mesh = SubResource("counter")
+
+[node name="Counter5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 12.5)
+mesh = SubResource("counter")
+
+[node name="Counter6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 12.5)
+mesh = SubResource("counter")

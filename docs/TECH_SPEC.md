@@ -391,7 +391,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 
 ### 11.2 Técnica
 
-- **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`).
+- **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
 - **Luz:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
 - **Calidades:**
 
@@ -406,6 +406,14 @@ El contorno se mantiene en las tres: es la identidad visual.
 ### 11.3 Medición
 
 Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. Mientras no exista la cocina (M0), se usa una sala con 5 personajes de 20.000 triángulos.
+
+`python tools/measure.py --exe <juego exportado>` hace la medición y la compara con los límites. Sin `--exe` usa el proyecto sin exportar. **Hay que medir con el PC libre:** otro proceso pesado a la vez casi dobla el resultado.
+
+| Fecha | Escena | PC | Media | 1 % más lento | RAM | VRAM |
+|---|---|---|---|---|---|---|
+| 2026-12-22 | Sala de prueba de M0, 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,01 ms | 1,39 ms | 398 MiB | 349 MiB |
+
+El juego exportado ocupa 108 MiB. En esa sala el contorno cuesta 0,1 ms o menos, parecido a la variación entre mediciones. No hay cocina, texturas reales ni red: el margen se irá gastando.
 
 ---
 
@@ -429,6 +437,8 @@ Además, al terminar M0 deben funcionar: transporte local con 5 instancias, CI c
 ## 13. Compilación y publicación
 
 - Exportación para Windows de 64 bits, con versión SemVer 0.x por hito y etiqueta en git.
+- `python tools/export.py` exporta, comprueba que no haya nada cifrado y que el tamaño cumpla §11.1, y abre el juego para ver que arranca sin errores. La versión sale de `config/version`, en `project.godot`. Necesita las plantillas de exportación de esa versión de Godot. No se ejecuta en la CI.
+- Un juego exportado no acepta una escena por la línea de comandos: abre siempre la principal. Hasta que exista el menú, es `levels/dev/perf_reference.tscn` (`B5-D28`).
 - Hasta M9 se usa el **AppID 480**. El archivo `steam_appid.txt` acompaña solo a las compilaciones de desarrollo y playtest, nunca a la de la tienda.
 - La subida a Steam es manual.
 - **No se aplica el envoltorio DRM de Steam** a la build (`B4-D22`). Es opcional, y las licencias CC-BY prohíben añadir medidas técnicas que restrinjan la obra. Por el mismo motivo **no se cifra el archivo `.pck`** al exportar. El juego sigue necesitando Steam para las salas y la voz.
