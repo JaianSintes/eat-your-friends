@@ -1,7 +1,9 @@
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import measure
+from lib import common
 
 SIZE = "1920x1080"
 GOOD = {"size": SIZE, "average_ms": 2.0, "ram_mib": 500.0, "vram_mib": 300.0}
@@ -35,3 +37,15 @@ class Measure(unittest.TestCase):
 
     def test_another_size_is_a_problem(self) -> None:
         self.assertEqual(len(measure.find_problems({**GOOD, "size": "2560x1440"}, SIZE)), 1)
+
+    def test_it_does_not_measure_with_the_game_already_open(self) -> None:
+        with (
+            mock.patch("sys.argv", ["measure.py", "--exe", __file__]),
+            mock.patch.object(measure, "check_platform"),
+            mock.patch.object(measure, "read_memory", return_value=[300.0]),
+            mock.patch.object(common, "check_godot_version"),
+            mock.patch.object(common, "run") as run,
+            self.assertRaisesRegex(common.ToolError, "already open"),
+        ):
+            measure.main()
+        run.assert_not_called()

@@ -128,6 +128,13 @@ def project_files() -> list[str]:
     return sorted({name for name in listed.split("\0") if name and (ROOT / name).is_file()})
 
 
+def check_end(result: Run) -> list[str]:
+    """Problems in how the game ended, whatever it wrote before."""
+    if result.timed_out:
+        return ["the game did not close on time"]
+    return [f"the game ended with code {result.code}"] if result.code != 0 else []
+
+
 def use_utf8_output() -> None:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
