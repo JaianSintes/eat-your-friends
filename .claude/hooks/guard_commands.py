@@ -65,16 +65,32 @@ def problem_in(command: str, agent: str, branch: str) -> str | None:
         reason = _problem_in_simple(words, agent, branch)
         if reason:
             return reason
-        branch = _branch_after(words, branch)
+        # Never the other way round: a later switch can fail, so main is not forgotten.
+        # Pushing with the branch name (`git push origin feat/x`) always works.
+        if _may_enter_main(words):
+            branch = "main"
     return None
 
 
-def _branch_after(words: list[str], branch: str) -> str:
-    """Follow `git switch` and `git checkout`, so a later plain `git push` is judged well."""
-    if _program(words[0]) != "git" or not {"switch", "checkout"} & set(words[1:]):
-        return branch
-    names = [word for word in words[1:] if not word.startswith("-") and word not in ("switch", "checkout")]
-    return names[0] if names else branch
+def _may_enter_main(words: list[str]) -> bool:
+    """Whether a command can leave the repository on main."""
+    if _program(words[0]) != "git":
+        return False
+    subcommand, *args = _without_global_options(words[1:]) or [""]
+    if subcommand not in ("switch", "checkout") or "--" in args:
+        return False  # With `--`, checkout restores files and stays on the branch.
+    names = [argument for argument in args if argument == "-" or not argument.startswith("-")]
+    creates = any(option in args for option in ("-b", "-B", "-c", "-C", "--create", "--force-create"))
+    if not names or (len(names) > 1 and not creates):
+        return False  # Several names without creating a branch are files to restore.
+    # `-` is the previous branch, which could be main.
+    return names[0] in ("main", "-", "@{-1}")
+
+
+def _without_global_options(args: list[str]) -> list[str]:
+    while args and args[0].startswith("-"):
+        args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else args[1:]
+    return args
 
 
 def _feeds_a_shell(command: str, position: int) -> bool:
@@ -90,7 +106,7 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
             if " " in argument and (reason := problem_in(argument, agent, branch)):
                 return reason
     # As a file (tools/merge_pr.py) or as a module (-m merge_pr).
-    if any(re.search(r"(^|[\\/.])merge_pr(\.py)?$", word) for word in words):
+    if any(re.search(r"(^|^-m|[\\/.])merge_pr(\.py)?$", word) for word in words):
         runs_it = program.startswith(("python", "py", "uv")) or program == "merge_pr.py"
         if runs_it and agent != REVIEWER:
             return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
@@ -106,8 +122,7 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
 def _problem_in_git(args: list[str], branch: str) -> str | None:
     if any("core.hookspath" in argument.lower() for argument in args) and len(args) > 2:
         return "the Git hooks are configured only by tools/setup.py"
-    while args and args[0].startswith("-"):
-        args = args[2:] if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else args[1:]
+    args = _without_global_options(args)
     if not args:
         return None
     if "--no-verify" in args or (args[0] == "commit" and "-n" in args):
