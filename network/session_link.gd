@@ -178,8 +178,7 @@ func _announce_start() -> void:
 
 
 func _log_rejection(player_id: int, reason: StringName) -> void:
-	if OS.is_debug_build():
-		print("[net] rejected %d: %s" % [player_id, reason])
+	print("[net] rejected %d: %s" % [player_id, reason])
 
 
 func _send_heartbeat() -> void:
