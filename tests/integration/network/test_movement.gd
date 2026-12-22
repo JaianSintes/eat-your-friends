@@ -82,10 +82,39 @@ func test_what_was_sent_before_knowing_the_correction_is_ignored() -> void:
 	assert_int(copy.sync.corrections).is_equal(1)
 
 
+func test_who_is_corrected_goes_back() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	_add_copy(sessions[0], _id(sessions[1]))
+	var player: PlayerBase = PLAYER.instantiate()
+	sessions[1].add_child(player)
+	var source: PlayerInput = PlayerInput.new()
+	player.add_child(source)
+	player.start(_id(sessions[1]), _link(sessions[1]), source)
+	player.teleport(Vector3(50.0, 0.0, 0.0))
+	assert_bool(await _until(func() -> bool: return player.global_position.x < 1.0)).is_true()
+
+
+func test_it_is_sent_as_often_as_the_specification_says() -> void:
+	const STEPS: int = 60
+	var sessions: Array[Node] = await _create_sessions(2)
+	_link(sessions[0]).received.connect(_on_seen.bind(_id(sessions[1])))
+	var player: PlayerBase = PLAYER.instantiate()
+	sessions[1].add_child(player)
+	var source: PlayerInput = PlayerInput.new()
+	player.add_child(source)
+	player.start(_id(sessions[1]), _link(sessions[1]), source)
+	for _step: int in STEPS:
+		await get_tree().physics_frame
+	await get_tree().create_timer(TIMEOUT * 0.2).timeout
+	# One second of physics, and what was sent while waiting for the last ones.
+	assert_int(_seen.size()).is_between(27, 38)
+
+
 func test_impossible_numbers_are_ignored() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	_link(sessions[0]).received.connect(_on_seen.bind(_id(sessions[1])))
 	_link(sessions[1]).send(_state(1.0, Vector3(NAN, 0.0, 0.0)))
+	_link(sessions[1]).send(_state(1.5, Vector3(0.0, 3e38, 0.0)))
 	_link(sessions[1]).send(_state(2.0, Vector3.ZERO))
 	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
 	assert_float(_seen[0].time).is_equal(2.0)
