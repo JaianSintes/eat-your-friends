@@ -84,6 +84,14 @@ func test_a_new_session_after_a_match_is_open_again() -> void:
 	assert_bool(await _all_see(2, sessions)).is_true()
 
 
+func test_closing_the_game_tells_the_others_at_once() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	_reasons.erase(sessions[0])
+	sessions[0].queue_free()
+	assert_bool(await _until(func() -> bool: return _reasons[sessions[1]] != &"")).is_true()
+	assert_str(_reasons[sessions[1]]).is_equal(SessionLink.HOST_LEFT)
+
+
 func _watch(sessions: Array[Node]) -> void:
 	for session: Node in sessions:
 		session.connect("match_started", func() -> void: _started.append(session))

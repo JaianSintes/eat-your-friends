@@ -46,6 +46,13 @@ func _ready() -> void:
 	SteamService.lobby_requested.connect(_on_lobby_requested)
 
 
+## The connection closes before Steam does: the autoloads leave in the opposite order.
+func _exit_tree() -> void:
+	if is_active():
+		multiplayer.multiplayer_peer.close()
+	_lobby.leave()
+
+
 func host(transport: SessionTransport) -> Error:
 	return _start(transport, transport.create_host)
 
