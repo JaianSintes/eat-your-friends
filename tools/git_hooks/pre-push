@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks direct pushes to main (CLAUDE.md, rule 11). GitHub cannot enforce it on the free plan.
+# Git passes one line per ref: <local ref> <local sha> <remote ref> <remote sha>
+refs=$(cat)
+if printf '%s\n' "$refs" | awk '{print $3}' | grep -qx 'refs/heads/main'; then
+	echo "BLOCKED: direct push to main. Open a pull request instead." >&2
+	exit 1
+fi
+command -v git-lfs >/dev/null 2>&1 || { echo "Git LFS is required." >&2; exit 2; }
+printf '%s\n' "$refs" | git lfs pre-push "$@"
