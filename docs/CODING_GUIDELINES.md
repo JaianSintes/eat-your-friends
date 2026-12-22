@@ -297,7 +297,7 @@ El revisor publica su informe como comentario y fusiona con squash. No corrige c
 
 **Preguntas al autor.** No detienen la sesión. Se abre una issue `question` o `decision-change` con la etiqueta `needs-author`, las opciones y una recomendación, y se continúa con lo que no dependa de la respuesta. El autor contesta cuando quiera, en la issue o en la conversación. Si aprueba, la issue recibe la etiqueta `author-approved` y el PR la cita con una línea `Author approval: #<issue>`. El agente solo pone esa etiqueta si el autor lo ha aprobado con sus palabras, y las cita.
 
-**Cómo se aplica.** `tools/merge_pr.py` comprueba por su cuenta la CI, el commit revisado, que la rama esté al día y la tabla anterior, publica el informe y solo entonces fusiona. Solo puede ejecutarlo el revisor, y solo con `tools/` y `.claude/` idénticos a los de `main`: así un PR no puede ablandar la barrera que lo juzga.
+**Cómo se aplica.** `tools/merge_pr.py` comprueba por su cuenta la CI, el commit revisado, que la rama esté al día y la tabla anterior, publica el informe y solo entonces fusiona. Solo puede ejecutarlo el revisor, y solo con `tools/` y `.claude/` idénticos a los de `main`: así un PR no puede ablandar la barrera que lo juzga. Para un mismo commit, un rechazo o un «lo decide el autor» no lo anula otra revisión, y dos informes del mismo revisor cuentan como uno.
 
 > **Límite.** El agente y el autor usan la misma cuenta de GitHub. Las etiquetas y los informes evitan errores, pero no demuestran quién los escribió.
 

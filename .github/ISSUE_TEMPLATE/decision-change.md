@@ -1,6 +1,6 @@
 ---
 name: Decision change
-about: Proposal to change a CERRADA decision. Wait for the author's answer
+about: Proposal to change a CERRADA decision. The author decides
 labels: decision-change, needs-author
 ---
 

@@ -16,9 +16,9 @@ Read `docs/CODING_GUIDELINES.md` §10 completely first: it is the rule, this is 
 3. **Download** the candidates to `_candidates/`, which is not versioned. Never write a download directly to `assets/`.
 4. **Propose 3 options per need** in the issue: link, author, licence, length or size, and why it fits. **You cannot hear audio:** never claim that a sound is good. The author listens, looks and chooses. Label the issue `needs-author`, use a green placeholder and go on with other work.
    - Exception: placeholders of M0 to M5 can enter without a choice, always with a licence file and an accepted licence.
-   - Assets made in Blender: show images from several angles and wait for approval (§10.5). Keep the `.blend` in `art_source/`.
+   - Assets made in Blender: show images from several angles in the issue and use a placeholder until the author approves (§10.5). Keep the `.blend` in `art_source/`.
    - Images, music, effects or voices from AI generators need express approval every time.
-5. **Prepare the chosen one:** name `<type>_<subject>_<variant>` (§1), and the formats of §10.4: effects in WAV 48 kHz 16 bits, mono if positional; music in OGG; models in `.glb`. 50 MB at most. Converting audio needs `ffmpeg`: if it is missing, ask the author to install it.
+5. **Prepare the chosen one:** name `<type>_<subject>_<variant>` (§1), and the formats of §10.4: effects in WAV 48 kHz 16 bits, mono if positional; music in OGG; models in `.glb`. 50 MB at most. Converting audio needs `ffmpeg`: if it is missing, it is one more question for the author in an issue; keep the original format meanwhile in `_candidates/`.
 6. **Licence file:** `<full file name>.license.txt` next to the asset, or one `LICENSE_SOURCE.txt` per folder in a pack, with **all** these fields (`none` when nothing applies):
 
    ```

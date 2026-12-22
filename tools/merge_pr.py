@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Merge barrier. Only the pr-reviewer subagent runs it.
 
-    python tools/merge_pr.py 12 --sha <reviewed commit> --verdict approve --serious 0 < report
+    python tools/merge_pr.py 12 --sha <reviewed commit> --verdict approve --serious 0 \\
+        --reviewer review-12-<random> < report
 
 Reads the review report from standard input, publishes it with the result of the
 automatic conditions of docs/CODING_GUIDELINES.md section 9.5, and merges only if
@@ -31,8 +32,9 @@ from lib.merge_rules import (
     PullRequest,
     Review,
     approval_reference,
-    count_reviews,
     decide,
+    other_approvals,
+    published_reviews,
     review_marker,
 )
 
@@ -81,7 +83,6 @@ def load_pull(number: int) -> PullRequest:
     check_barrier_is_from_main()
     base = common.git("merge-base", "origin/main", sha).strip()
     behind = int(common.git("rev-list", "--count", f"{sha}..origin/main"))
-    approvals, rejections = count_reviews((c["body"] for c in info["comments"]), sha)
     return PullRequest(
         title=info["title"],
         is_open=info["state"] == "OPEN",
@@ -92,8 +93,7 @@ def load_pull(number: int) -> PullRequest:
         ci_conclusion=load_ci(sha),
         changes=load_changes(base, sha),
         approval_issue=load_approval(info["body"]),
-        earlier_approvals=approvals,
-        earlier_rejections=rejections,
+        earlier_reviews=published_reviews(comment["body"] for comment in info["comments"]),
     )
 
 
@@ -144,7 +144,7 @@ def summary(decision: Decision, pull: PullRequest, review: Review) -> str:
     if len(decision.controls) > 20:
         lines.append(f"- … and {len(decision.controls) - 20} more")
     if decision.controls:
-        lines.append(f"- Favourable reviews of this commit before this one: {pull.earlier_approvals}")
+        lines.append(f"- Other reviewers that approve this commit: {len(other_approvals(pull, review))}")
     return "\n".join(lines)
 
 
@@ -154,25 +154,25 @@ def main() -> int:
     parser.add_argument("--sha", required=True, help="full hash of the reviewed commit")
     parser.add_argument("--verdict", required=True, choices=["approve", "reject", "author"])
     parser.add_argument("--serious", required=True, type=int, help="unresolved serious problems")
+    parser.add_argument("--reviewer", required=True, help="name of your own temporary folder")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     common.use_utf8_output()
     if not re.fullmatch(r"[0-9a-f]{40}", args.sha) or args.serious < 0:
         parser.error("--sha needs the 40 characters and --serious cannot be negative")
+    if not re.fullmatch(rf"review-{args.number}-\w{{6,}}", args.reviewer):
+        parser.error(f"--reviewer needs the name of your folder: review-{args.number}-<random>")
     report = "" if args.dry_run else sys.stdin.buffer.read().decode("utf-8").strip()
     if not args.dry_run and not report:
         parser.error("the review report is missing from standard input")
 
-    review = Review(args.sha, args.verdict, args.serious)
     pull = load_pull(args.number)
+    review = Review(args.sha, args.verdict, args.serious, args.reviewer, pull.approval_issue or 0)
     decision = decide(pull, review, show("origin/main", "docs/TECH_SPEC.md"))
-    if review.verdict == "author":
-        decision.for_author.append("the reviewer asks for the author, see the report")
     text = summary(decision, pull, review)
     print(text)
     if not args.dry_run:
-        marker = review_marker(args.sha, args.verdict, args.serious)
-        body = f"{report}\n\n---\n{text}\n\n{marker}\n"
+        body = f"{report}\n\n---\n{text}\n\n{review_marker(review)}\n"
         gh("pr", "comment", str(args.number), "--body-file", "-", text=body)
     if decision.outcome != "CAN BE MERGED":
         return EXIT_CODES[decision.outcome]
