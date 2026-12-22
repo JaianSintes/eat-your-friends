@@ -23,6 +23,10 @@ var _roster: SessionRoster
 var _monitor: ConnectionMonitor
 var _heartbeat_interval: float = 0.0
 var _until_heartbeat: float = 0.0
+## What the host has to announce. It waits until every message of the frame is read: before
+## that, somebody who still seems connected may have left already.
+var _arrivals: PackedInt32Array = []
+var _departures: PackedInt32Array = []
 
 
 func _ready() -> void:
@@ -36,14 +40,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var session: SessionRoster = _roster
+	_announce_changes()
+	if _roster != session:
+		return
 	for peer_id: int in _monitor.advance(delta):
 		if not multiplayer.is_server():
 			stop(HOST_LOST if is_joined() else CONNECTION_FAILED)
 			return
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
-		_remove_player(peer_id)
-		if _roster != session:
-			return
+		_departures.append(peer_id)
+	_announce_changes()
+	if _roster != session:
+		return
 	_until_heartbeat -= delta
 	if _until_heartbeat <= 0.0 and is_joined():
 		_until_heartbeat = _heartbeat_interval
@@ -55,6 +63,9 @@ func start(peer: MultiplayerPeer, timeout: float) -> void:
 	_monitor = ConnectionMonitor.new(timeout)
 	_heartbeat_interval = timeout / HEARTBEATS_PER_TIMEOUT
 	_until_heartbeat = 0.0
+	_arrivals.clear()
+	_departures.clear()
+	_disable_relay()
 	multiplayer.multiplayer_peer = peer
 	set_process(true)
 	if multiplayer.is_server():
@@ -104,10 +115,7 @@ func request_join() -> void:
 		notify_rejected.rpc_id(player_id, SESSION_FULL)
 		return
 	_monitor.heard(player_id)
-	notify_accepted.rpc_id(player_id, _roster.ids())
-	for other_id: int in _others(player_id):
-		notify_player_joined.rpc_id(other_id, player_id)
-	player_joined.emit(player_id)
+	_arrivals.append(player_id)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -174,13 +182,49 @@ func _others(player_id: int = HOST_ID) -> PackedInt32Array:
 	return others
 
 
-func _remove_player(player_id: int) -> void:
-	_monitor.forget(player_id)
-	if not _roster.remove(player_id):
-		return
-	for other_id: int in _others():
-		notify_player_left.rpc_id(other_id, player_id)
-	player_left.emit(player_id)
+## Clients only talk to the host. The engine would also tell each one about the others, even
+## who has just left, and that causes errors.
+func _disable_relay() -> void:
+	var api: SceneMultiplayer = multiplayer
+	# It cannot change with a connection, not even with the one that means "no network".
+	api.multiplayer_peer = null
+	api.server_relay = false
+
+
+func _announce_changes() -> void:
+	var session: SessionRoster = _roster
+	var arrivals: PackedInt32Array = _arrivals.duplicate()
+	var departures: PackedInt32Array = _departures.duplicate()
+	_arrivals.clear()
+	_departures.clear()
+	# First everybody leaves, so that nothing is sent to who is no longer there.
+	for player_id: int in departures:
+		_monitor.forget(player_id)
+	departures = _only(departures, _roster.remove)
+	arrivals = _only(arrivals, _roster.has)
+	for player_id: int in departures:
+		for other_id: int in _others():
+			if not arrivals.has(other_id):
+				notify_player_left.rpc_id(other_id, player_id)
+	for player_id: int in arrivals:
+		notify_accepted.rpc_id(player_id, _roster.ids())
+		for other_id: int in _others(player_id):
+			if not arrivals.has(other_id):
+				notify_player_joined.rpc_id(other_id, player_id)
+	for player_id: int in departures:
+		if _roster == session:
+			player_left.emit(player_id)
+	for player_id: int in arrivals:
+		if _roster == session:
+			player_joined.emit(player_id)
+
+
+func _only(player_ids: PackedInt32Array, condition: Callable) -> PackedInt32Array:
+	var chosen: PackedInt32Array = []
+	for player_id: int in player_ids:
+		if condition.call(player_id):
+			chosen.append(player_id)
+	return chosen
 
 
 func _on_peer_connected(peer_id: int) -> void:
@@ -190,7 +234,7 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if is_active() and multiplayer.is_server():
-		_remove_player(peer_id)
+		_departures.append(peer_id)
 
 
 func _on_connected_to_server() -> void:

@@ -252,6 +252,7 @@ Nombres de los RPC (`B6-D17`):
 - **Los RPC solo se declaran en `network/` y `gameplay/`** (`B6-D16`). Los componentes de `core/`, `entities/`, `abilities/`, `voice/` y `ui/` se comunican por señales con los nodos de red. El sincronizador de movimiento y el de habilidades son componentes de `network/` que se añaden a la escena del jugador.
 - El anfitrión comprueba siempre quién envía, su rol, su estado, la distancia y el enfriamiento. Una petición no válida se ignora y se registra.
 - El anfitrión también juega: sus peticiones siguen el mismo camino que las de un cliente.
+- **Un cliente solo habla con el anfitrión** (`B5-D27`). La retransmisión de Godot entre clientes está desactivada: lo que otro deba saber lo reenvía el anfitrión.
 
 ### 7.4 Movimiento
 
