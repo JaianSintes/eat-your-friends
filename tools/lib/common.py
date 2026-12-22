@@ -9,6 +9,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import IO
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "tools"
@@ -30,31 +31,38 @@ class Run:
     timed_out: bool = False
 
 
-def run(command: list[str], timeout: float, env: dict[str, str] | None = None) -> Run:
-    """Run a command, merge its output and never wait longer than `timeout` seconds."""
-    process = subprocess.Popen(
+def launch(
+    command: list[str], output: int | IO[bytes], env: dict[str, str] | None = None
+) -> subprocess.Popen[bytes]:
+    """Start a command from the root without waiting for it. Close it with `kill_tree`."""
+    return subprocess.Popen(
         command,
         cwd=ROOT,
         env={**os.environ, **(env or {})},
         stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
+        stdout=output,
         stderr=subprocess.STDOUT,
         start_new_session=os.name != "nt",
     )
+
+
+def run(command: list[str], timeout: float, env: dict[str, str] | None = None) -> Run:
+    """Run a command, merge its output and never wait longer than `timeout` seconds."""
+    process = launch(command, subprocess.PIPE, env)
     try:
         raw, _ = process.communicate(timeout=timeout)
-        return Run(process.returncode, _clean(raw))
+        return Run(process.returncode, clean(raw))
     except subprocess.TimeoutExpired:
-        _kill_tree(process)
+        kill_tree(process)
         raw, _ = process.communicate()
-        return Run(-1, _clean(raw), timed_out=True)
+        return Run(-1, clean(raw), timed_out=True)
 
 
-def _clean(raw: bytes) -> str:
+def clean(raw: bytes) -> str:
     return ANSI.sub("", raw.decode("utf-8", "replace")).replace("\r\n", "\n")
 
 
-def _kill_tree(process: subprocess.Popen[bytes]) -> None:
+def kill_tree(process: subprocess.Popen[bytes]) -> None:
     # On Windows `godot` can be a .cmd launcher: killing it would leave the engine running.
     if os.name == "nt":
         subprocess.run(
@@ -84,7 +92,7 @@ def declare_extensions() -> None:
     clean clone. It depends on the content: small projects always crash, and this one only
     without gdUnit4. With the list already written it loads them at the start.
     """
-    found = sorted(path.relative_to(ROOT).as_posix() for path in ROOT.glob("addons/*/*.gdextension"))
+    found = sorted(path.relative_to(ROOT).as_posix() for path in ROOT.glob("addons/**/*.gdextension"))
     listed = ROOT / ".godot" / "extension_list.cfg"
     text = "".join(f"res://{path}\n" for path in found)
     if not found or (listed.is_file() and listed.read_text(encoding="utf-8").split() == text.split()):

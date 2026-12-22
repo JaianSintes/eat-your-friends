@@ -70,7 +70,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | Medir el rendimiento: 60 s con ventana, solo en Windows | `python tools/measure.py` |
 | Abrir el editor | `godot --path . --editor` |
 | Importar assets nuevos | `godot --headless --path . --import` |
-| Lanzar N instancias locales | Pendiente: llega con el transporte local (M0) |
+| Lanzar N instancias locales (2 a 5) en la misma sesión, sin Steam | `python tools/instances.py 5` |
 | Exportar para Windows a `builds/windows/` y comprobar que arranca (`--debug` para depuración) | `python tools/export.py` |
 
 - **Skills:** `work-session` para una sesión larga sin supervisión, `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.

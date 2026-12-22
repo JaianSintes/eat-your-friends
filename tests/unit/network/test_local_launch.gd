@@ -1,0 +1,23 @@
+class_name TestLocalLaunch
+extends GdUnitTestSuite
+
+
+func test_without_arguments_nothing_starts() -> void:
+	assert_str(LocalLaunch.parse(["--no-steam"]).role).is_empty()
+
+
+func test_role_and_port_are_read() -> void:
+	var launch: LocalLaunch = LocalLaunch.parse(["--no-steam", "--local=join", "--local-port=5000"])
+	assert_str(launch.role).is_equal(LocalLaunch.JOIN)
+	assert_int(launch.port).is_equal(5000)
+
+
+func test_values_that_are_not_valid_are_ignored() -> void:
+	var launch: LocalLaunch = LocalLaunch.parse(["--local=other", "--local-port=abc"])
+	assert_str(launch.role).is_empty()
+	assert_int(launch.port).is_equal(LocalTransport.DEFAULT_PORT)
+
+
+func test_a_release_build_has_no_local_transport() -> void:
+	assert_bool(LocalTransport.is_allowed(false)).is_false()
+	assert_bool(LocalTransport.is_allowed(true)).is_true()
