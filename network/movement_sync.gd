@@ -14,6 +14,7 @@ var _link: MovementLink
 ## Only on the host, for the players of the others.
 var _validator: MovementValidator
 var _steps: int = 0
+var _clock: StepClock = StepClock.new()
 
 
 func _ready() -> void:
@@ -36,11 +37,12 @@ func start(body: PlayerBase, link: MovementLink) -> void:
 
 
 ## After the body: this node is its child.
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_steps += 1
+	var time: float = _clock.advance(delta, _now())
 	if _steps * SENDS_PER_SECOND >= Engine.physics_ticks_per_second:
 		_steps = 0
-		_link.send(_body.state_at(_now()))
+		_link.send(_body.state_at(time))
 
 
 func _process(_delta: float) -> void:
