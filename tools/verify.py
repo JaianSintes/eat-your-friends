@@ -27,6 +27,7 @@ LOAD_TIMEOUT = 120
 TEST_TIMEOUT = 600
 TESTS_START = "Scanning for test suites"
 REPORTS = common.BUILDS / "test_reports"
+USER_DATA = common.BUILDS / "test_user_data"
 TRANSLATIONS = "data/localization/translations.csv"
 
 
@@ -134,7 +135,11 @@ def run_tests() -> Result:
     command = [common.godot(), "--headless", "--language", "en", "--path", ".", "-s", "-d"]
     command += ["--remote-debug", "tcp://127.0.0.1:0", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd"]
     command += ["-a", "res://tests", "--ignoreHeadlessMode", "-c", "-rd", "res://builds/test_reports"]
-    result = common.run(command, TEST_TIMEOUT)
+    # Its own user:// folder: the tests never touch the settings of the player, and two
+    # verifications at the same time do not delete the files of each other.
+    USER_DATA.mkdir(parents=True, exist_ok=True)
+    folder = {"APPDATA" if os.name == "nt" else "XDG_DATA_HOME": str(USER_DATA)}
+    result = common.run(command, TEST_TIMEOUT, folder)
     problems: list[str] = []
     if result.timed_out:
         problems.append("time limit exceeded")
