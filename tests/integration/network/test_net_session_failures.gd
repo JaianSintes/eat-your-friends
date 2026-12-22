@@ -2,6 +2,8 @@ class_name TestNetSessionFailures
 extends SessionTestSuite
 ## Who stops answering, and who should not be there.
 
+const STRANGER_ID: int = 99
+
 
 func test_a_silent_client_leaves_the_session() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
@@ -62,10 +64,31 @@ func test_the_host_can_leave_when_two_players_are_lost_at_once() -> void:
 	var left: Array[int] = []
 	host.get_node("Link").connect("player_left", left.append)
 	host.get_node("Link").connect("player_left", host.call.bind("leave").unbind(1))
-	for session: Node in [sessions[1], sessions[2]]:
-		_silence(session)
-	assert_bool(await _until(func() -> bool: return _reasons[host] != &"")).is_true()
+	# Both are heard now and no message is read later, so their time runs out in the same call.
+	var monitor: ConnectionMonitor = host.get_node("Link").get("_monitor")
+	for player_id: int in _players(host):
+		monitor.heard(player_id)
+	while _reasons[host] == &"":
+		host.get_node("Link").call("_process", TIMEOUT)
+	assert_str(_reasons[host]).is_equal(SessionLink.LEFT)
 	assert_array(left).has_size(1)
+
+
+func test_who_enters_and_leaves_in_the_same_frame_is_not_announced() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	var link: Node = sessions[0].get_node("Link")
+	var announced: Array[int] = []
+	for change: String in ["player_joined", "player_left"]:
+		link.connect(change, announced.append)
+		sessions[1].get_node("Link").connect(change, announced.append)
+	# As request_join leaves it, and the connection closes before the end of the frame.
+	var roster: SessionRoster = link.get("_roster")
+	roster.add(STRANGER_ID, "Stranger")
+	link.set("_arrivals", PackedInt32Array([STRANGER_ID]))
+	link.call("_depart", STRANGER_ID)
+	await get_tree().create_timer(TIMEOUT / 2.0).timeout
+	assert_array(announced).is_empty()
+	assert_bool(await _all_see(2, sessions)).is_true()
 
 
 func test_it_keeps_answering_with_the_game_paused() -> void:
