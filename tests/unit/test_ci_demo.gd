@@ -4,4 +4,4 @@ extends GdUnitTestSuite
 
 
 func test_two_plus_two_is_four() -> void:
-	assert_int(2 + 2).is_equal(5)
+	assert_int(2 + 2).is_equal(4)
