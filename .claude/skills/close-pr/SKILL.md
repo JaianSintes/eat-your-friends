@@ -13,7 +13,7 @@ Run it from the task branch, never from `main`. Nothing here waits for the autho
 6. **Launch the reviewer.** First `git switch main` and `git pull --ff-only`: the barrier, the hooks and the reviewer itself must be the ones of `main`, and nobody touches the working tree until it finishes. Then the `pr-reviewer` subagent, in a new context, with this prompt and nothing else: `Review pull request #<n>.` Do not explain, justify or anticipate anything. Never run `tools/merge_pr.py` yourself.
 7. **Act on the result:**
    - **Merged:** go to 8.
-   - **Needs a second review:** launch another new reviewer with the same prompt, on the same commit. Say nothing about the first one.
+   - **Needs a second review:** launch another new reviewer with the same prompt, on the same commit, after the first one has finished. Say nothing about the first one.
    - **Refused:** go back to the branch, fix the serious problems, go back to 2 and launch a new reviewer. **After two rejected rounds, park it:** turn it into a draft (`gh pr ready <n> --undo`), label it `needs-author`, explain the disagreement in a comment and go on with another issue. If you disagree with a problem, say so in the pull request: do not hide it.
    - **Waits for the author:** if the approval was missing, open the question with the label `needs-author`, link it, park the pull request in the same way and go on with another issue.
 8. **After the merge:** `git switch main`, `git pull --ff-only`, delete the local branch, and check that CI on main is green. If main is broken, fixing it comes first; to undo, use `git revert` in a new pull request. Do not start other work on a broken main.

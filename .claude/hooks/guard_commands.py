@@ -111,10 +111,28 @@ def _problem_in_simple(words: list[str], agent: str, branch: str) -> str | None:
             return "only the pr-reviewer subagent runs tools/merge_pr.py (CODING_GUIDELINES §9.5)"
     if program == "gh" and args[:2] == ["pr", "merge"]:
         return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
-    if program == "gh" and args[:1] == ["api"] and re.search(r"pulls/\d+/merge|/merges\b", " ".join(args)):
-        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
+    if program == "gh" and args[:1] == ["api"]:
+        return _problem_in_api(args[1:])
     if program == "git":
         return _problem_in_git(args, branch)
+    return None
+
+
+def _problem_in_api(args: list[str]) -> str | None:
+    text = " ".join(args)
+    if re.search(r"pulls/\d+/merge\b|/merges\b", text):
+        return "pull requests are merged by the reviewer through tools/merge_pr.py, or by the author"
+    if "graphql" in args:
+        if re.search(r"merge\w*pullrequest|automerge|mergebranch|(update|delete)refs?\b|createcommit", text, re.I):
+            return "merges and changes of branches do not go through the API"
+        if "--input" in text or re.search(r"\bquery=@", text):
+            return "write the GraphQL query in the command, so that it can be checked"
+        return None
+    method = re.search(r"(?:-X|--method)[ =]?(\w+)", text)
+    has_fields = re.search(r"(^| )(-[fF]|--field|--raw-field|--input)", text)
+    writes = method.group(1).upper() != "GET" if method else has_fields
+    if writes and re.search(r"heads/main\b|/contents/", text):
+        return "changes of main or of files do not go through the API: open a pull request"
     return None
 
 
@@ -132,14 +150,16 @@ def _problem_in_git(args: list[str], branch: str) -> str | None:
     if any(option in args for option in ("--all", "--mirror", "--branches")):
         return "this push would include main"
     positional = _positional(args[1:])
-    # With --repo the remote is not positional, so every argument can be a branch.
+    # Git takes the first one as the remote, even with --repo. In that case the command is
+    # confusing, so the first one is also checked as if it were a branch.
+    refspecs = positional[1:]
     has_repo = any(argument.startswith("--repo") for argument in args)
-    refspecs = positional if has_repo else positional[1:]
+    named = positional if has_repo else refspecs
     forced = any(re.match(r"--force|-[a-zA-Z]*f", argument) for argument in args[1:])
-    if forced or any(spec.startswith("+") for spec in refspecs):
+    if forced or any(spec.startswith("+") for spec in named):
         return "a forced push rewrites history: add a new commit instead"
-    targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in refspecs]
-    if "main" in targets or (branch == "main" and (not targets or {"HEAD", "@"} & set(targets))):
+    targets = [re.sub(r"^(refs/)?heads/", "", s.lstrip("+").split(":")[-1]) for s in named]
+    if "main" in targets or (branch == "main" and (not refspecs or {"HEAD", "@"} & set(targets))):
         return "direct push to main: open a pull request (CLAUDE.md, rule 11)"
     return None
 
