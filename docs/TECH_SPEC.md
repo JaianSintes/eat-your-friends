@@ -39,7 +39,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 - Una dependencia solo se actualiza por un motivo concreto, en su propio PR y repitiendo las comprobaciones de §12 que correspondan.
 - Los addons se guardan en el repositorio, en `addons/`, para que cualquiera compile exactamente lo mismo. No se edita su código.
 - De GodotSteam solo se guardan las librerías de Windows y Linux de 64 bits, las del juego y la CI (`B5-D24`).
-- Godot 4.7.2 se cierra con un fallo si descubre una extensión durante la primera importación de un clon. `setup.py`, `verify.py` y `capture.py` la declaran antes en `.godot/extension_list.cfg`. **En un clon nuevo, ejecuta `setup.py` antes de abrir el editor.**
+- Godot 4.7.2 puede cerrarse con un fallo si descubre una extensión durante la primera importación de un clon. Depende del contenido: ocurre siempre en proyectos pequeños, y en este solo al quitar gdUnit4. Por precaución, `setup.py`, `verify.py` y `capture.py` la declaran antes en `.godot/extension_list.cfg`.
 - gdtoolkit se ejecuta como módulo de Python (`python -m gdtoolkit.formatter`), no con sus `.exe`: no están firmados y Smart App Control los bloquea en Windows.
 - **No instalar SteamMultiplayerPeer de ExpressoBits.** Registra las mismas clases que GodotSteam y entran en conflicto.
 - Ninguna dependencia nueva sin aprobación del autor.

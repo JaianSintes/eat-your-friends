@@ -80,8 +80,9 @@ def check_godot_version() -> None:
 def declare_extensions() -> None:
     """Tell Godot which extensions exist before its first import.
 
-    Godot 4.7.2 crashes when it finds a new one in the middle of an import, so a clean
-    clone would fail. With the list already written it loads them at the start.
+    Godot 4.7.2 can crash when it finds a new one in the middle of the first import of a
+    clean clone. It depends on the content: small projects always crash, and this one only
+    without gdUnit4. With the list already written it loads them at the start.
     """
     found = sorted(path.relative_to(ROOT).as_posix() for path in ROOT.glob("addons/*/*.gdextension"))
     listed = ROOT / ".godot" / "extension_list.cfg"
