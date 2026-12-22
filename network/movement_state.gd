@@ -2,6 +2,10 @@ class_name MovementState
 extends RefCounted
 ## Where a player is and where it looks at one moment. It is what travels through the network.
 
+## Metres from the centre of the level, far beyond any of them. Bigger numbers overflow the
+## calculations of who receives them.
+const FARTHEST: float = 10000.0
+
 ## Clock of who moves, in seconds.
 var time: float = 0.0
 var position: Vector3 = Vector3.ZERO
@@ -21,7 +25,8 @@ static func create(at: float, where: Vector3, facing: Vector2, crouched: bool) -
 
 ## Another machine could send anything.
 func is_valid() -> bool:
-	return is_finite(time) and position.is_finite() and look.is_finite()
+	var is_near: bool = position.is_finite() and position.length() < FARTHEST
+	return is_finite(time) and is_near and look.is_finite()
 
 
 ## Between this state (0) and the next one (1).

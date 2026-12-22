@@ -11,7 +11,7 @@ Especificación técnica. Los valores de juego están en `GDD.md` Anexo A, las c
 | Motor | Godot **4.7.2-stable**, edición estándar (sin .NET) |
 | Lenguaje | GDScript con tipado estático obligatorio. Sin C# |
 | Render | Forward+. Cambiarlo exige una `decision-change` (`B5-D05`) |
-| Física 3D | Jolt (A CONFIRMAR en M0) |
+| Física 3D | Jolt |
 | Steam | GodotSteam GDExtension **4.24** |
 | Red | Anfitrión autoritativo sobre salas de Steam. Sin servidores propios |
 | Voz | API de voz de Steam a través de GodotSteam, con reproducción 3D propia |
@@ -369,7 +369,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 
 ### 9.5 Registro
 
-Registro de errores de Godot activado en `user://logs/`. Los avisos del juego llevan delante el sistema entre corchetes, por ejemplo `[net]`. Los rechazos del anfitrión se registran solo en depuración.
+Registro de errores de Godot activado en `user://logs/`. Los avisos del juego llevan delante el sistema entre corchetes, por ejemplo `[net]`. Las peticiones que rechaza el anfitrión se registran siempre (§7.3); las correcciones de movimiento, solo en depuración.
 
 ---
 

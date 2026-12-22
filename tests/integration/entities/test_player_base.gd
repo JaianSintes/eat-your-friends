@@ -52,6 +52,12 @@ func test_the_camera_turns_at_once_with_the_mouse() -> void:
 		assert_float(difference).is_equal_approx(0.0, 0.001)
 
 
+func test_the_limit_of_the_host_depends_on_the_posture() -> void:
+	var player: PlayerBase = _add_player(0.0)
+	assert_float(player.allowed_speed(false)).is_equal(_data.sprint_speed)
+	assert_float(player.allowed_speed(true)).is_equal(_data.crouch_speed)
+
+
 func test_the_jump_reaches_the_height_of_the_table() -> void:
 	var player: PlayerBase = _add_player(0.0)
 	await _wait(5)

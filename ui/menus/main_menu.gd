@@ -14,11 +14,12 @@ const REASON_KEY: String = "UI_REASON_%s"
 
 
 func _ready() -> void:
-	_create.pressed.connect(_on_create_pressed)
+	_create.pressed.connect(NetSession.create_lobby)
 	_join.pressed.connect(_on_join_pressed)
 	_code.text_submitted.connect(_on_join_pressed.unbind(1))
 	_cancel.pressed.connect(NetSession.leave)
 	_quit.pressed.connect(get_tree().quit)
+	NetSession.attempt_started.connect(_on_attempt_started)
 	NetSession.session_ended.connect(_show_reason)
 	_version.text = tr("UI_MENU_VERSION") % NetSession.version
 	_show_reason(SceneRouter.take_reason())
@@ -32,16 +33,14 @@ static func key_of(reason: StringName) -> String:
 	return REASON_KEY % String(reason).to_upper()
 
 
-func _on_create_pressed() -> void:
-	_message.text = "UI_MENU_CONNECTING"
-	NetSession.create_lobby()
-	_update_buttons()
-
-
 func _on_join_pressed() -> void:
-	_message.text = "UI_MENU_CONNECTING"
 	NetSession.join_lobby(_code.text)
-	_update_buttons()
+
+
+## Deferred: the attempt is announced before it begins, and it can fail at once.
+func _on_attempt_started() -> void:
+	_message.text = "UI_MENU_CONNECTING"
+	_update_buttons.call_deferred()
 
 
 func _show_reason(reason: StringName) -> void:

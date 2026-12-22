@@ -59,3 +59,7 @@ func _can_start(display: String, arguments: PackedStringArray) -> bool:
 
 func _find_problem(response: Dictionary) -> String:
 	return Service.call("find_problem", response)
+
+
+func test_the_lobby_is_not_public() -> void:
+	assert_int(Service.LOBBY_TYPE).is_equal(Steam.LOBBY_TYPE_FRIENDS_ONLY)

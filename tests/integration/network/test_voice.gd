@@ -50,6 +50,22 @@ func test_a_late_packet_is_ignored() -> void:
 	assert_array(_heard).is_equal([Vector2i(0, 2), Vector2i(0, 3)])
 
 
+func test_another_host_is_heard_from_its_first_packet() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	_listen(sessions)
+	for _packet: int in 3:
+		_voice(sessions[0]).send([1])
+	assert_bool(await _until(func() -> bool: return _heard.size() == 3)).is_true()
+	sessions[0].call("leave")
+	assert_bool(await _until(func() -> bool: return _reasons[sessions[1]] != &"")).is_true()
+	var other: Node = _create_session()
+	assert_int(other.call("host", LocalTransport.new(_port + 1))).is_equal(OK)
+	assert_int(sessions[1].call("join", LocalTransport.new(_port + 1))).is_equal(OK)
+	assert_bool(await _all_see(2, [other, sessions[1]])).is_true()
+	_voice(other).send([2])
+	assert_bool(await _until(func() -> bool: return _heard.size() == 4)).is_true()
+
+
 func test_a_packet_too_big_is_ignored() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	_listen(sessions)

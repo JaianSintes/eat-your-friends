@@ -8,7 +8,7 @@ from unittest import mock
 
 import merge_pr
 from lib.common import ROOT, ToolError
-from lib.merge_rules import Change, PullRequest, Review, published_reviews
+from lib.merge_rules import Change, PullRequest, Review, published_reviews, review_marker
 
 SHA = "a" * 40
 FIRST = Review(SHA, "approve", 0, "review-5-aaaaaa")
@@ -42,12 +42,29 @@ class Approval(unittest.TestCase):
         self.assertIsNone(self.load("Closes #4", "author-approved"))
 
 
+class LoadPull(unittest.TestCase):
+    def test_the_published_reviews_are_read(self) -> None:
+        comments = [{"body": "Hello"}, {"body": f"Report\n\n{review_marker(FIRST)}\n"}]
+        info = {"title": "fix: x", "state": "OPEN", "isDraft": False, "baseRefName": "main"}
+        info |= {"headRefOid": SHA, "body": "", "comments": comments}
+        with (
+            mock.patch.object(merge_pr, "gh", return_value=json.dumps(info)),
+            mock.patch.object(merge_pr.common, "git", return_value="0"),
+            mock.patch.object(merge_pr, "check_barrier_is_from_main"),
+            mock.patch.object(merge_pr, "load_ci", return_value="success"),
+            mock.patch.object(merge_pr, "load_changes", return_value=()),
+        ):
+            self.assertEqual(merge_pr.load_pull(5).earlier_reviews, (FIRST,))
+
+
 class CompleteRun(unittest.TestCase):
     """main() with a pull request that changes the tools."""
 
+    approval: int | None = None
+
     def run_barrier(self, verdict: str, reviewer: str, *earlier: Review) -> tuple[int, list[tuple]]:
         change = Change("tools/verify.py", "a", "b")
-        pull = PullRequest("fix: x", True, False, "main", SHA, 0, "success", (change,), None, earlier)
+        pull = PullRequest("fix: x", True, False, "main", SHA, 0, "success", (change,), self.approval, earlier)
         calls: list[tuple] = []
 
         def gh(*args: str, text: str | None = None) -> str:
@@ -71,6 +88,11 @@ class CompleteRun(unittest.TestCase):
         code, calls = self.run_barrier("approve", FIRST.reviewer)
         self.assertEqual((code, len(calls)), (4, 1))
         self.assertEqual(published_reviews([calls[0][-1]]), (FIRST,))
+
+    def test_the_report_keeps_the_approval_that_it_saw(self) -> None:
+        self.approval = 9
+        _, calls = self.run_barrier("author", FIRST.reviewer)
+        self.assertEqual(published_reviews([calls[0][-1]])[0].approval, 9)
 
     def test_second_reviewer_merges_the_reviewed_commit(self) -> None:
         code, calls = self.run_barrier("approve", "review-5-bbbbbb", FIRST)

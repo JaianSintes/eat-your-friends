@@ -2,6 +2,8 @@ class_name TestLobbySession
 extends SessionTestSuite
 ## Versions, names and the start of the match, over a real connection.
 
+const LOBBY_ID: int = 500
+
 var _started: Array[Node] = []
 
 
@@ -19,6 +21,12 @@ func test_another_version_is_rejected_with_the_reason() -> void:
 	var sessions: Array[Node] = await _create_sessions(1)
 	assert_str(await _find_rejection("9.9.9")).is_equal(JoinRules.VERSION_MISMATCH)
 	assert_array(_players(sessions[0])).has_size(1)
+
+
+func test_a_code_that_is_no_port_finds_no_lobby() -> void:
+	var session: Node = _create_session()
+	session.call("join_lobby", "123456789012345678")
+	assert_str(_reasons[session]).is_equal(LobbyData.LOBBY_NOT_FOUND)
 
 
 func test_nobody_joins_after_the_start() -> void:
@@ -82,6 +90,20 @@ func test_a_new_session_after_a_match_is_open_again() -> void:
 	assert_int(sessions[0].call("host", LocalTransport.new(_port))).is_equal(OK)
 	assert_int(sessions[1].call("join", LocalTransport.new(_port))).is_equal(OK)
 	assert_bool(await _all_see(2, sessions)).is_true()
+
+
+func test_the_lobby_of_steam_closes_with_the_match_and_ends_with_the_session() -> void:
+	var sessions: Array[Node] = await _create_sessions(1)
+	var steam: FakeSteam = auto_free(FakeSteam.new())
+	var lobby: SteamLobby = SteamLobby.new(steam, "")
+	sessions[0].set("_lobby", lobby)
+	lobby.open()
+	steam.lobby_created.emit(LOBBY_ID)
+	sessions[0].call("start_match")
+	assert_array(steam.locked).is_equal([LOBBY_ID])
+	assert_array(steam.left).is_empty()
+	sessions[0].call("leave")
+	assert_array(steam.left).is_equal([LOBBY_ID])
 
 
 func test_closing_the_game_tells_the_others_at_once() -> void:

@@ -100,7 +100,7 @@ def main() -> int:
     parser.add_argument("--seconds", type=int, default=60)
     parser.add_argument("--size", default="1920x1080", help="window size")
     parser.add_argument("--no-outline", action="store_true")
-    parser.add_argument("--exe", type=Path, help="exported build; its first scene must be this one")
+    parser.add_argument("--exe", type=Path, help="exported build, opened with --measure")
     args = parser.parse_args()
     common.use_utf8_output()
     check_platform()

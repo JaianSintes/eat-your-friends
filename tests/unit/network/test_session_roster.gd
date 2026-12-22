@@ -48,3 +48,9 @@ func test_the_list_cannot_be_changed_from_outside() -> void:
 	_roster.add(1)
 	_roster.ids().append(2)
 	assert_bool(_roster.has(2)).is_false()
+
+
+func test_the_names_are_cleaned() -> void:
+	var roster: SessionRoster = SessionRoster.new()
+	roster.add(1, " A\nna ")
+	assert_str(roster.name_of(1)).is_equal("Ana")

@@ -64,7 +64,12 @@ func volume_from(place: Vector3) -> float:
 
 ## There is something left to sound.
 func is_sounding() -> bool:
-	return _playback.get_frames_available() < _capacity
+	return waiting() > 0.0
+
+
+## Seconds of voice that have not sounded yet.
+func waiting() -> float:
+	return float(_capacity - _playback.get_frames_available()) / VoiceDevice.SAMPLE_RATE
 
 
 ## Samples of 16 bits, one channel.
@@ -77,5 +82,7 @@ func play(sound: PackedByteArray) -> void:
 	frames.resize(start + count)
 	for index: int in count:
 		frames[start + index] = Vector2.ONE * (sound.decode_s16(index * 2) / 32768.0)
-	if _playback.can_push_buffer(frames.size()):
+	# The engine makes its buffer longer than what it is asked for.
+	var length: float = float(frames.size()) / VoiceDevice.SAMPLE_RATE
+	if waiting() + length <= LONGEST_WAIT and _playback.can_push_buffer(frames.size()):
 		_playback.push_buffer(frames)

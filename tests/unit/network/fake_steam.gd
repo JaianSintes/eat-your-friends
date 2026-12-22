@@ -4,15 +4,16 @@ extends "res://autoloads/steam_service.gd"
 
 const FRIEND: int = 77
 
-var opened: int = 0
+## Places of each lobby.
+var opened: Array[int] = []
 var entered: Array[int] = []
 var left: Array[int] = []
 var locked: Array[int] = []
 var data: Dictionary[String, String] = {}
 
 
-func create_lobby(_max_members: int) -> void:
-	opened += 1
+func create_lobby(max_members: int) -> void:
+	opened.append(max_members)
 
 
 func join_lobby(lobby_id: int) -> void:

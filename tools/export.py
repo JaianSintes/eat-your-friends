@@ -5,8 +5,8 @@
     python tools/export.py --debug    debug build, with the local transport and the debug options
 
 The result goes to builds/windows/<version>-<kind>/, and it only replaces the previous build
-if everything went well: until then it is in a folder ending in .new. It needs the export templates of this
-Godot version, and it does not run in CI.
+if everything went well: until then it is in a folder ending in .new. It needs the export
+templates of this Godot version, and it does not run in CI.
 """
 
 from __future__ import annotations
@@ -96,6 +96,9 @@ def move(source: Path, target: Path) -> None:
 def replace_build(new: Path, folder: Path) -> None:
     """Put the new build in the place of the previous one, or change nothing."""
     old = sibling(folder, "old")
+    if old.exists() and not folder.exists():
+        # An export was interrupted between the two moves: this is the only previous build.
+        move(old, folder)
     remove_leftover(old)
     if folder.exists():
         move(folder, old)
@@ -103,7 +106,7 @@ def replace_build(new: Path, folder: Path) -> None:
         move(new, folder)
     except common.ToolError:
         if old.exists():
-            old.rename(folder)
+            move(old, folder)
         raise
     shutil.rmtree(old, ignore_errors=True)
 
@@ -113,7 +116,7 @@ def can_start() -> bool:
 
 
 def check_start(folder: Path) -> list[str]:
-    log = folder.with_name(f"{folder.name}.log")
+    log = folder.with_name(f"{folder.name.removesuffix('.new')}.log")
     log.unlink(missing_ok=True)
     command = [str(folder / EXECUTABLE), "--windowed", "--quit-after", "120", "--log-file", str(log)]
     run = common.run([*command, "--", "--no-steam"], 60)
