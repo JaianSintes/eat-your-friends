@@ -137,6 +137,9 @@ func request_join(version: String, player_name: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func notify_accepted(player_ids: PackedInt32Array, names: PackedStringArray) -> void:
+	if player_ids.size() != names.size():
+		stop.call_deferred(CONNECTION_FAILED)
+		return
 	for index: int in player_ids.size():
 		_roster.add(player_ids[index], names[index])
 	_announce_start()

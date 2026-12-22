@@ -25,6 +25,16 @@ func test_joining_without_a_host_fails() -> void:
 	assert_str(_reasons[session]).is_equal(SessionLink.CONNECTION_FAILED)
 
 
+func test_a_list_of_players_without_all_the_names_is_not_accepted() -> void:
+	var session: Node = _create_session()
+	session.call("join", LocalTransport.new(_port + 1))
+	var ids: PackedInt32Array = [SessionLink.HOST_ID, STRANGER_ID]
+	session.get_node("Link").call("notify_accepted", ids, PackedStringArray(["Host"]))
+	await get_tree().process_frame
+	assert_str(_reasons[session]).is_equal(SessionLink.CONNECTION_FAILED)
+	assert_array(_players(session)).is_empty()
+
+
 func test_who_connects_without_asking_is_disconnected() -> void:
 	var sessions: Array[Node] = await _create_sessions(1)
 	var peer: MultiplayerPeer = LocalTransport.new(_port).create_client()
@@ -68,8 +78,9 @@ func test_the_host_can_leave_when_two_players_are_lost_at_once() -> void:
 	var monitor: ConnectionMonitor = host.get_node("Link").get("_monitor")
 	for player_id: int in _players(host):
 		monitor.heard(player_id)
-	while _reasons[host] == &"":
-		host.get_node("Link").call("_process", TIMEOUT)
+	for frame: int in 20:
+		if _reasons[host] == &"":
+			host.get_node("Link").call("_process", TIMEOUT)
 	assert_str(_reasons[host]).is_equal(SessionLink.LEFT)
 	assert_array(left).has_size(1)
 

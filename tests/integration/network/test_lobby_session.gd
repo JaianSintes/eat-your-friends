@@ -21,6 +21,12 @@ func test_another_version_is_rejected_with_the_reason() -> void:
 	assert_array(_players(sessions[0])).has_size(1)
 
 
+func test_a_code_that_is_no_port_finds_no_lobby() -> void:
+	var session: Node = _create_session()
+	session.call("join_lobby", "123456789012345678")
+	assert_str(_reasons[session]).is_equal(LobbyData.LOBBY_NOT_FOUND)
+
+
 func test_nobody_joins_after_the_start() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	sessions[0].call("start_match")

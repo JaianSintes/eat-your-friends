@@ -24,6 +24,7 @@ func before_test() -> void:
 
 func test_a_new_lobby_says_the_game_and_the_version() -> void:
 	_lobby.open()
+	assert_array(_steam.opened).is_equal([5])
 	assert_str(_lobby.code()).is_empty()
 	_steam.lobby_entered.emit(ID, &"")
 	_steam.lobby_created.emit(ID)

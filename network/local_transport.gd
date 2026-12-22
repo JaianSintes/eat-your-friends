@@ -5,6 +5,7 @@ extends SessionTransport
 ## Not the network address: so the firewall does not ask, and nobody else can connect.
 const ADDRESS: String = "127.0.0.1"
 const DEFAULT_PORT: int = 45480
+const MAX_PORT: int = 65535
 ## Extra connections, so that who does not fit gets an answer instead of silence.
 const SPARE_CONNECTIONS: int = 4
 ## ENet gives up on its own after 5 to 30 seconds. With a much longer limit, only

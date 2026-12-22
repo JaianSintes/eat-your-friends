@@ -3,6 +3,8 @@ extends Node
 ##
 ## It has no rules and no RPC: network/ does the work, over any transport.
 
+## A lobby is being created or joined, also by an invitation. The answer comes later.
+signal attempt_started
 signal session_started
 ## Also when an attempt to create or to join fails.
 signal session_ended(reason: StringName)
@@ -76,6 +78,7 @@ func join(transport: SessionTransport) -> Error:
 func create_lobby() -> void:
 	if is_busy():
 		return
+	attempt_started.emit()
 	if _lobby.is_available():
 		_lobby.open()
 	else:
@@ -86,10 +89,14 @@ func create_lobby() -> void:
 func join_lobby(code: String) -> void:
 	if is_busy():
 		return
+	attempt_started.emit()
 	if _lobby.is_available():
 		_lobby.enter(code)
+		return
+	var port: int = LobbyData.parse_code(code)
+	if port > LocalTransport.MAX_PORT:
+		_on_ended(LobbyData.LOBBY_NOT_FOUND)
 	else:
-		var port: int = LobbyData.parse_code(code)
 		_play_locally(LocalLaunch.JOIN, port if port > 0 else LocalTransport.DEFAULT_PORT)
 
 

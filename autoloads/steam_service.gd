@@ -16,6 +16,8 @@ const APP_ID: int = 480
 ## Local instances and captures use it: they must not show the author as playing.
 const NO_STEAM_ARGUMENT: String = "--no-steam"
 const HEADLESS: String = "headless"
+## For friends and guests (B5-D29).
+const LOBBY_TYPE: Steam.LobbyType = Steam.LOBBY_TYPE_FRIENDS_ONLY
 const LOBBY_FULL: StringName = &"session_full"
 const LOBBY_NOT_FOUND: StringName = &"lobby_not_found"
 ## Steam gives up on a connection after 10 s. With a much longer limit, only the
@@ -85,7 +87,7 @@ func start() -> void:
 
 ## Only for friends and guests. The answer is `lobby_created`.
 func create_lobby(max_members: int) -> void:
-	Steam.createLobby(Steam.LOBBY_TYPE_FRIENDS_ONLY, max_members)
+	Steam.createLobby(LOBBY_TYPE, max_members)
 
 
 ## The answer is `lobby_entered`.
