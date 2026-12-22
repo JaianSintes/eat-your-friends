@@ -25,6 +25,7 @@ from lib.engine_log import Allowlist, split_problems
 IMPORT_TIMEOUT = 300
 LOAD_TIMEOUT = 120
 TEST_TIMEOUT = 600
+TESTS_START = "Scanning for test suites"
 REPORTS = common.BUILDS / "test_reports"
 TRANSLATIONS = "data/localization/translations.csv"
 
@@ -119,6 +120,13 @@ def judge_import(imported: common.Run, loaded: common.Run) -> Result:
     return Result(f"{done.group(1) if done else 0} resources loaded", problems, ignored)
 
 
+def errors_during_tests(output: str) -> list[str]:
+    """Engine errors since the tests start. A test can pass and still cause one."""
+    # Before that line, the engine complains about the debug options of `run_tests`.
+    start = max(output.find(TESTS_START), 0)
+    return split_problems(output[start:], Allowlist())[0]
+
+
 def run_tests() -> Result:
     shutil.rmtree(REPORTS, ignore_errors=True)
     # The debug options come from addons/gdUnit4/runtest.cmd: without them a parse
@@ -132,6 +140,7 @@ def run_tests() -> Result:
         problems.append("time limit exceeded")
     elif result.code != 0:
         problems.append(f"gdUnit4 exit code {result.code}")
+    problems += errors_during_tests(result.output)
     reports = sorted(REPORTS.glob("report_*/results.xml"))
     if not reports:
         problems.append("gdUnit4 wrote no report")

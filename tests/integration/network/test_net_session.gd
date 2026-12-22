@@ -108,6 +108,53 @@ func test_players_that_answer_stay() -> void:
 		assert_array(_players(session)).has_size(3)
 
 
+func test_asking_to_join_twice_changes_nothing() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	var expected: PackedInt32Array = _players(sessions[0])
+	var joined: Array[int] = []
+	sessions[0].get_node("Link").connect("player_joined", joined.append)
+	sessions[1].get_node("Link").rpc_id(SessionLink.HOST_ID, "request_join")
+	await get_tree().create_timer(TIMEOUT).timeout
+	assert_array(_players(sessions[0])).is_equal(expected)
+	assert_array(joined).is_empty()
+
+
+func test_the_host_can_leave_when_two_players_are_lost_at_once() -> void:
+	var sessions: Array[Node] = await _create_sessions(3)
+	var host: Node = sessions[0]
+	var left: Array[int] = []
+	host.get_node("Link").connect("player_left", left.append)
+	host.get_node("Link").connect("player_left", host.call.bind("leave").unbind(1))
+	for session: Node in [sessions[1], sessions[2]]:
+		_silence(session)
+	assert_bool(await _until(func() -> bool: return _reasons[host] != &"")).is_true()
+	assert_array(left).has_size(1)
+
+
+func test_nobody_is_announced_after_leaving_at_the_start() -> void:
+	var session: Node = _create_session()
+	var joined: Array[int] = []
+	session.get_node("Link").connect("player_joined", joined.append)
+	session.connect("session_started", session.call.bind("leave"))
+	session.call("host", LocalTransport.new(_port))
+	assert_array(joined).is_empty()
+	assert_array(_players(session)).is_empty()
+
+
+func test_a_transport_that_is_not_available_does_not_start() -> void:
+	var session: Node = _create_session()
+	assert_int(session.call("host", SessionTransport.new())).is_equal(ERR_UNAVAILABLE)
+	assert_bool(session.call("is_active")).is_false()
+
+
+func test_it_keeps_answering_with_the_game_paused() -> void:
+	var session: Node = _create_session()
+	get_tree().paused = true
+	var is_running: bool = session.get_node("Link").can_process()
+	get_tree().paused = false
+	assert_bool(is_running).is_true()
+
+
 func test_the_session_can_start_again() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	sessions[1].call("leave")
@@ -154,7 +201,8 @@ func _silence(session: Node) -> void:
 
 ## The peer has no multiplayer of its own, so it is updated by hand.
 func _host_has_peers(host: Node, peer: MultiplayerPeer, count: int) -> bool:
-	peer.poll()
+	if peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		peer.poll()
 	return host.multiplayer.get_peers().size() == count
 
 

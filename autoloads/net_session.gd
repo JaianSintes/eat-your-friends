@@ -13,6 +13,8 @@ var _link: SessionLink
 
 
 func _ready() -> void:
+	# With the game paused, it must keep answering the others.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	disconnect_timeout = GameConfig.balance.disconnect_timeout
 	_link = SessionLink.new()
 	# The same name in every instance: the RPCs find each other by path.

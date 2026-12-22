@@ -15,6 +15,7 @@ const CONNECTION_FAILED: StringName = &"connection_failed"
 const HOST_LEFT: StringName = &"host_left"
 const HOST_LOST: StringName = &"host_lost"
 const LEFT: StringName = &"left"
+const ALREADY_JOINED: StringName = &"already_joined"
 ## Several can be lost before somebody seems disconnected.
 const HEARTBEATS_PER_TIMEOUT: float = 10.0
 
@@ -34,12 +35,15 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var session: SessionRoster = _roster
 	for peer_id: int in _monitor.advance(delta):
 		if not multiplayer.is_server():
 			stop(HOST_LOST if is_joined() else CONNECTION_FAILED)
 			return
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 		_remove_player(peer_id)
+		if _roster != session:
+			return
 	_until_heartbeat -= delta
 	if _until_heartbeat <= 0.0 and is_joined():
 		_until_heartbeat = _heartbeat_interval
@@ -55,8 +59,7 @@ func start(peer: MultiplayerPeer, timeout: float) -> void:
 	set_process(true)
 	if multiplayer.is_server():
 		_roster.add(HOST_ID)
-		started.emit()
-		player_joined.emit(HOST_ID)
+		_announce_start()
 	else:
 		_monitor.track(HOST_ID)
 
@@ -90,9 +93,13 @@ func players() -> PackedInt32Array:
 @rpc("any_peer", "call_remote", "reliable")
 func request_join() -> void:
 	var player_id: int = multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or _roster.has(player_id):
+	if not multiplayer.is_server():
+		return
+	if _roster.has(player_id):
+		_log_rejection(player_id, ALREADY_JOINED)
 		return
 	if not _roster.add(player_id):
+		_log_rejection(player_id, SESSION_FULL)
 		# It closes on receiving this. If it does not, the monitor will: it never answers.
 		notify_rejected.rpc_id(player_id, SESSION_FULL)
 		return
@@ -107,9 +114,7 @@ func request_join() -> void:
 func notify_accepted(player_ids: PackedInt32Array) -> void:
 	for player_id: int in player_ids:
 		_roster.add(player_id)
-	started.emit()
-	for player_id: int in player_ids:
-		player_joined.emit(player_id)
+	_announce_start()
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -136,6 +141,20 @@ func sync_heartbeat() -> void:
 	# Who has not been accepted cannot stay connected by just sending heartbeats.
 	if is_active() and (_roster.has(peer_id) or not multiplayer.is_server()):
 		_monitor.heard(peer_id)
+
+
+## Who listens can leave the session at any moment: then nothing else is announced.
+func _announce_start() -> void:
+	var session: SessionRoster = _roster
+	started.emit()
+	for player_id: int in session.ids():
+		if _roster == session:
+			player_joined.emit(player_id)
+
+
+func _log_rejection(player_id: int, reason: StringName) -> void:
+	if OS.is_debug_build():
+		print("[net] rejected %d: %s" % [player_id, reason])
 
 
 func _send_heartbeat() -> void:
