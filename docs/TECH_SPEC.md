@@ -203,7 +203,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `ingredient_grabbed` | ingrediente, número de capturas |
 | `marinating_started` | ingrediente, puesto, duración |
 | `ingredient_rescued` | ingrediente, rescatador |
-| `ingredient_eliminated` | ingrediente, motivo |
+| `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (nadie lo rescató), `nobody_free` (no queda nadie libre) o `disconnected` |
 | `ingredient_escaped` | ingrediente |
 | `task_progressed` | tarea, progreso de 0 a 1 |
 | `task_completed` | tarea, jugador o jugadores |
