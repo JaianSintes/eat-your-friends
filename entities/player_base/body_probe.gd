@@ -87,8 +87,9 @@ func _would_fall_from(place: Vector3) -> bool:
 	return place.y - body.origin.y > FALL_STEP * FALL_STEPS * 0.5
 
 
-## Whether the body is out of walls and furniture. It is as narrow as
-## the sphere that looks for the support: so that one only finds what is really below.
+## Whether the body is out of walls and furniture. It is as narrow as the sphere that looks for
+## the support: so that one only finds what is really below. The other characters do not count:
+## with the delay, two bodies can overlap.
 func fits_at(place: Vector3) -> bool:
 	var capsule: CapsuleShape3D = CapsuleShape3D.new()
 	capsule.radius = _body.data.body_radius * SUPPORT_WIDTH

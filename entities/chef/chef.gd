@@ -3,6 +3,9 @@ extends PlayerBase
 ## The chef (GDD §5.1): bigger, always at the same speed, and without jump, sprint or
 ## flashlight, because its data has none. It goes up low steps on its own.
 
+## The local player wants to grab, or to place who it carries.
+signal grab_pressed
+
 ## Metres past the edge of a step where its top is looked for.
 const LEDGE_DEPTH: float = 0.05
 ## Lower than this, the round base of the body goes up without help.
@@ -16,6 +19,12 @@ func _ready() -> void:
 	super()
 	collision_layer = CollisionLayers.CHEF
 	solid_characters = CollisionLayers.INGREDIENTS
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if intent.wants_grab:
+		grab_pressed.emit()
 
 
 func walk_speed() -> float:

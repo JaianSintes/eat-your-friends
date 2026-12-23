@@ -21,14 +21,16 @@ var load_timeout: float = 0.0
 ## Only who has the same one can join.
 var version: String = ""
 ## The characters send and receive their movement through it.
-var movement: MovementLink
+var movement: MovementLink = MovementLink.new()
 ## The same for their voices.
-var voice: VoiceLink
+var voice: VoiceLink = VoiceLink.new()
 ## The objects that they use.
-var interaction: InteractionLink
+var interaction: InteractionLink = InteractionLink.new()
+## Who the chef catches.
+var capture: CaptureLink = CaptureLink.new()
 
-var _link: SessionLink
-var _match: MatchLink
+var _link: SessionLink = SessionLink.new()
+var _match: MatchLink = MatchLink.new()
 var _lobby: SteamLobby
 ## Who is who in this match. Empty in the lobby.
 var _characters: Dictionary[int, StringName] = {}
@@ -44,24 +46,16 @@ func _ready() -> void:
 	load_timeout = GameConfig.balance.load_timeout
 	version = ProjectSettings.get_setting("application/config/version")
 	# The same names in every instance: the RPCs find each other by path.
-	_link = SessionLink.new()
-	_link.name = "Link"
-	add_child(_link)
-	_match = MatchLink.new()
-	_match.name = "Match"
-	add_child(_match)
-	movement = MovementLink.new()
-	movement.name = "Movement"
+	_add_link(_link, "Link")
+	_add_link(_match, "Match")
+	_add_link(movement, "Movement")
+	_add_link(voice, "Voice")
+	_add_link(interaction, "Interaction")
+	_add_link(capture, "Capture")
 	movement.get_players = players
-	add_child(movement)
-	voice = VoiceLink.new()
-	voice.name = "Voice"
-	add_child(voice)
 	voice.start(players, GameConfig.balance.voice_max_radius)
-	interaction = InteractionLink.new()
-	interaction.name = "Interaction"
 	interaction.get_players = players
-	add_child(interaction)
+	capture.get_players = players
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
 	_link.player_joined.connect(_on_player_joined)
@@ -191,9 +185,9 @@ func player_name(player_id: int) -> String:
 	return _link.name_of(player_id)
 
 
-## Who plays this match, with its character. Empty in the lobby.
+## Who plays this match, with its character. Empty in the lobby. It is a copy.
 func cast() -> Dictionary[int, StringName]:
-	return _characters
+	return _characters.duplicate()
 
 
 ## Chef or one of the ingredients. Empty out of a match.
@@ -213,6 +207,11 @@ func can_invite() -> bool:
 ## Returns false if Steam cannot show its window: then the code has to be shared.
 func invite() -> bool:
 	return _lobby.invite()
+
+
+func _add_link(link: Node, link_name: String) -> void:
+	link.name = link_name
+	add_child(link)
 
 
 func _start(transport: SessionTransport, create: Callable) -> Error:
@@ -267,6 +266,7 @@ func _on_ended(reason: StringName) -> void:
 	_match.reset()
 	_characters.clear()
 	interaction.finish()
+	capture.finish()
 	print("[net] ended: %s" % reason)
 	session_ended.emit(reason)
 
@@ -292,5 +292,6 @@ func _on_player_left(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
 	_match.forget(player_id)
 	interaction.forget(player_id)
+	capture.forget(player_id)
 	_characters.erase(player_id)
 	EventBus.player_left.emit(player_id)

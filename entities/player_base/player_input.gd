@@ -33,5 +33,6 @@ func read(_delta: float) -> PlayerIntent:
 		intent.wants_crouch = Input.is_action_pressed("crouch")
 		intent.wants_jump = Input.is_action_just_pressed("jump")
 		intent.wants_interact = Input.is_action_pressed("interact")
+		intent.wants_grab = Input.is_action_just_pressed("grab")
 		intent.wants_flashlight = Input.is_action_just_pressed("flashlight")
 	return intent

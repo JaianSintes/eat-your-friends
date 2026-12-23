@@ -14,7 +14,8 @@ func before_test() -> void:
 
 func after_test() -> void:
 	EventBus.match_phase_changed.disconnect(_note)
-	NetSession.cast().clear()
+	var nobody: Dictionary[int, StringName] = {}
+	NetSession.set("_characters", nobody)
 
 
 func test_the_match_waits_until_everybody_has_loaded() -> void:
@@ -41,7 +42,7 @@ func test_the_ingredients_appear_together_and_the_chef_alone() -> void:
 
 func test_each_player_has_the_body_and_the_place_of_its_character() -> void:
 	var cast: Dictionary[int, StringName] = {7: &"potato", 1: &"chef", 9: &"steak"}
-	NetSession.cast().merge(cast)
+	NetSession.set("_characters", cast)
 	var scene: MatchScene = _open_match()
 	for player_id: int in cast:
 		var player: PlayerBase = scene.get_node(str(player_id))
@@ -54,6 +55,27 @@ func test_each_player_has_the_body_and_the_place_of_its_character() -> void:
 		for marker: Marker3D in get_tree().get_nodes_in_group(group):
 			places.append(marker.global_position)
 		assert_array(places).contains([player.global_position])
+
+
+## From the key of the local chef to the rules, through the session.
+func test_the_key_of_the_chef_grabs_who_is_in_front() -> void:
+	var cast: Dictionary[int, StringName] = {7: &"potato", 1: &"chef", 9: &"steak"}
+	NetSession.set("_characters", cast)
+	var grabbed: Array[int] = []
+	var note: Callable = func(id: int, _captures: int) -> void: grabbed.append(id)
+	EventBus.ingredient_grabbed.connect(note)
+	NetSession.capture.get_players = func() -> PackedInt32Array: return [1]
+	var scene: MatchScene = _open_match()
+	NetSession.everybody_loaded.emit()
+	var chef: Chef = scene.get_node("1")
+	var ingredient: PlayerBase = scene.get_node("9")
+	var ahead: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, chef.input.yaw)
+	ingredient.global_position = chef.global_position + ahead
+	await get_tree().physics_frame
+	chef.grab_pressed.emit()
+	NetSession.capture.get_players = NetSession.players
+	EventBus.ingredient_grabbed.disconnect(note)
+	assert_array(grabbed).is_equal([9])
 
 
 func _open_match() -> MatchScene:

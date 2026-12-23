@@ -51,6 +51,12 @@ func start_checking(place: Vector3) -> void:
 	)
 
 
+## Where the player is, as far as this machine knows. What it shows of the others is older.
+func latest_place() -> Vector3:
+	var state: MovementState = buffer.newest()
+	return _body.global_position if state == null else state.position
+
+
 ## Why the player cannot have moved there, or empty if it can.
 func find_problem(state: MovementState) -> StringName:
 	var place: Vector3 = state.position

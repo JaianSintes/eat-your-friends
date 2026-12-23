@@ -20,9 +20,11 @@ func _ready() -> void:
 	NetSession.everybody_loaded.connect(_on_everybody_loaded)
 	NetSession.movement.reset()
 	TestBell.add_if_debug(self)
-	NetSession.interaction.begin(self, func(id: int) -> PlayerBase: return _players.get(id))
+	var find_player: Callable = func(id: int) -> PlayerBase: return _players.get(id)
+	NetSession.interaction.begin(self, find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	var characters: Dictionary[int, StringName] = NetSession.cast()
+	NetSession.capture.begin(find_player, characters)
 	for player_id: int in characters:
 		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
 	_set_menu_open(not get_window().has_focus())
@@ -32,6 +34,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	NetSession.interaction.finish()
+	NetSession.capture.finish()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -68,6 +71,8 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		player.interactor.pressed.connect(NetSession.interaction.press)
 		player.interactor.released.connect(NetSession.interaction.release)
 		_prompt.watch(player.interactor)
+		if is_chef:
+			(player as Chef).grab_pressed.connect(NetSession.capture.press.bind(player))
 	_voice.place(player_id, player.head())
 
 

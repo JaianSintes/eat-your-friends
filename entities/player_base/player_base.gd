@@ -179,6 +179,11 @@ func head() -> Node3D:
 	return _head
 
 
+## Middle of the body, in its current posture.
+func centre() -> Vector3:
+	return _collision.global_position
+
+
 func teleport(place: Vector3) -> void:
 	global_position = place
 	velocity = Vector3.ZERO
