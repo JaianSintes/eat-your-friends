@@ -11,6 +11,8 @@ const CROUCH_TIME: float = 0.12
 var player_id: int = 0
 var is_local: bool = false
 var is_crouched: bool = false
+## While it is false the keys do nothing, but the camera turns.
+var can_move: bool = true
 var intent: PlayerIntent = PlayerIntent.new()
 var stamina: Stamina
 var input: PlayerInput
@@ -70,7 +72,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	intent = input.read(delta)
+	intent = input.read(delta) if can_move else PlayerIntent.new()
 	_states.update(delta)
 
 

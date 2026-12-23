@@ -9,11 +9,15 @@ signal session_started
 ## Also when an attempt to create or to join fails.
 signal session_ended(reason: StringName)
 signal match_started
+## Every player has loaded the match: from now on they can move.
+signal everybody_loaded
 
 const NO_STEAM: StringName = &"no_steam"
 
 ## Seconds without an answer until somebody counts as disconnected.
 var disconnect_timeout: float = 0.0
+## Seconds to load the match.
+var load_timeout: float = 0.0
 ## Only who has the same one can join.
 var version: String = ""
 ## The characters send and receive their movement through it.
@@ -32,6 +36,7 @@ func _ready() -> void:
 	# With the game paused, it must keep answering the others.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	disconnect_timeout = GameConfig.balance.disconnect_timeout
+	load_timeout = GameConfig.balance.load_timeout
 	version = ProjectSettings.get_setting("application/config/version")
 	# The same names in every instance: the RPCs find each other by path.
 	_link = SessionLink.new()
@@ -53,6 +58,8 @@ func _ready() -> void:
 	_link.player_joined.connect(_on_player_joined)
 	_link.player_left.connect(_on_player_left)
 	_match.started.connect(match_started.emit)
+	_match.everybody_loaded.connect(everybody_loaded.emit)
+	_match.took_too_long.connect(_link.drop)
 	_lobby = SteamLobby.new(SteamService, version)
 	_lobby.opened.connect(_on_lobby_opened)
 	_lobby.found.connect(_on_lobby_found)
@@ -117,7 +124,13 @@ func start_match() -> void:
 		return
 	_link.is_locked = true
 	_lobby.lock()
-	_match.start(players())
+	_match.start(players(), load_timeout)
+
+
+## This player has loaded the match. `everybody_loaded` answers when the others have too.
+func report_loaded() -> void:
+	if is_active():
+		_match.request_loaded.rpc_id(SessionLink.HOST_ID)
 
 
 ## Starts the session that the command line asks for: a local one, for tools/instances.py, or
@@ -230,6 +243,7 @@ func _on_started() -> void:
 
 func _on_ended(reason: StringName) -> void:
 	_lobby.leave()
+	_match.reset()
 	print("[net] ended: %s" % reason)
 	session_ended.emit(reason)
 
@@ -243,4 +257,5 @@ func _on_player_joined(player_id: int) -> void:
 
 func _on_player_left(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
+	_match.forget(player_id)
 	EventBus.player_left.emit(player_id)

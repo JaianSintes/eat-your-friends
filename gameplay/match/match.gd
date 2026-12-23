@@ -8,18 +8,21 @@ const SPAWN_GROUP: StringName = &"spawn_ingredient"
 var _players: Dictionary[int, PlayerBase] = {}
 
 @onready var _leave: Button = %Leave
+@onready var _waiting: Label = %Waiting
 @onready var _voice: VoiceChat = $VoiceChat
 
 
 func _ready() -> void:
 	_leave.pressed.connect(NetSession.leave)
 	EventBus.player_left.connect(_remove_player)
+	NetSession.everybody_loaded.connect(_on_everybody_loaded)
 	NetSession.movement.reset()
 	var player_ids: PackedInt32Array = NetSession.players()
 	for index: int in player_ids.size():
 		_add_player(player_ids[index], index)
 	_set_menu_open(not get_window().has_focus())
 	MovementReport.add_if_requested(self, _players)
+	NetSession.report_loaded()
 
 
 func _exit_tree() -> void:
@@ -53,8 +56,15 @@ func _add_player(player_id: int, index: int) -> void:
 		source = RouteInput.create_if_requested()
 		source.yaw = place.global_rotation.y
 		player.add_child(source)
+	player.can_move = false
 	player.start(player_id, NetSession.movement, source)
 	_voice.place(player_id, player.head())
+
+
+func _on_everybody_loaded() -> void:
+	_waiting.hide()
+	for player: PlayerBase in _players.values():
+		player.can_move = true
 
 
 func _remove_player(player_id: int) -> void:
