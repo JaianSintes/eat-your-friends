@@ -17,8 +17,9 @@ var _link: MovementLink
 var _validator: MovementValidator
 var _height: HeightValidator
 var _steps: int = 0
-## Only on the local player, after a correction: where it has gone back to. Until the host sees
-## it there, it accepts nothing else.
+## Only on the local player: the last state in which something held it.
+var _standing: MovementState
+## Where a correction has just put it. Until the host sees it there, it accepts nothing else.
 var _returned_to: Vector3 = Vector3.INF
 var _clock: StepClock = StepClock.new()
 
@@ -45,7 +46,7 @@ func start(body: PlayerBase, link: MovementLink) -> void:
 func start_checking(place: Vector3) -> void:
 	var tolerance: float = GameConfig.balance.speed_tolerance
 	_validator = MovementValidator.new(tolerance, place, _now())
-	_height = HeightValidator.new(_body.data, tolerance, place, _now(), _body.distance_to_support)
+	_height = HeightValidator.new(_body.data, tolerance, place, _now(), _body.is_held_at)
 
 
 ## Why the player cannot have moved there, or empty if it can.
@@ -65,16 +66,17 @@ func find_problem(state: MovementState) -> StringName:
 ## After the body: this node is its child.
 func _physics_process(delta: float) -> void:
 	_steps += 1
-	var time: float = _clock.advance(delta, _now())
-	var has_returned: bool = _returned_to.is_finite()
-	if has_returned or _steps * SENDS_PER_SECOND >= Engine.physics_ticks_per_second:
+	var state: MovementState = _body.state_at(_clock.advance(delta, _now()))
+	if _returned_to.is_finite():
+		# In this step it may have jumped already.
+		state.position = _returned_to
+		_returned_to = Vector3.INF
+		_standing = state
+	elif _body.is_on_floor():
+		_standing = state
+	if _steps * SENDS_PER_SECOND >= Engine.physics_ticks_per_second:
 		_steps = 0
-		var state: MovementState = _body.state_at(time)
-		if has_returned:
-			# In this step it may have jumped already.
-			state.position = _returned_to
-			_returned_to = Vector3.INF
-		_link.send(state)
+		_link.send(state, _standing)
 
 
 func _process(_delta: float) -> void:
@@ -92,16 +94,19 @@ func _on_received(player_id: int, state: MovementState) -> void:
 	if player_id != _body.player_id:
 		return
 	if _validator != null:
-		var problem: StringName = find_problem(state)
-		if not problem.is_empty():
-			_reject(state, problem)
+		check(state)
 		_link.relay(player_id, state)
 	buffer.add(state, _now())
 
 
+## Only on the host. Returns false, with the state corrected, if the player cannot be there.
+##
 ## It goes back to where it was standing: from the air it would have to fall again, and that
 ## would look like flying. The others see it there too, whether it obeys or not.
-func _reject(state: MovementState, problem: StringName) -> void:
+func check(state: MovementState) -> bool:
+	var problem: StringName = find_problem(state)
+	if problem.is_empty():
+		return true
 	var place: Vector3 = _height.go_back(_now())
 	_validator.go_back(place)
 	state.position = place
@@ -109,6 +114,7 @@ func _reject(state: MovementState, problem: StringName) -> void:
 	if OS.is_debug_build():
 		print("[net] movement of %d corrected: %s" % [_body.player_id, problem])
 	_link.correct(_body.player_id, place)
+	return false
 
 
 func _now() -> float:

@@ -13,6 +13,7 @@ var _level: Node3D
 var _player: PlayerBase
 var _keys: FixedInput
 var _link: MovementLink
+var _rejected: int = 0
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -31,7 +32,7 @@ func before_test() -> void:
 	add_child(_level)
 	_player = auto_free(PLAYER.instantiate())
 	_keys = FixedInput.new()
-	_link = auto_free(MovementLink.new())
+	_link = auto_free(DeafLink.new())
 	add_child(_link)
 	_player.add_child(_keys)
 	add_child(_player)
@@ -106,6 +107,37 @@ func test_nobody_climbs_from_inside_something_solid() -> void:
 			)
 
 
+## Modified clients, for 30 s and ignoring the corrections. Each pattern is a list of heights.
+func test_nobody_stays_in_the_air() -> void:
+	const START: Vector3 = Vector3(5.0, 0.0, 9.0)
+	const MESSAGES: int = 900
+	const LONGEST: float = 1.5
+	var low_once: Array[float] = [0.62]
+	for _index: int in 19:
+		low_once.append(1.6)
+	var patterns: Array[Array] = [[1.0], [0.6], [0.1], [0.6, 0.62], [0.1, 0.12], low_once]
+	await _start(START)
+	var sync: MovementSync = _player.sync
+	var now: Array[float] = [0.0]
+	sync.clock = func() -> float: return now[0]
+	for pattern: Array in patterns:
+		now[0] = 0.0
+		sync.start_checking(START)
+		var last_accepted: float = 0.0
+		for message: int in MESSAGES:
+			now[0] += 1.0 / MovementSync.SENDS_PER_SECOND
+			var height: float = pattern[message % pattern.size()]
+			var place: Vector3 = START + Vector3.UP * height
+			var state: MovementState = MovementState.create(now[0], place, Vector2.ZERO, false)
+			if sync.check(state):
+				last_accepted = now[0]
+		(
+			assert_float(last_accepted)
+			. override_failure_message("%s for %.1f s" % [pattern, last_accepted])
+			. is_less(LONGEST)
+		)
+
+
 func test_below_the_floor_there_is_no_ground() -> void:
 	await _start(Vector3(5.0, 0.0, 9.0))
 	assert_bool(_player.is_over_ground(Vector3(5.0, 0.0, 9.0))).is_true()
@@ -115,7 +147,7 @@ func test_below_the_floor_there_is_no_ground() -> void:
 
 
 func _is_held_at(place: Vector3) -> bool:
-	return _player.distance_to_support(place, 0.1) == 0.0
+	return _player.is_held_at(place)
 
 
 func _start(place: Vector3) -> void:
@@ -126,6 +158,11 @@ func _start(place: Vector3) -> void:
 	await get_tree().physics_frame
 
 
+func _check(_player_id: int, state: MovementState) -> void:
+	if not _player.sync.find_problem(state).is_empty():
+		_rejected += 1
+
+
 ## Presses keys at random and gives the validator what the host would receive.
 func _count_rejected(jitter: float, loss: float) -> int:
 	const STEPS: int = 900
@@ -133,7 +170,9 @@ func _count_rejected(jitter: float, loss: float) -> int:
 	var arrival: Array[float] = [0.0]
 	_player.sync.clock = func() -> float: return arrival[0]
 	_player.sync.start_checking(_player.global_position)
-	var rejected: int = 0
+	_rejected = 0
+	_link.received.connect(_check)
+	var standing: MovementState = _player.state_at(0.0)
 	var highest: float = 0.0
 	for step: int in STEPS:
 		if step % 20 == 0:
@@ -143,13 +182,31 @@ func _count_rejected(jitter: float, loss: float) -> int:
 			_keys.turn(Vector2(_random.randf_range(-1.5, 1.5), 0.0))
 		_keys.keys.wants_jump = _random.randf() < 0.3
 		await get_tree().physics_frame
-		var place: Vector3 = _player.global_position
-		highest = maxf(highest, place.y)
+		var state: MovementState = _player.state_at((step + 1) * STEP)
+		highest = maxf(highest, state.position.y)
+		if _player.is_on_floor():
+			standing = state
 		if step % STEPS_PER_MESSAGE != 0 or _random.randf() < loss:
 			continue
 		# A late message arrives together with the next ones, in order.
 		arrival[0] = maxf(arrival[0], step * STEP + _random.randf_range(0.0, jitter))
-		if not _player.sync.find_problem(_player.state_at(step * STEP)).is_empty():
-			rejected += 1
+		_link.sync_movement(
+			0,
+			state.time,
+			state.position,
+			state.look,
+			state.is_crouched,
+			state.is_lit,
+			standing.time,
+			standing.position
+		)
 	assert_float(highest).is_greater(1.5)
-	return rejected
+	return _rejected
+
+
+## Here there is nobody to receive the corrections.
+class DeafLink:
+	extends MovementLink
+
+	func correct(_player_id: int, _place: Vector3) -> void:
+		pass

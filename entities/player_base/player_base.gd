@@ -156,10 +156,9 @@ func allowed_speed(crouched: bool) -> float:
 	return data.crouch_speed if crouched else data.sprint_speed
 
 
-## Distance down to what would hold this body, for the check of the host: 0 if it would be
-## standing there, or infinite if there is nothing up to `reach`. A wall at its side does not
-## count: the sphere is narrower than the body, and it hangs a bit below its feet.
-func distance_to_support(place: Vector3, reach: float) -> float:
+## Whether this body would be standing there, for the check of the host. A wall at its side does
+## not hold it: the sphere is narrower than the body, and it hangs a bit below its feet.
+func is_held_at(place: Vector3) -> bool:
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = data.body_radius * SUPPORT_WIDTH
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
@@ -167,12 +166,7 @@ func distance_to_support(place: Vector3, reach: float) -> float:
 	query.transform.origin = place + Vector3.UP * data.body_radius * (1.0 - SUPPORT_DROP)
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid()]
-	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	if not space.intersect_shape(query, 1).is_empty():
-		return 0.0
-	query.motion = Vector3.DOWN * reach
-	var free_part: float = space.cast_motion(query)[0]
-	return INF if free_part >= 1.0 else reach * free_part
+	return not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 ## Whether the body is out of walls and furniture, for the check of the host. It is as narrow as

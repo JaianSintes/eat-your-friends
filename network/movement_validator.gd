@@ -24,11 +24,6 @@ func _init(tolerance: float, start: Vector3, now: float) -> void:
 	_time = now
 
 
-## Last valid position.
-func position() -> Vector3:
-	return _position
-
-
 ## A correction can send the player further back. What was travelled still counts.
 func go_back(place: Vector3) -> void:
 	_position = place
