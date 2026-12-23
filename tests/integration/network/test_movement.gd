@@ -158,7 +158,8 @@ func test_jumping_all_the_time_is_valid() -> void:
 
 ## It leaves the floor before the host has seen it there.
 func test_jumping_right_after_a_correction_is_valid() -> void:
-	const STEPS: int = 90
+	const STEPS_BEFORE: int = 10
+	const STEPS_AFTER: int = 30
 	var sessions: Array[Node] = await _create_sessions(2)
 	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
 	var player: PlayerBase = PLAYER.instantiate()
@@ -166,12 +167,17 @@ func test_jumping_right_after_a_correction_is_valid() -> void:
 	sessions[1].add_child(player)
 	player.add_child(source)
 	player.start(_id(sessions[1]), _link(sessions[1]), source)
-	player.teleport(Vector3(50.0, 0.0, 0.0))
-	var highest: float = 0.0
-	for _step: int in STEPS:
-		source.keys.wants_jump = true
+	for _step: int in STEPS_BEFORE:
 		await get_tree().physics_frame
-		highest = maxf(highest, copy.global_position.y)
+	assert_bool(player.is_on_floor()).is_true()
+	_link(sessions[1]).corrected.connect(
+		func(_place: Vector3) -> void: source.keys.wants_jump = true
+	)
+	player.global_position = Vector3(50.0, 0.0, 0.0)
+	var highest: float = 0.0
+	for _step: int in STEPS_AFTER:
+		await get_tree().physics_frame
+		highest = maxf(highest, player.global_position.y)
 	assert_int(copy.sync.corrections).is_equal(1)
 	assert_float(highest).is_greater(1.0)
 
