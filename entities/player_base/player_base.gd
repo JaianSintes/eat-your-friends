@@ -155,6 +155,19 @@ func distance_to_support(place: Vector3, reach: float) -> float:
 	return INF if free_part >= 1.0 else reach * free_part
 
 
+## Whether the body is out of walls and furniture, for the check of the host. It is as narrow as
+## the sphere that looks for the support: so that one only finds what is really below.
+func fits_at(place: Vector3) -> bool:
+	var capsule: CapsuleShape3D = CapsuleShape3D.new()
+	capsule.radius = data.body_radius * SUPPORT_WIDTH
+	capsule.height = data.body_height_crouched - data.body_radius * (1.0 - SUPPORT_WIDTH) * 2.0
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule
+	query.transform.origin = place + Vector3.UP * data.body_height_crouched * 0.5
+	query.collision_mask = CollisionLayers.WORLD
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
 ## Whether there is a floor below, at any distance: who crosses the last one has none.
 func is_over_ground(place: Vector3) -> bool:
 	var from: Vector3 = place + Vector3.UP * data.body_height_crouched * 0.5

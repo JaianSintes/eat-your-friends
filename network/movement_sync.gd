@@ -34,12 +34,29 @@ func start(body: PlayerBase, link: MovementLink) -> void:
 		return
 	link.received.connect(_on_received)
 	if multiplayer.is_server():
-		var tolerance: float = GameConfig.balance.speed_tolerance
-		_validator = MovementValidator.new(tolerance, body.global_position, _now())
-		_height = HeightValidator.new(
-			body.data, tolerance, body.global_position, _now(), body.distance_to_support
-		)
+		start_checking(body.global_position)
 	set_process(true)
+
+
+## Only on the host. The player is standing there.
+func start_checking(place: Vector3) -> void:
+	var tolerance: float = GameConfig.balance.speed_tolerance
+	_validator = MovementValidator.new(tolerance, place, _now())
+	_height = HeightValidator.new(_body.data, tolerance, place, _now(), _body.distance_to_support)
+
+
+## Why the player cannot have moved there, or empty if it can.
+func find_problem(state: MovementState) -> StringName:
+	var place: Vector3 = state.position
+	if not _body.is_over_ground(place):
+		return &"below the floor"
+	if not _body.fits_at(place):
+		return &"inside something solid"
+	if not _validator.accept(place, _body.allowed_speed(state.is_crouched), _now()):
+		return &"too fast"
+	if not _height.accept(place, _now()):
+		return &"too high"
+	return &""
 
 
 ## After the body: this node is its child.
@@ -61,30 +78,22 @@ func _on_received(player_id: int, state: MovementState) -> void:
 	if player_id != _body.player_id:
 		return
 	if _validator != null:
-		if not _is_possible(state):
-			_reject()
+		var problem: StringName = find_problem(state)
+		if not problem.is_empty():
+			_reject(problem)
 			return
 		_link.relay(player_id, state)
 	buffer.add(state, _now())
 
 
-func _is_possible(state: MovementState) -> bool:
-	var place: Vector3 = state.position
-	return (
-		_body.is_over_ground(place)
-		and _validator.accept(place, _body.allowed_speed(state.is_crouched), _now())
-		and _height.accept(place, _now())
-	)
-
-
 ## It goes back to where it was standing: from the air it would have to fall again, and that
 ## would look like flying.
-func _reject() -> void:
+func _reject(problem: StringName) -> void:
 	var place: Vector3 = _height.go_back(_now())
 	_validator.go_back(place)
 	corrections += 1
 	if OS.is_debug_build():
-		print("[net] movement of %d corrected" % _body.player_id)
+		print("[net] movement of %d corrected: %s" % [_body.player_id, problem])
 	_link.correct(_body.player_id, place)
 
 
