@@ -40,6 +40,8 @@ func begin(level: Node, find_player: Callable) -> void:
 	finish()
 	_level = level
 	_find_player = find_player
+	for object: Interactable in InteractionRules.find_wrong_ids(level):
+		push_error("[net] the id '%s' of %s is empty or repeated" % [object.id, object.name])
 
 
 func finish() -> void:
@@ -50,8 +52,8 @@ func finish() -> void:
 
 
 ## The local player presses the key on an object.
-func press(object: Interactable, point: Vector3) -> void:
-	request_interact.rpc_id(SessionLink.HOST_ID, object.id, point)
+func press(object: Interactable, point: Vector3, number: int) -> void:
+	request_interact.rpc_id(SessionLink.HOST_ID, object.id, point, number)
 
 
 func release() -> void:
@@ -70,7 +72,7 @@ func forget(player_id: int) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func request_interact(object_id: StringName, point: Vector3) -> void:
+func request_interact(object_id: StringName, point: Vector3, press_number: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
@@ -86,7 +88,7 @@ func request_interact(object_id: StringName, point: Vector3) -> void:
 	if object.hold_time <= 0.0:
 		_tell_used(object_id, player_id)
 		return
-	_holds.start(player_id, object_id, object.hold_time)
+	_holds.start(player_id, object_id, press_number, object.hold_time)
 	_points[player_id] = point
 	set_physics_process(true)
 	_tell_users(object_id)
@@ -99,10 +101,12 @@ func request_release() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func notify_users(object_id: StringName, users: PackedInt32Array) -> void:
+func notify_users(
+	object_id: StringName, users: PackedInt32Array, presses: PackedInt32Array
+) -> void:
 	var object: Interactable = _find_object(object_id)
 	if object != null:
-		object.users = users
+		object.set_users(users, presses)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -114,9 +118,12 @@ func notify_used(object_id: StringName, player_id: int) -> void:
 
 func _tell_users(object_id: StringName) -> void:
 	var users: PackedInt32Array = _holds.users_of(object_id)
+	var presses: PackedInt32Array = []
+	for user_id: int in users:
+		presses.append(_holds.press_of(user_id))
 	var players: PackedInt32Array = get_players.call()
 	for player_id: int in players:
-		notify_users.rpc_id(player_id, object_id, users)
+		notify_users.rpc_id(player_id, object_id, users, presses)
 
 
 func _tell_used(object_id: StringName, user_id: int) -> void:

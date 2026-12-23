@@ -13,9 +13,21 @@ const BEHIND_A_WALL: StringName = &"behind_a_wall"
 const POINT_ERROR: float = 0.05
 
 
+## The objects that the messages could not tell from another one, or from nothing.
+static func find_wrong_ids(level: Node) -> Array[Interactable]:
+	var ids: Array[StringName] = [&""]
+	var wrong: Array[Interactable] = []
+	for object: Interactable in level.find_children("*", "Interactable", true, false):
+		if ids.has(object.id):
+			wrong.append(object)
+		ids.append(object.id)
+	return wrong
+
+
 ## Empty if everything is right. `point` is where the client says that it points.
 static func find_rejection(player: PlayerBase, object: Interactable, point: Vector3) -> StringName:
-	if player == null:
+	# Nobody plays until everybody has loaded.
+	if player == null or not player.can_move:
 		return NOT_PLAYING
 	if object == null:
 		return UNKNOWN_OBJECT

@@ -18,8 +18,8 @@ func _ready() -> void:
 	EventBus.player_left.connect(_remove_player)
 	NetSession.everybody_loaded.connect(_on_everybody_loaded)
 	NetSession.movement.reset()
-	NetSession.interaction.begin(self, func(id: int) -> PlayerBase: return _players.get(id))
 	TestBell.add_if_debug(self)
+	NetSession.interaction.begin(self, func(id: int) -> PlayerBase: return _players.get(id))
 	var player_ids: PackedInt32Array = NetSession.players()
 	for index: int in player_ids.size():
 		_add_player(player_ids[index], index)

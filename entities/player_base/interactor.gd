@@ -3,7 +3,8 @@ extends Node
 ## What the local player points at, and whether the key is being held on it. It only asks: the
 ## progress starts when the host says that this player is using the object.
 
-signal pressed(object: Interactable, point: Vector3)
+## The number is different in each press: the answer of the host brings it back.
+signal pressed(object: Interactable, point: Vector3, press: int)
 signal released
 
 var player_id: int = 0
@@ -13,6 +14,7 @@ var target: Interactable
 var _point: Vector3
 var _was_pressed: bool = false
 var _held: Interactable
+var _press: int = 0
 var _is_accepted: bool = false
 var _elapsed: float = 0.0
 
@@ -26,7 +28,8 @@ func update(delta: float, is_pressed: bool, eye: Vector3, direction: Vector3) ->
 		_held = target if target.hold_time > 0.0 else null
 		_is_accepted = false
 		_elapsed = 0.0
-		pressed.emit(target, _point)
+		_press += 1
+		pressed.emit(target, _point, _press)
 	_was_pressed = is_pressed
 
 
@@ -39,7 +42,7 @@ func _hold(delta: float, is_pressed: bool) -> void:
 	if not is_pressed or target != _held:
 		_held = null
 		released.emit()
-	elif _held.users.has(player_id):
+	elif _held.is_held_with(player_id, _press):
 		_is_accepted = true
 		_elapsed += delta
 	elif _is_accepted:

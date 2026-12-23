@@ -223,7 +223,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B6-D13 | Árbol y reglas de código | Aprobados. **Nombres modificados por B6-D15** | CERRADA | TECH_SPEC §3 | Autor | 2026-12-18 |
 | B6-D14 | Ajustes del jugador | En GameConfig | CERRADA | TECH_SPEC §4 | Autor | 2026-12-18 |
 | B6-D15 | Carpetas en inglés | Se traducen las que estaban en español y se añaden addons/, docs/, art_source/ y _candidates/ | INICIAL | TECH_SPEC §3 | Asistente | 2026-12-22 |
-| B6-D16 | RPC e Interactable | Interactable no declara RPC; los nodos de network/ traducen sus señales | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
+| B6-D16 | RPC e Interactable | Interactable no declara RPC. `Interactor` pide, y los nodos de network/ envían la petición y avisan a todos | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
 | B6-D17 | Nombres de RPC | request_, notify_ y sync_ | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
 | B6-D18 | Tabla de capas | Seis capas; se separan muros y muebles | INICIAL | TECH_SPEC §10 | Asistente | 2026-12-22 |
 | B6-D19 | Eventos del EventBus | Lista inicial | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-22 |

@@ -6,6 +6,8 @@ const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn
 const PLACE: Vector3 = Vector3(0.0, 0.85, -1.5)
 const POINT: Vector3 = Vector3(0.0, 0.85, -1.25)
 const HOLD: float = 0.3
+## Of the requests, in seconds: more than between two quick presses.
+const DELAY: float = 0.2
 
 ## Uses heard in each session, as [session, player].
 var _uses: Array[Array] = []
@@ -55,6 +57,34 @@ func test_letting_go_before_the_end_uses_nothing() -> void:
 	assert_array(_uses).is_empty()
 
 
+## The answers to the first press arrive during the second one.
+func test_letting_go_after_two_quick_presses_uses_nothing_with_delay() -> void:
+	var sessions: Array[Node] = await _create_match(2, 1.0)
+	var keys: FixedInput = _create_delayed_player(sessions[1])
+	var interactor: Interactor = (keys.get_parent() as PlayerBase).interactor
+	await _steps(3)
+	for is_pressed: bool in [true, false, true]:
+		keys.keys.wants_interact = is_pressed
+		await get_tree().create_timer(DELAY * 0.25).timeout
+	await get_tree().create_timer(DELAY * 2.0).timeout
+	assert_float(interactor.progress()).is_greater(0.0)
+	keys.keys.wants_interact = false
+	assert_bool(await _until(func() -> bool: return _all_have_users(0))).is_true()
+	await get_tree().create_timer(1.0).timeout
+	assert_array(_uses).is_empty()
+
+
+func test_an_empty_or_repeated_id_is_found() -> void:
+	var level: Node3D = auto_free(Node3D.new())
+	var ids: Array[StringName] = [&"bell", &"lever", &"bell", &""]
+	for id: StringName in ids:
+		var object: Interactable = _create_object(0.0)
+		object.id = id
+		level.add_child(object)
+	var wrong: Array[Interactable] = InteractionRules.find_wrong_ids(level)
+	assert_array(wrong).contains_exactly([level.get_child(2), level.get_child(3)])
+
+
 func test_only_one_can_hold_it() -> void:
 	var sessions: Array[Node] = await _create_match(3, HOLD)
 	_press(sessions[1])
@@ -91,9 +121,9 @@ func test_the_host_ignores_what_cannot_be() -> void:
 	var body: PlayerBase = _bodies[_id(sessions[1])]
 	var host_id: int = SessionLink.HOST_ID
 	# It does not exist, the point is not on it, and the point is not a number.
-	client.request_interact.rpc_id(host_id, &"nothing", POINT)
-	client.request_interact.rpc_id(host_id, &"bell", POINT + Vector3.UP)
-	client.request_interact.rpc_id(host_id, &"bell", Vector3(NAN, 0.0, 0.0))
+	client.request_interact.rpc_id(host_id, &"nothing", POINT, 1)
+	client.request_interact.rpc_id(host_id, &"bell", POINT + Vector3.UP, 1)
+	client.request_interact.rpc_id(host_id, &"bell", Vector3(NAN, 0.0, 0.0), 1)
 	await _wait_for_the_host(sessions)
 	# Too far.
 	body.position.z = 5.0
@@ -114,6 +144,11 @@ func test_the_host_ignores_what_cannot_be() -> void:
 	_press(sessions[1])
 	await _wait_for_the_host(sessions)
 	_objects[sessions[0]].can_use = func(_player_id: int) -> bool: return true
+	# Before everybody has loaded.
+	body.can_move = false
+	_press(sessions[1])
+	await _wait_for_the_host(sessions)
+	body.can_move = true
 	# Without a character in the match.
 	_bodies.erase(_id(sessions[1]))
 	_press(sessions[1])
@@ -161,6 +196,35 @@ func _create_match(count: int, hold_time: float = 0.0) -> Array[Node]:
 	return sessions
 
 
+## A real player of that client. Its requests take DELAY to leave, in the same order.
+func _create_delayed_player(session: Node) -> FixedInput:
+	var ground: GreyBlock = auto_free(GreyBlock.new())
+	ground.size = Vector3(20.0, 1.0, 20.0)
+	ground.position.y = -1.0
+	add_child(ground)
+	# All the sessions share the space: its own bell is the first one that it sees.
+	_objects[session].position.z += 0.02
+	var player: PlayerBase = auto_free(PLAYER.instantiate())
+	var keys: FixedInput = FixedInput.new()
+	player.add_child(keys)
+	add_child(player)
+	var movement: MovementLink = auto_free(MovementLink.new())
+	add_child(movement)
+	player.start(_id(session), movement, keys)
+	var service: InteractionLink = _service(session)
+	player.interactor.pressed.connect(
+		func(object: Interactable, point: Vector3, press: int) -> void:
+			await get_tree().create_timer(DELAY).timeout
+			service.press(object, point, press)
+	)
+	player.interactor.released.connect(
+		func() -> void:
+			await get_tree().create_timer(DELAY).timeout
+			service.release()
+	)
+	return keys
+
+
 func _create_object(hold_time: float) -> Interactable:
 	var object: Interactable = Interactable.new()
 	var collision: CollisionShape3D = CollisionShape3D.new()
@@ -175,7 +239,7 @@ func _create_object(hold_time: float) -> Interactable:
 
 
 func _press(session: Node) -> void:
-	_service(session).press(_objects[session], POINT)
+	_service(session).press(_objects[session], POINT, 1)
 
 
 ## Enough for a message to arrive and its answer to come back.

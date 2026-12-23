@@ -18,10 +18,13 @@ const GROUP: StringName = &"interactable"
 ## How many players can hold it at the same time.
 @export var max_users: int = 1
 
-## Who is holding it, as the host says.
+## Who is holding it, as the host says. Change it with `set_users`.
 var users: PackedInt32Array = []
 ## Other conditions, depending on the player.
 var can_use: Callable = func(_player_id: int) -> bool: return true
+
+## For each user, the number of the press that the host has accepted.
+var _presses: PackedInt32Array = []
 
 
 func _ready() -> void:
@@ -29,6 +32,18 @@ func _ready() -> void:
 	collision_layer = CollisionLayers.INTERACTABLES
 	collision_mask = 0
 	monitoring = false
+
+
+## The host says who is holding it, and with which press of each one.
+func set_users(player_ids: PackedInt32Array, presses: PackedInt32Array) -> void:
+	users = player_ids
+	_presses = presses
+
+
+## With the delay, the answer to an old press can arrive after pressing again.
+func is_held_with(player_id: int, press: int) -> bool:
+	var index: int = users.find(player_id)
+	return index >= 0 and index < _presses.size() and _presses[index] == press
 
 
 ## The host says that it has been used.
