@@ -88,6 +88,22 @@ func test_a_start_with_wrong_characters_is_ignored() -> void:
 	assert_array(starts).is_equal([{1: &"chef", 2: &"potato"}])
 
 
+## The scene of who loads later must not put it in the kitchen.
+func test_who_leaves_while_the_others_load_is_not_in_the_cast() -> void:
+	var sessions: Array[Node] = await _start_match(3)
+	var gone_id: int = sessions[2].multiplayer.get_unique_id()
+	var others: Array[Node] = [sessions[0], sessions[1]]
+	for session: Node in others:
+		assert_bool(_cast(session).has(gone_id)).is_true()
+	# Changing what it returns changes nothing in the session.
+	_cast(sessions[0]).clear()
+	sessions[2].call("leave")
+	assert_bool(await _all_see(2, others)).is_true()
+	for session: Node in others:
+		assert_int(_cast(session).size()).is_equal(2)
+		assert_bool(_cast(session).has(gone_id)).is_false()
+
+
 func test_nobody_has_a_role_out_of_the_match() -> void:
 	var session: Node = (await _create_sessions(1))[0]
 	var player_id: int = _players(session)[0]
@@ -145,6 +161,10 @@ func _begin(sessions: Array[Node]) -> void:
 		session.connect("everybody_loaded", func() -> void: _ready_sessions.append(session))
 	sessions[0].call("start_match")
 	assert_bool(await _until(func() -> bool: return started.size() == sessions.size())).is_true()
+
+
+func _cast(session: Node) -> Dictionary[int, StringName]:
+	return session.call("cast")
 
 
 func _link(session: Node) -> MovementLink:

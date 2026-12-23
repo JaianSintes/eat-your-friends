@@ -69,6 +69,20 @@ func test_it_neither_jumps_nor_has_a_flashlight() -> void:
 	assert_bool(chef.is_lit()).is_false()
 
 
+func test_it_asks_to_grab_once_for_each_press() -> void:
+	var chef: Chef = _add(CHEF, Vector3.ZERO)
+	var presses: Array[int] = []
+	chef.grab_pressed.connect(func() -> void: presses.append(1))
+	_keys(chef).wants_grab = true
+	await _wait(5)
+	assert_array(presses).has_size(1)
+	# Before everybody has loaded.
+	chef.can_move = false
+	_keys(chef).wants_grab = true
+	await _wait(5)
+	assert_array(presses).has_size(1)
+
+
 func test_it_goes_up_the_steps_of_the_table_and_not_higher() -> void:
 	# Straight, and at an angle.
 	for yaw: float in [0.0, 0.7]:
@@ -149,6 +163,11 @@ func test_nobody_is_pushed_through_the_level() -> void:
 			assert_float(ingredient.global_position.x).is_less(0.22)
 		ingredient.free()
 		chef.free()
+
+
+## If not, who runs against somebody could get through.
+func test_the_bodies_get_apart_faster_than_anybody_runs() -> void:
+	assert_float(PlayerBase.SEPARATION_SPEED).is_greater(GameConfig.fastest_speed())
 
 
 func test_nobody_stands_on_the_head_of_the_chef() -> void:

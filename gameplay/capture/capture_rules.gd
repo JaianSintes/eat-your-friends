@@ -3,6 +3,8 @@ extends RefCounted
 ## Status of each ingredient of a match: who is free, captured or out of it (GDD §3.3 and §6).
 ## It does not know where anybody is: who calls checks the distances. Only the host has one.
 
+## The chef has caught that ingredient. If it was its last capture, `eliminated` comes after.
+signal grabbed(player_id: int, captures: int)
 ## An ingredient is out of the match. The rules are already up to date when it arrives.
 signal eliminated(player_id: int, reason: StringName)
 
@@ -36,6 +38,7 @@ func grab(player_id: int) -> bool:
 		return false
 	_captures[player_id] += 1
 	_statuses[player_id] = Status.CARRIED
+	grabbed.emit(player_id, _captures[player_id])
 	var finished: Array[int] = []
 	if _captures[player_id] >= _limits[player_id]:
 		finished.append(player_id)

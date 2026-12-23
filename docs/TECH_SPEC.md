@@ -186,7 +186,10 @@ Una prueba automática comprueba estos mínimos y las distancias de recorrido de
 - La petición lleva el identificador del objeto y el punto apuntado. El anfitrión comprueba que el punto esté en el objeto, a distancia y sin un muro en medio, y lo repite mientras se mantiene la tecla. Los muebles no cuentan para él: el objeto puede estar sobre uno.
 - El anfitrión ve a los demás un poco en el pasado. Por eso admite, además de `interact_ray_length`, lo que ese personaje corre en ese tiempo: 0,1 s de interpolación y un envío (`B6-D23`). No es un número de balance.
 - En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`).
-- El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2).
+- El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2), en `gameplay/capture/` (`B6-D25`):
+  - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, también la envía, porque es un fallo.
+  - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo.
+  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera.
 
 ---
 
@@ -293,7 +296,8 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
     - Si aparece apoyado, pudo encadenar saltos: vale un salto más por cada 0,38 s de silencio, siempre hasta 2,2 m.
     - Si aparece en el aire, pudo acabar de saltar: se le cree una vez, hasta verlo apoyado, y no más alto que un salto desde el último apoyo.
   - **Límites conocidos** con un cliente modificado:
-    - Puede fingir saltos seguidos (`B5-D36`). Nunca pasa de un salto sobre un apoyo de verdad, y al menos cada segundo, más o menos, tiene que decir que ha tocado uno. Pero el anfitrión no comprueba que le diera tiempo a bajar y subir: si lo dice un instante antes de volver arriba, los demás apenas lo ven bajar.
+    - Puede fingir saltos seguidos (`B5-D36`). Nunca pasa de un salto sobre un apoyo de verdad, y al menos cada segundo, más o menos, tiene que decir que ha tocado uno. Pero el anfitrión no comprueba que le diera tiempo a bajar y subir: si lo dice un instante antes de volver arriba, los demás apenas lo ven bajar. La peor consecuencia: sobre una caja de 0,95 m o más, su centro puede quedar por encima de `grab_max_height` y el chef no lo alcanza.
+    - Puede atravesar al chef, o el chef a un ingrediente. El anfitrión no lo corrige, porque con el retraso dos cuerpos honrados también se solapan (`B5-D37`).
     - Si salta y deja de enviar, los demás lo ven parado en el aire hasta que vuelva a hablar o se le desconecte. No se distingue de un corte de verdad, y mientras tanto no se mueve.
   - **Con el chef** es la misma regla, con `step_height` en lugar de `jump_height`: no salta, pero sube escalones.
 - **Chef e ingredientes no se atraviesan** (`B5-D37`). Cada máquina ve a los demás en el pasado, así que dos cuerpos pueden solaparse. No los separa el motor, que podía hundir a uno en el suelo o en un muro, sino `PlayerBase`: cada máquina aparta a su propio jugador, solo en horizontal y sin cruzar el nivel. Por eso nadie se queda de pie sobre la cabeza de otro. Cerca de otro cuerpo sólido, el anfitrión admite la velocidad máxima del juego, porque puede ser un empujón.

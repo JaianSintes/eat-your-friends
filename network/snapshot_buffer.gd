@@ -31,6 +31,11 @@ func add(state: MovementState, now: float) -> void:
 		_states.pop_front()
 
 
+## The last one received, which is not shown yet, or null.
+func newest() -> MovementState:
+	return null if _states.is_empty() else _states[-1]
+
+
 ## State to show now, or null if nothing has arrived yet.
 func sample(now: float) -> MovementState:
 	if _states.is_empty():

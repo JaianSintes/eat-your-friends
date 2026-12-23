@@ -2,9 +2,9 @@ class_name HeightValidator
 extends RefCounted
 ## The host checks that a client does not fly (TECH_SPEC §7.4). From the last place where the
 ## player was standing, it can go up one jump, or one step if it is the chef, and then it has to
-## fall. Only being seen standing
-## again gives it another jump: each message carries the last place where it stood, so that a
-## landing is known even if it was between two messages or its message was lost.
+## fall. Only being seen standing again gives it another jump: each message carries the last place
+## where it stood, so that a landing is known even if it was between two messages or its message
+## was lost.
 ##
 ## What holds the player is decided by the host with its own level.
 
