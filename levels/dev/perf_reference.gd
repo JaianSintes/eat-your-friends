@@ -1,6 +1,7 @@
 class_name PerfReference
 extends Node3D
-## Performance scene of TECH_SPEC §11.3. Until the kitchen exists it is a plain room.
+## Performance scene of TECH_SPEC §11.3: the camera goes round the whole kitchen with a
+## flashlight that is on, behind five characters.
 ##
 ## tools/measure.py runs it with --measure=<seconds>. --no-outline shows what the outline costs.
 
@@ -9,13 +10,16 @@ const NO_OUTLINE: String = "--no-outline"
 const COLORS: Array[Color] = [
 	Color("#FFFFFF"), Color("#D9442F"), Color("#C9923E"), Color("#F0852D"), Color("#F29BA8")
 ]
-const CIRCLE_RADIUS: float = 1.6
 ## Shaders and shadows are prepared in the first frames: they are not part of the game.
 const WARM_UP: float = 3.0
-const LAPS_PER_SECOND: float = 0.05
-const NEAREST: float = 3.0
-## Beyond 6 m the outline reaches its limit in metres.
-const FARTHEST: float = 12.0
+## A lap takes less than the 60 seconds of a measurement.
+const SPEED: float = 5.0
+const EYES: float = 1.7
+## Metres from the camera to the first character, and from each one to the next.
+const NEAREST: float = 2.0
+const GAP: float = 1.0
+## To the sides, so that they do not hide each other.
+const SPREAD: float = 0.6
 const BYTES_PER_MIB: float = 1048576.0
 
 var _duration: float = 0.0
@@ -23,11 +27,15 @@ var _elapsed: float = 0.0
 var _last_frame: int = 0
 var _triangles: int = 0
 var _stats: FrameStats = FrameStats.new()
+var _route: Curve3D = Curve3D.new()
+var _characters: Array[PerfCharacter] = []
 
 @onready var _camera: Camera3D = $Camera
 
 
 func _ready() -> void:
+	# Everything moves in each frame.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	for argument: String in arguments:
 		if argument.begins_with(MEASURE):
@@ -36,11 +44,13 @@ func _ready() -> void:
 		var character: PerfCharacter = PerfCharacter.new()
 		character.tint = COLORS[index]
 		character.has_outline = not arguments.has(NO_OUTLINE)
-		var angle: float = TAU * index / COLORS.size()
-		character.position = Vector3(sin(angle), 0.0, cos(angle)) * CIRCLE_RADIUS
-		character.rotation.y = angle
 		add_child(character)
+		_characters.append(character)
 		_triangles += character.triangle_count
+	# The same corners as the tour of the instances, as a closed route.
+	for corner: Vector2 in TourInput.CORNERS + PackedVector2Array([TourInput.CORNERS[0]]):
+		_route.add_point(Vector3(corner.x, 0.0, corner.y))
+	_move()
 	# High quality of TECH_SPEC §11.2.
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	if _duration > 0.0:
@@ -50,7 +60,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	_move_camera()
+	_move()
 	var now: int = Time.get_ticks_usec()
 	if _duration > 0.0 and _elapsed > WARM_UP:
 		_stats.add((now - _last_frame) / 1000.0)
@@ -66,12 +76,25 @@ static func is_requested(arguments: PackedStringArray) -> bool:
 	return false
 
 
-## The same route every time: around the characters, from near to far.
-func _move_camera() -> void:
-	var angle: float = _elapsed * LAPS_PER_SECOND * TAU
-	var distance: float = lerpf(NEAREST, FARTHEST, 0.5 - 0.5 * cos(angle * 2.0))
-	_camera.position = Vector3(sin(angle) * distance, 1.3, cos(angle) * distance)
-	_camera.look_at(Vector3.UP * 0.5)
+## The same route every time.
+func _move() -> void:
+	var travelled: float = _elapsed * SPEED
+	for index: int in _characters.size():
+		var place: Vector3 = _place_at(travelled + NEAREST + GAP * index)
+		var ahead: Vector3 = _place_at(travelled + NEAREST + GAP * index + 0.5)
+		var side: Vector3 = (ahead - place).cross(Vector3.UP).normalized()
+		_characters[index].look_at_from_position(
+			place + side * SPREAD * (index % 3 - 1),
+			ahead + side * SPREAD * (index % 3 - 1),
+			Vector3.UP,
+			true
+		)
+	_camera.position = _place_at(travelled) + Vector3.UP * EYES
+	_camera.look_at(_place_at(travelled + NEAREST + GAP * 2.0) + Vector3.UP * 0.6)
+
+
+func _place_at(travelled: float) -> Vector3:
+	return _route.sample_baked(fmod(travelled, _route.get_baked_length()))
 
 
 func _finish() -> void:

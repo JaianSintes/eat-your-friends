@@ -32,8 +32,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 |---|---|
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar. La 4.24 carga en Windows y en la CI (#15). Steam se inicia en el PC del autor, y el juego también abre sin Steam (#17) |
 | B4-D14 | Técnica del contorno. La malla invertida cumple en rendimiento (#20); falta que el autor vea el aspecto |
-| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21) |
-| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21) |
+| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21). En la cocina en gris de M1, 1,89 ms (#48) |
+| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21). En la cocina en gris de M1, también: 547, 422 y 108 MiB (#48) |
 | B5-D29 | Sala de Steam. Con una cuenta se crea con sus datos (#17); falta que entre una segunda cuenta en otro PC |
 | B5-D18 | Sincronización del movimiento. Con 5 instancias y 150 ms de latencia, ningún fotograma se quedó sin datos y no hubo correcciones (#18); falta que el autor diga si se siente fluido |
 | B5-D16, B5-D17 | Voz. Sigue los radios del Anexo A: a 3 m suena entera, a 10 m a −15 dB y a más de 15 m no llega. Cuesta unos 50 µs por paquete de 50 ms (#19); falta oír la calidad y el retardo con micrófonos reales |
