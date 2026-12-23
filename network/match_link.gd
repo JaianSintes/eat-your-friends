@@ -3,7 +3,8 @@ extends Node
 ## Tells everybody that the match starts, and that they can move once all have loaded it.
 ## Only the host decides it.
 
-signal started
+## With the character of each player: they are known while the match loads.
+signal started(characters: Dictionary[int, StringName])
 signal everybody_loaded
 ## Only on the host: that player has used up the time to load.
 signal took_too_long(player_id: int)
@@ -29,11 +30,12 @@ func _process(delta: float) -> void:
 
 
 ## Only for the players accepted in the session: who is still connecting does not enter.
-func start(player_ids: PackedInt32Array, load_timeout: float) -> void:
+func start(characters: Dictionary[int, StringName], load_timeout: float) -> void:
+	var player_ids: PackedInt32Array = PackedInt32Array(characters.keys())
 	_gate = LoadGate.new(player_ids, SessionLink.HOST_ID, load_timeout)
 	set_process(true)
 	for player_id: int in player_ids:
-		notify_match_started.rpc_id(player_id)
+		notify_match_started.rpc_id(player_id, player_ids, characters.values())
 
 
 func reset() -> void:
@@ -57,8 +59,11 @@ func request_loaded() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func notify_match_started() -> void:
-	started.emit()
+func notify_match_started(player_ids: PackedInt32Array, characters: Array[StringName]) -> void:
+	var drawn: Dictionary[int, StringName] = {}
+	for index: int in player_ids.size():
+		drawn[player_ids[index]] = characters[index]
+	started.emit(drawn)
 
 
 @rpc("authority", "call_local", "reliable")

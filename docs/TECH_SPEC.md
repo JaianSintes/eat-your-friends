@@ -148,7 +148,7 @@ Nodo `StateMachine` con un nodo hijo por estado. Solo hay un estado activo, y lo
 |---|---|
 | Ingrediente | `Idle`, `Walk`, `Sprint`, `Crouch`, `Air`, `UsingAbility`, `Carried`, `Marinating`, `Eliminated`, `Escaped` |
 | Chef | `Idle`, `Walk`, `Crouch`, `Air` (solo caídas), `Smelling` |
-| Partida | `Waiting`, `Playing`, `ExitOpen`, `ExitClosed`, `LastSurvivor`, `Finished` |
+| Partida (`MatchController`) | `Waiting`, `Playing`, `ExitOpen`, `ExitClosed`, `LastSurvivor`, `Finished` |
 
 - «Cargando a alguien» **no** es un estado del chef, sino una condición que convive con caminar o agacharse.
 - El estado de la salida (sin abrir, abierta, cerrada) se guarda **aparte** de la fase, porque el último superviviente puede coincidir con cualquiera de los tres.
@@ -159,7 +159,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 
 | Grupo | Uso | Mínimo en el nivel |
 |---|---|---|
-| `spawn_ingredient` | Aparición de los ingredientes | 4 puntos juntos. Hay 5 mientras no existan los roles (M2) |
+| `spawn_ingredient` | Aparición de los ingredientes | 4 puntos juntos |
 | `spawn_chef` | Aparición del chef | 1 |
 | `station_post` | Puestos de la estación | 4, uno por ingrediente |
 | `task_fuse_item` / `task_fuse_panel` | Fusible y cuadro | 4 / 2 |
@@ -301,11 +301,13 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
   - El cliente cuenta ese sitio como su último apoyo: así, quien salta nada más volver no se corrige otra vez.
   - Los demás ven al jugador en ese sitio, obedezca o no.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
-- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
+- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Es una partida sin chef (`--local-no-chef`, solo en depuración): la ruta empieza en el comedor. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
 
 ### 7.5 Desconexiones
 
 Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disconnect_timeout` (10 s) se considera desconectado. Para medirlo igual en los dos transportes, anfitrión y clientes se envían una señal de vida diez veces en ese plazo (`B5-D26`).
+
+**Reparto** (`B2-D28`). El anfitrión sortea al empezar y manda el personaje de cada jugador con `notify_match_started`, así que todos lo saben mientras cargan. `NetSession.character_of` lo da después.
 
 **Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. Si cargar bloquea el juego más de `disconnect_timeout`, ese jugador se considera desconectado antes (#52).
 

@@ -30,8 +30,11 @@ var interaction: InteractionLink
 var _link: SessionLink
 var _match: MatchLink
 var _lobby: SteamLobby
+## Who is who in this match. Empty in the lobby.
+var _characters: Dictionary[int, StringName] = {}
 var _local_port: int = 0
 var _start_at: int = 0
+var _has_chef: bool = true
 
 
 func _ready() -> void:
@@ -63,7 +66,7 @@ func _ready() -> void:
 	_link.ended.connect(_on_ended)
 	_link.player_joined.connect(_on_player_joined)
 	_link.player_left.connect(_on_player_left)
-	_match.started.connect(match_started.emit)
+	_match.started.connect(_on_match_started)
 	_match.everybody_loaded.connect(everybody_loaded.emit)
 	_match.took_too_long.connect(_link.drop)
 	_lobby = SteamLobby.new(SteamService, version)
@@ -130,7 +133,8 @@ func start_match() -> void:
 		return
 	_link.is_locked = true
 	_lobby.lock()
-	_match.start(players(), load_timeout)
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	_match.start(RoleDraw.draw(players(), _has_chef, random), load_timeout)
 
 
 ## This player has loaded the match. `everybody_loaded` answers when the others have too.
@@ -146,6 +150,7 @@ func launch(arguments: PackedStringArray, user_arguments: PackedStringArray) -> 
 	var invitation: int = LobbyData.find_invitation(arguments)
 	if not options.role.is_empty():
 		_start_at = options.start_at
+		_has_chef = options.has_chef or not OS.is_debug_build()
 		_play_locally(options.role, options.port)
 	elif invitation != 0:
 		join_lobby(str(invitation))
@@ -184,6 +189,11 @@ func players() -> PackedInt32Array:
 
 func player_name(player_id: int) -> String:
 	return _link.name_of(player_id)
+
+
+## Chef or one of the ingredients. Empty out of a match.
+func character_of(player_id: int) -> StringName:
+	return _characters.get(player_id, &"")
 
 
 ## What the others paste to join.
@@ -250,9 +260,20 @@ func _on_started() -> void:
 func _on_ended(reason: StringName) -> void:
 	_lobby.leave()
 	_match.reset()
+	_characters.clear()
 	interaction.finish()
 	print("[net] ended: %s" % reason)
 	session_ended.emit(reason)
+
+
+func _on_match_started(characters: Dictionary[int, StringName]) -> void:
+	_characters = characters
+	for player_id: int in characters:
+		var is_chef: bool = characters[player_id] == GameConfig.CHEF
+		var ingredient: StringName = &"" if is_chef else characters[player_id]
+		EventBus.role_assigned.emit(player_id, &"chef" if is_chef else &"ingredient", ingredient)
+	print("[net] playing as %s" % character_of(multiplayer.get_unique_id()))
+	match_started.emit()
 
 
 func _on_player_joined(player_id: int) -> void:

@@ -7,10 +7,24 @@
 
 [ext_resource type="PackedScene" path="res://ui/hud/interaction_prompt.tscn" id="4"]
 
+[ext_resource type="Script" path="res://gameplay/match/match_controller.gd" id="5"]
+
+[ext_resource type="Script" path="res://core/state_machine/state.gd" id="6"]
+
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
 
 [node name="Level" parent="." instance=ExtResource("2")]
+
+[node name="MatchController" type="Node" parent="." node_paths=PackedStringArray("initial")]
+script = ExtResource("5")
+initial = NodePath("Waiting")
+
+[node name="Waiting" type="Node" parent="MatchController"]
+script = ExtResource("6")
+
+[node name="Playing" type="Node" parent="MatchController"]
+script = ExtResource("6")
 
 [node name="VoiceChat" type="Node" parent="."]
 script = ExtResource("3")

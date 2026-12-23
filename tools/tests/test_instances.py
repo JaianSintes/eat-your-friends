@@ -60,6 +60,12 @@ class Instances(unittest.TestCase):
         self.assertIn("--local-tour=back", routes[1])
         self.assertNotIn("--local-walk", routes[0])
 
+    def test_only_the_tour_has_no_chef(self) -> None:
+        with mock.patch.object(common, "godot", return_value="godot"):
+            for tour in (True, False):
+                command = instances.game_command(0, 5000, instances.Plan(5, measure=9, tour=tour))
+                self.assertEqual("--local-no-chef" in command, tour)
+
     def test_a_report_with_cuts_or_corrections_is_a_problem(self) -> None:
         output = 'MOVE_RESULT {"starved_percent":0.2,"corrections":0}\n'
         self.assertEqual(instances.judge_report("host", instances.parse_report(output)), [])

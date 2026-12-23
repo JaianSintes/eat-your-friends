@@ -317,8 +317,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 9)
 [node name="Spawn4" type="Marker3D" parent="." groups=["spawn_ingredient"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 9)
 
-[node name="Spawn5" type="Marker3D" parent="." groups=["spawn_ingredient"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 9)
-
 [node name="Switch3" type="Marker3D" parent="." groups=["task_switch"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.6, 1)

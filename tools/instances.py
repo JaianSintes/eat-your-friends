@@ -93,6 +93,9 @@ def game_command(index: int, port: int, plan: Plan) -> list[str]:
     options = ["--no-steam", f"--local={role}", f"--local-port={port}"]
     if plan.starts and index == 0:
         options.append(f"--local-start={plan.count}")
+        if plan.tour:
+            # Its route starts where the ingredients appear, and goes through their gaps.
+            options.append("--local-no-chef")
     if plan.measure:
         command += ["--max-fps", str(MEASURE_FPS)]
         # Half of them go the other way round, so that they meet.
