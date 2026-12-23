@@ -24,6 +24,8 @@ var version: String = ""
 var movement: MovementLink
 ## The same for their voices.
 var voice: VoiceLink
+## The objects that they use.
+var interaction: InteractionLink
 
 var _link: SessionLink
 var _match: MatchLink
@@ -53,6 +55,10 @@ func _ready() -> void:
 	voice.name = "Voice"
 	add_child(voice)
 	voice.start(players, GameConfig.balance.voice_max_radius)
+	interaction = InteractionLink.new()
+	interaction.name = "Interaction"
+	interaction.get_players = players
+	add_child(interaction)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
 	_link.player_joined.connect(_on_player_joined)
@@ -244,6 +250,7 @@ func _on_started() -> void:
 func _on_ended(reason: StringName) -> void:
 	_lobby.leave()
 	_match.reset()
+	interaction.finish()
 	print("[net] ended: %s" % reason)
 	session_ended.emit(reason)
 
@@ -258,4 +265,5 @@ func _on_player_joined(player_id: int) -> void:
 func _on_player_left(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
 	_match.forget(player_id)
+	interaction.forget(player_id)
 	EventBus.player_left.emit(player_id)

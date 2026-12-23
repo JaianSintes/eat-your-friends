@@ -1,0 +1,53 @@
+class_name TestInteractionPrompt
+extends GdUnitTestSuite
+
+const PROMPT: PackedScene = preload("res://ui/hud/interaction_prompt.tscn")
+
+var _prompt: InteractionPrompt
+var _interactor: Interactor
+var _object: Interactable
+var _locale: String
+
+
+func before_test() -> void:
+	_locale = TranslationServer.get_locale()
+	_prompt = auto_free(PROMPT.instantiate())
+	_interactor = auto_free(Interactor.new())
+	_object = auto_free(Interactable.new())
+	_object.prompt = "INTERACT_TEST_BELL"
+	add_child(_prompt)
+	_prompt.watch(_interactor)
+
+
+func after_test() -> void:
+	TranslationServer.set_locale(_locale)
+
+
+func test_it_is_hidden_without_an_object() -> void:
+	await await_idle_frame()
+	assert_bool(_prompt.visible).is_false()
+
+
+func test_it_says_the_key_in_both_languages() -> void:
+	_interactor.target = _object
+	assert_str(await _text_in("en")).is_equal("[E] Ring the test bell")
+	assert_str(await _text_in("es")).is_equal("[E] Tocar el timbre de prueba")
+	assert_bool(_prompt.visible).is_true()
+
+
+func test_the_bar_is_only_for_what_is_held() -> void:
+	_interactor.target = _object
+	await await_idle_frame()
+	var bar: ProgressBar = _prompt.get_node("Progress")
+	assert_bool(bar.visible).is_false()
+	_object.hold_time = 1.0
+	assert_str(await _text_in("en")).is_equal("Hold [E]: Ring the test bell")
+	assert_bool(bar.visible).is_true()
+
+
+func _text_in(locale: String) -> String:
+	TranslationServer.set_locale(locale)
+	await await_idle_frame()
+	await await_idle_frame()
+	var label: Label = _prompt.get_node("Text")
+	return label.text

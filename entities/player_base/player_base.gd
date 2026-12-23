@@ -23,6 +23,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 var _capsule: CapsuleMesh = CapsuleMesh.new()
 
 @onready var sync: MovementSync = $MovementSync
+@onready var interactor: Interactor = $Interactor
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _visual: MeshInstance3D = $Visual
 @onready var _head: Node3D = $Head
@@ -47,6 +48,7 @@ func _ready() -> void:
 ## Call it after adding the player to the scene, already in its place.
 func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 	player_id = id
+	interactor.player_id = id
 	is_local = source != null
 	input = source
 	_visual.visible = not is_local
@@ -74,6 +76,8 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	intent = input.read(delta) if can_move else PlayerIntent.new()
 	_states.update(delta)
+	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
+	interactor.update(delta, intent.wants_interact, _head.global_position, look * Vector3.FORWARD)
 
 
 ## Moves with the horizontal speed of a state. The jump and the fall are the same in all.

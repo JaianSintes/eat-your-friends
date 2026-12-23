@@ -1,0 +1,142 @@
+class_name InteractionLink
+extends Node
+## Service that lets the players use the objects of the level (TECH_SPEC §5.5). A client asks,
+## and the host decides and tells everybody.
+
+const NOBODY: PackedInt32Array = []
+
+## Gives the players of the session: who is connected but not accepted hears nothing.
+var get_players: Callable = func() -> PackedInt32Array: return NOBODY
+
+var _level: Node
+## Gives the PlayerBase of a player, or null.
+var _find_player: Callable
+## Only on the host.
+var _holds: HoldTable = HoldTable.new()
+var _points: Dictionary[int, Vector3] = {}
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+## Only while somebody holds the key. Who goes away stops using the object.
+func _physics_process(delta: float) -> void:
+	for player_id: int in _holds.players():
+		var object: Interactable = _find_object(_holds.object_of(player_id))
+		var player: PlayerBase = _find_player.call(player_id)
+		if object == null or player == null:
+			forget(player_id)
+		elif InteractionRules.find_reach_problem(player, object, _points[player_id]) != &"":
+			forget(player_id)
+	for player_id: int in _holds.advance(delta):
+		var object_id: StringName = _holds.object_of(player_id)
+		forget(player_id)
+		_tell_used(object_id, player_id)
+
+
+## The match is ready. Objects out of `level` do not exist.
+func begin(level: Node, find_player: Callable) -> void:
+	finish()
+	_level = level
+	_find_player = find_player
+	for object: Interactable in InteractionRules.find_wrong_ids(level):
+		push_error("[net] the id '%s' of %s is empty or repeated" % [object.id, object.name])
+
+
+func finish() -> void:
+	_level = null
+	_holds = HoldTable.new()
+	_points.clear()
+	set_physics_process(false)
+
+
+## The local player presses the key on an object.
+func press(object: Interactable, point: Vector3, number: int) -> void:
+	request_interact.rpc_id(SessionLink.HOST_ID, object.id, point, number)
+
+
+func release() -> void:
+	request_release.rpc_id(SessionLink.HOST_ID)
+
+
+## Only the host: that player stops holding, or has left.
+func forget(player_id: int) -> void:
+	var object_id: StringName = _holds.object_of(player_id)
+	if object_id.is_empty():
+		return
+	_holds.stop(player_id)
+	_points.erase(player_id)
+	set_physics_process(not _holds.players().is_empty())
+	_tell_users(object_id)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_interact(object_id: StringName, point: Vector3, press_number: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var player_id: int = multiplayer.get_remote_sender_id()
+	var player: PlayerBase = _find_player.call(player_id) if _level != null else null
+	forget(player_id)
+	var object: Interactable = _find_object(object_id)
+	var rejection: StringName = InteractionRules.find_rejection(player, object, point)
+	if not rejection.is_empty():
+		# The name comes from the client: only the ones of the level go to the log.
+		var object_name: StringName = object.id if object != null else &"an object"
+		print("[net] %d cannot use %s: %s" % [player_id, object_name, rejection])
+		return
+	if object.hold_time <= 0.0:
+		_tell_used(object_id, player_id)
+		return
+	_holds.start(player_id, object_id, press_number, object.hold_time)
+	_points[player_id] = point
+	set_physics_process(true)
+	_tell_users(object_id)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_release() -> void:
+	if multiplayer.is_server():
+		forget(multiplayer.get_remote_sender_id())
+
+
+@rpc("authority", "call_local", "reliable")
+func notify_users(
+	object_id: StringName, users: PackedInt32Array, presses: PackedInt32Array
+) -> void:
+	var object: Interactable = _find_object(object_id)
+	if object != null:
+		object.set_users(users, presses)
+
+
+@rpc("authority", "call_local", "reliable")
+func notify_used(object_id: StringName, player_id: int) -> void:
+	var object: Interactable = _find_object(object_id)
+	if object != null:
+		object.announce_use(player_id)
+
+
+func _tell_users(object_id: StringName) -> void:
+	var users: PackedInt32Array = _holds.users_of(object_id)
+	var presses: PackedInt32Array = []
+	for user_id: int in users:
+		presses.append(_holds.press_of(user_id))
+	var players: PackedInt32Array = get_players.call()
+	for player_id: int in players:
+		notify_users.rpc_id(player_id, object_id, users, presses)
+
+
+func _tell_used(object_id: StringName, user_id: int) -> void:
+	var players: PackedInt32Array = get_players.call()
+	for player_id: int in players:
+		notify_used.rpc_id(player_id, object_id, user_id)
+
+
+func _find_object(object_id: StringName) -> Interactable:
+	if not is_instance_valid(_level) or not _level.is_inside_tree():
+		return null
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var object: Interactable = node
+		if object.id == object_id and _level.is_ancestor_of(object):
+			return object
+	return null

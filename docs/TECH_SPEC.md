@@ -179,7 +179,13 @@ Una prueba automática comprueba estos mínimos y las distancias de recorrido de
 
 - Todo lo interactuable lleva un nodo `Interactable` con: tipo, tiempo de mantener, número de usuarios y condiciones de uso.
 - El jugador lo apunta con un rayo de `interact_ray_length` (2 m) desde la cámara.
-- `Interactable` **no declara RPC**. Avisa con señales al servicio de interacción de `network/`, que envía la petición al anfitrión (§7.3).
+- `Interactable` **no declara RPC**. Lo usa el servicio de interacción de `network/` (`InteractionLink`), que envía la petición al anfitrión (§7.3).
+- `Interactor`, en la escena del jugador, lanza el rayo y emite `pressed` y `released`. La barra de progreso empieza cuando el anfitrión confirma, no al pulsar.
+- Cada pulsación lleva un número, y el anfitrión lo devuelve al decir quién usa el objeto. Así, con retraso, la respuesta a una pulsación vieja no se toma por la de la nueva.
+- El `id` de cada `Interactable` no puede estar vacío ni repetido: `InteractionLink` da un error al empezar la partida.
+- La petición lleva el identificador del objeto y el punto apuntado. El anfitrión comprueba que el punto esté en el objeto, a distancia y sin un muro en medio, y lo repite mientras se mantiene la tecla. Los muebles no cuentan para él: el objeto puede estar sobre uno.
+- El anfitrión ve a los demás un poco en el pasado. Por eso admite, además de `interact_ray_length`, lo que ese personaje corre en ese tiempo: 0,1 s de interpolación y un envío (`B6-D23`). No es un número de balance.
+- En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`).
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2).
 
 ---
