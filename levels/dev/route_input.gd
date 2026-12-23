@@ -13,8 +13,11 @@ var _elapsed: float = 0.0
 var _until_jump: float = JUMP_EVERY
 
 
-## The normal keyboard and mouse, unless the command line asks for the route.
+## The normal keyboard and mouse, unless the command line asks for this route or for the tour.
 static func create_if_requested() -> PlayerInput:
+	var tour: TourInput = TourInput.create_if_requested()
+	if tour != null:
+		return tour
 	var is_requested: bool = OS.is_debug_build() and OS.get_cmdline_user_args().has(ARGUMENT)
 	return RouteInput.new() if is_requested else PlayerInput.new()
 

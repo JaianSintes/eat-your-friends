@@ -288,6 +288,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 - **Una corrección no da margen nuevo:** lo recorrido en el último segundo sigue contando. Una pausa sin mensajes cuenta entera, para no castigar un corte de conexión: quien calla 10 s puede aparecer hasta 81 m más allá, pero su velocidad media no supera el límite.
 - **Solo se valida el movimiento horizontal.** La altura no se comprueba todavía: un cliente modificado podría volar.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
+- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
 
 ### 7.5 Desconexiones
 
