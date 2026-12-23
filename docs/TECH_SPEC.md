@@ -293,7 +293,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
     - Si aparece apoyado, pudo encadenar saltos: vale un salto más por cada 0,38 s de silencio, siempre hasta 2,2 m.
     - Si aparece en el aire, pudo acabar de saltar: se le cree una vez, hasta verlo apoyado, y no más alto que un salto desde el último apoyo.
   - **Límites conocidos** con un cliente modificado:
-    - Puede fingir saltos seguidos. Nunca pasa de un salto sobre un apoyo de verdad, y al menos cada segundo, más o menos, tiene que decir que ha tocado uno. Pero el anfitrión no comprueba que le diera tiempo a bajar y subir: si lo dice un instante antes de volver arriba, los demás apenas lo ven bajar.
+    - Puede fingir saltos seguidos (`B5-D36`). Nunca pasa de un salto sobre un apoyo de verdad, y al menos cada segundo, más o menos, tiene que decir que ha tocado uno. Pero el anfitrión no comprueba que le diera tiempo a bajar y subir: si lo dice un instante antes de volver arriba, los demás apenas lo ven bajar.
     - Si salta y deja de enviar, los demás lo ven parado en el aire hasta que vuelva a hablar o se le desconecte. No se distingue de un corte de verdad, y mientras tanto no se mueve.
   - **Pendiente para M2:** `is_held_at` cuenta el cuerpo del chef como apoyo, pero `fits_at` no comprueba si se está dentro de él.
 - **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.

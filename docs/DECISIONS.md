@@ -207,6 +207,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B5-D33 | Espera a que todos carguen | Se puede mirar, pero no moverse, con un aviso en pantalla. `load_timeout` no se aplica al anfitrión | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-23 |
 | B5-D34 | Validación de la altura | Un salto desde el último apoyo, con 0,25 s de margen por retraso. Cada mensaje lleva el último sitio donde el jugador estuvo apoyado. No se puede estar dentro de algo sólido, ni apoyado a más de 2,2 m. Las correcciones devuelven al último apoyo, y hasta verlo ahí no se acepta nada más | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 | B5-D35 | Estado de la linterna en red | Viaja en cada mensaje de movimiento | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
+| B5-D36 | Saltos fingidos por un cliente modificado | Se aceptan como límite conocido: nunca pasa de un salto sobre un apoyo de verdad, pero puede parecer que flota ahí | CERRADA | TECH_SPEC §7.4 | Autor | 2026-12-23 |
 
 ## Bloque 6 · Arquitectura
 
@@ -347,5 +348,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | 2026-12-22 | B5-D28 | La sala de rendimiento, hasta que exista el menú | El menú | Ya existe el menú (#17) |
 | 2026-12-22 | B5-D06 | Jolt, A CONFIRMAR | Jolt, INICIAL | El salto y las velocidades cumplen el Anexo A del GDD, y 5 instancias se mueven sin correcciones (#18) |
 | 2026-12-23 | B8-D19 | Sin decidir | Los huecos del hook se aceptan como límite conocido | Cuatro rondas de revisión rechazaron cada intento de taparlos (#33) |
+| 2026-12-23 | B5-D36 | El criterio de la #35 no los permitía | Se aceptan como límite conocido | Una comprobación más estricta puede corregir a jugadores honrados con mala conexión (#35) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
