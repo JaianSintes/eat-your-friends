@@ -1,12 +1,12 @@
 class_name MatchScene
 extends Node3D
-## The match. For now, everybody is an ingredient that walks through the kitchen.
+## The match: puts everybody in the kitchen. For now, the chef has the body of an ingredient.
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
-const SPAWN_GROUP: StringName = &"spawn_ingredient"
 
 var _players: Dictionary[int, PlayerBase] = {}
 
+@onready var _controller: MatchController = $MatchController
 @onready var _leave: Button = %Leave
 @onready var _waiting: Label = %Waiting
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
@@ -21,8 +21,9 @@ func _ready() -> void:
 	TestBell.add_if_debug(self)
 	NetSession.interaction.begin(self, func(id: int) -> PlayerBase: return _players.get(id))
 	var player_ids: PackedInt32Array = NetSession.players()
-	for index: int in player_ids.size():
-		_add_player(player_ids[index], index)
+	var places: SpawnPoints = SpawnPoints.new(get_tree())
+	for player_id: int in player_ids:
+		_add_player(player_id, places.next_for(NetSession.character_of(player_id)))
 	_set_menu_open(not get_window().has_focus())
 	MovementReport.add_if_requested(self, _players)
 	NetSession.report_loaded()
@@ -47,9 +48,7 @@ func _set_menu_open(is_open: bool) -> void:
 
 
 ## The machine of each player decides its position: the place only has to be a free one.
-func _add_player(player_id: int, index: int) -> void:
-	var places: Array[Node] = get_tree().get_nodes_in_group(SPAWN_GROUP)
-	var place: Marker3D = places[index % places.size()]
+func _add_player(player_id: int, place: Marker3D) -> void:
 	var player: PlayerBase = PLAYER.instantiate()
 	player.name = str(player_id)
 	add_child(player)
@@ -70,6 +69,7 @@ func _add_player(player_id: int, index: int) -> void:
 
 
 func _on_everybody_loaded() -> void:
+	_controller.change_to(MatchController.PLAYING)
 	_waiting.hide()
 	for player: PlayerBase in _players.values():
 		player.can_move = true

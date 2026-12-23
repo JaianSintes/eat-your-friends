@@ -13,6 +13,11 @@ func test_role_and_port_are_read() -> void:
 	assert_str(launch.role).is_equal(LocalLaunch.JOIN)
 	assert_int(launch.port).is_equal(5000)
 	assert_int(launch.start_at).is_equal(4)
+	assert_bool(launch.has_chef).is_true()
+
+
+func test_a_match_can_be_asked_for_without_a_chef() -> void:
+	assert_bool(LocalLaunch.parse(["--local=host", "--local-no-chef"]).has_chef).is_false()
 
 
 func test_values_that_are_not_valid_are_ignored() -> void:

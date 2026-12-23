@@ -51,6 +51,39 @@ func test_loading_twice_does_not_replace_somebody_else() -> void:
 	assert_array(_ready_sessions).is_empty()
 
 
+func test_everybody_knows_the_same_roles_before_loading() -> void:
+	var events: Array[Array] = []
+	var note: Callable = func(id: int, role: StringName, ingredient: StringName) -> void:
+		events.append([id, role, ingredient])
+	EventBus.role_assigned.connect(note)
+	var sessions: Array[Node] = await _start_match(3)
+	EventBus.role_assigned.disconnect(note)
+	var chefs: int = 0
+	for player_id: int in _players(sessions[0]):
+		var character: StringName = sessions[0].call("character_of", player_id)
+		var is_chef: bool = character == GameConfig.CHEF
+		chefs += int(is_chef)
+		for session: Node in sessions:
+			assert_str(session.call("character_of", player_id)).is_equal(character)
+		var expected: Array = (
+			[player_id, &"chef", &""] if is_chef else [player_id, &"ingredient", character]
+		)
+		# This process has the three machines, and each one tells its own bus.
+		assert_int(events.count(expected)).is_equal(sessions.size())
+	assert_int(chefs).is_equal(1)
+	assert_array(events).has_size(9)
+
+
+func test_nobody_has_a_role_out_of_the_match() -> void:
+	var session: Node = (await _create_sessions(1))[0]
+	var player_id: int = _players(session)[0]
+	assert_str(session.call("character_of", player_id)).is_empty()
+	await _begin([session])
+	assert_str(session.call("character_of", player_id)).is_not_empty()
+	session.call("leave")
+	assert_str(session.call("character_of", player_id)).is_empty()
+
+
 ## The client is already pressing the keys while the host loads.
 func test_a_host_that_loads_later_corrects_nothing() -> void:
 	const STEPS_OF_DELAY: int = 90

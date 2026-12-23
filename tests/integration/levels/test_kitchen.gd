@@ -86,10 +86,10 @@ func test_the_chef_appears_far_from_the_ingredients() -> void:
 			assert_float(way).is_between(GameConfig.balance.chef_spawn_min_path_distance, 1000.0)
 
 
-## One for each player: until the roles exist, everybody is an ingredient.
+## One for each ingredient.
 func test_the_ingredients_appear_together_without_overlapping() -> void:
 	var places: Array[Vector3] = _places(&"spawn_ingredient")
-	assert_int(places.size()).is_greater_equal(SessionRoster.MAX_PLAYERS)
+	assert_int(places.size()).is_greater_equal(SessionRoster.MAX_PLAYERS - 1)
 	var body: CapsuleShape3D = CapsuleShape3D.new()
 	body.radius = _ingredient.body_radius
 	body.height = _ingredient.body_height
