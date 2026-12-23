@@ -424,7 +424,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
 - **Luz provisional hasta M6** (`B4-D25`): la luz ambiental es mínima en todo el nivel y cada zona, menos el almacén, tiene lámparas. Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba. Solo entra luz por sus puertas. No se usa `ReflectionProbe` para oscurecer: en Godot 4.7.2 deja texturas sin liberar al salir y las herramientas lo dan por error.
-- **Luz:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
+- **Luz desde M6:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
 - **Calidades:**
 
 | | Baja | Media | Alta |
@@ -437,15 +437,16 @@ El contorno se mantiene en las tres: es la identidad visual.
 
 ### 11.3 Medición
 
-Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. Mientras no exista la cocina (M0), se usa una sala con 5 personajes de 20.000 triángulos.
+Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Hasta M4, cada personaje es un sustituto con su presupuesto: 20.000 triángulos, esqueleto y textura de 2048 × 2048.
 
 `python tools/measure.py --exe <juego exportado>` hace la medición y la compara con los límites. Sin `--exe` usa el proyecto sin exportar. **Hay que medir con el PC libre:** otro proceso pesado a la vez casi dobla el resultado.
 
 | Fecha | Escena | PC | Media | 1 % más lento | RAM | VRAM |
 |---|---|---|---|---|---|---|
 | 2026-12-22 | Sala de prueba de M0, 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,01 ms | 1,39 ms | 398 MiB | 349 MiB |
+| 2026-12-23 | Cocina en gris de M1 (v0.2.0), 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,89 ms | 2,54 ms | 547 MiB | 422 MiB |
 
-El juego exportado ocupa 108 MiB. En esa sala el contorno cuesta 0,1 ms o menos, parecido a la variación entre mediciones. No hay cocina, texturas reales ni red: el margen se irá gastando.
+El juego exportado ocupa 108 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
 
 ---
 
