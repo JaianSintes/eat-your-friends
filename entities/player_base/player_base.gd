@@ -9,6 +9,9 @@ const CROUCH_TIME: float = 0.12
 ## stands, up to the 45 degrees that the engine counts as floor.
 const SUPPORT_WIDTH: float = 0.85
 const SUPPORT_DROP: float = 0.35
+## Metres, and how many times: enough to tell a body that falls from one that settles.
+const FALL_STEP: float = 0.03
+const FALL_STEPS: int = 4
 const DEEPEST_FALL: float = 100.0
 
 @export var data: CharacterData
@@ -166,7 +169,25 @@ func is_held_at(place: Vector3) -> bool:
 	query.transform.origin = place + Vector3.UP * data.body_radius * (1.0 - SUPPORT_DROP)
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid()]
-	return not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+	if not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+		return true
+	return not _would_fall_from(place)
+
+
+## Between a box and a wall the body can be held by its sides, with nothing below. The engine
+## counts it as floor, so here it is let go, to see whether it goes down.
+func _would_fall_from(place: Vector3) -> bool:
+	var body: Transform3D = Transform3D(Basis.IDENTITY, place)
+	var hit: KinematicCollision3D = KinematicCollision3D.new()
+	for _step: int in FALL_STEPS:
+		var motion: Vector3 = Vector3.DOWN * FALL_STEP
+		for _slide: int in max_slides:
+			if not test_move(body, motion, hit):
+				body.origin += motion
+				break
+			body.origin += hit.get_travel()
+			motion = hit.get_remainder().slide(hit.get_normal())
+	return place.y - body.origin.y > FALL_STEP * FALL_STEPS * 0.5
 
 
 ## Whether the body is out of walls and furniture, for the check of the host. It is as narrow as

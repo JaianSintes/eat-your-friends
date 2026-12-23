@@ -69,6 +69,27 @@ func test_the_edges_hold_the_body() -> void:
 		assert_int(checked).is_greater(100)
 
 
+## It jumps over a box of the storage and stays between it and the wall, held by its sides.
+func test_what_holds_the_body_by_its_sides_counts() -> void:
+	for x: float in [24.32, 24.39, 24.46]:
+		await _start(Vector3(x, 0.0, 17.2))
+		_keys.yaw = 0.0
+		_keys.keys.direction = Vector2(0.0, 1.0)
+		_keys.keys.wants_jump = true
+		var checked: int = 0
+		for _step: int in 200:
+			await get_tree().physics_frame
+			var place: Vector3 = _player.global_position
+			if _player.is_on_floor() and place.y > 0.3:
+				checked += 1
+				(
+					assert_bool(_is_held_at(place))
+					. override_failure_message("not held at %s" % place)
+					. is_true()
+				)
+		assert_int(checked).is_greater(60)
+
+
 func test_a_wall_at_the_side_does_not_hold() -> void:
 	await _start(Vector3(0.45, 0.0, 9.0))
 	assert_bool(_is_held_at(Vector3(0.45, 0.0, 9.0))).is_true()
