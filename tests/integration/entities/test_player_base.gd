@@ -92,7 +92,7 @@ func test_ingredients_do_not_collide_with_each_other() -> void:
 	_keys(player).direction = AHEAD
 	await _wait(30)
 	assert_float(player.global_position.z).is_less(-1.5)
-	assert_int(player.collision_mask & CollisionLayers.CHEF).is_not_equal(0)
+	assert_int(player.solid_characters & CollisionLayers.CHEF).is_not_equal(0)
 
 
 func _wait(steps: int) -> void:

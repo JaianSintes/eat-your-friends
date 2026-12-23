@@ -74,6 +74,20 @@ func test_everybody_knows_the_same_roles_before_loading() -> void:
 	assert_array(events).has_size(9)
 
 
+func test_a_start_with_wrong_characters_is_ignored() -> void:
+	var session: Node = (await _create_sessions(1))[0]
+	var link: MatchLink = session.get_node("Match")
+	var starts: Array[Dictionary] = []
+	link.started.connect(
+		func(characters: Dictionary[int, StringName]) -> void: starts.append(characters)
+	)
+	link.notify_match_started([1, 2], [&"chef"])
+	link.notify_match_started([1, 2], [&"chef", &"banana"])
+	assert_array(starts).is_empty()
+	link.notify_match_started([1, 2], [&"chef", &"potato"])
+	assert_array(starts).is_equal([{1: &"chef", 2: &"potato"}])
+
+
 func test_nobody_has_a_role_out_of_the_match() -> void:
 	var session: Node = (await _create_sessions(1))[0]
 	var player_id: int = _players(session)[0]

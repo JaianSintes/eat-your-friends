@@ -1,8 +1,9 @@
 class_name MatchScene
 extends Node3D
-## The match: puts everybody in the kitchen. For now, the chef has the body of an ingredient.
+## The match: puts everybody in the kitchen, with the body of its character.
 
-const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 
 var _players: Dictionary[int, PlayerBase] = {}
 
@@ -20,10 +21,10 @@ func _ready() -> void:
 	NetSession.movement.reset()
 	TestBell.add_if_debug(self)
 	NetSession.interaction.begin(self, func(id: int) -> PlayerBase: return _players.get(id))
-	var player_ids: PackedInt32Array = NetSession.players()
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
-	for player_id: int in player_ids:
-		_add_player(player_id, places.next_for(NetSession.character_of(player_id)))
+	var characters: Dictionary[int, StringName] = NetSession.cast()
+	for player_id: int in characters:
+		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
 	_set_menu_open(not get_window().has_focus())
 	MovementReport.add_if_requested(self, _players)
 	NetSession.report_loaded()
@@ -48,8 +49,10 @@ func _set_menu_open(is_open: bool) -> void:
 
 
 ## The machine of each player decides its position: the place only has to be a free one.
-func _add_player(player_id: int, place: Marker3D) -> void:
-	var player: PlayerBase = PLAYER.instantiate()
+func _add_player(player_id: int, character: StringName, place: Marker3D) -> void:
+	var is_chef: bool = character == GameConfig.CHEF
+	var player: PlayerBase = (CHEF if is_chef else INGREDIENT).instantiate()
+	player.data = GameConfig.characters[character]
 	player.name = str(player_id)
 	add_child(player)
 	player.teleport(place.global_position)

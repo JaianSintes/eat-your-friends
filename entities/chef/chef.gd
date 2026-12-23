@@ -1,0 +1,62 @@
+class_name Chef
+extends PlayerBase
+## The chef (GDD §5.1): bigger, always at the same speed, and without jump, sprint or
+## flashlight, because its data has none. It goes up low steps on its own.
+
+## Metres past the edge of a step where its top is looked for.
+const LEDGE_DEPTH: float = 0.05
+## Lower than this, the round base of the body goes up without help.
+const LOWEST_STEP: float = 0.02
+
+## From 0, as in `chef_speed_by_phase`.
+var hunger_phase: int = 0
+
+
+func _ready() -> void:
+	super()
+	collision_layer = CollisionLayers.CHEF
+	solid_characters = CollisionLayers.INGREDIENTS
+
+
+func walk_speed() -> float:
+	return GameConfig.balance.chef_speed_by_phase[hunger_phase]
+
+
+func top_speed() -> float:
+	return walk_speed()
+
+
+func can_use_objects() -> bool:
+	return false
+
+
+## Against a step it goes up the height of that step, and then moves as always.
+func _before_moving(motion: Vector3) -> void:
+	var hit: KinematicCollision3D = KinematicCollision3D.new()
+	if not is_on_floor() or not test_move(global_transform, motion, hit):
+		return
+	var height: float = _step_ahead(hit)
+	if height < LOWEST_STEP:
+		return
+	var up: Vector3 = Vector3.UP * height
+	if test_move(global_transform, up) or test_move(global_transform.translated(up), motion):
+		return
+	global_position += up
+	# The camera goes up little by little, as when standing up.
+	_head.position.y -= height
+
+
+## Height of the step that it has touched, or 0 if it is not a step.
+func _step_ahead(hit: KinematicCollision3D) -> float:
+	var inwards: Vector3 = Vector3(-hit.get_normal().x, 0.0, -hit.get_normal().z).normalized()
+	var ledge: Vector3 = hit.get_position() + inwards * LEDGE_DEPTH
+	ledge.y = global_position.y
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		ledge + Vector3.UP * (data.step_height + safe_margin), ledge, CollisionLayers.WORLD
+	)
+	var top: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if top.is_empty():
+		return 0.0
+	var normal: Vector3 = top["normal"]
+	var place: Vector3 = top["position"]
+	return place.y - global_position.y if normal.angle_to(Vector3.UP) < floor_max_angle else 0.0

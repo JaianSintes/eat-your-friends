@@ -622,13 +622,15 @@ Los cuatro comparten todos los valores salvo `captures_to_eliminate`.
 
 ### A.3 `CharacterData` del chef
 
-La velocidad de pie viene de `chef_speed_by_phase`.
+La velocidad de pie viene de `chef_speed_by_phase`. La gravedad y el control en el aire solo cuentan al caer (`B3-D46`).
 
 | Campo | Valor | Unidad |
 |---|---|---|
 | `crouch_speed` | 3,5 | m/s |
 | `can_jump` | No | — |
 | `step_height` | 0,4 | m |
+| `gravity` | 18 | m/s² |
+| `air_control` | 0,8 | × |
 | `body_height` / `body_height_crouched` | 2,2 / 1,5 | m |
 | `body_radius` | 0,5 | m |
 | `camera_height` / `camera_height_crouched` | 1,9 / 1,3 | m |

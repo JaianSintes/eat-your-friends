@@ -46,19 +46,23 @@ func start(body: PlayerBase, link: MovementLink) -> void:
 func start_checking(place: Vector3) -> void:
 	var tolerance: float = GameConfig.balance.speed_tolerance
 	_validator = MovementValidator.new(tolerance, place, _now())
-	# The chef grabs the ingredients by their centre.
-	var highest: float = GameConfig.balance.grab_max_height - _body.data.body_height * 0.5
-	_height = HeightValidator.new(_body.data, tolerance, place, _now(), _body.is_held_at, highest)
+	_height = HeightValidator.new(
+		_body.data, tolerance, place, _now(), _body.probe.is_held_at, GameConfig.highest_floor()
+	)
 
 
 ## Why the player cannot have moved there, or empty if it can.
 func find_problem(state: MovementState) -> StringName:
 	var place: Vector3 = state.position
-	if not _body.is_over_ground(place):
+	if not _body.probe.is_over_ground(place):
 		return &"below the floor"
-	if not _body.fits_at(place):
+	if not _body.probe.fits_at(place):
 		return &"inside something solid"
-	if not _validator.accept(place, _body.allowed_speed(state.is_crouched), _now()):
+	var speed: float = _body.allowed_speed(state.is_crouched)
+	if _body.probe.is_by_somebody(place):
+		# They can push it.
+		speed = GameConfig.fastest_speed()
+	if not _validator.accept(place, speed, _now()):
 		return &"too fast"
 	if not _height.accept(place, _now()):
 		return &"too high"

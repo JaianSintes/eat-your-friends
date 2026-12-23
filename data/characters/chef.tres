@@ -6,6 +6,8 @@
 script = ExtResource("1")
 crouch_speed = 3.5
 step_height = 0.4
+gravity = 18.0
+air_control = 0.8
 body_height = 2.2
 body_height_crouched = 1.5
 body_radius = 0.5

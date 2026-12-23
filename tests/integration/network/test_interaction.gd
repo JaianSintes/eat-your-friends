@@ -3,6 +3,7 @@ extends SessionTestSuite
 ## Using the objects of the level between a host and its clients, over a real connection.
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 const PLACE: Vector3 = Vector3(0.0, 0.85, -1.5)
 const POINT: Vector3 = Vector3(0.0, 0.85, -1.25)
 const HOLD: float = 0.3
@@ -163,6 +164,22 @@ func test_the_host_ignores_what_cannot_be() -> void:
 	await _wait_for_the_host(sessions)
 	assert_array(_uses).is_empty()
 	_bodies[_id(sessions[1])] = body
+	_press(sessions[1])
+	assert_bool(await _until(func() -> bool: return _uses.size() == 2)).is_true()
+
+
+func test_the_chef_cannot_use_the_objects() -> void:
+	var sessions: Array[Node] = await _create_match(2)
+	var chef: PlayerBase = CHEF.instantiate()
+	sessions[0].add_child(chef)
+	chef.player_id = _id(sessions[1])
+	var ingredient: PlayerBase = _bodies[chef.player_id]
+	_bodies[chef.player_id] = chef
+	await _steps(2)
+	_press(sessions[1])
+	await _wait_for_the_host(sessions)
+	assert_array(_uses).is_empty()
+	_bodies[chef.player_id] = ingredient
 	_press(sessions[1])
 	assert_bool(await _until(func() -> bool: return _uses.size() == 2)).is_true()
 

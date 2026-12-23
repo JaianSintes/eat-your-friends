@@ -3,4 +3,4 @@ extends PlayerState
 
 
 func update(delta: float) -> StringName:
-	return advance(player.data.walk_speed, delta)
+	return advance(player.walk_speed(), delta)
