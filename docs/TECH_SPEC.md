@@ -159,7 +159,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 
 | Grupo | Uso | Mínimo en el nivel |
 |---|---|---|
-| `spawn_ingredient` | Aparición de los ingredientes | 4 puntos juntos |
+| `spawn_ingredient` | Aparición de los ingredientes | 4 puntos juntos. Hay 5 mientras no existan los roles (M2) |
 | `spawn_chef` | Aparición del chef | 1 |
 | `station_post` | Puestos de la estación | 4, uno por ingrediente |
 | `task_fuse_item` / `task_fuse_panel` | Fusible y cuadro | 4 / 2 |

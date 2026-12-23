@@ -342,6 +342,14 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 
 Dimensiones iniciales (`B2-D23`): interior de unos 45 × 30 m y callejón de unos 45 × 12 m.
 
+Planta inicial (`B2-D26`), con el norte arriba. El callejón ocupa todo el sur:
+
+| | Oeste | Centro | Este |
+|---|---|---|---|
+| **Norte** | Comedor: aparecen los ingredientes | Cocina principal | Cámara frigorífica |
+| **Centro** | Oficina y vestuario | Almacén | Anexo de la cocina principal |
+| **Sur** | Callejón | Callejón | Callejón: aparece el chef |
+
 | Zona (`identificador`) | Carácter | Contiene |
 |---|---|---|
 | Cocina principal (`main_kitchen`) | Fogones, planchas, hornos. La más viva | Estación de cocinado, cuadro eléctrico |

@@ -1,6 +1,6 @@
 class_name MatchScene
 extends Node3D
-## The match. For now, a test room where everybody can move.
+## The match. For now, everybody is an ingredient that walks through the kitchen.
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const SPAWN_GROUP: StringName = &"spawn_ingredient"
@@ -51,6 +51,7 @@ func _add_player(player_id: int, index: int) -> void:
 	var source: PlayerInput = null
 	if player_id == multiplayer.get_unique_id():
 		source = RouteInput.create_if_requested()
+		source.yaw = place.global_rotation.y
 		player.add_child(source)
 	player.start(player_id, NetSession.movement, source)
 	_voice.place(player_id, player.head())

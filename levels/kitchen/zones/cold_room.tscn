@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/kitchen/grey_block.gd" id="1"]
+[ext_resource type="Script" path="res://levels/kitchen/level_zone.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.66, 0.8, 0.9, 1)
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_color = Color(0.86, 0.85, 0.82, 1)
+
+[sub_resource type="BoxShape3D" id="zone1"]
+size = Vector3(11, 3.5, 15)
+
+[node name="ColdRoom" type="Node3D"]
+
+[node name="Zone" type="Area3D" parent="." groups=["zone"]]
+collision_layer = 32
+collision_mask = 12
+script = ExtResource("2")
+id = &"cold_room"
+
+[node name="Shape1" type="CollisionShape3D" parent="Zone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.75, 7.5)
+shape = SubResource("zone1")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -0.3, 7.5)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(11, 0.3, 15)
+material = SubResource("floor")
+
+[node name="Ceiling" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.5, 7.5)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(11, 0.3, 15)
+material = SubResource("wall")
+
+[node name="WallNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 0)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(11.3, 3.5, 0.3)
+material = SubResource("wall")
+
+[node name="WallEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 7.5)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.3, 3.5, 15)
+material = SubResource("wall")
+
+[node name="WallSouth1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.925, 0, 15)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(2.15, 3.5, 0.3)
+material = SubResource("wall")
+
+[node name="DoorToAnnexTop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.5, 15)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(2, 1, 0.3)
+material = SubResource("wall")
+
+[node name="WallSouth2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.575, 0, 15)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(7.15, 3.5, 0.3)
+material = SubResource("wall")
+
+[node name="Partition1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 6.5)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.3, 3.5, 8)
+material = SubResource("wall")
+
+[node name="Partition2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 12.5)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(7, 3.5, 0.3)
+material = SubResource("wall")
+
+[node name="Light1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, 7.5)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.5
+omni_range = 14.0
