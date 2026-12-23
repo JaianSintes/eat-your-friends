@@ -9,6 +9,9 @@
     python tools/instances.py 5 --latency 150 --jitter 20 --measure 10
                                            without windows: everybody walks a route for 10 seconds,
                                            and it prints how the others move in each instance
+    python tools/instances.py 5 --latency 150 --jitter 20 --tour
+                                           the same, but everybody goes through the six zones of
+                                           the kitchen and uses the test bell
 
 The logs go to builds/instances/.
 """
@@ -40,6 +43,10 @@ WINDOW = (620, 400)
 MEASURE_FPS = 60
 # Share of the frames without a position to go to: the other player seems to stop.
 MAX_STARVED_PERCENT = 1.0
+# GDD 8.1.
+ZONES = ("main_kitchen", "storage", "cold_room", "dining_room", "staff_room", "loading_bay")
+# Seconds. The tour takes a bit more than half of them.
+TOUR_TIME = 60
 
 
 @dataclass(frozen=True)
@@ -52,6 +59,8 @@ class Plan:
     jitter: float = 0.0
     # Seconds. 0 does not measure.
     measure: int = 0
+    # Through the whole kitchen, instead of in circles.
+    tour: bool = False
 
 
 @dataclass(frozen=True)
@@ -86,7 +95,9 @@ def game_command(index: int, port: int, plan: Plan) -> list[str]:
         options.append(f"--local-start={plan.count}")
     if plan.measure:
         command += ["--max-fps", str(MEASURE_FPS)]
-        options += ["--local-walk", f"--local-report={plan.measure}"]
+        # Half of them go the other way round, so that they meet.
+        route = f"--local-tour={'back' if index % 2 else 'forward'}" if plan.tour else "--local-walk"
+        options += [route, f"--local-report={plan.measure}"]
     return [*command, "--", *options]
 
 
@@ -149,6 +160,19 @@ def judge_report(name: str, report: dict[str, float]) -> list[str]:
     return problems
 
 
+def missing_in_tour(output: str) -> list[str]:
+    seen = re.findall(r"^TOUR_ZONE (\w+)$", output, re.MULTILINE)
+    missing = [zone for zone in ZONES if zone not in seen]
+    if not re.search(r"^TOUR_BELL$", output, re.MULTILINE):
+        missing.append("the test bell")
+    return missing
+
+
+def judge_tour(name: str, output: str) -> list[str]:
+    missing = missing_in_tour(output)
+    return [f"{name}: did not finish the tour, without {', '.join(missing)}"] if missing else []
+
+
 def measure(instances: list[Instance], seconds: int) -> list[str]:
     # The report ignores the first 2 seconds.
     limit = time.monotonic() + seconds + 10.0
@@ -187,6 +211,10 @@ def open_session(plan: Plan) -> list[str]:
         ]
         if plan.measure and not problems:
             problems = measure(instances, plan.measure)
+            for item in instances:
+                output = item.output()
+                problems += split_problems(output, Allowlist())[0]
+                problems += judge_tour(item.name, output) if plan.tour else []
         elif not plan.headless and not problems:
             print(f"{plan.count} instances in the same session. Close the windows or press Ctrl+C.")
             for item in instances:
@@ -211,21 +239,24 @@ def main() -> int:
     parser.add_argument("--latency", type=float, default=0.0, help="round trip to the host, in ms")
     parser.add_argument("--jitter", type=float, default=0.0, help="random extra delay, in ms")
     parser.add_argument("--measure", type=int, default=0, help="walk without windows, in seconds")
+    parser.add_argument("--tour", action="store_true", help="go through the kitchen and measure")
     args = parser.parse_args()
+    seconds = args.measure or (TOUR_TIME if args.tour else 0)
     common.use_utf8_output()
     common.check_godot_version()
     common.declare_extensions()
     imported = common.run([common.godot(), "--headless", "--path", ".", "--import"], 300)
     if imported.code != 0:
         raise common.ToolError(f"the import failed:\n{imported.output[-2000:]}")
-    headless = args.check or args.measure > 0
+    headless = args.check or seconds > 0
     plan = Plan(
         args.count,
         headless=headless,
         starts=headless or args.start,
         latency=args.latency,
         jitter=args.jitter,
-        measure=args.measure,
+        measure=seconds,
+        tour=args.tour,
     )
     problems = open_session(plan)
     for problem in problems:

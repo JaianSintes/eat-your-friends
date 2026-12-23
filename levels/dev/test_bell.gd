@@ -3,6 +3,8 @@ extends Node3D
 ## Development: an object to test the interaction in the kitchen until the tasks exist. Each
 ## use changes its colour in every machine. It is not in the releases.
 
+## The one of its Interactable.
+const KIND: StringName = &"test"
 const SCENE: String = "res://levels/dev/test_bell.tscn"
 const COLOURS: Array[Color] = [Color.CRIMSON, Color.LIME_GREEN]
 
