@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/match/match.gd" id="1"]
-[ext_resource type="PackedScene" path="res://levels/dev/movement_room.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/kitchen.tscn" id="2"]
 
 [ext_resource type="Script" path="res://voice/voice_chat.gd" id="3"]
 
