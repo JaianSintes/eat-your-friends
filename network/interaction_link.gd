@@ -27,6 +27,8 @@ func _physics_process(delta: float) -> void:
 		var player: PlayerBase = _find_player.call(player_id)
 		if object == null or player == null:
 			forget(player_id)
+		elif not object.is_available_to(player_id):
+			forget(player_id)
 		elif InteractionRules.find_reach_problem(player, object, _points[player_id]) != &"":
 			forget(player_id)
 	for player_id: int in _holds.advance(delta):

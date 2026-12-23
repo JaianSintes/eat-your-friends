@@ -12,14 +12,19 @@ var position: Vector3 = Vector3.ZERO
 ## Yaw and pitch, in radians.
 var look: Vector2 = Vector2.ZERO
 var is_crouched: bool = false
+## The flashlight is on.
+var is_lit: bool = false
 
 
-static func create(at: float, where: Vector3, facing: Vector2, crouched: bool) -> MovementState:
+static func create(
+	at: float, where: Vector3, facing: Vector2, crouched: bool, lit: bool = false
+) -> MovementState:
 	var state: MovementState = MovementState.new()
 	state.time = at
 	state.position = where
 	state.look = facing
 	state.is_crouched = crouched
+	state.is_lit = lit
 	return state
 
 
@@ -35,5 +40,6 @@ func blend(next: MovementState, weight: float) -> MovementState:
 		lerpf(time, next.time, weight),
 		position.lerp(next.position, weight),
 		Vector2(lerp_angle(look.x, next.look.x, weight), lerp_angle(look.y, next.look.y, weight)),
-		next.is_crouched if weight >= 0.5 else is_crouched
+		next.is_crouched if weight >= 0.5 else is_crouched,
+		next.is_lit if weight >= 0.5 else is_lit
 	)

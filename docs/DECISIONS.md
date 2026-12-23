@@ -136,6 +136,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D42 | Pasos del chef | 12 m de pie, 2 m agachado | INICIAL | GDD §9 | Asistente | 2026-12-22 |
 | B3-D43 | Resistencia agotada | Hay que soltar la tecla de esprintar para volver a hacerlo | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D44 | Control en el aire | `air_control` es la parte de la velocidad que obedece a las teclas; el resto es la del despegue | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
+| B3-D45 | Ángulo de la linterna | `flashlight_angle` es el ángulo total del haz, de borde a borde | INICIAL | GDD §4.2 | Asistente | 2026-12-23 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -165,6 +166,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B4-D22 | DRM de Steam | No se usa ni se cifra el .pck, por las condiciones de CC-BY | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 | B4-D23 | Piloto de arte | La Seta completa, de Blender al juego, antes de cerrar M4 | INICIAL | GDD §10.3 | Asistente | 2026-12-22 |
 | B4-D24 | Grosor del contorno | Constante en pantalla cerca de la cámara y limitado a 2,5 cm lejos | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
+| B4-D25 | Luz provisional del nivel | Ambiente mínimo en todo el nivel y lámparas en cada zona menos el almacén, hasta la luz precalculada de M6 | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-23 |
 
 ## Bloque 5 · Técnica
 
@@ -203,6 +205,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B5-D31 | Mensajes del movimiento | En un nodo de la sesión, no en la escena del jugador | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
 | B5-D32 | Detalles de la voz | Paquetes de 50 ms, umbral de −45 dB, 0,1 s de espera; el modo se elige en la sala hasta que haya ajustes | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D33 | Espera a que todos carguen | Se puede mirar, pero no moverse, con un aviso en pantalla. `load_timeout` no se aplica al anfitrión | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-23 |
+| B5-D35 | Estado de la linterna en red | Viaja en cada mensaje de movimiento | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 
 ## Bloque 6 · Arquitectura
 
