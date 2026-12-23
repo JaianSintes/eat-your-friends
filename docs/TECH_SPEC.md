@@ -422,7 +422,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 ### 11.2 Técnica
 
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
-- **Luz provisional hasta M6** (`B4-D25`): la luz ambiental es mínima en todo el nivel y cada zona, menos el almacén, tiene lámparas sin sombras. Un muro no las para: su alcance no llega al almacén, y una prueba lo comprueba. No se usa `ReflectionProbe` para oscurecer: en Godot 4.7.2 deja texturas sin liberar al salir y las herramientas lo dan por error.
+- **Luz provisional hasta M6** (`B4-D25`): la luz ambiental es mínima en todo el nivel y cada zona, menos el almacén, tiene lámparas. Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba. Solo entra luz por sus puertas. No se usa `ReflectionProbe` para oscurecer: en Godot 4.7.2 deja texturas sin liberar al salir y las herramientas lo dan por error.
 - **Luz:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
 - **Calidades:**
 

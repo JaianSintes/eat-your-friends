@@ -166,7 +166,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B4-D22 | DRM de Steam | No se usa ni se cifra el .pck, por las condiciones de CC-BY | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 | B4-D23 | Piloto de arte | La Seta completa, de Blender al juego, antes de cerrar M4 | INICIAL | GDD §10.3 | Asistente | 2026-12-22 |
 | B4-D24 | Grosor del contorno | Constante en pantalla cerca de la cámara y limitado a 2,5 cm lejos | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
-| B4-D25 | Luz provisional del nivel | Ambiente mínimo en todo el nivel y lámparas sin sombras en cada zona menos el almacén, hasta la luz precalculada de M6 | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-23 |
+| B4-D25 | Luz provisional del nivel | Ambiente mínimo en todo el nivel y lámparas en cada zona menos el almacén, hasta la luz precalculada de M6 | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-23 |
 
 ## Bloque 5 · Técnica
 

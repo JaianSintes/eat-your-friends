@@ -194,7 +194,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.812, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp2" type="OmniLight3D" parent="."]
@@ -202,7 +202,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.812, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp3" type="OmniLight3D" parent="."]
@@ -210,15 +210,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.438, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 6.3
+omni_range = 9.0
 omni_attenuation = 0.6
+shadow_enabled = true
 
 [node name="Lamp4" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.438, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp5" type="OmniLight3D" parent="."]
@@ -226,15 +227,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.062, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 3
+omni_range = 9.0
 omni_attenuation = 0.6
+shadow_enabled = true
 
 [node name="Lamp6" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.062, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp7" type="OmniLight3D" parent="."]
@@ -242,15 +244,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.688, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 3
+omni_range = 9.0
 omni_attenuation = 0.6
+shadow_enabled = true
 
 [node name="Lamp8" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.688, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp9" type="OmniLight3D" parent="."]
@@ -258,15 +261,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.312, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 3
+omni_range = 9.0
 omni_attenuation = 0.6
+shadow_enabled = true
 
 [node name="Lamp10" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.312, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp11" type="OmniLight3D" parent="."]
@@ -274,15 +278,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.938, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 3.1
+omni_range = 9.0
 omni_attenuation = 0.6
+shadow_enabled = true
 
 [node name="Lamp12" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.938, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp13" type="OmniLight3D" parent="."]
@@ -290,15 +295,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.562, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 7.2
+omni_range = 9.0
 omni_attenuation = 0.6
+shadow_enabled = true
 
 [node name="Lamp14" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.562, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp15" type="OmniLight3D" parent="."]
@@ -306,7 +312,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.188, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Lamp16" type="OmniLight3D" parent="."]
@@ -314,7 +320,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.188, 2.6, 9)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
-omni_range = 9
+omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Grate3" type="Marker3D" parent="." groups=["task_grate"]]
