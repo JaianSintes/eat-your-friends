@@ -11,8 +11,8 @@
 background_mode = 1
 background_color = Color(0.16, 0.22, 0.36, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.75, 0.82, 1, 1)
+ambient_light_energy = 0.07
 
 [node name="Kitchen" type="Node3D"]
 

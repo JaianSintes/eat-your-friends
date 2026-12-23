@@ -179,7 +179,13 @@ Una prueba automática comprueba estos mínimos y las distancias de recorrido de
 
 - Todo lo interactuable lleva un nodo `Interactable` con: tipo, tiempo de mantener, número de usuarios y condiciones de uso.
 - El jugador lo apunta con un rayo de `interact_ray_length` (2 m) desde la cámara.
-- `Interactable` **no declara RPC**. Avisa con señales al servicio de interacción de `network/`, que envía la petición al anfitrión (§7.3).
+- `Interactable` **no declara RPC**. Lo usa el servicio de interacción de `network/` (`InteractionLink`), que envía la petición al anfitrión (§7.3).
+- `Interactor`, en la escena del jugador, lanza el rayo y emite `pressed` y `released`. La barra de progreso empieza cuando el anfitrión confirma, no al pulsar.
+- Cada pulsación lleva un número, y el anfitrión lo devuelve al decir quién usa el objeto. Así, con retraso, la respuesta a una pulsación vieja no se toma por la de la nueva.
+- El `id` de cada `Interactable` no puede estar vacío ni repetido: `InteractionLink` da un error al empezar la partida.
+- La petición lleva el identificador del objeto y el punto apuntado. El anfitrión comprueba que el punto esté en el objeto, a distancia y sin un muro en medio, y lo repite mientras se mantiene la tecla. Los muebles no cuentan para él: el objeto puede estar sobre uno.
+- El anfitrión ve a los demás un poco en el pasado. Por eso admite, además de `interact_ray_length`, lo que ese personaje corre en ese tiempo: 0,1 s de interpolación y un envío (`B6-D23`). No es un número de balance.
+- En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`).
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2).
 
 ---
@@ -276,6 +282,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 **La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
 - **Los RPC del movimiento están en `MovementLink`**, un nodo de la sesión, y no en la escena del jugador (`B5-D31`). Así un mensaje que llega antes de cargar la partida, o después de salir, se ignora sin errores.
+- **La linterna viaja con el movimiento**, encendida o apagada en cada mensaje (`B5-D35`). Si se pierde uno, el siguiente lo corrige.
 - **El orden del canal no sirve aquí**: es común a todos los jugadores. Un paquete adelantado de uno descartaba los de los demás y, con 20 ms de variación, se veían parados en el 6 % de los fotogramas.
 - **La hora de cada posición es la de su paso de física**, a ritmo regular (`StepClock`), y no la del momento de enviarla: si no, un fotograma irregular se ve como un acelerón. Nunca va por delante del reloj del sistema.
 - **Una corrección no da margen nuevo:** lo recorrido en el último segundo sigue contando. Una pausa sin mensajes cuenta entera, para no castigar un corte de conexión: quien calla 10 s puede aparecer hasta 81 m más allá, pero su velocidad media no supera el límite.
@@ -284,6 +291,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
   - Quien salta justo al aterrizar toca el suelo entre dos mensajes. Si vuelve a subir cerca de un apoyo, se entiende que ha rebotado en él.
 - **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
+- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
 
 ### 7.5 Desconexiones
 
@@ -418,7 +426,8 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 ### 11.2 Técnica
 
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
-- **Luz:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
+- **Luz provisional hasta M6** (`B4-D25`): la luz ambiental es mínima en todo el nivel y cada zona, menos el almacén, tiene lámparas. Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba. Solo entra luz por sus puertas. No se usa `ReflectionProbe` para oscurecer: en Godot 4.7.2 deja texturas sin liberar al salir y las herramientas lo dan por error.
+- **Luz desde M6:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
 - **Calidades:**
 
 | | Baja | Media | Alta |
@@ -431,15 +440,16 @@ El contorno se mantiene en las tres: es la identidad visual.
 
 ### 11.3 Medición
 
-Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. Mientras no exista la cocina (M0), se usa una sala con 5 personajes de 20.000 triángulos.
+Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Hasta M4, cada personaje es un sustituto con su presupuesto: 20.000 triángulos, esqueleto y textura de 2048 × 2048.
 
 `python tools/measure.py --exe <juego exportado>` hace la medición y la compara con los límites. Sin `--exe` usa el proyecto sin exportar. **Hay que medir con el PC libre:** otro proceso pesado a la vez casi dobla el resultado.
 
 | Fecha | Escena | PC | Media | 1 % más lento | RAM | VRAM |
 |---|---|---|---|---|---|---|
 | 2026-12-22 | Sala de prueba de M0, 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,01 ms | 1,39 ms | 398 MiB | 349 MiB |
+| 2026-12-23 | Cocina en gris de M1 (v0.2.0), 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,89 ms | 2,54 ms | 547 MiB | 422 MiB |
 
-El juego exportado ocupa 108 MiB. En esa sala el contorno cuesta 0,1 ms o menos, parecido a la variación entre mediciones. No hay cocina, texturas reales ni red: el margen se irá gastando.
+El juego exportado ocupa 108 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
 
 ---
 

@@ -44,6 +44,22 @@ class Instances(unittest.TestCase):
         output = READY + "ERROR: something\n"
         self.assertEqual(len(instances.find_problems("host", output, 5, "match")), 1)
 
+    def test_who_misses_something_in_the_tour_is_a_problem(self) -> None:
+        zones = [f"TOUR_ZONE {zone}\n" for zone in instances.ZONES]
+        output = "".join(zones) + "TOUR_BELL\n"
+        self.assertEqual(instances.judge_tour("client2", output), [])
+        for line, missing in ((zones[1], "storage"), ("TOUR_BELL\n", "the test bell")):
+            problems = instances.judge_tour("client2", output.replace(line, ""))
+            self.assertEqual(problems, [f"client2: did not finish the tour, without {missing}"])
+
+    def test_the_tour_goes_both_ways(self) -> None:
+        plan = instances.Plan(5, measure=9, tour=True)
+        with mock.patch.object(common, "godot", return_value="godot"):
+            routes = [instances.game_command(index, 5000, plan) for index in range(2)]
+        self.assertIn("--local-tour=forward", routes[0])
+        self.assertIn("--local-tour=back", routes[1])
+        self.assertNotIn("--local-walk", routes[0])
+
     def test_a_report_with_cuts_or_corrections_is_a_problem(self) -> None:
         output = 'MOVE_RESULT {"starved_percent":0.2,"corrections":0}\n'
         self.assertEqual(instances.judge_report("host", instances.parse_report(output)), [])

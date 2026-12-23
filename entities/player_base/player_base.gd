@@ -28,10 +28,12 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 var _capsule: CapsuleMesh = CapsuleMesh.new()
 
 @onready var sync: MovementSync = $MovementSync
+@onready var interactor: Interactor = $Interactor
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _visual: MeshInstance3D = $Visual
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
+@onready var _flashlight: SpotLight3D = $Head/Flashlight
 @onready var _states: StateMachine = $StateMachine
 
 
@@ -43,6 +45,9 @@ func _ready() -> void:
 	_collision.shape = _shape
 	_visual.mesh = _capsule
 	_camera.fov = data.fov_horizontal
+	_flashlight.spot_range = data.flashlight_range
+	# The engine measures from the centre to the edge.
+	_flashlight.spot_angle = data.flashlight_angle * 0.5
 	collision_layer = CollisionLayers.INGREDIENTS
 	collision_mask = CollisionLayers.WORLD | CollisionLayers.CHEF
 	_set_height(data.body_height)
@@ -52,6 +57,7 @@ func _ready() -> void:
 ## Call it after adding the player to the scene, already in its place.
 func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 	player_id = id
+	interactor.player_id = id
 	is_local = source != null
 	input = source
 	_visual.visible = not is_local
@@ -78,7 +84,12 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	intent = input.read(delta) if can_move else PlayerIntent.new()
+	if intent.wants_flashlight:
+		set_lit(not is_lit())
 	_states.update(delta)
+	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
+	interactor.is_active = can_move
+	interactor.update(delta, intent.wants_interact, _head.global_position, look * Vector3.FORWARD)
 
 
 ## Moves with the horizontal speed of a state. The jump and the fall are the same in all.
@@ -121,6 +132,15 @@ func set_crouched(value: bool) -> void:
 		return
 	is_crouched = value
 	_set_height(data.body_height_crouched if value else data.body_height)
+
+
+## Everybody sees the light, the chef too (B3-D35).
+func set_lit(value: bool) -> void:
+	_flashlight.visible = value
+
+
+func is_lit() -> bool:
+	return _flashlight.visible
 
 
 ## Whether there is room above to stand up.
@@ -190,7 +210,8 @@ func teleport(place: Vector3) -> void:
 
 
 func state_at(time: float) -> MovementState:
-	return MovementState.create(time, global_position, Vector2(input.yaw, input.pitch), is_crouched)
+	var look: Vector2 = Vector2(input.yaw, input.pitch)
+	return MovementState.create(time, global_position, look, is_crouched, is_lit())
 
 
 ## Another player: puts it where the network says.
@@ -199,6 +220,7 @@ func show_state(state: MovementState) -> void:
 	_visual.rotation.y = state.look.x
 	_head.rotation = Vector3(state.look.y, state.look.x, 0.0)
 	set_crouched(state.is_crouched)
+	set_lit(state.is_lit)
 
 
 ## The origin is always at the feet.

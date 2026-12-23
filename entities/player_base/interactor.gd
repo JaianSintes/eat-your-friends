@@ -1,0 +1,73 @@
+class_name Interactor
+extends Node
+## What the local player points at, and whether the key is being held on it. It only asks: the
+## progress starts when the host says that this player is using the object.
+
+## The number is different in each press: the answer of the host brings it back.
+signal pressed(object: Interactable, point: Vector3, press: int)
+signal released
+
+var player_id: int = 0
+## Without it nothing can be used.
+var is_active: bool = true
+## What can be used now, or null.
+var target: Interactable
+
+var _point: Vector3
+var _was_pressed: bool = false
+var _held: Interactable
+var _press: int = 0
+var _is_accepted: bool = false
+var _elapsed: float = 0.0
+
+
+## In each physics step, after moving. The direction is the one of the camera.
+func update(delta: float, is_pressed: bool, eye: Vector3, direction: Vector3) -> void:
+	target = _find_target(eye, direction) if is_active else null
+	if _held != null:
+		_hold(delta, is_pressed)
+	if is_pressed and not _was_pressed and target != null:
+		_held = target if target.hold_time > 0.0 else null
+		_is_accepted = false
+		_elapsed = 0.0
+		_press += 1
+		pressed.emit(target, _point, _press)
+	_was_pressed = is_pressed
+
+
+## From 0 to 1.
+func progress() -> float:
+	return clampf(_elapsed / _held.hold_time, 0.0, 1.0) if is_instance_valid(_held) else 0.0
+
+
+func _hold(delta: float, is_pressed: bool) -> void:
+	if not is_pressed or target != _held:
+		_held = null
+		released.emit()
+	elif _held.is_held_with(player_id, _press):
+		_is_accepted = true
+		_elapsed += delta
+	elif _is_accepted:
+		# The host has finished it: the key has to be pressed again.
+		_held = null
+
+
+## The first thing in front, if it is an object that can be used: what is behind a wall or a
+## piece of furniture is not.
+func _find_target(eye: Vector3, direction: Vector3) -> Interactable:
+	var reach: float = GameConfig.balance.interact_ray_length
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		eye, eye + direction * reach, CollisionLayers.WORLD | CollisionLayers.INTERACTABLES
+	)
+	query.collide_with_areas = true
+	query.hit_from_inside = true
+	var body: Node3D = get_parent()
+	var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return null
+	var collider: Object = hit["collider"]
+	var object: Interactable = collider as Interactable
+	if object == null or not object.is_available_to(player_id):
+		return null
+	_point = hit["position"]
+	return object

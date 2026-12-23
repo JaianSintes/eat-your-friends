@@ -32,8 +32,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 |---|---|
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar. La 4.24 carga en Windows y en la CI (#15). Steam se inicia en el PC del autor, y el juego también abre sin Steam (#17) |
 | B4-D14 | Técnica del contorno. La malla invertida cumple en rendimiento (#20); falta que el autor vea el aspecto |
-| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21) |
-| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21) |
+| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21). En la cocina en gris de M1, 1,89 ms (#48) |
+| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21). En la cocina en gris de M1, también: 547, 422 y 108 MiB (#48) |
 | B5-D29 | Sala de Steam. Con una cuenta se crea con sus datos (#17); falta que entre una segunda cuenta en otro PC |
 | B5-D18 | Sincronización del movimiento. Con 5 instancias y 150 ms de latencia, ningún fotograma se quedó sin datos y no hubo correcciones (#18); falta que el autor diga si se siente fluido |
 | B5-D16, B5-D17 | Voz. Sigue los radios del Anexo A: a 3 m suena entera, a 10 m a −15 dB y a más de 15 m no llega. Cuesta unos 50 µs por paquete de 50 ms (#19); falta oír la calidad y el retardo con micrófonos reales |
@@ -136,6 +136,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D42 | Pasos del chef | 12 m de pie, 2 m agachado | INICIAL | GDD §9 | Asistente | 2026-12-22 |
 | B3-D43 | Resistencia agotada | Hay que soltar la tecla de esprintar para volver a hacerlo | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D44 | Control en el aire | `air_control` es la parte de la velocidad que obedece a las teclas; el resto es la del despegue | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
+| B3-D45 | Ángulo de la linterna | `flashlight_angle` es el ángulo total del haz, de borde a borde | INICIAL | GDD §4.2 | Asistente | 2026-12-23 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -165,6 +166,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B4-D22 | DRM de Steam | No se usa ni se cifra el .pck, por las condiciones de CC-BY | INICIAL | TECH_SPEC §13 | Asistente | 2026-12-22 |
 | B4-D23 | Piloto de arte | La Seta completa, de Blender al juego, antes de cerrar M4 | INICIAL | GDD §10.3 | Asistente | 2026-12-22 |
 | B4-D24 | Grosor del contorno | Constante en pantalla cerca de la cámara y limitado a 2,5 cm lejos | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
+| B4-D25 | Luz provisional del nivel | Ambiente mínimo en todo el nivel y lámparas en cada zona menos el almacén, hasta la luz precalculada de M6 | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-23 |
 
 ## Bloque 5 · Técnica
 
@@ -204,6 +206,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B5-D32 | Detalles de la voz | Paquetes de 50 ms, umbral de −45 dB, 0,1 s de espera; el modo se elige en la sala hasta que haya ajustes | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D33 | Espera a que todos carguen | Se puede mirar, pero no moverse, con un aviso en pantalla. `load_timeout` no se aplica al anfitrión | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-23 |
 | B5-D34 | Validación de la altura | Un salto desde el último apoyo, con 0,25 s de margen por retraso. Las correcciones devuelven al último apoyo | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
+| B5-D35 | Estado de la linterna en red | Viaja en cada mensaje de movimiento | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 
 ## Bloque 6 · Arquitectura
 
@@ -224,13 +227,14 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B6-D13 | Árbol y reglas de código | Aprobados. **Nombres modificados por B6-D15** | CERRADA | TECH_SPEC §3 | Autor | 2026-12-18 |
 | B6-D14 | Ajustes del jugador | En GameConfig | CERRADA | TECH_SPEC §4 | Autor | 2026-12-18 |
 | B6-D15 | Carpetas en inglés | Se traducen las que estaban en español y se añaden addons/, docs/, art_source/ y _candidates/ | INICIAL | TECH_SPEC §3 | Asistente | 2026-12-22 |
-| B6-D16 | RPC e Interactable | Interactable no declara RPC; los nodos de network/ traducen sus señales | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
+| B6-D16 | RPC e Interactable | Interactable no declara RPC. `Interactor` pide, y los nodos de network/ envían la petición y avisan a todos | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
 | B6-D17 | Nombres de RPC | request_, notify_ y sync_ | INICIAL | TECH_SPEC §7.3 | Asistente | 2026-12-22 |
 | B6-D18 | Tabla de capas | Seis capas; se separan muros y muebles | INICIAL | TECH_SPEC §10 | Asistente | 2026-12-22 |
 | B6-D19 | Eventos del EventBus | Lista inicial | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-22 |
 | B6-D20 | Reglas puras | La lógica de juego va en clases sin nodos ni red | INICIAL | TECH_SPEC §5.1 | Asistente | 2026-12-22 |
 | B6-D21 | Entorno del agente | `.claude/` (hooks, skills y revisor) y `tools/` (verificación, capturas e instancias) | CERRADA | TECH_SPEC §3 | Autor | 2026-12-22 |
 | B6-D22 | Herramientas de Python | uv instala las versiones fijadas en `tools/uv.lock`. `builds/` guarda lo generado | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
+| B6-D23 | Comprobación de la interacción | El cliente envía el punto apuntado. Margen por retraso: lo que corre el personaje en 0,1 s más un envío. El progreso empieza al confirmar el anfitrión | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-23 |
 
 ## Bloque 7 · Sistemas transversales e interfaz
 

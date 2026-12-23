@@ -172,11 +172,38 @@ script = ExtResource("1")
 size = Vector3(7, 3.5, 0.3)
 material = SubResource("wall")
 
-[node name="Light1" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, 7.5)
+[node name="Lamp1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2.6, 3.75)
 light_color = Color(1, 0.95, 0.85, 1)
-light_energy = 1.5
-omni_range = 14.0
+light_energy = 1.1
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.6
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2.6, 11.25)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.1
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.6
+shadow_enabled = true
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 2.6, 3.75)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.1
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.6
+
+[node name="Lamp4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 2.6, 11.25)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.1
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.6
 
 [node name="Grate1" type="Marker3D" parent="." groups=["task_grate"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, 8)

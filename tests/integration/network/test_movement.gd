@@ -25,6 +25,21 @@ func test_the_host_passes_on_a_valid_movement() -> void:
 	assert_vector(_seen[0].position).is_equal_approx(Vector3(0.1, 0.0, 0.0), Vector3.ONE * 0.001)
 
 
+func test_the_flashlight_reaches_the_others_through_the_host() -> void:
+	var sessions: Array[Node] = await _create_sessions(3)
+	_add_copy(sessions[0], _id(sessions[1]))
+	_link(sessions[2]).received.connect(_on_seen.bind(_id(sessions[1])))
+	for is_lit: bool in [true, false]:
+		_seen.clear()
+		var time: float = 1.0 if is_lit else 2.0
+		var state: MovementState = MovementState.create(
+			time, Vector3.ZERO, Vector2.ZERO, false, is_lit
+		)
+		_link(sessions[1]).send(state)
+		assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+		assert_bool(_seen[0].is_lit).is_equal(is_lit)
+
+
 func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
 	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))

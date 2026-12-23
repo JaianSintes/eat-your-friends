@@ -53,6 +53,13 @@ func test_the_view_turns_the_short_way() -> void:
 	assert_float(absf(from.blend(to, 0.5).look.x)).is_greater(3.0)
 
 
+func test_the_light_changes_half_way() -> void:
+	var from: MovementState = MovementState.create(0.0, Vector3.ZERO, Vector2.ZERO, false, false)
+	var to: MovementState = MovementState.create(1.0, Vector3.ZERO, Vector2.ZERO, false, true)
+	assert_bool(from.blend(to, 0.4).is_lit).is_false()
+	assert_bool(from.blend(to, 0.6).is_lit).is_true()
+
+
 func test_a_state_with_impossible_numbers_is_not_valid() -> void:
 	assert_bool(_state(0.0, 1.0).is_valid()).is_true()
 	assert_bool(_state(0.0, NAN).is_valid()).is_false()
