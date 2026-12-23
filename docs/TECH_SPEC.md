@@ -286,7 +286,20 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 - **El orden del canal no sirve aquí**: es común a todos los jugadores. Un paquete adelantado de uno descartaba los de los demás y, con 20 ms de variación, se veían parados en el 6 % de los fotogramas.
 - **La hora de cada posición es la de su paso de física**, a ritmo regular (`StepClock`), y no la del momento de enviarla: si no, un fotograma irregular se ve como un acelerón. Nunca va por delante del reloj del sistema.
 - **Una corrección no da margen nuevo:** lo recorrido en el último segundo sigue contando. Una pausa sin mensajes cuenta entera, para no castigar un corte de conexión: quien calla 10 s puede aparecer hasta 81 m más allá, pero su velocidad media no supera el límite.
-- **Solo se valida el movimiento horizontal.** La altura no se comprueba todavía: un cliente modificado podría volar.
+- **La altura también se valida** (`B5-D34`). El anfitrión busca con su propia copia del nivel qué hay bajo los pies. También cuenta como apoyo quedar encajado entre dos cosas, como hace el motor: si al soltar el cuerpo no cae, está apoyado. Desde el último apoyo se puede subir `jump_height` por `speed_tolerance`, y después hay que caer con la gravedad del personaje. Bajo el último suelo no se puede estar. Dentro de un muro o de un mueble, tampoco: si no, parecerían un apoyo a cualquier altura.
+  - **Cada mensaje de un cliente lleva también el último sitio donde estuvo apoyado**, con su hora. Un aterrizaje puede durar un solo paso de física, entre dos mensajes, o perderse por el camino. Si el anfitrión no lo conocía, lo trata como un mensaje más: lo comprueba y lo reenvía. Así solo da otro salto a quien ha visto apoyado, sin suponer nada.
+  - **Nadie puede apoyarse a más de 2,2 m** del suelo del nivel (`GDD.md` §8.1): es `grab_max_height` menos medio cuerpo. La parte de arriba de un techo o de un muro no cuenta.
+  - Un mensaje puede llegar 0,25 s tarde. Un silencio mayor puede ser un corte de conexión, y el jugador siguió jugando mientras tanto:
+    - Si aparece apoyado, pudo encadenar saltos: vale un salto más por cada 0,38 s de silencio, siempre hasta 2,2 m.
+    - Si aparece en el aire, pudo acabar de saltar: se le cree una vez, hasta verlo apoyado, y no más alto que un salto desde el último apoyo.
+  - **Límites conocidos** con un cliente modificado:
+    - Puede fingir saltos seguidos (`B5-D36`). Nunca pasa de un salto sobre un apoyo de verdad, y al menos cada segundo, más o menos, tiene que decir que ha tocado uno. Pero el anfitrión no comprueba que le diera tiempo a bajar y subir: si lo dice un instante antes de volver arriba, los demás apenas lo ven bajar.
+    - Si salta y deja de enviar, los demás lo ven parado en el aire hasta que vuelva a hablar o se le desconecte. No se distingue de un corte de verdad, y mientras tanto no se mueve.
+  - **Pendiente para M2:** `is_held_at` cuenta el cuerpo del chef como apoyo, pero `fits_at` no comprueba si se está dentro de él.
+- **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.
+  - Tras ella, el anfitrión no acepta nada hasta ver al jugador apoyado. Quien ignora las correcciones no gana un salto con cada una.
+  - El cliente cuenta ese sitio como su último apoyo: así, quien salta nada más volver no se corrige otra vez.
+  - Los demás ven al jugador en ese sitio, obedezca o no.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
 - **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
 

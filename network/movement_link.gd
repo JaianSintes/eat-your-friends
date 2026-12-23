@@ -34,8 +34,10 @@ func reset() -> void:
 	_latest.clear()
 
 
-## The local player has moved.
-func send(state: MovementState) -> void:
+## The local player has moved. `standing` is the last state in which something held it: the host
+## needs to know every landing, and the message of one can be lost.
+func send(state: MovementState, standing: MovementState = null) -> void:
+	var stood: MovementState = state if standing == null else standing
 	if multiplayer.is_server():
 		relay(multiplayer.get_unique_id(), state)
 	else:
@@ -46,7 +48,9 @@ func send(state: MovementState) -> void:
 			state.position,
 			state.look,
 			state.is_crouched,
-			state.is_lit
+			state.is_lit,
+			stood.time,
+			stood.position
 		)
 
 
@@ -74,18 +78,30 @@ func correct(player_id: int, place: Vector3) -> void:
 
 @rpc("any_peer", "call_remote", "unreliable", CHANNEL)
 func sync_movement(
-	corrections: int, time: float, place: Vector3, look: Vector2, is_crouched: bool, is_lit: bool
+	corrections: int,
+	time: float,
+	place: Vector3,
+	look: Vector2,
+	is_crouched: bool,
+	is_lit: bool,
+	stood_at: float,
+	stood_on: Vector3
 ) -> void:
 	if not multiplayer.is_server():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
-	if corrections != _sent_corrections.get(player_id, 0):
-		return
-	var state: MovementState = MovementState.create(time, place, look, is_crouched, is_lit)
-	if state.is_valid():
-		_deliver(player_id, state)
-	elif OS.is_debug_build():
-		print("[net] movement of %d ignored: it is not valid" % player_id)
+	# The first one is almost always known already, and then it is ignored for being late.
+	for state: MovementState in [
+		MovementState.create(stood_at, stood_on, look, is_crouched, is_lit),
+		MovementState.create(time, place, look, is_crouched, is_lit)
+	]:
+		# The first one can bring a correction, and the second one was sent before knowing it.
+		if corrections != _sent_corrections.get(player_id, 0):
+			return
+		if state.is_valid():
+			_deliver(player_id, state)
+		elif OS.is_debug_build():
+			print("[net] movement of %d ignored: it is not valid" % player_id)
 
 
 @rpc("authority", "call_remote", "unreliable", CHANNEL)

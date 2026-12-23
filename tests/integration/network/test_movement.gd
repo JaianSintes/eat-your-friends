@@ -1,17 +1,6 @@
 class_name TestMovement
-extends SessionTestSuite
+extends MovementTestSuite
 ## Movement between a host and its clients, over a real connection.
-
-const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
-
-var _seen: Array[MovementState] = []
-var _places: Array[Vector3] = []
-
-
-func before_test() -> void:
-	super()
-	_seen.clear()
-	_places.clear()
 
 
 func test_the_host_passes_on_a_valid_movement() -> void:
@@ -47,10 +36,12 @@ func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
 	assert_bool(await _until(func() -> bool: return _places.size() == 1)).is_true()
 	assert_vector(_places[0]).is_equal(Vector3.ZERO)
 	assert_int(copy.sync.corrections).is_equal(1)
+	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+	assert_vector(_seen[0].position).is_equal(Vector3.ZERO)
 	# From the right place, the movement is accepted again.
 	_link(sessions[1]).send(_state(2.0, Vector3(0.1, 0.0, 0.0)))
-	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
-	assert_float(_seen[0].position.x).is_less(1.0)
+	assert_bool(await _until(func() -> bool: return _seen.size() == 2)).is_true()
+	assert_float(_seen[1].position.x).is_equal_approx(0.1, 0.001)
 
 
 func test_moving_forward_from_each_correction_is_not_faster() -> void:
@@ -158,30 +149,5 @@ func test_a_late_message_is_ignored() -> void:
 	assert_float(_seen[1].time).is_equal(3.0)
 
 
-func _on_seen(player_id: int, state: MovementState, expected_id: int) -> void:
-	assert_int(player_id).is_equal(expected_id)
-	_seen.append(state)
-
-
 func _on_seen_by_stranger(_player_id: int, state: MovementState) -> void:
 	_places.append(state.position)
-
-
-func _state(time: float, place: Vector3) -> MovementState:
-	return MovementState.create(time, place, Vector2.ZERO, false)
-
-
-func _link(session: Node) -> MovementLink:
-	return session.get("movement")
-
-
-func _id(session: Node) -> int:
-	return session.multiplayer.get_unique_id()
-
-
-## The character of a client in the machine of the host, which is the one that checks it.
-func _add_copy(host: Node, player_id: int) -> PlayerBase:
-	var player: PlayerBase = PLAYER.instantiate()
-	host.add_child(player)
-	player.start(player_id, _link(host), null)
-	return player

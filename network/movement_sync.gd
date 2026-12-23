@@ -15,7 +15,12 @@ var _body: PlayerBase
 var _link: MovementLink
 ## Only on the host, for the players of the others.
 var _validator: MovementValidator
+var _height: HeightValidator
 var _steps: int = 0
+## Only on the local player: the last state in which something held it.
+var _standing: MovementState
+## Where a correction has just put it. Until the host sees it there, it accepts nothing else.
+var _returned_to: Vector3 = Vector3.INF
 var _clock: StepClock = StepClock.new()
 
 
@@ -28,23 +33,52 @@ func start(body: PlayerBase, link: MovementLink) -> void:
 	_body = body
 	_link = link
 	if body.is_local:
-		link.corrected.connect(body.teleport)
+		link.corrected.connect(_obey)
 		set_physics_process(true)
 		return
 	link.received.connect(_on_received)
 	if multiplayer.is_server():
-		var tolerance: float = GameConfig.balance.speed_tolerance
-		_validator = MovementValidator.new(tolerance, body.global_position, _now())
+		start_checking(body.global_position)
 	set_process(true)
+
+
+## Only on the host. The player is standing there.
+func start_checking(place: Vector3) -> void:
+	var tolerance: float = GameConfig.balance.speed_tolerance
+	_validator = MovementValidator.new(tolerance, place, _now())
+	# The chef grabs the ingredients by their centre.
+	var highest: float = GameConfig.balance.grab_max_height - _body.data.body_height * 0.5
+	_height = HeightValidator.new(_body.data, tolerance, place, _now(), _body.is_held_at, highest)
+
+
+## Why the player cannot have moved there, or empty if it can.
+func find_problem(state: MovementState) -> StringName:
+	var place: Vector3 = state.position
+	if not _body.is_over_ground(place):
+		return &"below the floor"
+	if not _body.fits_at(place):
+		return &"inside something solid"
+	if not _validator.accept(place, _body.allowed_speed(state.is_crouched), _now()):
+		return &"too fast"
+	if not _height.accept(place, _now()):
+		return &"too high"
+	return &""
 
 
 ## After the body: this node is its child.
 func _physics_process(delta: float) -> void:
 	_steps += 1
-	var time: float = _clock.advance(delta, _now())
+	var state: MovementState = _body.state_at(_clock.advance(delta, _now()))
+	if _returned_to.is_finite():
+		# In this step it may have jumped already.
+		state.position = _returned_to
+		_returned_to = Vector3.INF
+		_standing = state
+	elif _body.is_on_floor():
+		_standing = state
 	if _steps * SENDS_PER_SECOND >= Engine.physics_ticks_per_second:
 		_steps = 0
-		_link.send(_body.state_at(time))
+		_link.send(state, _standing)
 
 
 func _process(_delta: float) -> void:
@@ -53,22 +87,36 @@ func _process(_delta: float) -> void:
 		_body.show_state(state)
 
 
+func _obey(place: Vector3) -> void:
+	_body.teleport(place)
+	_returned_to = place
+
+
 func _on_received(player_id: int, state: MovementState) -> void:
 	if player_id != _body.player_id:
 		return
 	if _validator != null:
-		if not _validator.accept(state.position, _body.allowed_speed(state.is_crouched), _now()):
-			_reject()
-			return
+		check(state)
 		_link.relay(player_id, state)
 	buffer.add(state, _now())
 
 
-func _reject() -> void:
+## Only on the host. Returns false, with the state corrected, if the player cannot be there.
+##
+## It goes back to where it was standing: from the air it would have to fall again, and that
+## would look like flying. The others see it there too, whether it obeys or not.
+func check(state: MovementState) -> bool:
+	var problem: StringName = find_problem(state)
+	if problem.is_empty():
+		return true
+	var place: Vector3 = _height.go_back(_now())
+	_validator.go_back(place)
+	state.position = place
 	corrections += 1
 	if OS.is_debug_build():
-		print("[net] movement of %d corrected: too fast" % _body.player_id)
-	_link.correct(_body.player_id, _validator.position())
+		print("[net] movement of %d corrected: %s" % [_body.player_id, problem])
+	_link.correct(_body.player_id, place)
+	return false
 
 
 func _now() -> float:

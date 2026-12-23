@@ -3,10 +3,11 @@ extends RefCounted
 ## The host checks that the movement of a client is possible (TECH_SPEC §7.4): its average
 ## speed in one second cannot exceed the one allowed at each moment, with a tolerance.
 ##
-## Only the horizontal movement counts: falling has no limit of speed.
+## Only the horizontal movement counts: HeightValidator checks the rest.
 ##
 ## A rejection changes nothing: what was travelled in the last second still counts. If it did
-## not, somebody could move forward from one correction to the next.
+## not, somebody could move forward from one correction to the next. A step that is accepted here
+## and rejected by HeightValidator counts too, for the same reason.
 
 const WINDOW: float = 1.0
 
@@ -23,9 +24,9 @@ func _init(tolerance: float, start: Vector3, now: float) -> void:
 	_time = now
 
 
-## Last valid position.
-func position() -> Vector3:
-	return _position
+## A correction can send the player further back. What was travelled still counts.
+func go_back(place: Vector3) -> void:
+	_position = place
 
 
 ## Returns false, without changes, if the character could not be there. `now` is the clock of
