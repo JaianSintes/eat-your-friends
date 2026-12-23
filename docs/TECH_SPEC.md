@@ -167,6 +167,10 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 | `task_lift_lever` | Palancas del montacargas | 2 |
 | `task_switch` | Interruptores | 4, en al menos 3 salas |
 | `exit_door` | Salida | 1 |
+| `ingredient_gap` | Dintel de cada hueco para ingredientes | 1 |
+| `ramp` | Rampas de 5° a 15° | 2 |
+| `counter` | Encimeras y cajas a las que se sube con un salto | 1 |
+| `disguise_lookalike` | Objetos parecidos a los disfraces | 1 en cada zona |
 | `zone` | Volúmenes que dan nombre a cada zona | 6 |
 
 Una prueba automática comprueba estos mínimos y las distancias de recorrido del Anexo A.
