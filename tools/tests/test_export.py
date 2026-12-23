@@ -159,9 +159,14 @@ class PreviousBuild(unittest.TestCase):
 
     def test_the_only_previous_build_comes_back_after_an_interrupted_export(self) -> None:
         self.folder.rename(export.sibling(self.folder, "old"))
-        with self.assertRaises(common.ToolError):
-            # There is no new one to move.
-            export.replace_build(self.new, self.folder)
+        self.assertEqual(self.export(code=1), 1)
+        self.assertEqual(self.contents(), {"previous"})
+        self.folder.rename(export.sibling(self.folder, "old"))
+        with (
+            mock.patch.object(export, "check_preset", return_value=["encrypted"]),
+            self.assertRaisesRegex(common.ToolError, "encrypted"),
+        ):
+            self.export()
         self.assertEqual(self.contents(), {"previous"})
 
     def test_an_export_works_after_a_failed_one(self) -> None:

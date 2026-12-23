@@ -7,6 +7,8 @@ const SENDS_PER_SECOND: int = 30
 
 ## Movements that the host has not accepted.
 var corrections: int = 0
+## Seconds. The tests give their own, so that they do not wait.
+var clock: Callable = func() -> float: return Time.get_ticks_usec() / 1_000_000.0
 var buffer: SnapshotBuffer = SnapshotBuffer.new()
 
 var _body: PlayerBase
@@ -69,5 +71,5 @@ func _reject() -> void:
 	_link.correct(_body.player_id, _validator.position())
 
 
-static func _now() -> float:
-	return Time.get_ticks_usec() / 1_000_000.0
+func _now() -> float:
+	return clock.call()

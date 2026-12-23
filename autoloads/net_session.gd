@@ -87,14 +87,14 @@ func create_lobby() -> void:
 
 
 ## The code is the one that `lobby_code` gives to who is inside.
-func join_lobby(code: String, is_possible: bool = can_play()) -> void:
+func join_lobby(code: String) -> void:
 	if is_busy():
 		return
 	attempt_started.emit()
 	if _lobby.is_available():
 		_lobby.enter(code)
 		return
-	if not is_possible:
+	if not can_play():
 		_on_ended(NO_STEAM)
 		return
 	var port: int = LobbyData.parse_code(code)

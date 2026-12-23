@@ -30,9 +30,17 @@ func test_a_code_that_is_no_port_finds_no_lobby() -> void:
 
 
 func test_a_release_without_steam_says_that_steam_is_missing() -> void:
-	var session: Node = _create_session()
-	session.call("join_lobby", "123456789012345678", false)
+	var session: Node = _create_session(SessionThatCannotPlay.new())
+	session.call("join_lobby", "123456789012345678")
 	assert_str(_reasons[session]).is_equal(&"no_steam")
+
+
+## The menu shows "Connecting…" with it, also without Steam.
+func test_a_local_attempt_to_join_is_announced() -> void:
+	var session: Node = _create_session()
+	session.connect("attempt_started", func() -> void: _started.append(session))
+	session.call("join_lobby", "123456789012345678")
+	assert_array(_started).is_equal([session])
 
 
 func test_nobody_joins_after_the_start() -> void:

@@ -32,12 +32,11 @@ func _create_sessions(count: int) -> Array[Node]:
 	return sessions
 
 
-func _create_session() -> Node:
+func _create_session(session: Node = Session.new()) -> Node:
 	var branch: Node = auto_free(Node.new())
 	add_child(branch)
 	# Every RPC path starts here, so the instances do not mix.
 	get_tree().set_multiplayer(SceneMultiplayer.new(), branch.get_path())
-	var session: Node = Session.new()
 	session.name = "NetSession"
 	branch.add_child(session)
 	session.set("disconnect_timeout", TIMEOUT)
