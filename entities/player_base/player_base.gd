@@ -5,14 +5,8 @@ extends CharacterBody3D
 
 ## Seconds that the camera takes to go down or up. It changes nothing of the game.
 const CROUCH_TIME: float = 0.12
-## Parts of the radius of the body: enough to notice the edge of a box on which it still
-## stands, up to the 45 degrees that the engine counts as floor.
-const SUPPORT_WIDTH: float = 0.85
-const SUPPORT_DROP: float = 0.35
-## Metres, and how many times: enough to tell a body that falls from one that settles.
-const FALL_STEP: float = 0.03
-const FALL_STEPS: int = 4
-const DEEPEST_FALL: float = 100.0
+## Metres per second at which two bodies that overlap get apart: more than anybody runs.
+const SEPARATION_SPEED: float = 10.0
 
 @export var data: CharacterData
 
@@ -24,6 +18,10 @@ var can_move: bool = true
 var intent: PlayerIntent = PlayerIntent.new()
 var stamina: Stamina
 var input: PlayerInput
+## What the host asks to check the movement.
+var probe: BodyProbe
+## Layer of the characters that do not let it through.
+var solid_characters: int = CollisionLayers.CHEF
 
 var _jump: JumpWindow
 var _takeoff: Vector3 = Vector3.ZERO
@@ -44,6 +42,7 @@ func _ready() -> void:
 	set_physics_process(false)
 	stamina = Stamina.new(data)
 	_jump = JumpWindow.new(data)
+	probe = BodyProbe.new(self)
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
 	_visual.mesh = _capsule
@@ -52,7 +51,7 @@ func _ready() -> void:
 	# The engine measures from the centre to the edge.
 	_flashlight.spot_angle = data.flashlight_angle * 0.5
 	collision_layer = CollisionLayers.INGREDIENTS
-	collision_mask = CollisionLayers.WORLD | CollisionLayers.CHEF
+	collision_mask = CollisionLayers.WORLD
 	_set_height(data.body_height)
 	_head.position.y = data.camera_height
 
@@ -91,7 +90,7 @@ func _physics_process(delta: float) -> void:
 		set_lit(not is_lit())
 	_states.update(delta)
 	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
-	interactor.is_active = can_move
+	interactor.is_active = can_move and can_use_objects()
 	interactor.update(delta, intent.wants_interact, _head.global_position, look * Vector3.FORWARD)
 
 
@@ -116,12 +115,14 @@ func move(speed: float, delta: float) -> void:
 		velocity.y = Motion.jump_speed(data.jump_height, data.gravity)
 	# Half of the gravity before moving and half after: so the height of the jump is exact.
 	velocity.y -= data.gravity * delta * 0.5
+	_before_moving(horizontal * delta)
 	move_and_slide()
+	_keep_apart(delta)
 	if not is_on_floor():
 		velocity.y -= data.gravity * delta * 0.5
 
 
-## State of an ingredient on the floor, according to what the player wants.
+## State on the floor, according to what the player wants.
 func choose_ground_state() -> StringName:
 	if intent.wants_crouch or not can_stand():
 		return &"Crouch"
@@ -137,9 +138,9 @@ func set_crouched(value: bool) -> void:
 	_set_height(data.body_height_crouched if value else data.body_height)
 
 
-## Everybody sees the light, the chef too (B3-D35).
+## Everybody sees the light, the chef too (B3-D35). Who has no flashlight never turns it on.
 func set_lit(value: bool) -> void:
-	_flashlight.visible = value
+	_flashlight.visible = value and data.flashlight_range > 0.0
 
 
 func is_lit() -> bool:
@@ -156,60 +157,21 @@ func can_stand() -> bool:
 
 ## Highest speed in that posture, for the check of the host.
 func allowed_speed(crouched: bool) -> float:
-	return data.crouch_speed if crouched else data.sprint_speed
+	return data.crouch_speed if crouched else top_speed()
 
 
-## Whether this body would be standing there, for the check of the host. A wall at its side does
-## not hold it: the sphere is narrower than the body, and it hangs a bit below its feet.
-func is_held_at(place: Vector3) -> bool:
-	var sphere: SphereShape3D = SphereShape3D.new()
-	sphere.radius = data.body_radius * SUPPORT_WIDTH
-	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-	query.shape = sphere
-	query.transform.origin = place + Vector3.UP * data.body_radius * (1.0 - SUPPORT_DROP)
-	query.collision_mask = collision_mask
-	query.exclude = [get_rid()]
-	if not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
-		return true
-	return not _would_fall_from(place)
+## Standing, without sprinting.
+func walk_speed() -> float:
+	return data.walk_speed
 
 
-## Between a box and a wall the body can be held by its sides, with nothing below. The engine
-## counts it as floor, so here it is let go, to see whether it goes down.
-func _would_fall_from(place: Vector3) -> bool:
-	var body: Transform3D = Transform3D(Basis.IDENTITY, place)
-	var hit: KinematicCollision3D = KinematicCollision3D.new()
-	for _step: int in FALL_STEPS:
-		var motion: Vector3 = Vector3.DOWN * FALL_STEP
-		for _slide: int in max_slides:
-			if not test_move(body, motion, hit):
-				body.origin += motion
-				break
-			body.origin += hit.get_travel()
-			motion = hit.get_remainder().slide(hit.get_normal())
-	return place.y - body.origin.y > FALL_STEP * FALL_STEPS * 0.5
+func top_speed() -> float:
+	return data.sprint_speed
 
 
-## Whether the body is out of walls and furniture, for the check of the host. It is as narrow as
-## the sphere that looks for the support: so that one only finds what is really below.
-func fits_at(place: Vector3) -> bool:
-	var capsule: CapsuleShape3D = CapsuleShape3D.new()
-	capsule.radius = data.body_radius * SUPPORT_WIDTH
-	capsule.height = data.body_height_crouched - data.body_radius * (1.0 - SUPPORT_WIDTH) * 2.0
-	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-	query.shape = capsule
-	query.transform.origin = place + Vector3.UP * data.body_height_crouched * 0.5
-	query.collision_mask = CollisionLayers.WORLD
-	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
-
-
-## Whether there is a floor below, at any distance: who crosses the last one has none.
-func is_over_ground(place: Vector3) -> bool:
-	var from: Vector3 = place + Vector3.UP * data.body_height_crouched * 0.5
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		from, from + Vector3.DOWN * DEEPEST_FALL, CollisionLayers.WORLD
-	)
-	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+## Tasks and rescues are for the ingredients (TECH_SPEC §9.2).
+func can_use_objects() -> bool:
+	return true
 
 
 ## Where this player speaks and hears from.
@@ -236,6 +198,25 @@ func show_state(state: MovementState) -> void:
 	_head.rotation = Vector3(state.look.y, state.look.x, 0.0)
 	set_crouched(state.is_crouched)
 	set_lit(state.is_lit)
+
+
+## The others are seen in the past, so two bodies can overlap. The engine would take them apart
+## in any direction, also through the floor or a wall: here it is only to the sides, and the
+## level stops it. For the same reason, nobody stands on the head of another.
+func _keep_apart(delta: float) -> void:
+	var way: Vector3 = probe.find_way_out().limit_length(SEPARATION_SPEED * delta)
+	for _slide: int in max_slides:
+		if way.is_zero_approx():
+			return
+		var hit: KinematicCollision3D = move_and_collide(way)
+		if hit == null:
+			return
+		way = hit.get_remainder().slide(hit.get_normal())
+
+
+## For who does something else with the way ahead in this step.
+func _before_moving(_motion: Vector3) -> void:
+	pass
 
 
 ## The origin is always at the feet.

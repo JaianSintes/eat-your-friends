@@ -191,6 +191,11 @@ func player_name(player_id: int) -> String:
 	return _link.name_of(player_id)
 
 
+## Who plays this match, with its character. Empty in the lobby.
+func cast() -> Dictionary[int, StringName]:
+	return _characters
+
+
 ## Chef or one of the ingredients. Empty out of a match.
 func character_of(player_id: int) -> StringName:
 	return _characters.get(player_id, &"")
@@ -287,4 +292,5 @@ func _on_player_left(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
 	_match.forget(player_id)
 	interaction.forget(player_id)
+	_characters.erase(player_id)
 	EventBus.player_left.emit(player_id)

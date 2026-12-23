@@ -7,6 +7,8 @@ extends Resource
 
 const COMMON: Array[StringName] = [
 	&"crouch_speed",
+	&"gravity",
+	&"air_control",
 	&"body_height",
 	&"body_height_crouched",
 	&"body_radius",
@@ -21,10 +23,8 @@ const ONLY_INGREDIENTS: Array[StringName] = [
 	&"stamina_regen_delay",
 	&"stamina_refill_time",
 	&"jump_height",
-	&"gravity",
 	&"coyote_time",
 	&"jump_buffer",
-	&"air_control",
 	&"flashlight_range",
 	&"flashlight_angle",
 	&"captures_to_eliminate",
@@ -81,6 +81,11 @@ func find_problems(is_chef: bool) -> PackedStringArray:
 	if camera_height >= body_height or camera_height_crouched >= body_height_crouched:
 		problems.append("the camera must be inside the body")
 	return problems
+
+
+## What it goes up from the floor on its own: the ingredients jump, and the chef goes up steps.
+func highest_rise() -> float:
+	return jump_height if can_jump else step_height
 
 
 func _number(field: StringName) -> float:

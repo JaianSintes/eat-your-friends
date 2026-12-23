@@ -29,6 +29,9 @@ func fraction() -> float:
 
 
 func advance(delta: float, is_sprinting: bool, is_key_held: bool) -> void:
+	if _duration <= 0.0:
+		# The chef has none.
+		return
 	if not is_key_held:
 		_is_exhausted = false
 	if is_sprinting:

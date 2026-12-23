@@ -138,6 +138,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D43 | Resistencia agotada | Hay que soltar la tecla de esprintar para volver a hacerlo | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D44 | Control en el aire | `air_control` es la parte de la velocidad que obedece a las teclas; el resto es la del despegue | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D45 | Ángulo de la linterna | `flashlight_angle` es el ángulo total del haz, de borde a borde | INICIAL | GDD §4.2 | Asistente | 2026-12-23 |
+| B3-D46 | Caída del chef | Gravedad de 18 m/s² y control en el aire de 0,8, como los ingredientes. Faltaban en el Anexo A.3: no salta, pero cae del muelle y de la tarima | INICIAL | GDD An. A.3 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -209,6 +210,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B5-D34 | Validación de la altura | Un salto desde el último apoyo, con 0,25 s de margen por retraso. Cada mensaje lleva el último sitio donde el jugador estuvo apoyado. No se puede estar dentro de algo sólido, ni apoyado a más de 2,2 m. Las correcciones devuelven al último apoyo, y hasta verlo ahí no se acepta nada más | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 | B5-D35 | Estado de la linterna en red | Viaja en cada mensaje de movimiento | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 | B5-D36 | Saltos fingidos por un cliente modificado | Se aceptan como límite conocido: nunca pasa de un salto sobre un apoyo de verdad, pero puede parecer que flota ahí | CERRADA | TECH_SPEC §7.4 | Autor | 2026-12-23 |
+| B5-D37 | Choque entre chef e ingredientes | Cada máquina aparta a su jugador, en horizontal, a 10 m/s como máximo. Nadie se queda sobre la cabeza de otro | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 
 ## Bloque 6 · Arquitectura
 

@@ -3,7 +3,9 @@ extends Node
 
 const DATA_FOLDER: String = "res://data"
 const CHEF: StringName = &"chef"
-const CHARACTERS: Array[StringName] = [CHEF, &"mushroom", &"potato", &"carrot", &"steak"]
+## Any of them, for what all have in common (GDD §4.1).
+const INGREDIENT: StringName = &"mushroom"
+const CHARACTERS: Array[StringName] = [CHEF, INGREDIENT, &"potato", &"carrot", &"steak"]
 
 ## Generated on import. In the project settings they would be asked for before that, and a
 ## clean clone would start with errors.
@@ -61,6 +63,17 @@ func load_texts(folder: String) -> PackedStringArray:
 		else:
 			TranslationServer.add_translation(texts)
 	return problems
+
+
+## Nobody can stand higher than this (GDD §8.1): the chef grabs the ingredients by their centre,
+## and could not reach them. All the ingredients have the same size.
+func highest_floor() -> float:
+	return balance.grab_max_height - characters[INGREDIENT].body_height * 0.5
+
+
+## Of anybody, at any moment of the match.
+func fastest_speed() -> float:
+	return maxf(characters[INGREDIENT].sprint_speed, balance.chef_speed_by_phase[-1])
 
 
 func allows_small_matches(is_debug_build: bool = OS.is_debug_build()) -> bool:

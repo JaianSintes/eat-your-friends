@@ -4,6 +4,7 @@ extends RefCounted
 ## the log.
 
 const NOT_PLAYING: StringName = &"not_playing"
+const NOT_AN_INGREDIENT: StringName = &"not_an_ingredient"
 const UNKNOWN_OBJECT: StringName = &"unknown_object"
 const NOT_AVAILABLE: StringName = &"not_available"
 const NOT_ON_IT: StringName = &"not_on_it"
@@ -29,6 +30,8 @@ static func find_rejection(player: PlayerBase, object: Interactable, point: Vect
 	# Nobody plays until everybody has loaded.
 	if player == null or not player.can_move:
 		return NOT_PLAYING
+	if not player.can_use_objects():
+		return NOT_AN_INGREDIENT
 	if object == null:
 		return UNKNOWN_OBJECT
 	if not object.is_available_to(player.player_id):

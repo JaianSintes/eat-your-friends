@@ -60,6 +60,10 @@ func request_loaded() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_match_started(player_ids: PackedInt32Array, characters: Array[StringName]) -> void:
+	var is_known: Callable = func(id: StringName) -> bool: return GameConfig.CHARACTERS.has(id)
+	if player_ids.size() != characters.size() or not characters.all(is_known):
+		print("[net] ignored the start of the match: its characters are not valid")
+		return
 	var drawn: Dictionary[int, StringName] = {}
 	for index: int in player_ids.size():
 		drawn[player_ids[index]] = characters[index]

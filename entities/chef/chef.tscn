@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://entities/player_base/player_base.tscn" id="1"]
+[ext_resource type="Script" path="res://entities/chef/chef.gd" id="2"]
+[ext_resource type="Resource" path="res://data/characters/chef.tres" id="3"]
+
+[node name="Chef" instance=ExtResource("1")]
+script = ExtResource("2")
+data = ExtResource("3")

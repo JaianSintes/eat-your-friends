@@ -295,7 +295,8 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
   - **Límites conocidos** con un cliente modificado:
     - Puede fingir saltos seguidos (`B5-D36`). Nunca pasa de un salto sobre un apoyo de verdad, y al menos cada segundo, más o menos, tiene que decir que ha tocado uno. Pero el anfitrión no comprueba que le diera tiempo a bajar y subir: si lo dice un instante antes de volver arriba, los demás apenas lo ven bajar.
     - Si salta y deja de enviar, los demás lo ven parado en el aire hasta que vuelva a hablar o se le desconecte. No se distingue de un corte de verdad, y mientras tanto no se mueve.
-  - **Pendiente para M2:** `is_held_at` cuenta el cuerpo del chef como apoyo, pero `fits_at` no comprueba si se está dentro de él.
+  - **Con el chef** es la misma regla, con `step_height` en lugar de `jump_height`: no salta, pero sube escalones.
+- **Chef e ingredientes no se atraviesan** (`B5-D37`). Cada máquina ve a los demás en el pasado, así que dos cuerpos pueden solaparse. No los separa el motor, que podía hundir a uno en el suelo o en un muro, sino `PlayerBase`: cada máquina aparta a su propio jugador, solo en horizontal y sin cruzar el nivel. Por eso nadie se queda de pie sobre la cabeza de otro. Cerca de otro cuerpo sólido, el anfitrión admite la velocidad máxima del juego, porque puede ser un empujón.
 - **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.
   - Tras ella, el anfitrión no acepta nada hasta ver al jugador apoyado. Quien ignora las correcciones no gana un salto con cada una.
   - El cliente cuenta ese sitio como su último apoyo: así, quien salta nada más volver no se corrige otra vez.
@@ -408,8 +409,8 @@ Registro de errores de Godot activado en `user://logs/`. Los avisos del juego ll
 |---|---|---|---|
 | 1 | `world_walls` | Muros, suelos, techos y puertas cerradas | 3, 4 |
 | 2 | `world_props` | Muebles, cajas, encimeras | 3, 4 |
-| 3 | `ingredients` | Cuerpos de los ingredientes | 1, 2, 4 |
-| 4 | `chef` | Cuerpo del chef | 1, 2, 3 |
+| 3 | `ingredients` | Cuerpos de los ingredientes | 1, 2, 4 (§7.4) |
+| 4 | `chef` | Cuerpo del chef | 1, 2, 3 (§7.4) |
 | 5 | `interactables` | Volúmenes de interacción | Nada. La consulta el rayo de interacción |
 | 6 | `triggers` | Salida, zonas y montacargas | Nada. Detectan 3 y 4 |
 
