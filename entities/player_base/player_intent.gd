@@ -8,3 +8,5 @@ var wants_sprint: bool = false
 var wants_crouch: bool = false
 ## Only in the step in which the key is pressed.
 var wants_jump: bool = false
+## While the key is pressed.
+var wants_interact: bool = false
