@@ -104,12 +104,12 @@ Zonas: `main_kitchen`, `storage`, `cold_room`, `dining_room`, `staff_room`, `loa
 
 > **La protección de `main` es local** (`B8-D15`). GitHub solo ofrece ramas protegidas en repositorios privados con planes de pago. Hay cuatro barreras: un hook de Claude Code, un hook `pre-push` de Git, las reglas de permisos y `tools/merge_pr.py`. Evitan errores, pero no son un bloqueo del servidor: no actúan en un clon donde no se haya ejecutado `python tools/setup.py`.
 >
-> **Lo que el hook de Claude Code no reconoce** (`B8-D19`). Es un límite aceptado, no un permiso para usarlo:
+> **Lo que el hook de Claude Code no reconoce** (`B8-D19`). Es un límite aceptado, no un permiso para usarlo. Son ejemplos, no una lista completa:
 >
 > - Fusionar o mover `main` con algunas formas de `gh api`, GraphQL incluido.
 > - Con `main` activa, un push que nombra el remoto a la vez en `--repo` y como argumento.
-> - En PowerShell, un comando pegado a una asignación, como `$r=git push origin main`. También `gh pr merge` y `tools/merge_pr.py` escritos así.
-> - Un comando detrás de `env -u X`, `xargs -n1` o `sudo -E`, o dentro de un heredoc que una tubería envía a un intérprete.
+> - En PowerShell, un comando cuyo resultado se asigna a una variable, como `$r = git push origin main`. También `gh pr merge` y `tools/merge_pr.py` escritos así.
+> - Un comando detrás de `env -u X`, `xargs -n1`, `sudo -E`, `eval` o `nice`, dentro de un `if`, o dentro de un heredoc que una tubería envía a un intérprete.
 >
 > Las reglas de permisos y el hook `pre-push` cubren parte de estos casos.
 

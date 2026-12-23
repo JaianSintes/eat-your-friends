@@ -270,7 +270,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
-| B8-D19 | Límites del hook de comandos | Se aceptan: hay formas de escribir un comando que no reconoce. Un intento nuevo exige otro enfoque, no un patrón más | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
+| B8-D19 | Límites del hook de comandos | Se aceptan como límite conocido: hay formas de escribir un comando que no reconoce | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
 
 ## Bloque 9 · Pruebas y calidad
 
