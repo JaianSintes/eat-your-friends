@@ -226,6 +226,29 @@ func test_only_the_furniture_is_not_a_wall() -> void:
 		)
 
 
+## The lamps have no shadows: a wall does not stop them, only their range.
+func test_the_storage_is_the_only_dark_zone() -> void:
+	const DARK: StringName = &"storage"
+	# Up to the middle of its walls. The floor on the other side can be lit.
+	const WALL: float = 0.15
+	var lamps: Array[Node] = _level.find_children("*", "OmniLight3D", true, false)
+	for zone: LevelZone in _zones():
+		var inside: int = 0
+		for lamp: OmniLight3D in lamps:
+			for box: AABB in zone.boxes():
+				var nearest: Vector3 = lamp.global_position.clamp(box.position, box.end)
+				if zone.id == DARK:
+					var distance: float = nearest.distance_to(lamp.global_position)
+					assert_float(distance).override_failure_message(lamp.name).is_greater(
+						lamp.omni_range - WALL
+					)
+				elif box.has_point(lamp.global_position):
+					inside += 1
+		assert_bool(inside > 0).override_failure_message(zone.id).is_equal(zone.id != DARK)
+	var world: WorldEnvironment = _level.get_node("Environment")
+	assert_float(world.environment.ambient_light_energy).is_between(0.03, 0.1)
+
+
 func _map_for(character: CharacterData, mask: int) -> RID:
 	return _probe.create_map(character.body_radius, character.body_height_crouched, mask)
 

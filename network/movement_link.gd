@@ -45,7 +45,8 @@ func send(state: MovementState) -> void:
 			state.time,
 			state.position,
 			state.look,
-			state.is_crouched
+			state.is_crouched,
+			state.is_lit
 		)
 
 
@@ -55,7 +56,13 @@ func relay(player_id: int, state: MovementState) -> void:
 	for other_id: int in players:
 		if other_id != player_id and other_id != SessionLink.HOST_ID:
 			sync_player.rpc_id(
-				other_id, player_id, state.time, state.position, state.look, state.is_crouched
+				other_id,
+				player_id,
+				state.time,
+				state.position,
+				state.look,
+				state.is_crouched,
+				state.is_lit
 			)
 
 
@@ -67,14 +74,14 @@ func correct(player_id: int, place: Vector3) -> void:
 
 @rpc("any_peer", "call_remote", "unreliable", CHANNEL)
 func sync_movement(
-	corrections: int, time: float, place: Vector3, look: Vector2, is_crouched: bool
+	corrections: int, time: float, place: Vector3, look: Vector2, is_crouched: bool, is_lit: bool
 ) -> void:
 	if not multiplayer.is_server():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
 	if corrections != _sent_corrections.get(player_id, 0):
 		return
-	var state: MovementState = MovementState.create(time, place, look, is_crouched)
+	var state: MovementState = MovementState.create(time, place, look, is_crouched, is_lit)
 	if state.is_valid():
 		_deliver(player_id, state)
 	elif OS.is_debug_build():
@@ -83,9 +90,9 @@ func sync_movement(
 
 @rpc("authority", "call_remote", "unreliable", CHANNEL)
 func sync_player(
-	player_id: int, time: float, place: Vector3, look: Vector2, is_crouched: bool
+	player_id: int, time: float, place: Vector3, look: Vector2, is_crouched: bool, is_lit: bool
 ) -> void:
-	var state: MovementState = MovementState.create(time, place, look, is_crouched)
+	var state: MovementState = MovementState.create(time, place, look, is_crouched, is_lit)
 	if state.is_valid():
 		_deliver(player_id, state)
 

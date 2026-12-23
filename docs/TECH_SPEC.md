@@ -282,6 +282,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 **La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
 - **Los RPC del movimiento están en `MovementLink`**, un nodo de la sesión, y no en la escena del jugador (`B5-D31`). Así un mensaje que llega antes de cargar la partida, o después de salir, se ignora sin errores.
+- **La linterna viaja con el movimiento**, encendida o apagada en cada mensaje (`B5-D35`). Si se pierde uno, el siguiente lo corrige.
 - **El orden del canal no sirve aquí**: es común a todos los jugadores. Un paquete adelantado de uno descartaba los de los demás y, con 20 ms de variación, se veían parados en el 6 % de los fotogramas.
 - **La hora de cada posición es la de su paso de física**, a ritmo regular (`StepClock`), y no la del momento de enviarla: si no, un fotograma irregular se ve como un acelerón. Nunca va por delante del reloj del sistema.
 - **Una corrección no da margen nuevo:** lo recorrido en el último segundo sigue contando. Una pausa sin mensajes cuenta entera, para no castigar un corte de conexión: quien calla 10 s puede aparecer hasta 81 m más allá, pero su velocidad media no supera el límite.
@@ -421,6 +422,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 ### 11.2 Técnica
 
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
+- **Luz provisional hasta M6** (`B4-D25`): la luz ambiental es mínima en todo el nivel y cada zona, menos el almacén, tiene lámparas sin sombras. Un muro no las para: su alcance no llega al almacén, y una prueba lo comprueba. No se usa `ReflectionProbe` para oscurecer: en Godot 4.7.2 deja texturas sin liberar al salir y las herramientas lo dan por error.
 - **Luz:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
 - **Calidades:**
 

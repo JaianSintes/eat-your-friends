@@ -25,6 +25,12 @@ physics_interpolation_mode = 2
 [node name="Camera" type="Camera3D" parent="Head"]
 keep_aspect = 0
 
+[node name="Flashlight" type="SpotLight3D" parent="Head"]
+visible = false
+light_color = Color(1, 0.96, 0.85, 1)
+light_energy = 4.0
+shadow_enabled = true
+
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("2")
 initial = NodePath("Idle")
