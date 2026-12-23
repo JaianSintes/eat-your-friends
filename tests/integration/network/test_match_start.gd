@@ -57,10 +57,7 @@ func test_a_host_that_loads_later_corrects_nothing() -> void:
 	const STEPS_AFTER: int = 60
 	var sessions: Array[Node] = await _start_match(2)
 	var client_id: int = sessions[1].multiplayer.get_unique_id()
-	var ground: GreyBlock = auto_free(GreyBlock.new())
-	ground.size = Vector3(100.0, 1.0, 100.0)
-	ground.position.y = -1.0
-	add_child(ground)
+	_add_floor()
 	var keys: FixedInput = FixedInput.new()
 	keys.keys.direction = Vector2(0.0, 1.0)
 	keys.keys.wants_sprint = true

@@ -32,6 +32,14 @@ func _create_sessions(count: int) -> Array[Node]:
 	return sessions
 
 
+## The host needs to know where the players can stand.
+func _add_floor() -> void:
+	var ground: GreyBlock = auto_free(GreyBlock.new())
+	ground.size = Vector3(200.0, 1.0, 200.0)
+	ground.position.y = -1.0
+	add_child(ground)
+
+
 func _create_session(session: Node = Session.new()) -> Node:
 	var branch: Node = auto_free(Node.new())
 	add_child(branch)

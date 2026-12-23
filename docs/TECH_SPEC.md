@@ -279,7 +279,10 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 - **El orden del canal no sirve aquí**: es común a todos los jugadores. Un paquete adelantado de uno descartaba los de los demás y, con 20 ms de variación, se veían parados en el 6 % de los fotogramas.
 - **La hora de cada posición es la de su paso de física**, a ritmo regular (`StepClock`), y no la del momento de enviarla: si no, un fotograma irregular se ve como un acelerón. Nunca va por delante del reloj del sistema.
 - **Una corrección no da margen nuevo:** lo recorrido en el último segundo sigue contando. Una pausa sin mensajes cuenta entera, para no castigar un corte de conexión: quien calla 10 s puede aparecer hasta 81 m más allá, pero su velocidad media no supera el límite.
-- **Solo se valida el movimiento horizontal.** La altura no se comprueba todavía: un cliente modificado podría volar.
+- **La altura también se valida** (`B5-D34`). El anfitrión busca con su propia copia del nivel qué hay bajo los pies. Desde el último apoyo se puede subir `jump_height` por `speed_tolerance`, y después hay que caer con la gravedad del personaje. Bajo el último suelo no se puede estar.
+  - Un mensaje puede llegar 0,25 s tarde. Tras un silencio mayor, el jugador pudo caer y volver a saltar: se le cree una vez, hasta verlo apoyado.
+  - Quien salta justo al aterrizar toca el suelo entre dos mensajes. Si vuelve a subir cerca de un apoyo, se entiende que ha rebotado en él.
+- **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
 
 ### 7.5 Desconexiones

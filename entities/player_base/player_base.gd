@@ -5,6 +5,11 @@ extends CharacterBody3D
 
 ## Seconds that the camera takes to go down or up. It changes nothing of the game.
 const CROUCH_TIME: float = 0.12
+## Parts of the radius of the body: enough to notice the edge of a box on which it still
+## stands, up to the 45 degrees that the engine counts as floor.
+const SUPPORT_WIDTH: float = 0.85
+const SUPPORT_DROP: float = 0.35
+const DEEPEST_FALL: float = 100.0
 
 @export var data: CharacterData
 
@@ -129,6 +134,34 @@ func can_stand() -> bool:
 ## Highest speed in that posture, for the check of the host.
 func allowed_speed(crouched: bool) -> float:
 	return data.crouch_speed if crouched else data.sprint_speed
+
+
+## Distance down to what would hold this body, for the check of the host: 0 if it would be
+## standing there, or infinite if there is nothing up to `reach`. A wall at its side does not
+## count: the sphere is narrower than the body, and it hangs a bit below its feet.
+func distance_to_support(place: Vector3, reach: float) -> float:
+	var sphere: SphereShape3D = SphereShape3D.new()
+	sphere.radius = data.body_radius * SUPPORT_WIDTH
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform.origin = place + Vector3.UP * data.body_radius * (1.0 - SUPPORT_DROP)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if not space.intersect_shape(query, 1).is_empty():
+		return 0.0
+	query.motion = Vector3.DOWN * reach
+	var free_part: float = space.cast_motion(query)[0]
+	return INF if free_part >= 1.0 else reach * free_part
+
+
+## Whether there is a floor below, at any distance: who crosses the last one has none.
+func is_over_ground(place: Vector3) -> bool:
+	var from: Vector3 = place + Vector3.UP * data.body_height_crouched * 0.5
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		from, from + Vector3.DOWN * DEEPEST_FALL, CollisionLayers.WORLD
+	)
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 ## Where this player speaks and hears from.

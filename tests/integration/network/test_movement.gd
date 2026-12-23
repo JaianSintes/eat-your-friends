@@ -12,6 +12,8 @@ func before_test() -> void:
 	super()
 	_seen.clear()
 	_places.clear()
+	_add_floor()
+	await get_tree().physics_frame
 
 
 func test_the_host_passes_on_a_valid_movement() -> void:
@@ -36,6 +38,35 @@ func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
 	_link(sessions[1]).send(_state(2.0, Vector3(0.1, 0.0, 0.0)))
 	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
 	assert_float(_seen[0].position.x).is_less(1.0)
+
+
+func test_who_crosses_the_floor_or_flies_goes_back_to_it() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
+	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
+	var wrong: Array[Vector3] = [Vector3(0.0, -2.0, 0.0), Vector3(0.0, 2.0, 0.0)]
+	for index: int in wrong.size():
+		_link(sessions[1]).send(_state(1.0 + index, wrong[index]))
+		var has_answer: Callable = func() -> bool: return _places.size() == index + 1
+		assert_bool(await _until(has_answer)).is_true()
+		assert_vector(_places[index]).is_equal(Vector3.ZERO)
+		assert_int(copy.sync.corrections).is_equal(index + 1)
+
+
+func test_from_the_air_it_goes_back_to_the_last_support() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
+	_link(sessions[0]).received.connect(_on_seen.bind(_id(sessions[1])))
+	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
+	_link(sessions[1]).send(_state(1.0, Vector3(3.0, 1.0, 0.0)))
+	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+	_link(sessions[1]).send(_state(2.0, Vector3(3.0, 3.0, 0.0)))
+	assert_bool(await _until(func() -> bool: return _places.size() == 1)).is_true()
+	assert_vector(_places[0]).is_equal(Vector3.ZERO)
+	# The distance counts from there: from the air, this would be too far.
+	_link(sessions[1]).send(_state(3.0, Vector3(-4.0, 0.0, 0.0)))
+	assert_bool(await _until(func() -> bool: return _seen.size() == 3)).is_true()
+	assert_int(copy.sync.corrections).is_equal(1)
 
 
 func test_moving_forward_from_each_correction_is_not_faster() -> void:
