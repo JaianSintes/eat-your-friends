@@ -69,6 +69,28 @@ func test_everybody_can_reach_every_marker() -> void:
 			)
 
 
+## The way of the test before can end up to 1 m away: this one looks at the marker itself.
+func test_the_markers_are_on_a_free_piece_of_floor() -> void:
+	const RADIUS: float = 0.2
+	var ball: SphereShape3D = SphereShape3D.new()
+	ball.radius = RADIUS
+	var groups: Array[StringName] = MINIMUMS.keys()
+	groups.append_array([&"spawn_ingredient", &"spawn_chef"] as Array[StringName])
+	groups.erase(&"exit_door")
+	for group: StringName in groups:
+		for marker: Node3D in _nodes(group):
+			var centre: Vector3 = marker.global_position + Vector3.UP * (RADIUS + TOLERANCE)
+			(
+				assert_bool(_probe.is_free(ball, centre, CollisionLayers.WORLD))
+				. override_failure_message(marker.name)
+				. is_true()
+			)
+			var height: float = _probe.free_length(centre, Vector3.DOWN, 1.0, CollisionLayers.WORLD)
+			assert_float(height).override_failure_message(marker.name).is_equal_approx(
+				RADIUS + TOLERANCE, TOLERANCE
+			)
+
+
 ## Only the walls count, as with the place where the chef appears.
 func test_the_switches_are_far_from_each_other() -> void:
 	var map: RID = _map_for(_ingredient, CollisionLayers.WORLD_WALLS)
@@ -189,19 +211,19 @@ func test_every_zone_has_objects_that_look_like_the_disguises() -> void:
 	assert_bool(zones.has(&"")).is_false()
 
 
-## Walls also stop the grab, the smell and the voice (TECH_SPEC §10).
-func test_the_furniture_is_not_a_wall() -> void:
-	for group: StringName in [&"counter", &"disguise_lookalike"] as Array[StringName]:
-		for thing: GreyBlock in _nodes(group):
-			assert_int(thing.collision_layer).override_failure_message(thing.name).is_equal(
-				CollisionLayers.WORLD_PROPS
-			)
+## Walls also stop the grab, the smell and the voice (TECH_SPEC §10). What is floor counts as
+## one: the stage, the dock and the ramps.
+func test_only_the_furniture_is_not_a_wall() -> void:
+	const WALLS: Array[String] = [
+		"Wall", "Floor", "Ceiling", "Partition", "Door", "Gap", "Stage", "Dock", "Ramp", "ExitDoor"
+	]
 	for block: GreyBlock in _blocks():
-		# Lintels end in "Top".
-		if str(block.name).begins_with("Partition") or str(block.name).ends_with("Top"):
-			assert_int(block.collision_layer).override_failure_message(block.name).is_equal(
-				CollisionLayers.WORLD_WALLS
-			)
+		var is_wall: bool = WALLS.any(
+			func(prefix: String) -> bool: return str(block.name).begins_with(prefix)
+		)
+		assert_int(block.collision_layer).override_failure_message(block.name).is_equal(
+			CollisionLayers.WORLD_WALLS if is_wall else CollisionLayers.WORLD_PROPS
+		)
 
 
 func _map_for(character: CharacterData, mask: int) -> RID:

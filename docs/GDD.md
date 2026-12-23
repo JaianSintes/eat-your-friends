@@ -350,6 +350,8 @@ Planta inicial (`B2-D26`), con el norte arriba. El callejón ocupa todo el sur:
 | **Centro** | Oficina y vestuario | Almacén | Anexo de la cocina principal |
 | **Sur** | Callejón | Callejón | Callejón: aparece el chef |
 
+Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos zonas; tres rampas, dos en el muelle del callejón y una en la tarima del comedor; y un interruptor cerca de cada esquina del mapa.
+
 | Zona (`identificador`) | Carácter | Contiene |
 |---|---|---|
 | Cocina principal (`main_kitchen`) | Fogones, planchas, hornos. La más viva | Estación de cocinado, cuadro eléctrico |

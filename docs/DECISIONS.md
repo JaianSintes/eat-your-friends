@@ -86,7 +86,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B2-D24 | Ingrediente del chef sorteado | Todos eligen en la sala; el chef libera el suyo para quien no tenga | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
 | B2-D25 | Avance entre hitos | Si solo faltan comprobaciones del autor, se puede empezar el hito siguiente, nunca dos | CERRADA | GDD §2.3 | Autor | 2026-12-22 |
 | B2-D26 | Planta de la cocina | El chef aparece en el extremo este del callejón y los ingredientes en el comedor. Tabiques sueltos cortan las líneas de visión. La cocina principal tiene un anexo que da al callejón | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
-| B2-D27 | Contenido de la cocina en gris | Cinco huecos para ingredientes, todos entre dos zonas. Tres rampas: dos en el muelle del callejón y una en la tarima del comedor. Los cuatro interruptores están en las esquinas del mapa | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
+| B2-D27 | Contenido de la cocina en gris | Cinco huecos para ingredientes, todos entre dos zonas. Tres rampas: dos en el muelle del callejón y una en la tarima del comedor. Los cuatro interruptores están en las esquinas del mapa. Tarima, muelle y rampas son suelo, así que cuentan como muro | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
 
 ## Bloque 3 · Mecánicas
 
