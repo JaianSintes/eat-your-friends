@@ -39,20 +39,33 @@ func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
 
 
 func test_moving_forward_from_each_correction_is_not_faster() -> void:
-	const SECONDS: float = 1.5
+	const SECONDS: float = 5.0
+	const STEPS: int = 30
 	var sessions: Array[Node] = await _create_sessions(2)
-	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
+	var copy: PlayerBase = PLAYER.instantiate()
+	var now: Array[float] = [0.0]
+	sessions[0].add_child(copy)
+	copy.sync.clock = func() -> float: return now[0]
+	copy.start(_id(sessions[1]), _link(sessions[0]), null)
 	_link(sessions[0]).received.connect(_on_seen.bind(_id(sessions[1])))
 	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
 	_places.append(Vector3.ZERO)
-	var start: int = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - start < SECONDS * 1000.0:
-		_places[-1] += Vector3.RIGHT * 7.0
-		_link(sessions[1]).send(_state(Time.get_ticks_msec() / 1000.0, _places[-1]))
-		await get_tree().process_frame
+	for step: int in STEPS:
+		now[0] = SECONDS * (step + 1) / STEPS
+		_seen.clear()
+		var corrections: int = copy.sync.corrections
+		# Before sending: the answer can arrive in the same frame.
+		var known: int = _places.size()
+		_link(sessions[1]).send(_state(now[0], _places[-1] + Vector3.RIGHT * 7.0))
+		assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+		if copy.sync.corrections == corrections:
+			_places.append(_seen[0].position)
+		else:
+			assert_bool(await _until(func() -> bool: return _places.size() > known)).is_true()
 	assert_int(copy.sync.corrections).is_greater(1)
 	var limit: float = copy.allowed_speed(false) * GameConfig.balance.speed_tolerance
-	assert_float(copy.global_position.x).is_less(limit * (SECONDS + 1.0))
+	assert_float(_places[-1].x).is_greater(0.0)
+	assert_float(_places[-1].x).is_less(limit * (SECONDS + 1.0))
 
 
 func test_who_is_not_accepted_sees_nothing() -> void:

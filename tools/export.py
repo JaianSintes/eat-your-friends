@@ -93,12 +93,16 @@ def move(source: Path, target: Path) -> None:
             time.sleep(0.2)
 
 
+def restore_previous(folder: Path) -> None:
+    """Undo an export that was interrupted between its two moves: the only build is in `.old`."""
+    old = sibling(folder, "old")
+    if old.exists() and not folder.exists():
+        move(old, folder)
+
+
 def replace_build(new: Path, folder: Path) -> None:
     """Put the new build in the place of the previous one, or change nothing."""
     old = sibling(folder, "old")
-    if old.exists() and not folder.exists():
-        # An export was interrupted between the two moves: this is the only previous build.
-        move(old, folder)
     remove_leftover(old)
     if folder.exists():
         move(folder, old)
@@ -135,14 +139,16 @@ def main() -> int:
     common.check_godot_version()
     common.declare_extensions()
     version = read_version((common.ROOT / "project.godot").read_text(encoding="utf-8"))
+    kind = "debug" if args.debug else "release"
+    folder = common.BUILDS / "windows" / f"{version}-{kind}"
+    # First of all: whatever happens next, the previous build is in its place.
+    restore_previous(folder)
     service = (common.ROOT / "autoloads" / "steam_service.gd").read_text(encoding="utf-8")
     app_id = read_app_id(service)
     invalid = check_preset((common.ROOT / "export_presets.cfg").read_text(encoding="utf-8"))
     if invalid:
         raise common.ToolError("; ".join(invalid))
 
-    kind = "debug" if args.debug else "release"
-    folder = common.BUILDS / "windows" / f"{version}-{kind}"
     new = sibling(folder, "new")
     remove_leftover(new)
     new.mkdir(parents=True)
