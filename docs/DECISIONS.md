@@ -205,7 +205,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B5-D31 | Mensajes del movimiento | En un nodo de la sesión, no en la escena del jugador | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
 | B5-D32 | Detalles de la voz | Paquetes de 50 ms, umbral de −45 dB, 0,1 s de espera; el modo se elige en la sala hasta que haya ajustes | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D33 | Espera a que todos carguen | Se puede mirar, pero no moverse, con un aviso en pantalla. `load_timeout` no se aplica al anfitrión | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-23 |
-| B5-D34 | Validación de la altura | Un salto desde el último apoyo, con 0,25 s de margen por retraso. Las correcciones devuelven al último apoyo | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
+| B5-D34 | Validación de la altura | Un salto desde el último apoyo, con 0,25 s de margen por retraso. No se puede estar dentro de algo sólido. Las correcciones devuelven al último apoyo, y hasta verlo ahí no se acepta nada más | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 | B5-D35 | Estado de la linterna en red | Viaja en cada mensaje de movimiento | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 
 ## Bloque 6 · Arquitectura

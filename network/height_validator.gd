@@ -31,6 +31,8 @@ var _base: float
 var _left_at: float
 var _heard_at: float
 var _is_believed: bool = true
+## After a correction, until the player is seen standing.
+var _has_to_stand: bool = false
 var _last_height: float
 ## Height of what was below in the last message.
 var _last_floor: float
@@ -47,13 +49,18 @@ func _init(
 	_falls_after = _time_up + data.coyote_time + DELAY
 	_reach = speed * UNSEEN
 	_support = start
-	go_back(now)
+	_start_from_support(now)
 
 
 ## Returns false, without changes, if the player could not be there.
 func accept(place: Vector3, now: float) -> bool:
 	var distance: float = _find_support.call(place, _reach)
+	if place.distance_to(_support) < RISE:
+		# The host itself sent the player there.
+		distance = 0.0
 	var is_supported: bool = distance == 0.0
+	if _has_to_stand and not is_supported:
+		return false
 	var floor_below: float = place.y - distance
 	var base: float = _base
 	var left_at: float = _left_at
@@ -82,17 +89,24 @@ func accept(place: Vector3, now: float) -> bool:
 	if is_supported:
 		_support = place
 		_is_believed = true
+		_has_to_stand = false
 	elif is_excused:
 		_is_believed = false
 	return true
 
 
-## After a correction, the player starts again from the last place where it was standing.
+## A correction: the player starts again from the last place where it was standing. It has to be
+## seen there first. If not, who ignores the corrections would win a new jump with each one.
 func go_back(now: float) -> Vector3:
+	_start_from_support(now)
+	_has_to_stand = true
+	return _support
+
+
+func _start_from_support(now: float) -> void:
 	_base = _support.y
 	_last_height = _support.y
 	_last_floor = _support.y
 	_left_at = now
 	_heard_at = now
 	_is_believed = true
-	return _support

@@ -6,7 +6,8 @@ extends RefCounted
 ## Only the horizontal movement counts: HeightValidator checks the rest.
 ##
 ## A rejection changes nothing: what was travelled in the last second still counts. If it did
-## not, somebody could move forward from one correction to the next.
+## not, somebody could move forward from one correction to the next. A step that is accepted here
+## and rejected by HeightValidator counts too, for the same reason.
 
 const WINDOW: float = 1.0
 

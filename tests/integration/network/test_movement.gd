@@ -40,7 +40,7 @@ func test_the_flashlight_reaches_the_others_through_the_host() -> void:
 		assert_bool(_seen[0].is_lit).is_equal(is_lit)
 
 
-func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
+func test_who_moves_over_the_limit_is_seen_where_it_was() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
 	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
 	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
@@ -49,10 +49,12 @@ func test_a_movement_over_the_limit_is_corrected_and_nobody_sees_it() -> void:
 	assert_bool(await _until(func() -> bool: return _places.size() == 1)).is_true()
 	assert_vector(_places[0]).is_equal(Vector3.ZERO)
 	assert_int(copy.sync.corrections).is_equal(1)
+	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
+	assert_vector(_seen[0].position).is_equal(Vector3.ZERO)
 	# From the right place, the movement is accepted again.
 	_link(sessions[1]).send(_state(2.0, Vector3(0.1, 0.0, 0.0)))
-	assert_bool(await _until(func() -> bool: return _seen.size() == 1)).is_true()
-	assert_float(_seen[0].position.x).is_less(1.0)
+	assert_bool(await _until(func() -> bool: return _seen.size() == 2)).is_true()
+	assert_float(_seen[1].position.x).is_equal_approx(0.1, 0.001)
 
 
 func test_who_crosses_the_floor_or_flies_goes_back_to_it() -> void:
@@ -82,6 +84,52 @@ func test_from_the_air_it_goes_back_to_the_last_support() -> void:
 	_link(sessions[1]).send(_state(3.0, Vector3(-4.0, 0.0, 0.0)))
 	assert_bool(await _until(func() -> bool: return _seen.size() == 3)).is_true()
 	assert_int(copy.sync.corrections).is_equal(1)
+
+
+## A modified client that repeats the same place in the air after each correction.
+func test_who_ignores_the_corrections_is_seen_on_the_floor() -> void:
+	const HEIGHT: float = 1.2
+	const SECONDS: int = 10
+	const LONGEST: float = 1.5
+	var sessions: Array[Node] = await _create_sessions(3)
+	var copy: PlayerBase = PLAYER.instantiate()
+	var now: Array[float] = [0.0]
+	sessions[0].add_child(copy)
+	copy.sync.clock = func() -> float: return now[0]
+	copy.start(_id(sessions[1]), _link(sessions[0]), null)
+	_link(sessions[2]).received.connect(_on_seen.bind(_id(sessions[1])))
+	_link(sessions[1]).corrected.connect(func(place: Vector3) -> void: _places.append(place))
+	for step: int in SECONDS * MovementSync.SENDS_PER_SECOND:
+		now[0] += 1.0 / MovementSync.SENDS_PER_SECOND
+		_link(sessions[1]).send(_state(now[0], Vector3.UP * HEIGHT))
+		var is_answered: Callable = func() -> bool:
+			return _seen.size() == step + 1 and _places.size() == copy.sync.corrections
+		if not await _until(is_answered):
+			fail("Nobody knows where the player is after %.1f s" % now[0])
+			return
+	for state: MovementState in _seen:
+		if state.time > LONGEST:
+			assert_vector(state.position).is_equal(Vector3.ZERO)
+
+
+## It leaves the floor before the host has seen it there.
+func test_jumping_right_after_a_correction_is_valid() -> void:
+	const STEPS: int = 90
+	var sessions: Array[Node] = await _create_sessions(2)
+	var copy: PlayerBase = _add_copy(sessions[0], _id(sessions[1]))
+	var player: PlayerBase = PLAYER.instantiate()
+	var source: FixedInput = FixedInput.new()
+	sessions[1].add_child(player)
+	player.add_child(source)
+	player.start(_id(sessions[1]), _link(sessions[1]), source)
+	player.teleport(Vector3(50.0, 0.0, 0.0))
+	var highest: float = 0.0
+	for _step: int in STEPS:
+		source.keys.wants_jump = true
+		await get_tree().physics_frame
+		highest = maxf(highest, copy.global_position.y)
+	assert_int(copy.sync.corrections).is_equal(1)
+	assert_float(highest).is_greater(1.0)
 
 
 func test_moving_forward_from_each_correction_is_not_faster() -> void:

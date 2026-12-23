@@ -17,6 +17,9 @@ var _link: MovementLink
 var _validator: MovementValidator
 var _height: HeightValidator
 var _steps: int = 0
+## Only on the local player, after a correction: where it has gone back to. Until the host sees
+## it there, it accepts nothing else.
+var _returned_to: Vector3 = Vector3.INF
 var _clock: StepClock = StepClock.new()
 
 
@@ -29,7 +32,7 @@ func start(body: PlayerBase, link: MovementLink) -> void:
 	_body = body
 	_link = link
 	if body.is_local:
-		link.corrected.connect(body.teleport)
+		link.corrected.connect(_obey)
 		set_physics_process(true)
 		return
 	link.received.connect(_on_received)
@@ -63,9 +66,15 @@ func find_problem(state: MovementState) -> StringName:
 func _physics_process(delta: float) -> void:
 	_steps += 1
 	var time: float = _clock.advance(delta, _now())
-	if _steps * SENDS_PER_SECOND >= Engine.physics_ticks_per_second:
+	var has_returned: bool = _returned_to.is_finite()
+	if has_returned or _steps * SENDS_PER_SECOND >= Engine.physics_ticks_per_second:
 		_steps = 0
-		_link.send(_body.state_at(time))
+		var state: MovementState = _body.state_at(time)
+		if has_returned:
+			# In this step it may have jumped already.
+			state.position = _returned_to
+			_returned_to = Vector3.INF
+		_link.send(state)
 
 
 func _process(_delta: float) -> void:
@@ -74,23 +83,28 @@ func _process(_delta: float) -> void:
 		_body.show_state(state)
 
 
+func _obey(place: Vector3) -> void:
+	_body.teleport(place)
+	_returned_to = place
+
+
 func _on_received(player_id: int, state: MovementState) -> void:
 	if player_id != _body.player_id:
 		return
 	if _validator != null:
 		var problem: StringName = find_problem(state)
 		if not problem.is_empty():
-			_reject(problem)
-			return
+			_reject(state, problem)
 		_link.relay(player_id, state)
 	buffer.add(state, _now())
 
 
 ## It goes back to where it was standing: from the air it would have to fall again, and that
-## would look like flying.
-func _reject(problem: StringName) -> void:
+## would look like flying. The others see it there too, whether it obeys or not.
+func _reject(state: MovementState, problem: StringName) -> void:
 	var place: Vector3 = _height.go_back(_now())
 	_validator.go_back(place)
+	state.position = place
 	corrections += 1
 	if OS.is_debug_build():
 		print("[net] movement of %d corrected: %s" % [_body.player_id, problem])

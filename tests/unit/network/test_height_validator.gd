@@ -90,6 +90,39 @@ func test_after_a_correction_it_starts_from_the_floor() -> void:
 	assert_int(_jump(0.5, 0.0)).is_equal(0)
 
 
+## Who ignores the corrections sends the same place again and again.
+func test_ignoring_the_corrections_does_not_help_to_float() -> void:
+	const MESSAGES: int = 900
+	for height: float in [0.3, 0.5, 1.0, 1.6]:
+		for floor_height: float in [0.0, -INF]:
+			before_test()
+			_floor_height = floor_height
+			var last_accepted: float = 0.0
+			for _message: int in MESSAGES:
+				if _hear(height, false):
+					last_accepted = _now
+				else:
+					_validator.go_back(_now)
+			(
+				assert_float(last_accepted)
+				. override_failure_message("%.1f m high for %.1f s" % [height, last_accepted])
+				. is_less(1.5)
+			)
+
+
+func test_silence_after_a_correction_does_not_help_either() -> void:
+	_validator.go_back(_now)
+	_now += HeightValidator.DELAY * 4.0
+	assert_bool(_accept(Vector3.UP, false, _now)).is_false()
+
+
+## The place where the correction leaves the player is valid, whatever there is below now.
+func test_who_obeys_a_correction_can_move_again() -> void:
+	_validator.go_back(_now)
+	assert_bool(_hear(0.0, false)).is_true()
+	assert_bool(_hear(0.5, false)).is_true()
+
+
 ## Who jumps on landing is never seen on the floor.
 func test_jumping_again_on_landing_is_valid() -> void:
 	const JUMPS: int = 6

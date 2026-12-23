@@ -290,6 +290,9 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
   - Un mensaje puede llegar 0,25 s tarde. Tras un silencio mayor, el jugador pudo caer y volver a saltar: se le cree una vez, hasta verlo apoyado.
   - Quien salta justo al aterrizar toca el suelo entre dos mensajes. Si vuelve a subir cerca de un apoyo, se entiende que ha rebotado en él.
 - **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.
+  - Tras ella, el anfitrión no acepta nada hasta ver al jugador apoyado. Quien ignora las correcciones no gana un salto con cada una.
+  - El cliente envía ese sitio en su siguiente paso de física, antes que ningún otro: así, quien salta nada más volver no se corrige otra vez.
+  - Los demás ven al jugador en ese sitio, obedezca o no.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
 - **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
 
