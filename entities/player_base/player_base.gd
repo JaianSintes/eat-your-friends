@@ -83,6 +83,7 @@ func _physics_process(delta: float) -> void:
 		set_lit(not is_lit())
 	_states.update(delta)
 	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
+	interactor.is_active = can_move
 	interactor.update(delta, intent.wants_interact, _head.global_position, look * Vector3.FORWARD)
 
 

@@ -151,6 +151,7 @@ func test_nothing_can_be_used_while_waiting_for_the_others() -> void:
 	_keys.keys.wants_interact = true
 	await _steps(3)
 	assert_array(_asked).is_empty()
+	assert_object(_player.interactor.target).is_null()
 
 
 func _add_object(id: StringName, place: Vector3) -> Interactable:

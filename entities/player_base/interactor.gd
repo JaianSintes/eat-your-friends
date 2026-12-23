@@ -8,6 +8,8 @@ signal pressed(object: Interactable, point: Vector3, press: int)
 signal released
 
 var player_id: int = 0
+## Without it nothing can be used.
+var is_active: bool = true
 ## What can be used now, or null.
 var target: Interactable
 
@@ -21,7 +23,7 @@ var _elapsed: float = 0.0
 
 ## In each physics step, after moving. The direction is the one of the camera.
 func update(delta: float, is_pressed: bool, eye: Vector3, direction: Vector3) -> void:
-	target = _find_target(eye, direction)
+	target = _find_target(eye, direction) if is_active else null
 	if _held != null:
 		_hold(delta, is_pressed)
 	if is_pressed and not _was_pressed and target != null:

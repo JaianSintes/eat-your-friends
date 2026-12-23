@@ -115,6 +115,14 @@ func test_who_goes_away_while_holding_stops() -> void:
 	assert_bool(await _until(func() -> bool: return _all_have_users(0))).is_true()
 
 
+func test_who_is_no_longer_allowed_stops() -> void:
+	var sessions: Array[Node] = await _create_match(2, HOLD * 100.0)
+	_press(sessions[1])
+	assert_bool(await _until(func() -> bool: return _all_have_users(1))).is_true()
+	_objects[sessions[0]].can_use = func(_player_id: int) -> bool: return false
+	assert_bool(await _until(func() -> bool: return _all_have_users(0))).is_true()
+
+
 func test_the_host_ignores_what_cannot_be() -> void:
 	var sessions: Array[Node] = await _create_match(2)
 	var client: InteractionLink = _service(sessions[1])
