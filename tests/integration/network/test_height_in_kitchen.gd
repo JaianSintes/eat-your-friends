@@ -138,6 +138,33 @@ func test_nobody_stays_in_the_air() -> void:
 		)
 
 
+## The roofs and the walls would hold a body, but nobody reaches them. A box and the highest place
+## of the level do count: during a cut, the player keeps on climbing.
+func test_after_a_silence_only_what_can_be_reached_holds() -> void:
+	const START: Vector3 = Vector3(5.0, 0.0, 9.0)
+	const ROOF: float = 3.8
+	await _start(START)
+	var sync: MovementSync = _player.sync
+	var now: Array[float] = [0.0]
+	sync.clock = func() -> float: return now[0]
+	var roof: Vector3 = Vector3(START.x, ROOF, START.z)
+	assert_bool(_is_held_at(roof)).is_true()
+	assert_bool(_player.fits_at(roof)).is_true()
+	for silence: float in [0.1, 0.5, 0.8, 1.0, 3.0, 10.0]:
+		now[0] = 0.0
+		sync.start_checking(START)
+		var accepted: int = 0
+		for message: int in 90:
+			now[0] += silence if message == 0 else 1.0 / MovementSync.SENDS_PER_SECOND
+			if sync.check(MovementState.create(now[0], roof, Vector2.ZERO, false)):
+				accepted += 1
+		(
+			assert_int(accepted)
+			. override_failure_message("%d on the roof after %.1f s" % [accepted, silence])
+			. is_equal(0)
+		)
+
+
 func test_below_the_floor_there_is_no_ground() -> void:
 	await _start(Vector3(5.0, 0.0, 9.0))
 	assert_bool(_player.is_over_ground(Vector3(5.0, 0.0, 9.0))).is_true()

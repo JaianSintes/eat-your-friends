@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const TOLERANCE: float = 1.25
 const STEP: float = 1.0 / 30.0
+const HIGHEST: float = 2.2
 
 var _data: CharacterData = GameConfig.characters[&"mushroom"]
 var _validator: HeightValidator
@@ -12,7 +13,7 @@ var _is_supported: bool = false
 
 func before_test() -> void:
 	_now = 0.0
-	_validator = HeightValidator.new(_data, TOLERANCE, Vector3.ZERO, _now, _is_held)
+	_validator = HeightValidator.new(_data, TOLERANCE, Vector3.ZERO, _now, _is_held, HIGHEST)
 
 
 func test_a_whole_jump_is_valid() -> void:
@@ -36,9 +37,18 @@ func test_going_up_more_than_a_jump_is_not() -> void:
 	assert_bool(_hear(limit + 0.01, true)).is_false()
 
 
-func test_a_ramp_is_valid_at_any_height() -> void:
-	for step: int in 300:
+func test_a_ramp_is_valid_up_to_the_highest_place() -> void:
+	for step: int in 45:
 		assert_bool(_hear(step * 0.05, true)).is_true()
+
+
+## The highest place where somebody can stand is valid even after a cut. A roof is not.
+func test_after_a_silence_nobody_stands_higher_than_the_level_allows() -> void:
+	const SILENCE: float = 3.0
+	for height: float in [1.0, HIGHEST, HIGHEST + 0.1, 3.8]:
+		before_test()
+		_now += SILENCE
+		assert_bool(_accept(Vector3.UP * height, true, _now)).is_equal(height <= HIGHEST)
 
 
 func test_floating_is_not_valid() -> void:

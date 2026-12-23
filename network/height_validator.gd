@@ -15,6 +15,8 @@ const SAME_PLACE: float = 0.01
 
 ## Whether a player would be standing in that place.
 var _is_held_at: Callable
+## Nobody can stand higher: the chef could not grab it there (GDD §8.1).
+var _highest_support: float
 var _highest_jump: float
 var _gravity: float
 var _time_up: float
@@ -30,9 +32,15 @@ var _has_to_stand: bool = false
 
 
 func _init(
-	data: CharacterData, tolerance: float, start: Vector3, now: float, is_held_at: Callable
+	data: CharacterData,
+	tolerance: float,
+	start: Vector3,
+	now: float,
+	is_held_at: Callable,
+	highest_support: float
 ) -> void:
 	_is_held_at = is_held_at
+	_highest_support = highest_support
 	_highest_jump = data.jump_height * tolerance
 	_gravity = data.gravity
 	_time_up = Motion.jump_speed(data.jump_height, data.gravity) / data.gravity
@@ -44,6 +52,9 @@ func _init(
 ## Returns false, without changes, if the player could not be there.
 func accept(place: Vector3, now: float) -> bool:
 	var is_supported: bool = _is_held_at.call(place)
+	if place.y > _highest_support + SAME_PLACE:
+		# On a roof or a wall. After a silence, there would be time to climb there.
+		is_supported = false
 	if place.distance_to(_support) < SAME_PLACE:
 		# The host itself sends the player there.
 		is_supported = true

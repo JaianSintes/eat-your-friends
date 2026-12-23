@@ -46,7 +46,9 @@ func start(body: PlayerBase, link: MovementLink) -> void:
 func start_checking(place: Vector3) -> void:
 	var tolerance: float = GameConfig.balance.speed_tolerance
 	_validator = MovementValidator.new(tolerance, place, _now())
-	_height = HeightValidator.new(_body.data, tolerance, place, _now(), _body.is_held_at)
+	# The chef grabs the ingredients by their centre.
+	var highest: float = GameConfig.balance.grab_max_height - _body.data.body_height * 0.5
+	_height = HeightValidator.new(_body.data, tolerance, place, _now(), _body.is_held_at, highest)
 
 
 ## Why the player cannot have moved there, or empty if it can.

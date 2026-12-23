@@ -288,8 +288,14 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 - **Una corrección no da margen nuevo:** lo recorrido en el último segundo sigue contando. Una pausa sin mensajes cuenta entera, para no castigar un corte de conexión: quien calla 10 s puede aparecer hasta 81 m más allá, pero su velocidad media no supera el límite.
 - **La altura también se valida** (`B5-D34`). El anfitrión busca con su propia copia del nivel qué hay bajo los pies. Desde el último apoyo se puede subir `jump_height` por `speed_tolerance`, y después hay que caer con la gravedad del personaje. Bajo el último suelo no se puede estar. Dentro de un muro o de un mueble, tampoco: si no, parecerían un apoyo a cualquier altura.
   - **Cada mensaje de un cliente lleva también el último sitio donde estuvo apoyado**, con su hora. Un aterrizaje puede durar un solo paso de física, entre dos mensajes, o perderse por el camino. Si el anfitrión no lo conocía, lo trata como un mensaje más: lo comprueba y lo reenvía. Así solo da otro salto a quien ha visto apoyado, sin suponer nada.
-  - Un mensaje puede llegar 0,25 s tarde. Tras un silencio mayor, el jugador pudo acabar de saltar: se le cree una vez, hasta verlo apoyado.
-  - **Límite conocido:** un cliente modificado puede encadenar saltos falsos. Entre dos apoyos puede quedarse quieto en el aire lo que dura una subida más los márgenes (unos 0,8 s) y después tiene que caer; tras un silencio, una vez más. El apoyo es de verdad y los demás lo reciben, pero puede durar un solo mensaje.
+  - **Nadie puede apoyarse a más de 2,2 m** del suelo del nivel (`GDD.md` §8.1): es `grab_max_height` menos medio cuerpo. La parte de arriba de un techo o de un muro no cuenta.
+  - Un mensaje puede llegar 0,25 s tarde. Un silencio mayor puede ser un corte de conexión, y el jugador siguió jugando mientras tanto:
+    - Si aparece apoyado, pudo encadenar saltos: vale un salto más por cada 0,38 s de silencio, siempre hasta 2,2 m.
+    - Si aparece en el aire, pudo acabar de saltar: se le cree una vez, hasta verlo apoyado, y no más alto que un salto desde el último apoyo.
+  - **Límites conocidos** con un cliente modificado:
+    - Puede encadenar saltos falsos. Entre dos apoyos puede quedarse quieto en el aire lo que dura una subida más los márgenes (unos 0,8 s) y después tiene que caer; tras un silencio, una vez más. El apoyo es de verdad y los demás lo reciben, pero puede durar un solo mensaje.
+    - Si salta y deja de enviar, los demás lo ven parado en el aire hasta que vuelva a hablar o se le desconecte. No se distingue de un corte de verdad, y mientras tanto no se mueve.
+  - **Pendiente para M2:** `is_held_at` cuenta el cuerpo del chef como apoyo, pero `fits_at` no comprueba si se está dentro de él.
 - **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.
   - Tras ella, el anfitrión no acepta nada hasta ver al jugador apoyado. Quien ignora las correcciones no gana un salto con cada una.
   - El cliente cuenta ese sitio como su último apoyo: así, quien salta nada más volver no se corrige otra vez.
