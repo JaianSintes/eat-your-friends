@@ -51,8 +51,7 @@ func _process(delta: float) -> void:
 		if not multiplayer.is_server():
 			stop(HOST_LOST if is_joined() else CONNECTION_FAILED)
 			return
-		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
-		_depart(peer_id)
+		drop(peer_id)
 	_announce_changes()
 	if _roster != session:
 		return
@@ -94,6 +93,12 @@ func stop(reason: StringName = LEFT) -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	peer.close()
 	ended.emit(reason)
+
+
+## Only the host: that player counts as disconnected.
+func drop(player_id: int) -> void:
+	multiplayer.multiplayer_peer.disconnect_peer(player_id)
+	_depart(player_id)
 
 
 ## There is a session or an attempt to join one.

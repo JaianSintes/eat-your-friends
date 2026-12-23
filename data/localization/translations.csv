@@ -24,6 +24,7 @@ UI_LOBBY_WAITING,Waiting for the host to start,Esperando a que empiece el anfitr
 UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como mínimo
 UI_LOBBY_LEAVE,Leave,Salir de la sala
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
+UI_MATCH_WAITING,Waiting for everybody to load…,Esperando a que carguen todos…
 UI_REASON_SESSION_FULL,The lobby is full.,La sala está llena.
 UI_REASON_VERSION_MISMATCH,The host has another version of the game. You all need the same one.,El anfitrión tiene otra versión del juego. Todos necesitáis la misma.
 UI_REASON_MATCH_IN_PROGRESS,The match has already started.,La partida ya ha empezado.

@@ -286,6 +286,8 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 
 Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disconnect_timeout` (10 s) se considera desconectado. Para medirlo igual en los dos transportes, anfitrión y clientes se envían una señal de vida diez veces en ese plazo (`B5-D26`).
 
+**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. Si cargar bloquea el juego más de `disconnect_timeout`, ese jugador se considera desconectado antes (#52).
+
 ---
 
 ## 8. Voz y audio
