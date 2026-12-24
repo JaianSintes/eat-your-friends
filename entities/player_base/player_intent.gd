@@ -14,3 +14,5 @@ var wants_interact: bool = false
 var wants_grab: bool = false
 ## Turn the flashlight on or off. Only in the step in which the key is pressed.
 var wants_flashlight: bool = false
+## Only in the step in which the key is pressed.
+var wants_ability: bool = false

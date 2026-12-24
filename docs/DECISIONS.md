@@ -148,6 +148,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D53 | Montacargas | Está en el muro norte del callejón, a la vista de las dos palancas, con 1,4 m de fondo. La trampilla es una reja: el chef agarra a través de ella, así que dentro nadie está a salvo. Se abre sola cuando alguien se acerca desde dentro, y no se cierra encima de nadie. El mecanismo solo funciona estando dentro, y soltar la palanca reinicia sus 4 s. El fusible no se queda dentro | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
 | B3-D54 | Puerta de la salida | Es una persiana que sube hasta 1,3 m: los ingredientes pasan de pie y el chef no cabe. Escapa quien está libre y tiene el cuerpo bajo ella o al otro lado. Quien la cruza justo al cerrarse, por la latencia, también escapa | INICIAL | GDD §7.3, TECH_SPEC §5.7 | Asistente | 2026-12-24 |
 | B3-D55 | Avisos del final | La cuenta atrás del último superviviente la ven todos, y la suya lleva un texto distinto. El primer revelado llega al pasar el primer intervalo, no al empezar. Tras cerrarse la salida se revela también a los capturados que siguen en juego, y los ingredientes no reciben aviso: solo lo recibe el último. Las siluetas no se mueven | INICIAL | GDD §3.3, §8.2 | Asistente | 2026-12-24 |
+| B3-D56 | Detalles de la Visión | El radio se mide en línea recta desde los pies, sin contar paredes. Todos los objetos de una tarea pendiente cuentan, como el cuadro o la palanca. Marca el objeto entero y, en el puesto, a quien macera. Elige al usarla: el contorno no cambia de objetivo mientras dura, aunque la tarea se complete | INICIAL | GDD §4.3 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -257,6 +258,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B6-D26 | Cuerpo del capturado | Cada máquina lo coloca a partir del chef que muestra, sin mensajes de posición. Con un muro delante se acerca al chef | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 | B6-D27 | Tareas en red | El anfitrión sortea un número al empezar y cada máquina coloca las tareas con él. `TaskLink` es el único con RPC, y cada tarea es una escena `TaskObject`. Los servicios de la partida cuelgan de `MatchServices` | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
 | B6-D28 | Objeto en la mano | Cada máquina lo coloca junto a la cámara de quien lo lleva, y lo ven todos. El anfitrión decide dónde cae | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
+| B6-D29 | Habilidades en red | `AbilityLink` es el único con RPC y cuelga de `MatchServices`. Cada habilidad es un componente `Ability` de `abilities/`: el anfitrión elige con `choose` y todas las máquinas lo aplican con `start` | INICIAL | TECH_SPEC §5.10 | Asistente | 2026-12-24 |
 
 ## Bloque 7 · Sistemas transversales e interfaz
 
@@ -279,6 +281,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D15 | Voz entre espectadores | Se oyen entre sí | INICIAL | GDD §8.5 | Asistente | 2026-12-22 |
 | B7-D16 | Detalles de los resultados | Cada fila dice el jugador, su personaje, cómo acabó y si gana, con los ganadores en verde. Si se va el chef, solo se dice el motivo | INICIAL | GDD §8.4 | Asistente | 2026-12-24 |
 | B7-D17 | Orden del espectador | Empieza por el primer jugador en juego, en el orden de llegada a la sala, y pasa al siguiente si ese deja la partida | INICIAL | GDD §8.5 | Asistente | 2026-12-24 |
+| B7-D18 | Indicador de la habilidad | Abajo a la derecha: la tecla y el nombre o, mientras espera, los segundos que faltan. Provisional hasta M7, y su aviso sonoro hasta M6 | INICIAL | GDD §8.2 | Asistente | 2026-12-24 |
 
 ## Bloque 8 · Control de versiones
 

@@ -39,4 +39,5 @@ func read_keys() -> PlayerIntent:
 	intent.wants_interact = Input.is_action_pressed("interact")
 	intent.wants_grab = Input.is_action_just_pressed("grab")
 	intent.wants_flashlight = Input.is_action_just_pressed("flashlight")
+	intent.wants_ability = Input.is_action_just_pressed("ability")
 	return intent

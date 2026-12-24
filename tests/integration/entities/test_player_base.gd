@@ -52,6 +52,17 @@ func test_the_camera_turns_at_once_with_the_mouse() -> void:
 		assert_float(difference).is_equal_approx(0.0, 0.001)
 
 
+func test_the_key_of_the_ability_is_told_once_and_only_in_play() -> void:
+	var player: PlayerBase = _add_player(0.0)
+	var presses: Array[bool] = []
+	player.ability_pressed.connect(func() -> void: presses.append(player.can_move))
+	for can_move: bool in [true, false]:
+		player.can_move = can_move
+		_keys(player).wants_ability = true
+		await _wait(3)
+	assert_array(presses).is_equal([true])
+
+
 func test_the_limit_of_the_host_depends_on_the_posture() -> void:
 	var player: PlayerBase = _add_player(0.0)
 	assert_float(player.allowed_speed(false)).is_equal(_data.sprint_speed)

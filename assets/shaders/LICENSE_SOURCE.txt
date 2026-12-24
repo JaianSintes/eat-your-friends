@@ -1,4 +1,4 @@
-title: Character shaders
+title: Character and highlight shaders
 author: Eat your friends! team
 source_url: none
 license: Original work of this project

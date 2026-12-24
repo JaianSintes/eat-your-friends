@@ -14,7 +14,9 @@ func read(_delta: float) -> PlayerIntent:
 	now.wants_interact = keys.wants_interact
 	now.wants_grab = keys.wants_grab
 	now.wants_flashlight = keys.wants_flashlight
+	now.wants_ability = keys.wants_ability
 	keys.wants_jump = false
 	keys.wants_grab = false
 	keys.wants_flashlight = false
+	keys.wants_ability = false
 	return now

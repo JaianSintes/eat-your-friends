@@ -203,11 +203,11 @@ func _players_in(status: CaptureRules.Status) -> Array[int]:
 func _can_rescue(player_id: int, ingredient: StringName) -> bool:
 	return (
 		_statuses.get(player_id) == CaptureRules.Status.FREE
-		and _find_marinating(ingredient) != NOBODY
+		and find_marinating(ingredient) != NOBODY
 	)
 
 
-func _find_marinating(ingredient: StringName) -> int:
+func find_marinating(ingredient: StringName) -> int:
 	for player_id: int in _players_in(CaptureRules.Status.MARINATING):
 		if _characters[player_id] == ingredient:
 			return player_id
@@ -216,7 +216,7 @@ func _find_marinating(ingredient: StringName) -> int:
 
 ## Every machine hears it, but only the host has the rules.
 func _on_rescue_held(rescuer_id: int, ingredient: StringName) -> void:
-	var player_id: int = _find_marinating(ingredient)
+	var player_id: int = find_marinating(ingredient)
 	if rules != null and rules.rescue(player_id, rescuer_id):
 		_tell_rescued(player_id, rescuer_id)
 

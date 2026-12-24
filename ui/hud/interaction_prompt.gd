@@ -29,8 +29,8 @@ func watch(interactor: Interactor) -> void:
 	_interactor = interactor
 
 
-static func key_name() -> String:
-	for event: InputEvent in InputMap.action_get_events(ACTION):
+static func key_name(action: StringName = ACTION) -> String:
+	for event: InputEvent in InputMap.action_get_events(action):
 		var key: InputEventKey = event as InputEventKey
 		if key != null:
 			return key.as_text_physical_keycode()
