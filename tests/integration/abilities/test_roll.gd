@@ -86,7 +86,8 @@ func test_it_goes_through_a_gap() -> void:
 		assert_float(body.global_position.y).is_equal_approx(0.0, 0.01)
 		assert_bool(body.is_crouched).is_false()
 		# Standing up does not lift the body that rolls.
-		assert_float(body.visual.position.y).is_equal_approx(body.data.body_radius, 0.001)
+		var shown: Node3D = body.visual.meshes()[0]
+		assert_float(shown.position.y).is_equal_approx(body.data.body_radius, 0.001)
 		assert_int(_corrections(sessions)).is_equal(0)
 		await _close(sessions)
 
@@ -146,7 +147,7 @@ func test_wrong_messages_change_nothing() -> void:
 
 func _lies_down(session: Node, player_id: int) -> bool:
 	var body: PlayerBase = _bodies[session][player_id]
-	return not is_zero_approx(body.visual.rotation.z)
+	return body.visual.is_lying()
 
 
 ## It goes down from the origin, forward. The floor would cover it.

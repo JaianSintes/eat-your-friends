@@ -80,5 +80,4 @@ func _physics_process(delta: float) -> void:
 func _set_disguised(is_disguised: bool) -> void:
 	body.is_disguised = is_disguised
 	_disguises.visible = is_disguised
-	# Its `visible` says other things: whose body it is, and who watches.
-	body.visual.layers = 0 if is_disguised else 1
+	body.visual.set_shown(not is_disguised)

@@ -29,14 +29,14 @@ func start(_choice: int) -> bool:
 		body.enter_state(&"UsingAbility")
 	if link.multiplayer.is_server():
 		body.sync.grant_speed(data.max_speed, data.max_duration)
-	_lie_down(true)
+	body.visual.set_lying(true)
 	set_physics_process(true)
 	return true
 
 
 func finish() -> void:
 	set_physics_process(false)
-	_lie_down(false)
+	body.visual.set_lying(false)
 	if is_active and link.multiplayer.is_server():
 		body.sync.end_speed()
 	super()
@@ -63,19 +63,9 @@ func move(delta: float) -> bool:
 ## In every machine: whoever does not hear that it has ended sees it end here.
 func _physics_process(delta: float) -> void:
 	_left -= delta
-	# It can stand up while it rolls.
-	body.visual.position.y = body.data.body_radius
 	if _left <= 0.0:
 		finish()
 
 
 func _has_crashed(way: Vector3) -> bool:
 	return body.get_real_velocity().dot(way.normalized()) < way.length() * LEAST_ADVANCE
-
-
-## Provisional, until its animation (M6). The camera does not turn: it is not in the body.
-func _lie_down(is_lying: bool) -> void:
-	# The match can be over, with the body already out of the level.
-	var height: float = (body.visual.mesh as CapsuleMesh).height * 0.5
-	body.visual.rotation.z = PI * 0.5 if is_lying else 0.0
-	body.visual.position.y = body.data.body_radius if is_lying else height

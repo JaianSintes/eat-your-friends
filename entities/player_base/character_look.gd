@@ -1,0 +1,159 @@
+class_name CharacterLook
+extends Node3D
+## What the others see of a player: its model with its animations or, until it has one (M6), a
+## capsule. The origin is at the feet. It changes nothing of the game.
+
+const MATERIAL: ShaderMaterial = preload("res://entities/player_base/character_material.tres")
+## Of who has been rescued and has no cooked model yet.
+const COOKED_COLOUR: Color = Color(0.85, 0.5, 0.15)
+const IDLE: StringName = &"idle"
+const WALK: StringName = &"walk"
+const SPRINT: StringName = &"sprint"
+## Metres per second. Slower than this, it stands.
+const SLOWEST: float = 0.3
+## Seconds from one animation to another.
+const BLEND: float = 0.15
+## Seconds that it takes to believe a change of speed: the network moves the others in jerks.
+const STEADY: float = 0.08
+
+var _data: CharacterData
+var _model: Node3D
+var _animations: AnimationPlayer
+## Of the capsule and of the models from its origin to the middle of the body.
+var _origin_to_middle: float = 0.0
+var _height: float = 0.0
+var _is_lying: bool = false
+var _is_cooked: bool = false
+var _speed: float = 0.0
+var _last_place: Vector3 = Vector3.ZERO
+
+
+func start(data: CharacterData) -> void:
+	_data = data
+	_height = data.body_height
+	_put_on(data.model)
+
+
+## Height of the body in its current posture.
+func set_height(height: float) -> void:
+	_height = height
+	_place()
+
+
+## On its side, for the Roll. Provisional, until its animation (M6).
+func set_lying(value: bool) -> void:
+	_is_lying = value
+	_place()
+
+
+## Whether there is anything to see. The `visible` of this node says other things: whose body it
+## is, and who watches.
+func set_shown(value: bool) -> void:
+	_model.visible = value
+
+
+func is_shown() -> bool:
+	return _model.visible
+
+
+func is_lying() -> bool:
+	return _is_lying
+
+
+## Until the end of the match (GDD §6.3).
+func set_cooked() -> void:
+	if _is_cooked:
+		return
+	_is_cooked = true
+	if _data.cooked_model != null:
+		_put_on(_data.cooked_model)
+		return
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = COOKED_COLOUR
+	for mesh: MeshInstance3D in meshes():
+		mesh.material_override = material
+
+
+func meshes() -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	if _model is MeshInstance3D:
+		found.append(_model)
+	for mesh: Node in _model.find_children("*", "MeshInstance3D", true, false):
+		found.append(mesh as MeshInstance3D)
+	return found
+
+
+func is_cooked() -> bool:
+	return _is_cooked
+
+
+func play(animation_name: StringName, rate: float = 1.0) -> void:
+	if _animations != null:
+		_animations.play(animation_name, BLEND, rate)
+
+
+func animation() -> StringName:
+	return _animations.assigned_animation if _animations != null else &""
+
+
+func _process(delta: float) -> void:
+	var step: Vector3 = global_position - _last_place
+	_last_place = global_position
+	if _animations == null or not is_visible_in_tree() or is_zero_approx(delta):
+		return
+	step.y = 0.0
+	# A jump to another place is not a run.
+	var speed: float = minf(step.length() / delta, _data.sprint_speed)
+	_speed = lerpf(_speed, speed, 1.0 - exp(-delta / STEADY))
+	_animate()
+
+
+func _animate() -> void:
+	var name_of_it: StringName = IDLE
+	var rate: float = 1.0
+	if _speed > (_data.walk_speed + _data.sprint_speed) * 0.5:
+		name_of_it = SPRINT
+		rate = _speed / _data.sprint_speed
+	elif _speed > SLOWEST:
+		name_of_it = WALK
+		rate = _speed / _data.walk_speed
+	play(name_of_it, rate)
+
+
+func _put_on(scene: PackedScene) -> void:
+	var was_shown: bool = _model == null or _model.visible
+	if _model != null:
+		remove_child(_model)
+		_model.queue_free()
+	_model = scene.instantiate() if scene != null else _create_capsule()
+	_origin_to_middle = 0.5 if scene != null else 0.0
+	_animations = null
+	if scene != null:
+		_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
+		for mesh: MeshInstance3D in meshes():
+			mesh.material_override = MATERIAL
+	_model.visible = was_shown
+	add_child(_model)
+	_place()
+
+
+func _create_capsule() -> MeshInstance3D:
+	var capsule: CapsuleMesh = CapsuleMesh.new()
+	capsule.radius = _data.body_radius
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.mesh = capsule
+	return instance
+
+
+func _place() -> void:
+	if _model is MeshInstance3D:
+		((_model as MeshInstance3D).mesh as CapsuleMesh).height = _height
+	else:
+		_model.scale.y = _height / _data.body_height
+	var to_middle: float = _height * _origin_to_middle
+	_model.rotation.z = PI * 0.5 if _is_lying else 0.0
+	_model.position = (
+		Vector3(to_middle, _data.body_radius, 0.0)
+		if _is_lying
+		else Vector3.UP * (_height * 0.5 - to_middle)
+	)

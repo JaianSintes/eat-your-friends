@@ -1,0 +1,140 @@
+extends GdUnitTestSuite
+## What the others see of a player: its model, its animations and its cooked look (GDD §6.3,
+## §10.3 and §10.4).
+
+const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
+const POTATO: CharacterData = preload("res://data/characters/potato.tres")
+const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const MOST_TRIANGLES: int = 20000
+const LARGEST_TEXTURE: int = 2048
+const FRAME: float = 1.0 / 60.0
+
+
+func test_the_models_keep_the_budget() -> void:
+	for scene: PackedScene in [MUSHROOM.model, MUSHROOM.cooked_model]:
+		var model: Node3D = auto_free(scene.instantiate())
+		var triangles: int = 0
+		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+			var mesh: Mesh = (node as MeshInstance3D).mesh
+			for surface: int in mesh.get_surface_count():
+				triangles += roundi((mesh as ArrayMesh).surface_get_array_index_len(surface) / 3.0)
+				var material: BaseMaterial3D = mesh.surface_get_material(surface) as BaseMaterial3D
+				if material != null and material.albedo_texture != null:
+					assert_int(material.albedo_texture.get_width()).is_less_equal(LARGEST_TEXTURE)
+		assert_int(triangles).is_between(1, MOST_TRIANGLES)
+		var skeletons: Array[Node] = model.find_children("*", "Skeleton3D", true, false)
+		assert_array(skeletons).has_size(1)
+		assert_int((skeletons[0] as Skeleton3D).get_bone_count()).is_greater(1)
+
+
+## The names that the game plays, and all of them again and again.
+func test_the_models_have_their_animations() -> void:
+	for scene: PackedScene in [MUSHROOM.model, MUSHROOM.cooked_model]:
+		var model: Node3D = auto_free(scene.instantiate())
+		var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
+		for id: StringName in [CharacterLook.IDLE, CharacterLook.WALK, CharacterLook.SPRINT]:
+			assert_bool(player.has_animation(id)).is_true()
+			assert_int(player.get_animation(id).loop_mode).is_equal(Animation.LOOP_LINEAR)
+
+
+func test_everything_has_the_outline() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	for is_cooked: bool in [false, true]:
+		if is_cooked:
+			look.set_cooked()
+		assert_array(look.meshes()).is_not_empty()
+		for mesh: MeshInstance3D in look.meshes():
+			var outline: ShaderMaterial = mesh.material_override.next_pass
+			assert_str(outline.shader.resource_path).ends_with("character_outline.gdshader")
+
+
+func test_it_moves_as_fast_as_it_goes() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
+	assert_str(_animation_at(look, MUSHROOM.crouch_speed)).is_equal(CharacterLook.WALK)
+	assert_str(_animation_at(look, MUSHROOM.walk_speed)).is_equal(CharacterLook.WALK)
+	assert_str(_animation_at(look, MUSHROOM.sprint_speed)).is_equal(CharacterLook.SPRINT)
+	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
+
+
+## To fall, or to go up in the hands of the chef, is not to walk.
+func test_going_up_is_not_walking() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	assert_str(_animation_at(look, 5.0, Vector3.UP)).is_equal(CharacterLook.IDLE)
+
+
+func test_a_jump_to_another_place_is_not_a_run() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	_animation_at(look, 0.0)
+	look.position.x += 30.0
+	look._process(FRAME)
+	assert_str(look.animation()).is_not_equal(CharacterLook.SPRINT)
+
+
+## It gets smaller and golden, and its body in the game is the same.
+func test_the_cooked_one_is_smaller_and_collides_the_same() -> void:
+	var player: PlayerBase = auto_free(PLAYER.instantiate())
+	player.data = MUSHROOM
+	add_child(player)
+	var shape: CapsuleShape3D = (player.get_node("Collision") as CollisionShape3D).shape
+	var collision: Vector2 = Vector2(shape.radius, shape.height)
+	var raw: float = _height_of(player.visual)
+	player.visual.set_cooked()
+	assert_float(_height_of(player.visual)).is_between(raw * 0.6, raw * 0.95)
+	assert_vector(Vector2(shape.radius, shape.height)).is_equal(collision)
+
+
+func test_it_is_as_high_as_its_body() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	var height: float = MUSHROOM.body_height
+	assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
+	look.set_height(MUSHROOM.body_height_crouched)
+	height = MUSHROOM.body_height_crouched
+	assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
+
+
+## Who is hidden is still hidden when its look changes.
+func test_a_hidden_one_stays_hidden() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	look.set_shown(false)
+	look.set_cooked()
+	assert_bool(look.is_shown()).is_false()
+	look.set_shown(true)
+	assert_bool(look.is_shown()).is_true()
+
+
+## The others have a capsule until M6. It stands on its feet and lies on its side.
+func test_without_a_model_it_is_a_capsule() -> void:
+	var look: CharacterLook = _create(POTATO)
+	var capsule: MeshInstance3D = look.meshes()[0]
+	assert_float(capsule.position.y).is_equal_approx(POTATO.body_height * 0.5, 0.001)
+	look.set_lying(true)
+	assert_float(capsule.position.y).is_equal_approx(POTATO.body_radius, 0.001)
+	look.set_lying(false)
+	look.set_cooked()
+	var material: StandardMaterial3D = capsule.material_override
+	assert_object(material.albedo_color).is_equal(CharacterLook.COOKED_COLOUR)
+
+
+func _create(data: CharacterData) -> CharacterLook:
+	var look: CharacterLook = auto_free(CharacterLook.new())
+	add_child(look)
+	look.set_process(false)
+	look.start(data)
+	return look
+
+
+## What it plays after half a second at that speed.
+func _animation_at(look: CharacterLook, speed: float, way: Vector3 = Vector3.FORWARD) -> StringName:
+	for _frame: int in 30:
+		look.position += way * speed * FRAME
+		look._process(FRAME)
+	return look.animation()
+
+
+func _height_of(look: CharacterLook) -> float:
+	var highest: float = 0.0
+	for mesh: MeshInstance3D in look.meshes():
+		var box: AABB = mesh.global_transform * mesh.get_aabb()
+		highest = maxf(highest, box.end.y - look.global_position.y)
+	return highest

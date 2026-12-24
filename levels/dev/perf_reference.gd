@@ -1,15 +1,17 @@
 class_name PerfReference
 extends Node3D
 ## Performance scene of TECH_SPEC §11.3: the camera goes round the whole kitchen with a
-## flashlight that is on, behind five characters.
+## flashlight that is on, behind five characters: the ones that have a model, and stand-ins with
+## the same budget for the others.
 ##
 ## tools/measure.py runs it with --measure=<seconds>. --no-outline shows what the outline costs.
 
 const MEASURE: String = "--measure="
 const NO_OUTLINE: String = "--no-outline"
 const COLORS: Array[Color] = [
-	Color("#FFFFFF"), Color("#D9442F"), Color("#C9923E"), Color("#F0852D"), Color("#F29BA8")
+	Color("#FFFFFF"), Color("#C9923E"), Color("#F0852D"), Color("#F29BA8")
 ]
+const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
 ## Shaders and shadows are prepared in the first frames: they are not part of the game.
 const WARM_UP: float = 3.0
 ## A lap takes less than the 60 seconds of a measurement.
@@ -28,7 +30,7 @@ var _last_frame: int = 0
 var _triangles: int = 0
 var _stats: FrameStats = FrameStats.new()
 var _route: Curve3D = Curve3D.new()
-var _characters: Array[PerfCharacter] = []
+var _characters: Array[Node3D] = []
 
 @onready var _camera: Camera3D = $Camera
 
@@ -40,10 +42,12 @@ func _ready() -> void:
 	for argument: String in arguments:
 		if argument.begins_with(MEASURE):
 			_duration = argument.trim_prefix(MEASURE).to_float()
-	for index: int in COLORS.size():
+	var has_outline: bool = not arguments.has(NO_OUTLINE)
+	_add_mushroom(has_outline)
+	for color: Color in COLORS:
 		var character: PerfCharacter = PerfCharacter.new()
-		character.tint = COLORS[index]
-		character.has_outline = not arguments.has(NO_OUTLINE)
+		character.tint = color
+		character.has_outline = has_outline
 		add_child(character)
 		_characters.append(character)
 		_triangles += character.triangle_count
@@ -76,6 +80,20 @@ static func is_requested(arguments: PackedStringArray) -> bool:
 	return false
 
 
+func _add_mushroom(has_outline: bool) -> void:
+	var look: CharacterLook = CharacterLook.new()
+	add_child(look)
+	look.start(MUSHROOM)
+	_characters.append(look)
+	for instance: MeshInstance3D in look.meshes():
+		if not has_outline:
+			instance.material_override = instance.material_override.duplicate()
+			instance.material_override.next_pass = null
+		for surface: int in instance.mesh.get_surface_count():
+			var indices: int = (instance.mesh as ArrayMesh).surface_get_array_index_len(surface)
+			_triangles += roundi(indices / 3.0)
+
+
 ## The same route every time.
 func _move() -> void:
 	var travelled: float = _elapsed * SPEED
@@ -87,7 +105,7 @@ func _move() -> void:
 			place + side * SPREAD * (index % 3 - 1),
 			ahead + side * SPREAD * (index % 3 - 1),
 			Vector3.UP,
-			true
+			_characters[index] is PerfCharacter
 		)
 	_camera.position = _place_at(travelled) + Vector3.UP * EYES
 	_camera.look_at(_place_at(travelled + NEAREST + GAP * 2.0) + Vector3.UP * 0.6)

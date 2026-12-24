@@ -57,12 +57,13 @@ static func exception_in(
 	return 0.0
 
 
-## Names of the exported variables of a resource.
+## Names of the exported variables of a resource, without the ones that hold another resource,
+## such as a model: the documents only list values.
 static func exported_fields(resource: Resource) -> PackedStringArray:
 	var names: PackedStringArray = []
 	for property: Dictionary in resource.get_property_list():
 		var usage: int = property["usage"]
-		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property["type"] != TYPE_OBJECT:
 			var field: String = property["name"]
 			names.append(field)
 	return names

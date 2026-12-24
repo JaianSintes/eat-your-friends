@@ -11,9 +11,6 @@ const CROUCH_TIME: float = 0.12
 ## Metres per second at which two bodies that overlap get apart: more than anybody runs.
 const SEPARATION_SPEED: float = 10.0
 
-## Of who has been rescued from the station.
-const COOKED_COLOUR: Color = Color(0.85, 0.5, 0.15)
-
 @export var data: CharacterData
 
 var player_id: int = 0
@@ -39,10 +36,9 @@ var solid_characters: int = CollisionLayers.CHEF
 var _jump: JumpWindow
 var _takeoff: Vector3 = Vector3.ZERO
 var _shape: CapsuleShape3D = CapsuleShape3D.new()
-var _capsule: CapsuleMesh = CapsuleMesh.new()
 
 ## What the others see.
-@onready var visual: MeshInstance3D = $Visual
+@onready var visual: CharacterLook = $Visual
 @onready var sync: MovementSync = $MovementSync
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
@@ -61,7 +57,7 @@ func _ready() -> void:
 	captivity.start(self)
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
-	visual.mesh = _capsule
+	visual.start(data)
 	_camera.fov = data.fov_horizontal
 	_flashlight.spot_range = data.flashlight_range
 	# The engine measures from the centre to the edge.
@@ -196,13 +192,6 @@ func set_watched(is_watched: bool) -> void:
 		_camera.make_current()
 
 
-## Until the end of the match. Provisional: the final looks come in M6 (GDD §6.3).
-func look_cooked() -> void:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = COOKED_COLOUR
-	visual.material_override = material
-
-
 ## Whether there is room above to stand up.
 func can_stand() -> bool:
 	if not is_crouched:
@@ -284,7 +273,5 @@ func _before_moving(_motion: Vector3) -> void:
 func _set_height(height: float) -> void:
 	_shape.radius = data.body_radius
 	_shape.height = height
-	_capsule.radius = data.body_radius
-	_capsule.height = height
 	_collision.position.y = height * 0.5
-	visual.position.y = height * 0.5
+	visual.set_height(height)
