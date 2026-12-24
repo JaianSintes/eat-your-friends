@@ -23,6 +23,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_link.set("_roster", null)
 	NetSession.voice.volumes = PlayerVolumes.new()
 
@@ -79,6 +80,25 @@ func test_the_host_has_to_say_twice_that_it_leaves() -> void:
 	assert_bool(is_closed[0]).is_true()
 	_menu.open()
 	assert_bool((_menu.get_node("%Confirmation") as Control).visible).is_false()
+
+
+func test_both_ways_out_end_the_session() -> void:
+	# What follows the end would change the scene.
+	var follow: Callable = _link.ended.get_connections().filter(_is_of_the_session)[0]["callable"]
+	_link.ended.disconnect(follow)
+	(_menu.get_node("%End") as Button).pressed.emit()
+	assert_bool(NetSession.is_active()).is_false()
+	_link.set("_roster", _roster)
+	multiplayer.multiplayer_peer = GuestPeer.new(GUEST)
+	_menu.ask_to_leave()
+	assert_bool(NetSession.is_active()).is_false()
+	assert_bool((_menu.get_node("%Confirmation") as Control).visible).is_false()
+	_link.ended.connect(follow)
+
+
+func _is_of_the_session(connection: Dictionary) -> bool:
+	var callable: Callable = connection["callable"]
+	return callable.get_object() == NetSession
 
 
 func _cells() -> Array[Node]:
