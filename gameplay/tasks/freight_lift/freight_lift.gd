@@ -1,0 +1,62 @@
+class_name FreightLift
+extends TaskObject
+## The freight lift (GDD §7.2): while somebody holds the lever, another one goes in and holds
+## the mechanism. From inside there is always a way out: the hatch opens when somebody comes
+## close to it.
+##
+## Every machine opens its own hatch, with the lever that the host says and the bodies that it
+## sees. It is made of bars: as with the furniture, the chef reaches through it.
+
+## Metres per second. It is only seen: the way is free at once.
+const HATCH_SPEED: float = 8.0
+const HATCH_HEIGHT: float = 2.3
+## Z of the side of the hatch that looks inside.
+const THRESHOLD: float = 0.95
+
+var is_open: bool = false
+
+@onready var _interactable: Interactable = $Interactable
+@onready var _hatch: StaticBody3D = $Hatch
+@onready var _bars: Node3D = $Bars
+@onready var _way_out: Area3D = $WayOut
+@onready var _doorway: Area3D = $Doorway
+
+
+func _ready() -> void:
+	_interactable.hold_time = GameConfig.balance.freight_lift_inner_hold
+	_interactable.can_use = _can_work
+	_interactable.used.connect(
+		func(player_id: int) -> void: _finish(PackedInt32Array([_holder(), player_id]))
+	)
+
+
+func _physics_process(_delta: float) -> void:
+	is_open = (
+		is_completed
+		or _holder() != LiftLever.NOBODY
+		or _way_out.has_overlapping_bodies()
+		# It does not close on top of anybody.
+		or (is_open and _doorway.has_overlapping_bodies())
+	)
+	_hatch.collision_layer = 0 if is_open else CollisionLayers.WORLD_PROPS
+
+
+func _process(delta: float) -> void:
+	var height: float = HATCH_HEIGHT if is_open else 0.0
+	_bars.position.y = move_toward(_bars.position.y, height, HATCH_SPEED * delta)
+
+
+## Only from inside, and while another one holds the lever.
+func _can_work(player_id: int) -> bool:
+	if is_completed or _holder() == LiftLever.NOBODY:
+		return false
+	var player: PlayerBase = find_player.call(player_id)
+	return player != null and to_local(player.global_position).z < THRESHOLD
+
+
+func _holder() -> int:
+	for object: TaskObject in others:
+		var lever: LiftLever = object as LiftLever
+		if lever != null:
+			return lever.holder()
+	return LiftLever.NOBODY

@@ -11,6 +11,8 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	TaskDraw.FUSE_ITEM: preload("res://gameplay/tasks/fuse/fuse.tscn"),
 	TaskDraw.FUSE_PANEL: preload("res://gameplay/tasks/fuse/fuse_panel.tscn"),
 	TaskDraw.GRATE: preload("res://gameplay/tasks/grate/grate.tscn"),
+	TaskDraw.LIFT_LEVER: preload("res://gameplay/tasks/freight_lift/lift_lever.tscn"),
+	TaskDraw.LIFT: preload("res://gameplay/tasks/freight_lift/freight_lift.tscn"),
 	TaskDraw.SWITCH: preload("res://gameplay/tasks/twin_switches/twin_switch.tscn"),
 }
 

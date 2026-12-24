@@ -7,11 +7,13 @@ const FUSE_ITEM: StringName = &"task_fuse_item"
 const FUSE_PANEL: StringName = &"task_fuse_panel"
 const GRATE: StringName = &"task_grate"
 const LIFT_LEVER: StringName = &"task_lift_lever"
+## There is only one.
+const LIFT: StringName = &"task_lift"
 const SWITCH: StringName = &"task_switch"
 ## How many places of each group are used. Any two switches of the level are far enough from
 ## each other: test_kitchen_content.gd checks it.
 const USED: Dictionary[StringName, int] = {
-	FUSE_ITEM: 1, FUSE_PANEL: 1, GRATE: 1, LIFT_LEVER: 1, SWITCH: 2
+	FUSE_ITEM: 1, FUSE_PANEL: 1, GRATE: 1, LIFT_LEVER: 1, SWITCH: 2, LIFT: 1
 }
 
 

@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/tasks/freight_lift/freight_lift.gd" id="1"]
+[ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.9, 0.7, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="box"]
+albedo_color = Color(0.25, 0.3, 0.6, 1)
+
+[sub_resource type="BoxMesh" id="bar"]
+material = SubResource("steel")
+size = Vector3(0.05, 2.4, 0.05)
+
+[sub_resource type="BoxMesh" id="rail"]
+material = SubResource("steel")
+size = Vector3(1.6, 0.06, 0.06)
+
+[sub_resource type="BoxMesh" id="mechanism"]
+material = SubResource("box")
+size = Vector3(0.7, 0.7, 0.14)
+
+[sub_resource type="BoxShape3D" id="volume"]
+size = Vector3(0.9, 0.9, 0.4)
+
+[sub_resource type="BoxShape3D" id="hatch"]
+size = Vector3(1.6, 2.5, 0.1)
+
+[sub_resource type="BoxShape3D" id="way_out"]
+size = Vector3(1.6, 2.5, 0.15)
+
+[sub_resource type="BoxShape3D" id="inside"]
+size = Vector3(1.6, 2.5, 1.5)
+
+[node name="FreightLift" type="Node3D"]
+script = ExtResource("1")
+task = &"freight_lift"
+
+[node name="Mechanism" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.38)
+mesh = SubResource("mechanism")
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.3)
+script = ExtResource("2")
+id = &"lift_mechanism"
+kind = &"task"
+prompt = "INTERACT_LIFT_MECHANISM"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("volume")
+
+[node name="Hatch" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Hatch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1)
+shape = SubResource("hatch")
+
+[node name="WayOut" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 12
+
+[node name="Shape" type="CollisionShape3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.875)
+shape = SubResource("way_out")
+
+[node name="Doorway" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 12
+
+[node name="Shape" type="CollisionShape3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1)
+shape = SubResource("hatch")
+
+[node name="Inside" type="Area3D" parent="." groups=["no_items"]]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="Inside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.3)
+shape = SubResource("inside")
+
+[node name="Bars" type="Node3D" parent="."]
+
+[node name="Bar1" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.2, 1)
+mesh = SubResource("bar")
+
+[node name="Bar2" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.2, 1)
+mesh = SubResource("bar")
+
+[node name="Bar3" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 1.2, 1)
+mesh = SubResource("bar")
+
+[node name="Bar4" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.2, 1)
+mesh = SubResource("bar")
+
+[node name="Bar5" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.2, 1)
+mesh = SubResource("bar")
+
+[node name="Bar6" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.2, 1)
+mesh = SubResource("bar")
+
+[node name="Rail1" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 1)
+mesh = SubResource("rail")
+
+[node name="Rail2" type="MeshInstance3D" parent="Bars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 1)
+mesh = SubResource("rail")

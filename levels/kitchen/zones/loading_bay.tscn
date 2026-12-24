@@ -189,6 +189,30 @@ script = ExtResource("1")
 size = Vector3(0.3, 2, 4.5)
 material = SubResource("wall")
 
+[node name="WallLiftWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.125, 0, 0.9)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.15, 5, 1.5)
+material = SubResource("wall")
+
+[node name="WallLiftEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.875, 0, 0.9)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.15, 5, 1.5)
+material = SubResource("wall")
+
+[node name="WallLiftTop" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 2.5, 0.9)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(1.6, 2.5, 1.5)
+material = SubResource("wall")
+
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.812, 2.6, 3)
 light_color = Color(1, 0.95, 0.85, 1)
@@ -327,10 +351,13 @@ omni_attenuation = 0.6
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, 11.4)
 
 [node name="Lever1" type="Marker3D" parent="." groups=["task_lift_lever"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 11.4)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 0, 11.4)
 
 [node name="Lever2" type="Marker3D" parent="." groups=["task_lift_lever"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 11.4)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25, 0, 11.4)
+
+[node name="Lift1" type="Marker3D" parent="." groups=["task_lift"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, 0.6)
 
 [node name="Switch4" type="Marker3D" parent="." groups=["task_switch"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44.4, 0, 11)
