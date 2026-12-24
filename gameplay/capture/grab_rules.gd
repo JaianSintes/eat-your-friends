@@ -13,13 +13,19 @@ const BEHIND_A_WALL: StringName = &"behind_a_wall"
 static func find_problem(
 	from: Vector3, yaw: float, target: PlayerBase, margin: float = 0.0
 ) -> StringName:
+	return find_reach_problem(target.get_world_3d(), from, yaw, target.centre(), margin)
+
+
+## The same for any point: also for the posts of the station.
+static func find_reach_problem(
+	world: World3D, from: Vector3, yaw: float, centre: Vector3, margin: float = 0.0
+) -> StringName:
 	var balance: BalanceConfig = GameConfig.balance
-	var centre: Vector3 = target.centre()
 	var way: Vector2 = Vector2(centre.x - from.x, centre.z - from.z)
 	if way.length() > balance.grab_range + margin:
 		return TOO_FAR
 	# Not a number is never less.
-	if not angle_to(from, yaw, target) <= deg_to_rad(balance.grab_half_angle):
+	if not angle_to(from, yaw, centre) <= deg_to_rad(balance.grab_half_angle):
 		return OUT_OF_VIEW
 	var height: float = centre.y - from.y
 	if height < 0.0 or height > balance.grab_max_height:
@@ -28,23 +34,35 @@ static func find_problem(
 	var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		Vector3(from.x, centre.y, from.z), centre, CollisionLayers.WORLD_WALLS
 	)
-	var space: PhysicsDirectSpaceState3D = target.get_world_3d().direct_space_state
-	return &"" if space.intersect_ray(line).is_empty() else BEHIND_A_WALL
+	return &"" if world.direct_space_state.intersect_ray(line).is_empty() else BEHIND_A_WALL
 
 
 ## The closest one to the centre of the view of those that it reaches, or null.
 static func find_target(from: Vector3, yaw: float, candidates: Array[PlayerBase]) -> PlayerBase:
-	var best: PlayerBase = null
-	var smallest: float = INF
+	if candidates.is_empty():
+		return null
+	var centres: Array[Vector3] = []
 	for candidate: PlayerBase in candidates:
-		var angle: float = angle_to(from, yaw, candidate)
-		if angle < smallest and find_problem(from, yaw, candidate).is_empty():
-			best = candidate
+		centres.append(candidate.centre())
+	var index: int = find_most_centred(candidates[0].get_world_3d(), from, yaw, centres)
+	return null if index < 0 else candidates[index]
+
+
+## Index of the point that is the closest to the centre of the view, or -1 if it reaches none.
+static func find_most_centred(
+	world: World3D, from: Vector3, yaw: float, centres: Array[Vector3]
+) -> int:
+	var best: int = -1
+	var smallest: float = INF
+	for index: int in centres.size():
+		var angle: float = angle_to(from, yaw, centres[index])
+		if angle < smallest and find_reach_problem(world, from, yaw, centres[index]).is_empty():
+			best = index
 			smallest = angle
 	return best
 
 
 ## Radians to either side of the view, without counting the height.
-static func angle_to(from: Vector3, yaw: float, target: PlayerBase) -> float:
-	var way: Vector2 = Vector2(target.global_position.x - from.x, target.global_position.z - from.z)
+static func angle_to(from: Vector3, yaw: float, centre: Vector3) -> float:
+	var way: Vector2 = Vector2(centre.x - from.x, centre.z - from.z)
 	return absf(Vector2(0.0, -1.0).rotated(-yaw).angle_to(way))

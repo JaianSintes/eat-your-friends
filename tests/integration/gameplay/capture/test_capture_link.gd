@@ -1,31 +1,6 @@
 class_name TestCaptureLink
-extends SessionTestSuite
+extends CaptureTestSuite
 ## The chef catches the ingredients over a real connection.
-
-const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
-const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
-
-## Events heard by all the machines of this process.
-var _grabs: Array[Array] = []
-var _eliminations: Array[Array] = []
-var _bodies: Dictionary[int, PlayerBase] = {}
-var _now: float = 0.0
-
-
-func before_test() -> void:
-	super()
-	_grabs.clear()
-	_eliminations.clear()
-	_bodies.clear()
-	_now = 0.0
-	EventBus.ingredient_grabbed.connect(_note_grab)
-	EventBus.ingredient_eliminated.connect(_note_elimination)
-
-
-func after_test() -> void:
-	EventBus.ingredient_grabbed.disconnect(_note_grab)
-	EventBus.ingredient_eliminated.disconnect(_note_elimination)
-	super()
 
 
 func test_everybody_knows_who_is_grabbed() -> void:
@@ -44,11 +19,33 @@ func test_with_the_hands_free_again_it_chooses_somebody_else() -> void:
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
 	_ask(sessions[1], CaptureLink.NOBODY)
 	await _wait_for_the_host()
-	var rules: CaptureRules = _service(sessions[0]).get("_rules")
-	rules.place()
+	_bodies[_id(sessions[1])].position = _in_front_of(&"potato")
+	_press(sessions[1])
+	assert_bool(await _until(func() -> bool: return _marinades.size() == 3)).is_true()
+	_bodies[_id(sessions[1])].position = Vector3.ZERO
 	_press(sessions[1])
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 6)).is_true()
 	assert_int(_grabs[-1][0]).is_equal(SessionLink.HOST_ID)
+
+
+func test_what_the_host_ignores_goes_to_the_log() -> void:
+	var sessions: Array[Node] = await _create_match(1)
+	var lines: Lines = Lines.new()
+	OS.add_logger(lines)
+	_ask(sessions[2], SessionLink.HOST_ID)
+	_ask(sessions[1], CaptureLink.NOBODY)
+	_ask(sessions[1], _id(sessions[2]))
+	_ask_to_place(sessions[1])
+	await _wait_for_the_host()
+	assert_str(lines.text).contains("cannot place anybody: %s" % CaptureLink.NOT_CARRYING)
+	_ask_to_place(sessions[2])
+	await _wait_for_the_host()
+	assert_str(lines.text).contains("cannot place anybody: %s" % CaptureLink.NOT_THE_CHEF)
+	OS.remove_logger(lines)
+	for reason: StringName in [
+		CaptureLink.NOT_THE_CHEF, CaptureLink.NOBODY_THERE, CaptureLink.WAITING
+	]:
+		assert_str(lines.text).contains(reason)
 
 
 func test_the_host_is_a_chef_like_any_other() -> void:
@@ -154,6 +151,7 @@ func test_the_last_capture_eliminates() -> void:
 	assert_array(_eliminations).contains_exactly_in_any_order(
 		_three_times([target_id, CaptureRules.CAPTURES])
 	)
+	assert_bool(_bodies[target_id].visible).is_false()
 	# The machine of the chef no longer chooses it.
 	_bodies[target_id].position = Vector3(0.0, 0.0, -1.0)
 	_bodies[SessionLink.HOST_ID].position = Vector3(0.5, 0.0, -1.0)
@@ -170,72 +168,6 @@ func test_who_leaves_frees_the_hands_of_the_chef() -> void:
 	sessions[2].call("leave")
 	assert_bool(await _until(func() -> bool: return _eliminations.size() == 2)).is_true()
 	assert_array(_eliminations[0]).is_equal([target_id, CaptureRules.DISCONNECTED])
-	_ask(sessions[1], SessionLink.HOST_ID)
+	_bodies[SessionLink.HOST_ID].position = Vector3.FORWARD
+	_press(sessions[1])
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 5)).is_true()
-
-
-## The host and two clients. The chef looks at the last of the others, and the first one is a
-## bit to its side.
-func _create_match(chef_index: int) -> Array[Node]:
-	var sessions: Array[Node] = await _create_sessions(3)
-	var cast: Dictionary[int, StringName] = {}
-	var places: Array[Vector3] = [Vector3(0.0, 0.0, -1.0), Vector3(0.7, 0.0, -1.0)]
-	for index: int in [2, 1, 0]:
-		var id: int = _id(sessions[index])
-		var is_chef: bool = index == chef_index
-		var body: PlayerBase = (CHEF if is_chef else PLAYER).instantiate()
-		cast[id] = GameConfig.CHEF if is_chef else (&"potato" if index == 2 else &"carrot")
-		sessions[0].add_child(body)
-		body.set_process(false)
-		# Without a link: here only its place matters.
-		body.sync.set("_body", body)
-		body.player_id = id
-		if is_chef:
-			body.input = FixedInput.new()
-			body.add_child(body.input)
-		else:
-			body.position = places.pop_front()
-		_bodies[id] = body
-	for session: Node in sessions:
-		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
-		_service(session).begin(find_player, cast)
-		_service(session).clock = func() -> float: return _now
-	for _step: int in 2:
-		await get_tree().physics_frame
-	return sessions
-
-
-## The key: that machine chooses the target.
-func _press(session: Node) -> void:
-	_service(session).press(_bodies[_id(session)] as Chef)
-
-
-## A request with any target, as a modified client could send.
-func _ask(session: Node, target_id: int) -> void:
-	_service(session).request_grab.rpc_id(SessionLink.HOST_ID, target_id, 0.0)
-
-
-## Enough for a message to arrive and its answer to come back.
-func _wait_for_the_host() -> void:
-	for _step: int in 6:
-		await get_tree().physics_frame
-
-
-func _three_times(event: Array) -> Array:
-	return [event, event, event]
-
-
-func _service(session: Node) -> CaptureLink:
-	return session.get("capture")
-
-
-func _id(session: Node) -> int:
-	return session.multiplayer.get_unique_id()
-
-
-func _note_grab(player_id: int, captures: int) -> void:
-	_grabs.append([player_id, captures])
-
-
-func _note_elimination(player_id: int, reason: StringName) -> void:
-	_eliminations.append([player_id, reason])

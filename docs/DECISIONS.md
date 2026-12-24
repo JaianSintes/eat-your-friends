@@ -139,6 +139,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D44 | Control en el aire | `air_control` es la parte de la velocidad que obedece a las teclas; el resto es la del despegue | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D45 | Ángulo de la linterna | `flashlight_angle` es el ángulo total del haz, de borde a borde | INICIAL | GDD §4.2 | Asistente | 2026-12-23 |
 | B3-D46 | Caída del chef | Gravedad de 18 m/s² y control en el aire de 0,8, como los ingredientes. Faltaban en el Anexo A.3: no salta, pero cae del muelle y de la tarima | INICIAL | GDD An. A.3 | Asistente | 2026-12-24 |
+| B3-D47 | Colocación y linterna del capturado | El chef alcanza el puesto con la distancia y el ángulo del agarre, y cuenta el puesto más centrado en su mirada. Al capturado se le apaga la linterna | INICIAL | GDD §6.1 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -241,6 +242,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B6-D23 | Comprobación de la interacción | El cliente envía el punto apuntado. Margen por retraso: lo que corre el personaje en 0,1 s más un envío. El progreso empieza al confirmar el anfitrión | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-23 |
 | B6-D24 | Motivos de eliminación | `captures`, `marinated`, `nobody_free` y `disconnected`. Quien ya ha escapado y se desconecta conserva su victoria | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-23 |
 | B6-D25 | Comprobación del agarre | El PC del chef elige el objetivo con el alcance exacto y lo envía con su mirada. El anfitrión lo comprueba con `grab_latency_margin` más de alcance; el ángulo y la altura no tienen margen | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-24 |
+| B6-D26 | Cuerpo del capturado | Cada máquina lo coloca a partir del chef que muestra, sin mensajes de posición. Con un muro delante se acerca al chef | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 
 ## Bloque 7 · Sistemas transversales e interfaz
 

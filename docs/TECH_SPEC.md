@@ -161,7 +161,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 |---|---|---|
 | `spawn_ingredient` | Aparición de los ingredientes | 4 puntos juntos |
 | `spawn_chef` | Aparición del chef | 1 |
-| `station_post` | Puestos de la estación | 4, uno por ingrediente |
+| `station_post` | Puestos de la estación (`StationPost`): de qué ingrediente es cada uno y dónde se le coloca | 4, uno por ingrediente |
 | `task_fuse_item` / `task_fuse_panel` | Fusible y cuadro | 4 / 2 |
 | `task_grate` | Rejas | 3 |
 | `task_lift_lever` | Palancas del montacargas | 2 |
@@ -189,6 +189,7 @@ Una prueba automática comprueba estos mínimos y las distancias de recorrido de
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2), en `gameplay/capture/` (`B6-D25`):
   - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, también la envía, porque es un fallo.
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo.
+  - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera.
 
 ---
@@ -301,6 +302,8 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
     - Si salta y deja de enviar, los demás lo ven parado en el aire hasta que vuelva a hablar o se le desconecte. No se distingue de un corte de verdad, y mientras tanto no se mueve.
   - **Con el chef** es la misma regla, con `step_height` en lugar de `jump_height`: no salta, pero sube escalones.
 - **Chef e ingredientes no se atraviesan** (`B5-D37`). Cada máquina ve a los demás en el pasado, así que dos cuerpos pueden solaparse. No los separa el motor, que podía hundir a uno en el suelo o en un muro, sino `PlayerBase`: cada máquina aparta a su propio jugador, solo en horizontal y sin cruzar el nivel. Por eso nadie se queda de pie sobre la cabeza de otro. Cerca de otro cuerpo sólido, el anfitrión admite la velocidad máxima del juego, porque puede ser un empujón.
+- **El cuerpo de un capturado lo coloca cada máquina** (`B6-D26`), con `Captivity`, un componente de `player_base`. En brazos sigue al chef que esa máquina muestra, así que no hacen falta mensajes de posición y se mueve igual de fluido que él. En su puesto está quieto, y eliminado no se ve. Su cliente no envía movimiento, y el anfitrión ignora lo que llegue.
+  - Con un muro delante, la presa se acerca al chef: si no, su cámara vería el otro lado.
 - **Una corrección devuelve al último sitio donde el jugador estaba apoyado**, no al aire: si no, volvería a caer y parecería que vuela.
   - Tras ella, el anfitrión no acepta nada hasta ver al jugador apoyado. Quien ignora las correcciones no gana un salto con cada una.
   - El cliente cuenta ese sitio como su último apoyo: así, quien salta nada más volver no se corrige otra vez.

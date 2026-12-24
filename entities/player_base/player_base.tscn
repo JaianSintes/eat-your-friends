@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://network/movement_sync.gd" id="8"]
 [ext_resource type="Resource" path="res://data/characters/mushroom.tres" id="9"]
 [ext_resource type="Script" path="res://entities/player_base/interactor.gd" id="10"]
+[ext_resource type="Script" path="res://core/state_machine/state.gd" id="11"]
+[ext_resource type="Script" path="res://entities/player_base/captivity.gd" id="12"]
 
 [node name="PlayerBase" type="CharacterBody3D"]
 script = ExtResource("1")
@@ -49,6 +51,18 @@ script = ExtResource("6")
 
 [node name="Air" type="Node" parent="StateMachine"]
 script = ExtResource("7")
+
+[node name="Carried" type="Node" parent="StateMachine"]
+script = ExtResource("11")
+
+[node name="Marinating" type="Node" parent="StateMachine"]
+script = ExtResource("11")
+
+[node name="Eliminated" type="Node" parent="StateMachine"]
+script = ExtResource("11")
+
+[node name="Captivity" type="Node" parent="."]
+script = ExtResource("12")
 
 [node name="Interactor" type="Node" parent="."]
 script = ExtResource("10")

@@ -1,0 +1,93 @@
+class_name Captivity
+extends Node
+## What happens to the body of a captured ingredient (GDD §6.1): the chef carries it, it
+## marinates in its post, or it is out of the match. Its keys do nothing, except the camera.
+##
+## Every machine places the body on its own, from the chef that it shows: it moves as smoothly
+## as the chef does.
+
+## Metres in front of the chef, and below its eyes, where it carries the feet of its prey.
+const ARMS_LENGTH: float = 0.75
+const ARMS_DROP: float = 1.35
+## Metres between the wall and who is carried: its camera must not see the other side.
+const WALL_MARGIN: float = 0.3
+
+const CARRIED: StringName = &"Carried"
+const MARINATING: StringName = &"Marinating"
+const ELIMINATED: StringName = &"Eliminated"
+
+var _body: PlayerBase
+## Name of its state, or empty while it is free.
+var _state: StringName = &""
+var _carrier: PlayerBase
+
+
+func _ready() -> void:
+	set_process(false)
+	# After the chef has moved in this frame.
+	process_priority = 1
+
+
+func start(body: PlayerBase) -> void:
+	_body = body
+
+
+func is_active() -> bool:
+	return not _state.is_empty()
+
+
+func be_carried(carrier: PlayerBase) -> void:
+	_enter(CARRIED)
+	_carrier = carrier
+	set_process(true)
+	_process(0.0)
+
+
+## `seat` is where its feet go.
+func be_placed(seat: Vector3) -> void:
+	_enter(MARINATING)
+	_body.teleport(seat)
+
+
+## The body disappears, and its camera stays where it was.
+func be_eliminated() -> void:
+	_enter(ELIMINATED)
+	_body.hide()
+
+
+func _process(_delta: float) -> void:
+	# The chef can have left the session.
+	if is_instance_valid(_carrier):
+		_body.global_position = _find_arms()
+
+
+func _enter(state: StringName) -> void:
+	set_process(false)
+	_state = state
+	# It moves in every frame, not in the physics steps.
+	_body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_body.collision_layer = 0
+	_body.velocity = Vector3.ZERO
+	_body.set_lit(false)
+	_body.set_crouched(false)
+	_body.enter_state(state)
+
+
+## In front of the chef, or closer if there is a wall.
+func _find_arms() -> Vector3:
+	var head: Node3D = _carrier.head()
+	var feet: Vector3 = _carrier.global_position
+	if _carrier.is_physics_interpolated():
+		# Only the local chef: for the others the engine would give an older place.
+		feet = _carrier.get_global_transform_interpolated().origin
+	feet.y += maxf(head.position.y - ARMS_DROP, 0.0)
+	var forward: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, head.rotation.y)
+	var eyes: Vector3 = feet + Vector3.UP * _body.data.camera_height
+	var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		eyes, eyes + forward * (ARMS_LENGTH + WALL_MARGIN), CollisionLayers.WORLD
+	)
+	var hit: Dictionary = _body.get_world_3d().direct_space_state.intersect_ray(line)
+	if hit.is_empty():
+		return feet + forward * ARMS_LENGTH
+	var wall: Vector3 = hit["position"]
+	return feet + forward * maxf(eyes.distance_to(wall) - WALL_MARGIN, 0.0)

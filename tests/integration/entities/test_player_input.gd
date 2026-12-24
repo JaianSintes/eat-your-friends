@@ -1,0 +1,55 @@
+class_name TestPlayerInput
+extends GdUnitTestSuite
+## The keys of TECH_SPEC §9.2 and what each one asks for.
+
+const KEYS: Dictionary[StringName, Key] = {
+	&"move_forward": KEY_W,
+	&"move_back": KEY_S,
+	&"move_left": KEY_A,
+	&"move_right": KEY_D,
+	&"jump": KEY_SPACE,
+	&"sprint": KEY_SHIFT,
+	&"crouch": KEY_CTRL,
+	&"interact": KEY_E,
+	&"grab": KEY_E,
+	&"flashlight": KEY_F,
+	&"push_to_talk": KEY_V,
+	&"menu": KEY_ESCAPE,
+}
+
+
+func test_each_action_has_its_key() -> void:
+	for action: StringName in KEYS:
+		var event: InputEventKey = InputEventKey.new()
+		event.physical_keycode = KEYS[action]
+		assert_bool(InputMap.has_action(action)).override_failure_message(action).is_true()
+		(
+			assert_bool(InputMap.event_is_action(event, action))
+			. override_failure_message("%s has another key" % action)
+			. is_true()
+		)
+
+
+func test_each_action_reaches_the_character() -> void:
+	var wants: Dictionary[StringName, StringName] = {
+		&"jump": &"wants_jump",
+		&"sprint": &"wants_sprint",
+		&"crouch": &"wants_crouch",
+		&"interact": &"wants_interact",
+		&"grab": &"wants_grab",
+		&"flashlight": &"wants_flashlight",
+	}
+	var input: PlayerInput = auto_free(PlayerInput.new())
+	for action: StringName in wants:
+		Input.action_press(action)
+		# The engine says that a key has just been pressed in the next step.
+		await get_tree().physics_frame
+		var intent: PlayerIntent = input.read_keys()
+		Input.action_release(action)
+		await get_tree().physics_frame
+		for field: StringName in wants.values():
+			(
+				assert_bool(intent.get(field))
+				. override_failure_message("%s with %s" % [field, action])
+				. is_equal(field == wants[action])
+			)

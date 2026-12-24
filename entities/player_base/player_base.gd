@@ -30,6 +30,7 @@ var _capsule: CapsuleMesh = CapsuleMesh.new()
 
 @onready var sync: MovementSync = $MovementSync
 @onready var interactor: Interactor = $Interactor
+@onready var captivity: Captivity = $Captivity
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _visual: MeshInstance3D = $Visual
 @onready var _head: Node3D = $Head
@@ -43,6 +44,7 @@ func _ready() -> void:
 	stamina = Stamina.new(data)
 	_jump = JumpWindow.new(data)
 	probe = BodyProbe.new(self)
+	captivity.start(self)
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
 	_visual.mesh = _capsule
@@ -85,12 +87,13 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	intent = input.read(delta) if can_move else PlayerIntent.new()
+	var has_keys: bool = can_move and not captivity.is_active()
+	intent = input.read(delta) if has_keys else PlayerIntent.new()
 	if intent.wants_flashlight:
 		set_lit(not is_lit())
 	_states.update(delta)
 	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
-	interactor.is_active = can_move and can_use_objects()
+	interactor.is_active = has_keys and can_use_objects()
 	interactor.update(delta, intent.wants_interact, _head.global_position, look * Vector3.FORWARD)
 
 
@@ -129,6 +132,12 @@ func choose_ground_state() -> StringName:
 	if intent.direction.is_zero_approx():
 		return &"Idle"
 	return &"Sprint" if intent.wants_sprint and stamina.can_sprint() else &"Walk"
+
+
+## For what the host decides. Only the local player has states: the others are only shown.
+func enter_state(state_name: StringName) -> void:
+	if is_local:
+		_states.change_to(state_name)
 
 
 func set_crouched(value: bool) -> void:
