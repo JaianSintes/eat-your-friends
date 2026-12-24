@@ -333,7 +333,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 11.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 11.4)
 
 [node name="Switch4" type="Marker3D" parent="." groups=["task_switch"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.4, 0, 11)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44.4, 0, 11)
 
 [node name="SpawnChef" type="Marker3D" parent="." groups=["spawn_chef"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42, 0, 8)

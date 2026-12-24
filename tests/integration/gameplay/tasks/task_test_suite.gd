@@ -29,8 +29,9 @@ func after_test() -> void:
 	super()
 
 
-## `places` are the markers of the level: group and position.
-func _create_match(count: int, places: Dictionary[StringName, Vector3]) -> Array[Node]:
+## `places` are the markers of the level: group and positions. They are not packed arrays: in
+## 4.7.2, a constant dictionary keeps them as an Array inside, and reading them can crash.
+func _create_match(count: int, places: Dictionary[StringName, Array]) -> Array[Node]:
 	var sessions: Array[Node] = await _create_sessions(count)
 	for session: Node in sessions:
 		var body: PlayerBase = PLAYER.instantiate()
@@ -42,10 +43,11 @@ func _create_match(count: int, places: Dictionary[StringName, Vector3]) -> Array
 		var level: Node3D = auto_free(Node3D.new())
 		add_child(level)
 		for group: StringName in places:
-			var marker: Marker3D = Marker3D.new()
-			marker.add_to_group(group)
-			marker.position = places[group]
-			level.add_child(marker)
+			for place: Vector3 in places[group]:
+				var marker: Marker3D = Marker3D.new()
+				marker.add_to_group(group)
+				marker.position = place
+				level.add_child(marker)
 		_levels[session] = level
 		_tasks(session).prepare(1)
 		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
