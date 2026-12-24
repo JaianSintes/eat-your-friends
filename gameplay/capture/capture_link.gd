@@ -80,14 +80,14 @@ func forget(player_id: int) -> void:
 ## The local chef presses the key: to place who it carries, or to grab somebody. It chooses with
 ## what it sees, and the host checks it.
 func press(chef: Chef) -> void:
-	var carried: Array[int] = _players_in(CaptureRules.Status.CARRIED)
+	var carried: Array[int] = players_in(CaptureRules.Status.CARRIED)
 	if not carried.is_empty():
 		var post: StationPost = StationPost.find_in_front_of(chef)
 		if post != null and post.ingredient == _characters[carried[0]]:
 			request_place.rpc_id(SessionLink.HOST_ID, chef.input.yaw)
 		return
 	var candidates: Array[PlayerBase] = []
-	for player_id: int in _players_in(CaptureRules.Status.FREE):
+	for player_id: int in players_in(CaptureRules.Status.FREE):
 		var player: PlayerBase = _find_player.call(player_id)
 		if player != null:
 			candidates.append(player)
@@ -185,6 +185,10 @@ func mark_escaped(player_id: int) -> bool:
 	return _set_status(player_id, CaptureRules.Status.ESCAPED)
 
 
+func players_in(status: CaptureRules.Status) -> Array[int]:
+	return _statuses.keys().filter(func(id: int) -> bool: return _statuses[id] == status)
+
+
 ## False if it is not an ingredient. Out of a match nobody is: it can arrive before or after it.
 func _set_status(player_id: int, status: CaptureRules.Status) -> bool:
 	var is_ingredient: bool = _characters.get(player_id, GameConfig.CHEF) != GameConfig.CHEF
@@ -193,10 +197,6 @@ func _set_status(player_id: int, status: CaptureRules.Status) -> bool:
 	elif not _characters.is_empty():
 		print("[capture] ignored the state of %d: it is not an ingredient" % player_id)
 	return is_ingredient
-
-
-func _players_in(status: CaptureRules.Status) -> Array[int]:
-	return _statuses.keys().filter(func(id: int) -> bool: return _statuses[id] == status)
 
 
 ## Only a free ingredient, and only while somebody marinates in that post.
@@ -208,7 +208,7 @@ func _can_rescue(player_id: int, ingredient: StringName) -> bool:
 
 
 func find_marinating(ingredient: StringName) -> int:
-	for player_id: int in _players_in(CaptureRules.Status.MARINATING):
+	for player_id: int in players_in(CaptureRules.Status.MARINATING):
 		if _characters[player_id] == ingredient:
 			return player_id
 	return NOBODY

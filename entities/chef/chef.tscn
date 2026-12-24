@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://entities/chef/chef.gd" id="2"]
 [ext_resource type="Resource" path="res://data/characters/chef.tres" id="3"]
 [ext_resource type="Script" path="res://entities/chef/silhouettes.gd" id="4"]
+[ext_resource type="Script" path="res://entities/chef/smelling_state.gd" id="5"]
 
 [node name="Chef" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -11,3 +12,6 @@ data = ExtResource("3")
 
 [node name="Silhouettes" type="Node3D" parent="."]
 script = ExtResource("4")
+
+[node name="Smelling" type="Node" parent="StateMachine"]
+script = ExtResource("5")

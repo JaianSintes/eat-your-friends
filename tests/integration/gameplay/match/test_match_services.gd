@@ -62,12 +62,33 @@ func test_the_hunger_reaches_the_chef_only_during_the_match() -> void:
 	assert_int(chef.hunger_phase).is_equal(1)
 
 
+## With its key, in the kitchen. The end comes when it was about to find somebody: the captures do
+## not exist any more.
+func test_the_chef_smells_only_during_the_match() -> void:
+	var chef: Chef = _scene.get_node("1")
+	_services.smell.get_players = func() -> PackedInt32Array: return [1]
+	for _step: int in 30:
+		await get_tree().physics_frame
+	chef.smell_pressed.emit()
+	assert_bool(_services.smell.is_smelling()).is_true()
+	assert_bool(chef.smell.is_active).is_true()
+	_services.smell.set("_left", 0.0)
+	_end_match()
+	assert_bool(chef.smell.is_active).is_false()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_float(_services.smell.cooldown_left).is_equal(0.0)
+	chef.smell_pressed.emit()
+	assert_bool(_services.smell.is_smelling()).is_false()
+	_services.smell.get_players = NetSession.players
+
+
 ## As when leaving in the middle of the match: the services outlive the scene.
 func test_nothing_goes_on_when_the_scene_closes() -> void:
 	for task: StringName in TaskBoard.ALL:
 		_services.tasks.notify_task_completed(task, [7])
 	var timed: Array[Node] = [
-		_services.exit, _services.finale, _services.hunger, _services.abilities
+		_services.exit, _services.finale, _services.hunger, _services.abilities, _services.smell
 	]
 	for service: Node in timed:
 		assert_bool(service.is_physics_processing()).is_true()

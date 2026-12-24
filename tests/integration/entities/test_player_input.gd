@@ -14,6 +14,7 @@ const KEYS: Dictionary[StringName, Key] = {
 	&"grab": KEY_E,
 	&"flashlight": KEY_F,
 	&"ability": KEY_Q,
+	&"smell": KEY_Q,
 	&"disguise_1": KEY_1,
 	&"disguise_2": KEY_2,
 	&"disguise_3": KEY_3,
