@@ -44,7 +44,56 @@ func test_a_match_for_development_can_have_no_chef() -> void:
 		assert_array(characters.values()).has_size(5).not_contains([GameConfig.CHEF])
 
 
-func _draw(count: int, number: int, has_chef: bool = true) -> Dictionary[int, StringName]:
+func test_the_chef_is_one_of_the_ones_that_want_it() -> void:
+	var choices: LobbyChoices = LobbyChoices.new()
+	choices.want_chef(20, true)
+	assert_array(_chefs(choices)).contains_exactly([20])
+	choices.want_chef(40, true)
+	choices.want_chef(50, true)
+	choices.want_chef(20, false)
+	assert_array(_chefs(choices)).contains_exactly_in_any_order([40, 50])
+
+
+## The one that the chef had goes to somebody that has not chosen.
+func test_each_one_has_the_ingredient_that_it_has_chosen() -> void:
+	var choices: LobbyChoices = LobbyChoices.new()
+	var chosen: Dictionary[int, StringName] = {
+		1: &"steak", 20: &"carrot", 30: &"potato", 40: &"mushroom"
+	}
+	for player_id: int in chosen:
+		choices.choose(player_id, chosen[player_id])
+	for number: int in SEEDS:
+		var characters: Dictionary[int, StringName] = _draw(5, number, true, choices)
+		var chef: int = characters.find_key(GameConfig.CHEF)
+		for player_id: int in chosen:
+			if player_id != chef:
+				assert_str(characters[player_id]).is_equal(chosen[player_id])
+		if chef != 50:
+			assert_str(characters[50]).is_equal(chosen[chef])
+
+
+func test_who_has_not_chosen_gets_any_of_the_free_ones() -> void:
+	var choices: LobbyChoices = LobbyChoices.new()
+	choices.want_chef(1, true)
+	choices.choose(20, &"carrot")
+	var seen: Dictionary[StringName, bool] = {}
+	for number: int in SEEDS:
+		var characters: Dictionary[int, StringName] = _draw(4, number, true, choices)
+		assert_str(characters[20]).is_equal(&"carrot")
+		seen[characters[30]] = true
+	assert_array(seen.keys()).contains_exactly_in_any_order([&"steak", &"potato", &"mushroom"])
+
+
+func _chefs(choices: LobbyChoices) -> Array:
+	var seen: Dictionary[int, bool] = {}
+	for number: int in SEEDS:
+		seen[_draw(5, number, true, choices).find_key(GameConfig.CHEF)] = true
+	return seen.keys()
+
+
+func _draw(
+	count: int, number: int, has_chef: bool = true, choices: LobbyChoices = LobbyChoices.new()
+) -> Dictionary[int, StringName]:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = number
-	return RoleDraw.draw(PLAYERS.slice(0, count), has_chef, random)
+	return RoleDraw.draw(PLAYERS.slice(0, count), choices, has_chef, random)

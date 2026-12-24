@@ -56,7 +56,9 @@ func test_nothing_is_left_for_the_second_match() -> void:
 	late.call("join", LocalTransport.new(_port))
 	sessions.append(late)
 	assert_bool(await _all_see(4, sessions)).is_true()
-	assert_bool(sessions[0].call("can_start_match")).is_true()
+	# Each one has to say again that it is ready.
+	assert_bool(sessions[0].call("can_start_match")).is_false()
+	await _say_ready(sessions)
 	_results.clear()
 	await _start(sessions)
 	await _wait_steps(5)
@@ -136,6 +138,7 @@ func _start(sessions: Array[Node], chef_index: int = -1) -> void:
 		if not session.is_connected("returned_to_lobby", _back.append.bind(session)):
 			session.connect("returned_to_lobby", _back.append.bind(session))
 	if chef_index < 0:
+		await _say_ready(sessions)
 		sessions[0].call("start_match")
 	else:
 		_start_with_chef(sessions, chef_index)

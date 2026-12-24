@@ -66,6 +66,7 @@ func test_the_match_starts_for_everybody() -> void:
 	var sessions: Array[Node] = await _create_sessions(4)
 	_watch(sessions)
 	GameConfig.debug_allow_small_matches = false
+	await _say_ready(sessions)
 	sessions[0].call("start_match")
 	assert_bool(await _until(func() -> bool: return _started.size() == 4)).is_true()
 

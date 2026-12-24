@@ -32,6 +32,15 @@ func _create_sessions(count: int) -> Array[Node]:
 	return sessions
 
 
+## With four or more, the match does not start before.
+func _say_ready(sessions: Array[Node]) -> void:
+	for session: Node in sessions:
+		var choices: LobbyLink = session.get("choices")
+		choices.set_ready(true)
+	var can_start: Callable = func() -> bool: return sessions[0].call("can_start_match")
+	assert_bool(await _until(can_start)).is_true()
+
+
 ## The host needs to know where the players can stand.
 func _add_floor() -> void:
 	var ground: GreyBlock = auto_free(GreyBlock.new())

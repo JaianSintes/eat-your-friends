@@ -22,14 +22,21 @@ func test_nobody_joins_a_full_session() -> void:
 
 
 func test_four_players_are_needed() -> void:
-	assert_bool(JoinRules.can_start(3, false)).is_false()
-	assert_bool(JoinRules.can_start(4, false)).is_true()
-	assert_bool(JoinRules.can_start(5, false)).is_true()
+	assert_bool(JoinRules.can_start(3, true, false)).is_false()
+	assert_bool(JoinRules.can_start(4, true, false)).is_true()
+	assert_bool(JoinRules.can_start(5, true, false)).is_true()
+
+
+## Also when small matches are allowed.
+func test_all_of_them_have_to_be_ready() -> void:
+	for allows_small_matches: bool in [false, true]:
+		assert_bool(JoinRules.can_start(4, false, allows_small_matches)).is_false()
 
 
 func test_a_small_match_needs_somebody() -> void:
-	assert_bool(JoinRules.can_start(0, true)).is_false()
-	assert_bool(JoinRules.can_start(1, true)).is_true()
+	assert_bool(JoinRules.can_start(0, true, true)).is_false()
+	assert_bool(JoinRules.can_start(1, false, true)).is_true()
+	assert_bool(JoinRules.can_start(3, false, true)).is_true()
 
 
 func test_a_name_is_cleaned() -> void:

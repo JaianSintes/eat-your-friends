@@ -87,7 +87,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B2-D25 | Avance entre hitos | Si solo faltan comprobaciones del autor, se puede empezar el hito siguiente, nunca dos. **Excepción del autor solo para M3** (#78): empieza sin cerrar M1 ni M2. **Otra solo para cerrar M0 a M3** (#111): con detalles pendientes en la #3 | CERRADA | GDD §2.3 | Autor | 2026-12-22 |
 | B2-D26 | Planta de la cocina | El chef aparece en el extremo este del callejón y los ingredientes en el comedor. Tabiques sueltos cortan las líneas de visión. La cocina principal tiene un anexo que da al callejón | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
 | B2-D27 | Contenido de la cocina en gris | Cinco huecos para ingredientes, todos entre dos zonas. Tres rampas: dos en el muelle del callejón y una en la tarima del comedor. Hay un interruptor cerca de cada esquina del mapa. Tarima, muelle y rampas son suelo, así que cuentan como muro | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
-| B2-D28 | Reparto hasta que exista la sala completa | Hasta M5 se sortean el chef y los ingredientes, sin preguntar. Quien juega solo en depuración es un ingrediente | INICIAL | GDD §2.2, TECH_SPEC §7.5 | Asistente | 2026-12-23 |
+| B2-D28 | Reparto | El anfitrión sortea al empezar el chef y los ingredientes de quien no ha elegido. Quien juega solo en depuración es un ingrediente | INICIAL | GDD §2.2, TECH_SPEC §7.5 | Asistente | 2026-12-23 |
+| B2-D29 | Detalles de la sala | El anfitrión siempre cuenta como listo, porque es quien empieza. Estar listo no impide cambiar de ingrediente ni de idea sobre ser chef. Tras una partida hay que volver a decir que se está listo, y lo demás se conserva. En depuración, con menos de 4 jugadores no hace falta que nadie esté listo | INICIAL | GDD §2.2, §8.4 | Asistente | 2026-12-24 |
 
 ## Bloque 3 · Mecánicas
 
