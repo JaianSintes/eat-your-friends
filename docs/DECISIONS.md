@@ -140,6 +140,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D45 | Ángulo de la linterna | `flashlight_angle` es el ángulo total del haz, de borde a borde | INICIAL | GDD §4.2 | Asistente | 2026-12-23 |
 | B3-D46 | Caída del chef | Gravedad de 18 m/s² y control en el aire de 0,8, como los ingredientes. Faltaban en el Anexo A.3: no salta, pero cae del muelle y de la tarima | INICIAL | GDD An. A.3 | Asistente | 2026-12-24 |
 | B3-D47 | Colocación y linterna del capturado | El chef alcanza el puesto con la distancia y el ángulo del agarre, y cuenta el puesto más centrado en su mirada. Al capturado se le apaga la linterna | INICIAL | GDD §6.1 | Asistente | 2026-12-24 |
+| B3-D48 | Tras el rescate | El rescatado aparece en el suelo, delante de su puesto. Para rescatar vale apuntar al ingrediente o a su encimera. Hasta M6, el aspecto cocinado es un color igual para todos | INICIAL | GDD §6.1 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 

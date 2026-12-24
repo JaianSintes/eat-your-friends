@@ -55,6 +55,10 @@ func test_each_player_has_the_body_and_the_place_of_its_character() -> void:
 		for marker: Marker3D in get_tree().get_nodes_in_group(group):
 			places.append(marker.global_position)
 		assert_array(places).contains([player.global_position])
+	# The station belongs to this match: there is nobody to rescue yet.
+	assert_array(StationPost.find_all(get_tree())).has_size(4)
+	for post: StationPost in StationPost.find_all(get_tree()):
+		assert_bool(post.rescue.is_available_to(9)).is_false()
 
 
 ## From the local chef to the rules, through the session.

@@ -21,17 +21,24 @@ var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array(
 var clock: Callable = func() -> float: return Time.get_ticks_usec() / 1_000_000.0
 
 ## Gives the PlayerBase of a player, or null.
-var _find_player: Callable
+var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 ## Character of each player.
 var _characters: Dictionary[int, StringName] = {}
-## Who the chef carries, as this machine knows it, or NOBODY.
-var _carried: int = NOBODY
-## Ingredients that nobody has captured, as this machine knows them.
-var _free: Array[int] = []
+## Status of each ingredient, as this machine knows it. Empty out of a match.
+var _statuses: Dictionary[int, CaptureRules.Status] = {}
 ## Only on the host, and only during a match.
 var _rules: CaptureRules
 ## Only on the host: until then, the chef recovers from a miss.
 var _waits_until: float = 0.0
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+## Only on the host: the time of who marinates passes.
+func _physics_process(delta: float) -> void:
+	_rules.advance(delta)
 
 
 ## The match is ready, with the character of each player.
@@ -42,25 +49,29 @@ func begin(find_player: Callable, characters: Dictionary[int, StringName]) -> vo
 	var limits: Dictionary[int, int] = {}
 	for player_id: int in characters:
 		if characters[player_id] != GameConfig.CHEF:
-			_free.append(player_id)
+			_statuses[player_id] = CaptureRules.Status.FREE
 			limits[player_id] = GameConfig.characters[characters[player_id]].captures_to_eliminate
 	if multiplayer.is_server():
 		_rules = CaptureRules.new(GameConfig.balance.marinate_duration, limits)
 		_rules.grabbed.connect(_tell_grabbed)
 		_rules.eliminated.connect(_tell_eliminated)
+		set_physics_process(true)
+	for post: StationPost in StationPost.find_all(get_tree()):
+		post.rescue.can_use = _can_rescue.bind(post.ingredient)
+		post.rescue.used.connect(_on_rescue_held.bind(post.ingredient))
 
 
 func finish() -> void:
 	_characters.clear()
-	_carried = NOBODY
-	_free.clear()
+	_statuses.clear()
 	_rules = null
+	set_physics_process(false)
 	_waits_until = 0.0
 
 
 ## That player has left the session.
 func forget(player_id: int) -> void:
-	_free.erase(player_id)
+	_statuses.erase(player_id)
 	if _rules != null:
 		_rules.forget(player_id)
 
@@ -68,12 +79,14 @@ func forget(player_id: int) -> void:
 ## The local chef presses the key: to place who it carries, or to grab somebody. It chooses with
 ## what it sees, and the host checks it.
 func press(chef: Chef) -> void:
-	if _carried != NOBODY:
-		if _is_in_front_of_its_post(chef):
+	var carried: Array[int] = _players_in(CaptureRules.Status.CARRIED)
+	if not carried.is_empty():
+		var post: StationPost = StationPost.find_in_front_of(chef)
+		if post != null and post.ingredient == _characters[carried[0]]:
 			request_place.rpc_id(SessionLink.HOST_ID, chef.input.yaw)
 		return
 	var candidates: Array[PlayerBase] = []
-	for player_id: int in _free:
+	for player_id: int in _players_in(CaptureRules.Status.FREE):
 		var player: PlayerBase = _find_player.call(player_id)
 		if player != null:
 			candidates.append(player)
@@ -119,8 +132,8 @@ func request_place(yaw: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_ingredient_grabbed(player_id: int, captures: int) -> void:
-	_free.erase(player_id)
-	_carried = player_id
+	if not _set_status(player_id, CaptureRules.Status.CARRIED):
+		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:
 		var chef: PlayerBase = _find_player.call(_characters.find_key(GameConfig.CHEF))
@@ -131,22 +144,73 @@ func notify_ingredient_grabbed(player_id: int, captures: int) -> void:
 ## `post_index` is the place of its post in the order of the level.
 @rpc("authority", "call_local", "reliable")
 func notify_ingredient_placed(player_id: int, post_index: int, duration: float) -> void:
-	_carried = NOBODY
+	var posts: Array[StationPost] = StationPost.find_all(get_tree())
+	if post_index < 0 or post_index >= posts.size():
+		print("[capture] ignored the post %d: there is none" % post_index)
+		return
+	if not _set_status(player_id, CaptureRules.Status.MARINATING):
+		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:
-		ingredient.captivity.be_placed(StationPost.find_all(get_tree())[post_index].seat_place())
+		ingredient.captivity.be_placed(posts[post_index].seat_place())
 	EventBus.marinating_started.emit(player_id, post_index, duration)
+
+
+## It appears in front of its post.
+@rpc("authority", "call_local", "reliable")
+func notify_ingredient_rescued(player_id: int, rescuer_id: int) -> void:
+	if not _set_status(player_id, CaptureRules.Status.FREE):
+		return
+	var ingredient: PlayerBase = _find_player.call(player_id)
+	var post_index: int = _post_of(player_id)
+	if ingredient != null and post_index >= 0:
+		var post: StationPost = StationPost.find_all(get_tree())[post_index]
+		ingredient.captivity.be_released(post.global_position)
+	EventBus.ingredient_rescued.emit(player_id, rescuer_id)
 
 
 @rpc("authority", "call_local", "reliable")
 func notify_ingredient_eliminated(player_id: int, reason: StringName) -> void:
-	_free.erase(player_id)
-	if _carried == player_id:
-		_carried = NOBODY
+	if not _set_status(player_id, CaptureRules.Status.ELIMINATED):
+		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:
 		ingredient.captivity.be_eliminated()
 	EventBus.ingredient_eliminated.emit(player_id, reason)
+
+
+## False out of a match: it can arrive before loading it, or after leaving.
+func _set_status(player_id: int, status: CaptureRules.Status) -> bool:
+	if _characters.is_empty():
+		return false
+	_statuses[player_id] = status
+	return true
+
+
+func _players_in(status: CaptureRules.Status) -> Array[int]:
+	return _statuses.keys().filter(func(id: int) -> bool: return _statuses[id] == status)
+
+
+## Only a free ingredient, and only while somebody marinates in that post.
+func _can_rescue(player_id: int, ingredient: StringName) -> bool:
+	return (
+		_statuses.get(player_id) == CaptureRules.Status.FREE
+		and _find_marinating(ingredient) != NOBODY
+	)
+
+
+func _find_marinating(ingredient: StringName) -> int:
+	for player_id: int in _players_in(CaptureRules.Status.MARINATING):
+		if _characters[player_id] == ingredient:
+			return player_id
+	return NOBODY
+
+
+## Every machine hears it, but only the host has the rules.
+func _on_rescue_held(rescuer_id: int, ingredient: StringName) -> void:
+	var player_id: int = _find_marinating(ingredient)
+	if _rules != null and _rules.rescue(player_id, rescuer_id):
+		_tell_rescued(player_id, rescuer_id)
 
 
 func _find_place_problem(player: PlayerBase, yaw: float) -> StringName:
@@ -166,17 +230,6 @@ func _find_place_problem(player: PlayerBase, yaw: float) -> StringName:
 		StationPost.find_all(get_tree())[index].seat_place(),
 		GameConfig.balance.grab_latency_margin
 	)
-
-
-## In front of two, the chef uses the one that it is looking at.
-func _is_in_front_of_its_post(chef: Chef) -> bool:
-	var seats: Array[Vector3] = []
-	for post: StationPost in StationPost.find_all(get_tree()):
-		seats.append(post.seat_place())
-	var index: int = GrabRules.find_most_centred(
-		chef.get_world_3d(), chef.global_position, chef.input.yaw, seats
-	)
-	return index >= 0 and index == _post_of(_carried)
 
 
 ## Index of the post for that ingredient, or -1.
@@ -223,6 +276,13 @@ func _tell_placed(ingredient_id: int, post_index: int) -> void:
 		notify_ingredient_placed.rpc_id(
 			player_id, ingredient_id, post_index, GameConfig.balance.marinate_duration
 		)
+
+
+func _tell_rescued(ingredient_id: int, rescuer_id: int) -> void:
+	print("[capture] %d is rescued by %d" % [ingredient_id, rescuer_id])
+	var players: PackedInt32Array = get_players.call()
+	for player_id: int in players:
+		notify_ingredient_rescued.rpc_id(player_id, ingredient_id, rescuer_id)
 
 
 func _tell_eliminated(ingredient_id: int, reason: StringName) -> void:

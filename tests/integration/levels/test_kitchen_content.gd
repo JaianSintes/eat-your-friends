@@ -118,6 +118,14 @@ func test_each_ingredient_has_its_post() -> void:
 			_level.get_world_3d(), place, atan2(-way.x, -way.z), seats
 		)
 		assert_int(chosen).is_equal(index)
+		# From the same place, whoever rescues can point at the ingredient and at the counter.
+		var eye: Vector3 = place + Vector3.UP * GameConfig.characters[&"carrot"].camera_height
+		for target: Vector3 in [centre, seats[index] + Vector3.DOWN * 0.3]:
+			var view: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+				eye, target, CollisionLayers.WORLD | CollisionLayers.INTERACTABLES
+			)
+			view.collide_with_areas = true
+			assert_object(space.intersect_ray(view)["collider"]).is_same(posts[index].rescue)
 
 
 ## Only the walls count, as with the place where the chef appears.
