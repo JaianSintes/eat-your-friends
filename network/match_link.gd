@@ -10,6 +10,9 @@ signal everybody_loaded
 ## Only on the host: that player has used up the time to load.
 signal took_too_long(player_id: int)
 
+## Development: always that number for the places of the tasks. 0 draws a new one each time.
+var fixed_seed: int = 0
+
 ## Only while somebody is loading.
 var _gate: LoadGate
 
@@ -35,7 +38,7 @@ func start(characters: Dictionary[int, StringName], load_timeout: float) -> void
 	var player_ids: PackedInt32Array = PackedInt32Array(characters.keys())
 	_gate = LoadGate.new(player_ids, SessionLink.HOST_ID, load_timeout)
 	set_process(true)
-	var random_seed: int = randi()
+	var random_seed: int = fixed_seed if fixed_seed != 0 else randi()
 	for player_id: int in player_ids:
 		notify_match_started.rpc_id(player_id, player_ids, characters.values(), random_seed)
 

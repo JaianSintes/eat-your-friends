@@ -15,6 +15,9 @@
     python tools/instances.py 5 --latency 150 --jitter 20 --match
                                            the same, with a whole match: captures, a rescue,
                                            eliminations and the victory of the chef
+    python tools/instances.py 5 --latency 150 --jitter 20 --tasks
+                                           the same, but the ingredients do the four tasks and
+                                           escape
 
 The logs go to builds/instances/.
 """
@@ -28,6 +31,7 @@ import socket
 import subprocess
 import sys
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -54,6 +58,21 @@ TOUR_TIME = 60
 MATCH_TIME = 40
 MATCH_EVENTS = ("grabbed", "placed", "rescued", "eliminated")
 CHEF_WINS = "banquet"
+# Seconds. Everybody has escaped before, and the results stay on the screen until after.
+TASKS_TIME = 50
+# The draw of the tasks that the route knows: the one of levels/dev/task_route.gd.
+TASKS_SEED = 105
+TASKS_EVENTS = (
+    "taken fuse",
+    "completed fuse",
+    "completed grate",
+    "completed freight_lift",
+    "completed twin_switches",
+    "opened",
+    "escaped",
+)
+# The chef only ends like this if nobody is eliminated.
+CHEF_LOSES = "hungry"
 
 
 @dataclass(frozen=True)
@@ -70,6 +89,8 @@ class Plan:
     tour: bool = False
     # The keys of a whole match, instead of in circles.
     whole_match: bool = False
+    # The keys of a match where the ingredients do the tasks and escape.
+    tasks: bool = False
 
 
 @dataclass(frozen=True)
@@ -92,6 +113,8 @@ def free_port() -> int:
 def route_option(index: int, plan: Plan) -> str:
     if plan.whole_match:
         return "--local-match"
+    if plan.tasks:
+        return "--local-tasks"
     # Half of them go the other way round, so that they meet.
     return f"--local-tour={'back' if index % 2 else 'forward'}" if plan.tour else "--local-walk"
 
@@ -112,6 +135,8 @@ def game_command(index: int, port: int, plan: Plan) -> list[str]:
         if plan.tour:
             # Its route starts where the ingredients appear, and goes through their gaps.
             options.append("--local-no-chef")
+        if plan.tasks:
+            options.append(f"--local-seed={TASKS_SEED}")
     if plan.measure:
         command += ["--max-fps", str(MEASURE_FPS)]
         options += [route_option(index, plan), f"--local-report={plan.measure}"]
@@ -195,17 +220,19 @@ def match_lines(output: str) -> list[str]:
     return re.findall(r"^MATCH_(?:EVENT|RESULT) .+$", output, re.MULTILINE)
 
 
-def judge_match(outputs: dict[str, str]) -> list[str]:
+def judge_match(
+    outputs: dict[str, str], events: Sequence[str] = MATCH_EVENTS, ending: str = CHEF_WINS
+) -> list[str]:
     """The first one is the host: the others have to see the same."""
     host, *others = outputs
     seen = match_lines(outputs[host])
     problems = [
-        f"{host}: nobody was {event}"
-        for event in MATCH_EVENTS
+        f"{host}: nothing was '{event}'"
+        for event in events
         if not any(line.startswith(f"MATCH_EVENT {event} ") for line in seen)
     ]
-    if not seen or not seen[-1].startswith("MATCH_RESULT ") or CHEF_WINS not in seen[-1]:
-        problems.append(f"{host}: the match did not end with the victory of the chef")
+    if not seen or not seen[-1].startswith("MATCH_RESULT ") or ending not in seen[-1]:
+        problems.append(f"{host}: the match did not end with the chef as '{ending}'")
     for name in others:
         if match_lines(outputs[name]) != seen:
             problems.append(f"{name}: has not seen the same match as the host")
@@ -256,6 +283,9 @@ def open_session(plan: Plan) -> list[str]:
                 problems += judge_tour(item.name, output) if plan.tour else []
             if plan.whole_match:
                 problems += judge_match({item.name: item.output() for item in instances})
+            if plan.tasks:
+                outputs = {item.name: item.output() for item in instances}
+                problems += judge_match(outputs, TASKS_EVENTS, CHEF_LOSES)
         elif not plan.headless and not problems:
             print(f"{plan.count} instances in the same session. Close the windows or press Ctrl+C.")
             for item in instances:
@@ -282,10 +312,14 @@ def main() -> int:
     parser.add_argument("--measure", type=int, default=0, help="walk without windows, in seconds")
     parser.add_argument("--tour", action="store_true", help="go through the kitchen and measure")
     parser.add_argument("--match", action="store_true", help="play a whole match and measure")
+    parser.add_argument("--tasks", action="store_true", help="do the tasks, escape and measure")
     args = parser.parse_args()
-    if args.match and (args.count != MAX_INSTANCES or args.tour):
-        parser.error(f"--match needs {MAX_INSTANCES} instances, without --tour")
-    seconds = args.measure or (TOUR_TIME if args.tour else MATCH_TIME if args.match else 0)
+    if args.tour + args.match + args.tasks > 1:
+        parser.error("--tour, --match and --tasks do not go together")
+    if (args.match or args.tasks) and args.count != MAX_INSTANCES:
+        parser.error(f"--match and --tasks need {MAX_INSTANCES} instances")
+    route_time = (args.tour and TOUR_TIME) or (args.match and MATCH_TIME)
+    seconds = args.measure or route_time or (TASKS_TIME if args.tasks else 0)
     common.use_utf8_output()
     common.check_godot_version()
     common.declare_extensions()
@@ -302,6 +336,7 @@ def main() -> int:
         measure=seconds,
         tour=args.tour,
         whole_match=args.match,
+        tasks=args.tasks,
     )
     problems = open_session(plan)
     for problem in problems:

@@ -83,7 +83,7 @@ class Instances(unittest.TestCase):
         for event in instances.MATCH_EVENTS:
             worse = seen.replace(f"MATCH_EVENT {event} 7 1\n", "")
             self.assertEqual(
-                instances.judge_match(dict.fromkeys(good, worse)), [f"host: nobody was {event}"]
+                instances.judge_match(dict.fromkeys(good, worse)), [f"host: nothing was '{event}'"]
             )
         other = "client2: has not seen the same match as the host"
         for worse in ("", seen.replace("rescued 7", "rescued 8"), seen.replace("cooked", "escaped")):
@@ -91,9 +91,37 @@ class Instances(unittest.TestCase):
 
     def test_a_match_without_the_victory_of_the_chef_is_a_problem(self) -> None:
         seen = "".join(f"MATCH_EVENT {event} 7 1\n" for event in instances.MATCH_EVENTS)
-        problem = "host: the match did not end with the victory of the chef"
+        problem = "host: the match did not end with the chef as 'banquet'"
         for result in ("", 'MATCH_RESULT {"1":"hungry"}\n'):
             self.assertEqual(instances.judge_match({"host": seen + result}), [problem])
+
+    def test_the_tasks_have_their_own_route_and_draw(self) -> None:
+        plan = instances.Plan(5, measure=9, tasks=True)
+        seed = f"--local-seed={instances.TASKS_SEED}"
+        with mock.patch.object(common, "godot", return_value="godot"):
+            for index in range(instances.MAX_INSTANCES):
+                command = instances.game_command(index, 5000, plan)
+                self.assertIn("--local-tasks", command)
+                self.assertNotIn("--local-no-chef", command)
+                # Only the host draws.
+                self.assertEqual(seed in command, index == 0)
+            self.assertNotIn(seed, instances.game_command(0, 5000, instances.Plan(5, measure=9)))
+
+    def test_the_draw_is_the_one_that_the_route_knows(self) -> None:
+        route = (common.ROOT / "levels/dev/task_route.gd").read_text(encoding="utf-8")
+        self.assertIn(f"const SEED: int = {instances.TASKS_SEED}\n", route)
+
+    def test_everybody_has_to_see_the_tasks_and_the_escape(self) -> None:
+        events, loses = instances.TASKS_EVENTS, instances.CHEF_LOSES
+        seen = "".join(f"MATCH_EVENT {event} 7\n" for event in events)
+        seen += 'MATCH_RESULT {"1":"hungry","7":"escaped"}\n'
+        self.assertEqual(instances.judge_match({"host": seen, "client1": seen}, events, loses), [])
+        for event in events:
+            worse = {"host": seen.replace(f"MATCH_EVENT {event} 7\n", "")}
+            problems = instances.judge_match(worse, events, loses)
+            self.assertEqual(problems, [f"host: nothing was '{event}'"])
+        worse = {"host": seen.replace("hungry", "banquet")}
+        self.assertEqual(len(instances.judge_match(worse, events, loses)), 1)
 
     def test_a_report_with_cuts_or_corrections_is_a_problem(self) -> None:
         output = 'MOVE_RESULT {"starved_percent":0.2,"corrections":0}\n'
