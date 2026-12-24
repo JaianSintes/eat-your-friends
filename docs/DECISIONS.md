@@ -251,7 +251,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B6-D20 | Reglas puras | La lógica de juego va en clases sin nodos ni red | INICIAL | TECH_SPEC §5.1 | Asistente | 2026-12-22 |
 | B6-D21 | Entorno del agente | `.claude/` (hooks, skills y revisor) y `tools/` (verificación, capturas e instancias) | CERRADA | TECH_SPEC §3 | Autor | 2026-12-22 |
 | B6-D22 | Herramientas de Python | uv instala las versiones fijadas en `tools/uv.lock`. `builds/` guarda lo generado | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
-| B6-D23 | Comprobación de la interacción | El cliente envía el punto apuntado. Margen por retraso: lo que corre el personaje en 0,1 s más un envío. El progreso empieza al confirmar el anfitrión | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-23 |
+| B6-D23 | Comprobación de la interacción | El cliente envía el punto apuntado, y el anfitrión mide desde la última posición recibida. Margen por retraso: lo que corre el personaje en 0,1 s más un envío. El progreso empieza al confirmar el anfitrión | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-23 |
 | B6-D24 | Motivos de eliminación | `captures`, `marinated`, `nobody_free` y `disconnected` | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-23 |
 | B6-D25 | Comprobación del agarre | El PC del chef elige el objetivo con el alcance exacto y lo envía con su mirada. El anfitrión lo comprueba con `grab_latency_margin` más de alcance; el ángulo y la altura no tienen margen | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-24 |
 | B6-D26 | Cuerpo del capturado | Cada máquina lo coloca a partir del chef que muestra, sin mensajes de posición. Con un muro delante se acerca al chef | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |

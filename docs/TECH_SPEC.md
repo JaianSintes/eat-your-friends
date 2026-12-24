@@ -188,7 +188,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
 - Con `keeps_progress`, lo hecho no se pierde al soltar: el anfitrión guarda los segundos y los manda junto a quién lo usa, y el siguiente continúa desde ahí. Es para objetos de un solo usuario a la vez, como la reja.
 - El `id` de cada `Interactable` no puede estar vacío ni repetido: `InteractionLink` da un error al empezar la partida.
 - La petición lleva el identificador del objeto y el punto apuntado. El anfitrión comprueba que el punto esté en el objeto, a distancia y sin un muro en medio, y lo repite mientras se mantiene la tecla. Los muebles no cuentan para él: el objeto puede estar sobre uno.
-- El anfitrión ve a los demás un poco en el pasado. Por eso admite, además de `interact_ray_length`, lo que ese personaje corre en ese tiempo: 0,1 s de interpolación y un envío (`B6-D23`). No es un número de balance.
+- El anfitrión mide desde la última posición que ha recibido del jugador, no desde la que muestra: tras un corte breve, la que muestra va más atrasada (§7.4). Los últimos mensajes pueden llegar tarde o perderse, así que admite, además de `interact_ray_length`, lo que ese personaje corre en 0,1 s más un envío (`B6-D23`). No es un número de balance.
 - En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`).
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2), en `gameplay/capture/` (`B6-D25`):
   - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, también la envía, porque es un fallo.
