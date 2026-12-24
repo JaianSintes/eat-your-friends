@@ -21,6 +21,9 @@ static func create_if_requested() -> PlayerInput:
 	var whole_match: MatchRoute = MatchRoute.create_if_requested()
 	if whole_match != null:
 		return whole_match
+	var abilities: MatchRoute = AbilityRoute.create_if_requested()
+	if abilities != null:
+		return abilities
 	var tasks: TaskRoute = TaskRoute.create_if_requested()
 	if tasks != null:
 		return tasks
