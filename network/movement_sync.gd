@@ -111,14 +111,17 @@ func _process(_delta: float) -> void:
 
 
 func _obey(place: Vector3) -> void:
-	# Sent before the host knew that it was captured.
-	if _body.captivity.is_active():
+	# Sent before the host knew that it was captured, or that it had left the match.
+	if _body.captivity.is_active() or not is_inside_tree():
 		return
 	_body.teleport(place)
 	_returned_to = place
 
 
 func _on_received(player_id: int, state: MovementState) -> void:
+	# The link outlives the match: the messages of the last moments still arrive.
+	if not is_inside_tree():
+		return
 	# The host places who is captured: what its client says does not count.
 	if player_id != _body.player_id or _body.captivity.is_active():
 		return

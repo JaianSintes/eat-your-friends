@@ -31,7 +31,7 @@ func test_everybody_sees_the_rescued_one_free_in_front_of_its_post() -> void:
 	assert_bool(target.captivity.is_active()).is_false()
 	assert_vector(target.position).is_equal(_in_front_of(&"potato"))
 	# Its time no longer passes, and the chef can choose it again.
-	var rules: CaptureRules = _service(sessions[0]).get("_rules")
+	var rules: CaptureRules = _service(sessions[0]).rules
 	rules.advance(GameConfig.balance.marinate_duration + 1.0)
 	assert_array(_eliminations).is_empty()
 	_bodies[_id(sessions[1])].position = target.position + Vector3.BACK
@@ -54,7 +54,7 @@ func test_letting_go_starts_from_zero() -> void:
 func test_who_is_not_rescued_in_time_is_eliminated() -> void:
 	var sessions: Array[Node] = await _create_marinade()
 	var target_id: int = _id(sessions[2])
-	var rules: CaptureRules = _service(sessions[0]).get("_rules")
+	var rules: CaptureRules = _service(sessions[0]).rules
 	var left: float = rules.remaining_of(target_id)
 	assert_float(left).is_between(
 		GameConfig.balance.marinate_duration - 1.0, GameConfig.balance.marinate_duration

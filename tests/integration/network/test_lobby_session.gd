@@ -114,7 +114,11 @@ func test_the_lobby_of_steam_closes_with_the_match_and_ends_with_the_session() -
 	lobby.open()
 	steam.lobby_created.emit(LOBBY_ID)
 	sessions[0].call("start_match")
-	assert_array(steam.locked).is_equal([LOBBY_ID])
+	assert_dict(steam.joinable).is_equal({LOBBY_ID: false})
+	# After the results others can enter again.
+	var ending: MatchEnd = sessions[0].get("ending")
+	ending.notify_returned()
+	assert_dict(steam.joinable).is_equal({LOBBY_ID: true})
 	assert_array(steam.left).is_empty()
 	sessions[0].call("leave")
 	assert_array(steam.left).is_equal([LOBBY_ID])

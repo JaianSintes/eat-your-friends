@@ -28,6 +28,15 @@ func test_who_leaves_makes_room_for_another() -> void:
 	assert_bool(await _all_see(5, [sessions[0], sessions[1], another])).is_true()
 
 
+## The new host has sent no corrections yet.
+func test_a_new_session_forgets_the_corrections_of_the_last_one() -> void:
+	var session: Node = _create_session()
+	var movement: MovementLink = session.get("movement")
+	movement.notify_corrected(3, Vector3.ZERO)
+	session.call("host", LocalTransport.new(_port))
+	assert_int(movement.get("_corrections")).is_equal(0)
+
+
 func test_two_players_can_leave_at_once() -> void:
 	var sessions: Array[Node] = await _create_sessions(5)
 	sessions[1].call("leave")

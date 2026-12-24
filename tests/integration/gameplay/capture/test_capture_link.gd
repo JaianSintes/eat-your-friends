@@ -141,7 +141,7 @@ func test_the_last_capture_eliminates() -> void:
 	_ask(sessions[1], target_id)
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
 	assert_array(_eliminations).is_empty()
-	var rules: CaptureRules = _service(sessions[0]).get("_rules")
+	var rules: CaptureRules = _service(sessions[0]).rules
 	rules.place()
 	rules.rescue(target_id, SessionLink.HOST_ID)
 	_grabs.clear()

@@ -68,6 +68,10 @@ func notify_match_started(player_ids: PackedInt32Array, characters: Array[String
 	for index: int in player_ids.size():
 		drawn[player_ids[index]] = characters[index]
 	started.emit(drawn)
+	for player_id: int in drawn:
+		var is_chef: bool = drawn[player_id] == GameConfig.CHEF
+		var ingredient: StringName = &"" if is_chef else drawn[player_id]
+		EventBus.role_assigned.emit(player_id, &"chef" if is_chef else &"ingredient", ingredient)
 
 
 @rpc("authority", "call_local", "reliable")

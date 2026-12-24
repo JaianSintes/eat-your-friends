@@ -95,6 +95,22 @@ func test_the_key_sends_the_voice() -> void:
 	assert_int(NetSession.voice.get("_sent")).is_greater(sent)
 
 
+## The results: the match no longer decides who hears whom.
+func test_without_places_everybody_is_heard_as_in_the_lobby() -> void:
+	var head: Node3D = auto_free(Node3D.new())
+	add_child(head)
+	_chat.place(SPEAKER, head)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	_chat.stop_placing()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(NetSession.voice.places.is_valid()).is_false()
+	assert_int(_speakers(head).size()).is_equal(0)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	assert_int(_speakers(_chat).size()).is_equal(1)
+	_chat.remove(SPEAKER)
+
+
 func test_a_wrong_packet_creates_nothing() -> void:
 	NetSession.voice.received.emit(SPEAKER, PackedByteArray([1, 2, 3]))
 	assert_int(_speakers(_chat).size()).is_equal(0)

@@ -163,6 +163,10 @@ func test_a_released_one_moves_again() -> void:
 	await _wait(20)
 	assert_float(prey.global_position.z).is_less(PLACE.z - 0.5)
 	assert_bool(prey.interactor.is_active).is_true()
+	# Captured again, it still looks cooked.
+	prey.captivity.be_carried(chef)
+	prey.captivity.be_placed(PLACE)
+	assert_object((prey.get_node("Visual") as MeshInstance3D).material_override).is_same(look)
 
 
 ## Its client sends from the new place, and not where it stood before being captured.

@@ -20,6 +20,8 @@ var _marinate_duration: float
 var _limits: Dictionary[int, int]
 var _statuses: Dictionary[int, Status] = {}
 var _captures: Dictionary[int, int] = {}
+## Why each of the eliminated ones is out.
+var _reasons: Dictionary[int, StringName] = {}
 ## Seconds left of who is marinating.
 var _remaining: Dictionary[int, float] = {}
 
@@ -99,6 +101,11 @@ func captures_of(player_id: int) -> int:
 	return _captures.get(player_id, 0)
 
 
+## Why it was eliminated. Who left before the rules existed counts as disconnected.
+func reason_of(player_id: int) -> StringName:
+	return _reasons.get(player_id, DISCONNECTED)
+
+
 ## Seconds until it is eliminated. 0 if it is not marinating.
 func remaining_of(player_id: int) -> float:
 	return _remaining.get(player_id, 0.0)
@@ -138,6 +145,7 @@ func _eliminate(player_ids: Array[int], reason: StringName) -> void:
 		for player_id: int in _players_in([Status.CARRIED, Status.MARINATING]):
 			reasons[player_id] = NOBODY_FREE
 			_leave_match(player_id)
+	_reasons.merge(reasons)
 	for player_id: int in reasons:
 		eliminated.emit(player_id, reasons[player_id])
 

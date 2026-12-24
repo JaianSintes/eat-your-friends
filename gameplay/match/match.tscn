@@ -11,6 +11,8 @@
 
 [ext_resource type="Script" path="res://core/state_machine/state.gd" id="6"]
 
+[ext_resource type="PackedScene" path="res://ui/results/results.tscn" id="7"]
+
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
 
@@ -26,10 +28,15 @@ script = ExtResource("6")
 [node name="Playing" type="Node" parent="MatchController"]
 script = ExtResource("6")
 
+[node name="Finished" type="Node" parent="MatchController"]
+script = ExtResource("6")
+
 [node name="VoiceChat" type="Node" parent="."]
 script = ExtResource("3")
 
 [node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Results" parent="Interface" instance=ExtResource("7")]
 
 [node name="Leave" type="Button" parent="Interface"]
 unique_name_in_owner = true

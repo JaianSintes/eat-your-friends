@@ -27,7 +27,8 @@ var _sent_corrections: Dictionary[int, int] = {}
 var _latest: Dictionary[int, float] = {}
 
 
-## A new match starts from zero.
+## A new session starts from zero. A new match does not: a correction that arrives while it
+## loads would be forgotten, and the host would ignore that player from then on.
 func reset() -> void:
 	_corrections = 0
 	_sent_corrections.clear()

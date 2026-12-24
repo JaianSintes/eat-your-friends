@@ -53,6 +53,13 @@ func place(player_id: int, head: Node3D) -> void:
 	_link.places = find_places
 
 
+## From now on everybody hears everybody, as in the lobby.
+func stop_placing() -> void:
+	for player_id: int in _places.keys():
+		remove(player_id)
+	_link.places = Callable()
+
+
 func remove(player_id: int) -> void:
 	if _speakers.has(player_id):
 		_speakers[player_id].queue_free()
