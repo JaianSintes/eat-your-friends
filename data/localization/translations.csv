@@ -25,6 +25,9 @@ UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como m�
 UI_LOBBY_LEAVE,Leave,Salir de la sala
 UI_HUD_USE,[%s] %s,[%s] %s
 UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
+UI_HUD_EXIT_OPEN,The exit closes in %d s,La salida se cierra en %d s
+UI_HUD_LAST_SURVIVOR,Last survivor: %d s left,Último superviviente: quedan %d s
+UI_HUD_LAST_SURVIVOR_ME,You are the last one! Survive for %d s,¡Solo quedas tú! Aguanta %d s
 UI_HUD_WATCHING,Watching %s (%s),Viendo a %s (%s)
 UI_HUD_INGREDIENTS_LEFT,Ingredients left: %d,Ingredientes en juego: %d
 UI_HUD_SPECTATOR_KEYS,Left click: next · Right click: previous,Clic izquierdo: siguiente · Clic derecho: anterior

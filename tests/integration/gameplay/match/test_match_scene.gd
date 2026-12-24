@@ -40,6 +40,29 @@ func test_the_exit_changes_the_phase() -> void:
 	assert_str(controller.phase()).is_equal(&"exit_closed")
 
 
+## Whatever the exit is like: it no longer changes the phase.
+func test_the_last_survivor_has_its_phase_and_its_countdown() -> void:
+	var scene: MatchScene = _open_match()
+	var controller: MatchController = scene.get_node("MatchController")
+	NetSession.everybody_loaded.emit()
+	var survivor: Label = scene.get_node("Interface/Countdowns/Survivor")
+	var exit: Label = scene.get_node("Interface/Countdowns/Exit")
+	assert_bool(survivor.visible or exit.visible).is_false()
+	NetSession.services.finale.survivor_started.emit(1, 90.0)
+	EventBus.exit_opened.emit(30.0)
+	assert_str(controller.phase()).is_equal(&"last_survivor")
+	var countdowns: Countdowns = scene.get_node("Interface/Countdowns")
+	countdowns._process(0.5)
+	assert_str(survivor.text).is_equal(tr("UI_HUD_LAST_SURVIVOR_ME") % 90)
+	assert_str(exit.text).is_equal(tr("UI_HUD_EXIT_OPEN") % 30)
+	EventBus.exit_closed.emit()
+	NetSession.services.finale.survivor_started.emit(7, 90.0)
+	countdowns._process(1.0)
+	assert_str(survivor.text).is_equal(tr("UI_HUD_LAST_SURVIVOR") % 89)
+	assert_bool(exit.visible).is_false()
+	assert_str(controller.phase()).is_equal(&"last_survivor")
+
+
 func test_the_ingredients_appear_together_and_the_chef_alone() -> void:
 	_open_match()
 	var places: SpawnPoints = SpawnPoints.new(get_tree())

@@ -222,7 +222,15 @@ En `gameplay/exit/` (`B3-D54`):
 - Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
 - La alarma es provisional, hecha por código, hasta los sonidos de M6.
 
-Los servicios de una partida (interacción, capturas, tareas, salida y final) cuelgan de `MatchServices`, que vive con la sesión.
+### 5.8 Último superviviente
+
+- **`FinaleRules`** es la regla pura: cuándo empieza, cuándo toca dar posiciones y cuándo gana. Recibe cuántos ingredientes quedan en juego y si la salida se ha cerrado.
+- **`FinaleLink`** la aplica en el anfitrión. `notify_last_survivor` llega a todos; `notify_places`, solo al chef; y `notify_pulse`, solo al último.
+- El chef las ve con `Silhouettes`, en su propia escena: siluetas quietas, visibles a través de los muros (`B3-D55`).
+- `Countdowns` (`ui/hud/`) muestra las dos cuentas atrás. Solo las enseña: el final lo decide el anfitrión.
+- Sus sonidos son provisionales, hechos por código con `Tone`, hasta M6.
+
+Los servicios de una partida (interacción, capturas, tareas, salida, último superviviente y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ---
 

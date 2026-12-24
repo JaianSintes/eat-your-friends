@@ -11,6 +11,7 @@ var _players: Dictionary[int, PlayerBase] = {}
 @onready var _leave: Button = %Leave
 @onready var _waiting: Label = %Waiting
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
+@onready var _countdowns: Countdowns = %Countdowns
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _spectator: Spectator = $Spectator
 @onready var _spectator_label: SpectatorLabel = %SpectatorLabel
@@ -23,17 +24,18 @@ func _ready() -> void:
 	EventBus.ingredient_eliminated.connect(_on_out_of_match.unbind(1))
 	EventBus.ingredient_escaped.connect(_on_out_of_match)
 	_spectator.followed.connect(_on_followed)
+	NetSession.services.finale.survivor_started.connect(_on_last_survivor)
+	NetSession.services.finale.pulsed.connect(_countdowns.pulse)
 	EventBus.match_finished.connect(_on_match_over.unbind(1))
 	EventBus.match_aborted.connect(_on_match_over.unbind(1))
 	TestBell.add_if_debug(self)
-	var find_player: Callable = func(id: int) -> PlayerBase: return _players.get(id)
-	NetSession.tasks.begin(self, find_player)
-	NetSession.services.exit.begin(self, find_player)
-	NetSession.interaction.begin(self, find_player)
+	NetSession.tasks.begin(self, _find_player)
+	NetSession.services.exit.begin(self, _find_player)
+	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	var characters: Dictionary[int, StringName] = NetSession.cast()
-	NetSession.capture.begin(find_player, characters)
-	_spectator.prepare(characters.keys(), find_player)
+	NetSession.capture.begin(_find_player, characters)
+	_spectator.prepare(characters.keys(), _find_player)
 	for player_id: int in characters:
 		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
 	_set_menu_open(not get_window().has_focus())
@@ -89,7 +91,17 @@ func _on_everybody_loaded() -> void:
 	_waiting.hide()
 	for player: PlayerBase in _players.values():
 		player.can_move = true
+	NetSession.services.finale.begin(_find_player, NetSession.cast())
 	NetSession.ending.begin(NetSession.capture.rules)
+
+
+func _find_player(player_id: int) -> PlayerBase:
+	return _players.get(player_id)
+
+
+func _on_last_survivor(player_id: int, duration: float) -> void:
+	_controller.change_to(MatchController.LAST_SURVIVOR)
+	_countdowns.start_survivor(duration, player_id == multiplayer.get_unique_id())
 
 
 ## Whoever is out sees and hears the match from another player.
@@ -122,6 +134,8 @@ func _on_match_over() -> void:
 	NetSession.interaction.finish()
 	NetSession.capture.finish()
 	NetSession.services.exit.finish()
+	NetSession.services.finale.finish()
+	_countdowns.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false
 	_prompt.watch(null)

@@ -47,6 +47,11 @@ func finish() -> void:
 	set_physics_process(false)
 
 
+## Only the host knows it.
+func is_closed() -> bool:
+	return _rules != null and _rules.status == ExitRules.Status.CLOSED
+
+
 ## In every machine, when the host says that a task is completed.
 func show_task(task: StringName, count: int) -> void:
 	if _door == null:

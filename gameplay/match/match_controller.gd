@@ -6,6 +6,7 @@ extends StateMachine
 const PLAYING: StringName = &"Playing"
 const EXIT_OPEN: StringName = &"ExitOpen"
 const EXIT_CLOSED: StringName = &"ExitClosed"
+const LAST_SURVIVOR: StringName = &"LastSurvivor"
 const FINISHED: StringName = &"Finished"
 
 
