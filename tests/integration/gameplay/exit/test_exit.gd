@@ -95,6 +95,10 @@ func test_who_crosses_it_escapes() -> void:
 	assert_array(_heard.slice(3)).is_equal(
 		["escaped %d" % id, "escaped %d" % id, "escaped %d" % id]
 	)
+	# Every machine knows that it is not free any more: it cannot rescue anybody.
+	for session: Node in sessions:
+		var statuses: Dictionary = _capture(session).get("_statuses")
+		assert_int(statuses[id]).is_equal(CaptureRules.Status.ESCAPED)
 	assert_bool(_bodies[id].visible).is_false()
 	assert_bool(_bodies[id].captivity.is_active()).is_true()
 	assert_int(_rules(sessions).status_of(id)).is_equal(CaptureRules.Status.ESCAPED)
