@@ -53,6 +53,14 @@ func test_the_ingredients_appear_together_and_the_chef_alone() -> void:
 		seen.append(place)
 
 
+func test_the_drawn_tasks_are_in_the_kitchen() -> void:
+	var scene: MatchScene = _open_match()
+	var count: int = 0
+	for group: StringName in TaskLink.SCENES:
+		count += TaskDraw.USED[group]
+	assert_array(scene.find_children("*", "TaskObject", true, false)).has_size(count)
+
+
 func test_each_player_has_the_body_and_the_place_of_its_character() -> void:
 	var cast: Dictionary[int, StringName] = {7: &"potato", 1: &"chef", 9: &"steak"}
 	NetSession.set("_characters", cast)
