@@ -34,6 +34,7 @@ func test_the_outline_lasts_its_time() -> void:
 	var sessions: Array[Node] = await _create_vision()
 	await _use(sessions[1])
 	var duration: float = GameConfig.abilities[VISION].highlight_duration
+	_pass_time(sessions, duration)
 	# The frames of the test count too.
 	_advance(sessions, duration - 1.0)
 	assert_array(_marked(sessions[1])).has_size(1)
@@ -41,6 +42,11 @@ func test_the_outline_lasts_its_time() -> void:
 	_advance(sessions, 1.0)
 	assert_array(_marked(sessions[1])).is_empty()
 	assert_array(_ended).is_equal(_twice([_id(sessions[1]), VISION]))
+	# It has been waiting since it started, and not since it ended.
+	for session: Node in sessions:
+		assert_float(_abilities(session).cooldowns.left_of(_id(sessions[1]))).is_equal_approx(
+			GameConfig.abilities[VISION].cooldown - duration, 0.01
+		)
 
 
 ## In the order of B3-D34, however near the others are.
@@ -109,6 +115,20 @@ func test_the_host_refuses_who_cannot_use_it() -> void:
 	_bodies[carrot].can_move = true
 	lines.text = ""
 	_services(sessions[0]).capture.rules.grab(carrot)
+	await _use(sessions[1])
+	assert_str(lines.text).contains("ignored the one of %d: not_playing" % carrot)
+	lines.text = ""
+	var statuses: Dictionary = _services(sessions[0]).capture.rules.get("_statuses")
+	for status: CaptureRules.Status in [
+		CaptureRules.Status.ELIMINATED, CaptureRules.Status.ESCAPED
+	]:
+		statuses[carrot] = status
+		lines.text = ""
+		await _use(sessions[1])
+		assert_str(lines.text).contains("ignored the one of %d: not_playing" % carrot)
+	# As the chef: it has no status.
+	statuses.erase(carrot)
+	lines.text = ""
 	await _use(sessions[1])
 	assert_str(lines.text).contains("ignored the one of %d: not_playing" % carrot)
 	_abilities(sessions[0]).forget(_id(sessions[0]))

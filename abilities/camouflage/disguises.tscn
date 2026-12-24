@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="rock"]
+albedo_color = Color(0.5, 0.5, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="rock_box"]
+material = SubResource("rock")
+size = Vector3(0.8, 0.7, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="crate"]
+albedo_color = Color(0.7, 0.5, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="crate_box"]
+material = SubResource("crate")
+size = Vector3(0.9, 0.95, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="pot"]
+albedo_color = Color(0.75, 0.35, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="pot_box"]
+material = SubResource("pot")
+size = Vector3(0.7, 0.8, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="bin"]
+albedo_color = Color(0.2, 0.35, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="bin_box"]
+material = SubResource("bin")
+size = Vector3(0.7, 1, 0.7)
+
+[node name="Disguises" type="Node3D"]
+
+[node name="Rock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("rock_box")
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+mesh = SubResource("crate_box")
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("pot_box")
+
+[node name="Bin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("bin_box")

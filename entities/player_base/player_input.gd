@@ -4,6 +4,7 @@ extends Node
 ## character receives nothing.
 
 const MAX_PITCH: float = deg_to_rad(89.0)
+const DISGUISES: int = 4
 
 var yaw: float = 0.0
 var pitch: float = 0.0
@@ -40,4 +41,7 @@ func read_keys() -> PlayerIntent:
 	intent.wants_grab = Input.is_action_just_pressed("grab")
 	intent.wants_flashlight = Input.is_action_just_pressed("flashlight")
 	intent.wants_ability = Input.is_action_just_pressed("ability")
+	for number: int in range(1, DISGUISES + 1):
+		if Input.is_action_just_pressed("disguise_%d" % number):
+			intent.disguise = number
 	return intent

@@ -39,6 +39,17 @@ func test_it_says_the_key_or_the_seconds_left() -> void:
 	assert_str(_text_in("en")).is_equal("[Q] Vision")
 
 
+## The one that lasts says what is chosen, and then how to stop it.
+func test_the_camouflage_says_the_disguise() -> void:
+	_begin(&"mushroom")
+	await get_tree().process_frame
+	_link.find_ability(PLAYER_ID).pick(1)
+	assert_str(_text_in("en")).is_equal("[Q] Camouflage: Box")
+	assert_str(_text_in("es")).is_equal("[Q] Camuflaje: Caja")
+	_link.find_ability(PLAYER_ID).is_active = true
+	assert_str(_text_in("es")).is_equal("[Q] Quitarte el disfraz")
+
+
 func test_it_is_hidden_when_there_is_nothing_to_use() -> void:
 	_label._process(0.0)
 	assert_bool(_label.visible).is_true()

@@ -21,6 +21,8 @@ var is_local: bool = false
 var is_crouched: bool = false
 ## While it is false the keys do nothing, but the camera turns.
 var can_move: bool = true
+## It looks like an object: it only looks around and speaks.
+var is_disguised: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
 ## Metres that it still has to go because of a push, and how fast.
@@ -101,8 +103,10 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	var has_keys: bool = can_move and not captivity.is_active()
 	intent = input.read(delta) if has_keys else PlayerIntent.new()
-	if intent.wants_flashlight:
+	if intent.wants_flashlight and not is_disguised:
 		set_lit(not is_lit())
+	if intent.disguise > 0 and ability != null:
+		ability.pick(intent.disguise - 1)
 	if intent.wants_ability:
 		ability_pressed.emit()
 	_states.update(delta)
@@ -222,7 +226,7 @@ func top_speed() -> float:
 
 ## Tasks and rescues are for the ingredients (TECH_SPEC §9.2).
 func can_use_objects() -> bool:
-	return true
+	return not is_disguised
 
 
 ## Where this player speaks and hears from.
