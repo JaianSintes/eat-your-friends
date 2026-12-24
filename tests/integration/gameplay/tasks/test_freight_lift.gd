@@ -9,6 +9,7 @@ const LIFT: Vector3 = Vector3(10.0, 0.0, 0.0)
 const PLACES: Dictionary[StringName, Array] = {
 	TaskDraw.LIFT_LEVER: [Vector3(0.0, 0.0, -1.0)], TaskDraw.LIFT: [LIFT]
 }
+const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 ## In front of the mechanism, next to the hatch, on its line and out.
 const WORKING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.3)
 const LEAVING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.6)
@@ -120,6 +121,68 @@ func test_from_inside_there_is_always_a_way_out() -> void:
 		)
 
 
+## With 150 ms, the host shows the body where it was some messages ago: its own hatch is still
+## closed when the one of the client has already opened.
+func test_the_host_accepts_who_comes_out_with_the_lever_released() -> void:
+	var sessions: Array[Node] = await _create_checked_match()
+	var id: int = _id(sessions[1])
+	for speed: float in [0.05, 0.1, 0.2]:
+		(
+			assert_array(
+				await _walk(id, LIFT + Vector3.BACK * 0.3, LIFT + Vector3.BACK * 2.0, speed)
+			)
+			. override_failure_message(str(speed))
+			. is_empty()
+		)
+
+
+func test_the_host_accepts_who_goes_in_while_the_lever_is_released() -> void:
+	var sessions: Array[Node] = await _create_checked_match()
+	var id: int = _id(sessions[1])
+	_press(sessions[0], _object(sessions[0], LEVER))
+	await _wait_for_the_host()
+	_release(sessions[0])
+	await _wait_for_the_host()
+	assert_array(_hatches(sessions)).is_equal([false, false])
+	(
+		assert_array(await _walk(id, LIFT + Vector3.BACK * 1.5, LIFT + Vector3.BACK * 0.3, 0.1))
+		. is_empty()
+	)
+
+
+func test_the_host_lets_nobody_in_through_the_closed_hatch() -> void:
+	var sessions: Array[Node] = await _create_checked_match()
+	var id: int = _id(sessions[1])
+	(
+		assert_array(await _walk(id, LIFT + Vector3.BACK * 1.5, LIFT + Vector3.BACK * 0.3, 0.1))
+		. contains([&"inside something solid"])
+	)
+	# Nor from the side, along the wall.
+	var side: Vector3 = LIFT + Vector3(1.4, 0.0, 1.1)
+	assert_array(await _walk(id, side, LIFT + Vector3.BACK * 1.1, 0.1)).is_not_empty()
+	# Nor some time after closing.
+	_press(sessions[0], _object(sessions[0], LEVER))
+	await _wait_for_the_host()
+	_release(sessions[0])
+	await get_tree().create_timer(Gate.LATE + 0.2).timeout
+	(
+		assert_array(await _walk(id, LIFT + Vector3.BACK * 1.5, LIFT + Vector3.BACK * 0.3, 0.1))
+		. contains([&"inside something solid"])
+	)
+
+
+func test_the_chef_does_not_open_it_from_outside() -> void:
+	var sessions: Array[Node] = await _create_match(2, PLACES)
+	var chef: PlayerBase = auto_free(CHEF.instantiate())
+	sessions[0].add_child(chef)
+	chef.set_physics_process(false)
+	var radius: float = chef.data.body_radius
+	for depth: float in [0.0, 0.05]:
+		chef.teleport(LIFT + Vector3(0.0, 0.0, FreightLift.OUTER_SIDE + radius - depth))
+		await _wait_for_the_host()
+		assert_array(_hatches(sessions)).is_equal([false, false])
+
+
 func test_the_fuse_does_not_stay_inside() -> void:
 	var places: Dictionary[StringName, Array] = PLACES.duplicate()
 	places[TaskDraw.FUSE_ITEM] = [Vector3(1.0, 0.0, -1.0)]
@@ -131,6 +194,12 @@ func test_the_fuse_does_not_stay_inside() -> void:
 		fuse._physics_process(GameConfig.balance.item_respawn_delay + 0.1)
 		var is_back: bool = fuse.global_position.is_equal_approx(Vector3(1.0, 0.0, -1.0))
 		assert_bool(is_back).is_equal(place == WORKING)
+
+
+## The host checks the movement of the client, as in the game.
+func _create_checked_match() -> Array[Node]:
+	_add_floor()
+	return await _create_match(2, PLACES)
 
 
 func _shorten(sessions: Array[Node], seconds: float) -> void:

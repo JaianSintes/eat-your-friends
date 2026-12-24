@@ -8,7 +8,7 @@ enum Status { UNOPENED, OPEN, CLOSED }
 ## Seconds after closing in which the host still accepts who crosses. Each player closes its own
 ## door when the message arrives: until then it can go in, and its body arrives here later. Who
 ## crossed in time for its own eyes has to escape, and not be shut outside.
-const LATE: float = 1.0
+const LATE: float = Gate.LATE
 
 var status: Status = Status.UNOPENED
 ## Seconds left while it is open.

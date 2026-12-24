@@ -110,6 +110,23 @@ func test_once_closed_nobody_escapes() -> void:
 	assert_array(_heard).is_equal(["opened", "closed"])
 
 
+## It saw it open until the message arrived, and what it did until then arrives even later.
+func test_the_host_accepts_who_was_crossing_when_it_closed() -> void:
+	_add_floor()
+	var sessions: Array[Node] = await _create_exit(2)
+	var id: int = _id(sessions[1])
+	assert_array(await _walk(id, INSIDE, UNDER, 0.2)).contains([&"inside something solid"])
+	await _open(sessions)
+	# Only the movement matters here: nobody looks at who crosses.
+	_exit(sessions[0]).set_physics_process(false)
+	assert_array(await _walk(id, INSIDE, UNDER, 0.2)).is_empty()
+	for session: Node in sessions:
+		_exit(session).notify_exit_closed()
+	assert_array(await _walk(id, INSIDE * 0.5, UNDER, 0.2)).is_empty()
+	await get_tree().create_timer(Gate.LATE + 0.2).timeout
+	assert_array(await _walk(id, INSIDE, UNDER, 0.2)).contains([&"inside something solid"])
+
+
 func test_a_captured_one_does_not_escape() -> void:
 	var sessions: Array[Node] = await _create_exit(2)
 	var id: int = _id(sessions[1])
