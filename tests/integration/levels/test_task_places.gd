@@ -62,6 +62,7 @@ func _check_place(interactable: Interactable, place: Marker3D) -> void:
 		knee, -place.global_basis.z, 5.0, CollisionLayers.WORLD_WALLS
 	)
 	assert_float(wall).override_failure_message("%s: no wall" % place.name).is_less(TO_WALL)
+	_check_it_is_seen(interactable.get_parent(), wall, place)
 	(
 		assert_bool(_fits(feet))
 		. override_failure_message("%s: nobody fits in front" % place.name)
@@ -88,3 +89,16 @@ func _pointed_from(feet: Vector3, object: Interactable) -> Interactable:
 	var eye: Vector3 = feet + Vector3.UP * _player.data.camera_height
 	_player.interactor.update(0.0, false, eye, eye.direction_to(object.global_position))
 	return _player.interactor.target
+
+
+## Each piece comes out of the wall, and none goes deep into it.
+func _check_it_is_seen(object: Node3D, wall: float, place: Marker3D) -> void:
+	for node: Node in object.find_children("*", "MeshInstance3D"):
+		var piece: MeshInstance3D = node
+		var to_object: Transform3D = object.global_transform.inverse() * piece.global_transform
+		var box: AABB = to_object * piece.get_aabb()
+		(
+			assert_bool(box.end.z > -wall + 0.02 and box.position.z > -wall - 0.05)
+			. override_failure_message("%s: %s is inside the wall" % [place.name, piece.name])
+			. is_true()
+		)
