@@ -118,6 +118,13 @@ func _walk(player_id: int, from: Vector3, to: Vector3, step: float) -> Array[Str
 	return problems
 
 
+## The margin after closing passes, without waiting for it.
+func _let_the_gates_forget(sessions: Array[Node]) -> void:
+	for session: Node in sessions:
+		for gate: Gate in _levels[session].find_children("*", "Gate", true, false):
+			gate._physics_process(Gate.LATE)
+
+
 ## The messages arrive with the drawn frames, and the level sees them in its next physics step:
 ## when a test starts, several of those steps can pass in only one frame.
 func _wait_for_the_host() -> void:
