@@ -46,12 +46,17 @@ func _process(delta: float) -> void:
 	_bars.position.y = move_toward(_bars.position.y, height, HATCH_SPEED * delta)
 
 
-## Only from inside, and while another one holds the lever.
+## Only from inside, and while another one holds the lever. The host knows the others a bit
+## late: who presses the key right after going in is inside, although it does not see it yet.
 func _can_work(player_id: int) -> bool:
 	if is_completed or _holder() == LiftLever.NOBODY:
 		return false
 	var player: PlayerBase = find_player.call(player_id)
-	return player != null and to_local(player.global_position).z < THRESHOLD
+	if player == null:
+		return false
+	var lateness: float = 0.0 if player.is_local else 1.0 / MovementSync.SENDS_PER_SECOND
+	var margin: float = player.allowed_speed(false) * lateness
+	return to_local(player.sync.latest_place()).z < THRESHOLD + margin
 
 
 func _holder() -> int:

@@ -61,6 +61,26 @@ func test_the_last_task_opens_it_for_everybody_until_it_closes() -> void:
 		assert_float(_shutter(session).position.y).is_equal(0.0)
 
 
+func test_nobody_hears_that_it_opens_before_the_last_task() -> void:
+	var sessions: Array[Node] = await _create_exit(3)
+	for task: StringName in TaskBoard.ALL:
+		if task != TaskBoard.GRATE:
+			_complete(sessions, task)
+	var note: Callable = func(_task: StringName, _ids: PackedInt32Array) -> void:
+		_heard.append("completed")
+	EventBus.task_completed.connect(note)
+	for grate: Grate in _levels[sessions[0]].find_children("*", "Grate", true, false):
+		grate.finished.emit(PackedInt32Array([1]))
+	await _wait_for_the_host()
+	EventBus.task_completed.disconnect(note)
+	assert_int(_heard.count("completed")).is_equal(3)
+	assert_int(_heard.count("opened")).is_equal(3)
+	for index: int in _heard.size():
+		var before_it: Array[String] = _heard.slice(0, index)
+		if _heard[index] == "opened":
+			assert_int(before_it.count("completed")).is_greater(before_it.count("opened"))
+
+
 func test_who_crosses_it_escapes() -> void:
 	var sessions: Array[Node] = await _create_exit(3)
 	var id: int = _id(sessions[1])
