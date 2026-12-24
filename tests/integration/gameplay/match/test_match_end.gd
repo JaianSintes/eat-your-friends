@@ -47,6 +47,7 @@ func test_everybody_hears_the_same_results_and_goes_back() -> void:
 func test_nothing_is_left_for_the_second_match() -> void:
 	var sessions: Array[Node] = await _play(4)
 	assert_bool(sessions[0].call("can_start_match")).is_false()
+	_volumes(sessions[1]).silence(SessionLink.HOST_ID, true)
 	_eliminate_all(sessions[0])
 	assert_bool(await _until(func() -> bool: return _back.size() == 4)).is_true()
 	for session: Node in sessions:
@@ -55,6 +56,8 @@ func test_nothing_is_left_for_the_second_match() -> void:
 		var choices: LobbyLink = session.get("choices")
 		assert_bool(choices.current.are_ready(_players(session))).is_false()
 	assert_bool(sessions[0].call("can_start_match")).is_false()
+	# What each one has chosen for the voices lasts as long as the session.
+	assert_bool(_volumes(sessions[1]).is_silenced(SessionLink.HOST_ID)).is_true()
 	# The lobby is open again.
 	var late: Node = _create_session()
 	late.call("join", LocalTransport.new(_port))
@@ -192,6 +195,11 @@ func _character(session: Node, player_id: int) -> StringName:
 
 func _ending(session: Node) -> MatchEnd:
 	return session.get("ending")
+
+
+func _volumes(session: Node) -> PlayerVolumes:
+	var voice: VoiceLink = session.get("voice")
+	return voice.volumes
 
 
 func _wait_steps(count: int) -> void:

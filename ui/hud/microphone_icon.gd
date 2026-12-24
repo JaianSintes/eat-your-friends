@@ -1,12 +1,13 @@
 class_name MicrophoneIcon
 extends Control
-## Whether the own microphone is open, speaking or silenced. Drawn here, without an image.
-## Provisional, until the HUD of M7.
+## Whether the own microphone is open, waits for its key, speaks or is silenced. Drawn here,
+## without an image. Provisional, until the HUD of M7.
 
-enum Look { OPEN, SPEAKING, SILENCED }
+enum Look { OPEN, CLOSED, SPEAKING, SILENCED }
 
 const COLORS: Dictionary[Look, Color] = {
 	Look.OPEN: Color(0.75, 0.75, 0.75),
+	Look.CLOSED: Color(0.75, 0.75, 0.75, 0.35),
 	Look.SPEAKING: Color(0.45, 0.9, 0.45),
 	Look.SILENCED: Color(0.95, 0.35, 0.3),
 }
@@ -18,7 +19,7 @@ var _voice: VoiceChat
 
 
 func _process(_delta: float) -> void:
-	var now: Look = Look.OPEN
+	var now: Look = Look.CLOSED if GameConfig.is_push_to_talk else Look.OPEN
 	if _voice.is_silenced():
 		now = Look.SILENCED
 	elif _voice.is_speaking():

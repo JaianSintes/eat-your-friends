@@ -4,6 +4,8 @@ extends Node3D
 
 const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
+## Out of the menu. The wheel comes here too, also when it moves a slider of the menu.
+const CLOSING_BUTTONS: Array[MouseButton] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
 
 var _players: Dictionary[int, PlayerBase] = {}
 
@@ -58,9 +60,10 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
 	if event.is_action_pressed("menu"):
-		_set_menu_open(PlayerInput.is_captured())
-	elif event is InputEventMouseButton and event.is_pressed():
+		_set_menu_open(not _menu.visible)
+	elif click != null and click.pressed and click.button_index in CLOSING_BUTTONS:
 		_set_menu_open(false)
 
 

@@ -115,10 +115,13 @@ func test_a_client_cannot_start() -> void:
 
 func test_a_new_session_after_a_match_is_open_again() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
+	var voice: VoiceLink = sessions[0].get("voice")
+	voice.volumes.silence(SessionLink.HOST_ID, true)
 	sessions[0].call("start_match")
 	sessions[0].call("leave")
 	assert_bool(await _until(func() -> bool: return _reasons[sessions[1]] != &"")).is_true()
 	assert_int(sessions[0].call("host", LocalTransport.new(_port))).is_equal(OK)
+	assert_bool(voice.volumes.is_silenced(SessionLink.HOST_ID)).is_false()
 	assert_int(sessions[1].call("join", LocalTransport.new(_port))).is_equal(OK)
 	assert_bool(await _all_see(2, sessions)).is_true()
 

@@ -8,6 +8,9 @@ signal closed
 const SLIDER_WIDTH: float = 360.0
 const VOLUME_STEP: float = 0.05
 
+## The cells of each one of the others.
+var _rows: Dictionary[int, Array] = {}
+
 @onready var _main: Control = %Main
 @onready var _players: GridContainer = %Players
 @onready var _alone: Label = %Alone
@@ -23,7 +26,7 @@ func _ready() -> void:
 	_leave.pressed.connect(ask_to_leave)
 	_stay.pressed.connect(closed.emit)
 	_end.pressed.connect(NetSession.leave)
-	EventBus.player_left.connect(_show_players.unbind(1))
+	EventBus.player_left.connect(_remove_row)
 
 
 func open() -> void:
@@ -46,13 +49,21 @@ func ask_to_leave() -> void:
 
 
 func _show_players() -> void:
-	for cell: Node in _players.get_children():
-		_players.remove_child(cell)
-		cell.queue_free()
+	for player_id: int in _rows.keys():
+		_remove_row(player_id)
 	for player_id: int in NetSession.players():
 		if player_id != multiplayer.get_unique_id():
 			_add_row(player_id)
-	_alone.visible = _players.get_child_count() == 0
+	_alone.visible = _rows.is_empty()
+
+
+## The rows of the rest stay: one of their sliders can be moving.
+func _remove_row(player_id: int) -> void:
+	for cell: Control in _rows.get(player_id, []):
+		_players.remove_child(cell)
+		cell.queue_free()
+	_rows.erase(player_id)
+	_alone.visible = _rows.is_empty()
 
 
 func _add_row(player_id: int) -> void:
@@ -62,7 +73,6 @@ func _add_row(player_id: int) -> void:
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = PlayerRows.describe(player_id)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_players.add_child(label)
 	var slider: HSlider = HSlider.new()
 	slider.custom_minimum_size.x = SLIDER_WIDTH
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -70,9 +80,10 @@ func _add_row(player_id: int) -> void:
 	slider.step = VOLUME_STEP
 	slider.value = volumes.volume_of(player_id)
 	slider.value_changed.connect(func(value: float) -> void: volumes.set_volume(player_id, value))
-	_players.add_child(slider)
 	var box: CheckBox = CheckBox.new()
 	box.text = "UI_MENU_SILENCE"
 	box.button_pressed = volumes.is_silenced(player_id)
 	box.toggled.connect(func(is_on: bool) -> void: volumes.silence(player_id, is_on))
-	_players.add_child(box)
+	_rows[player_id] = [label, slider, box]
+	for cell: Control in _rows[player_id]:
+		_players.add_child(cell)

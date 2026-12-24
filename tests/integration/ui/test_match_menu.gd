@@ -56,6 +56,17 @@ func test_who_leaves_disappears() -> void:
 	assert_bool(alone.visible).is_true()
 
 
+## The one that is being moved cannot disappear because another player leaves.
+func test_the_rows_of_the_rest_stay() -> void:
+	_roster.add(8, "Second")
+	_menu.open()
+	var slider: Node = _cells()[4]
+	_roster.remove(GUEST)
+	EventBus.player_left.emit(GUEST)
+	assert_array(_cells()).has_size(3)
+	assert_object(_cells()[1]).is_same(slider)
+
+
 func test_the_host_has_to_say_twice_that_it_leaves() -> void:
 	var is_closed: Array[bool] = [false]
 	_menu.closed.connect(func() -> void: is_closed[0] = true)
