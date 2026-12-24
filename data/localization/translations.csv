@@ -23,9 +23,16 @@ UI_LOBBY_START,Start,Empezar
 UI_LOBBY_WAITING,Waiting for the host to start,Esperando a que empiece el anfitrión
 UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como mínimo
 UI_LOBBY_LEAVE,Leave,Salir de la sala
-UI_LOBBY_NOT_ALL_READY,Somebody is not ready yet,Alguien no está listo todavía
+UI_LOBBY_NOT_READY,Not ready yet: %s,Aún no están listos: %s
 UI_LOBBY_PRESS_READY,"Press ""Ready"" when you are","Pulsa «Listo» cuando lo estés"
 UI_LOBBY_READY,Ready,Listo
+UI_LOBBY_WANT_CHEF,I want to be the chef,Quiero ser chef
+UI_LOBBY_WANTS_CHEF,Wants to be the chef,Quiere ser chef
+UI_LOBBY_EXPEL,Remove,Expulsar
+UI_LOBBY_INGREDIENTS,"Your ingredient, if you are not the chef","Tu ingrediente, si no te toca ser chef"
+UI_LOBBY_INGREDIENT,%s · %s,%s · %s
+UI_LOBBY_INGREDIENT_TAKEN,%s · %s (%s),%s · %s (%s)
+UI_LOBBY_NO_INGREDIENT,Any ingredient,Cualquier ingrediente
 UI_HUD_USE,[%s] %s,[%s] %s
 UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
 UI_HUD_ABILITY_OPTION,%s: %s,%s: %s
@@ -74,6 +81,7 @@ CHARACTER_POTATO,Potato,Patata
 CHARACTER_CARROT,Carrot,Zanahoria
 CHARACTER_STEAK,Steak,Filete
 UI_REASON_SESSION_FULL,The lobby is full.,La sala está llena.
+UI_REASON_EXPELLED,The host has taken you out of the lobby.,El anfitrión te ha sacado de la sala.
 UI_REASON_VERSION_MISMATCH,The host has another version of the game. You all need the same one.,El anfitrión tiene otra versión del juego. Todos necesitáis la misma.
 UI_REASON_MATCH_IN_PROGRESS,The match has already started.,La partida ya ha empezado.
 UI_REASON_LOBBY_NOT_FOUND,There is no lobby with that code.,No hay ninguna sala con ese código.

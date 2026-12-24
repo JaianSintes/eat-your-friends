@@ -24,3 +24,8 @@ func create_host() -> MultiplayerPeer:
 func create_client() -> MultiplayerPeer:
 	var peer: SteamMultiplayerPeer = SteamMultiplayerPeer.new()
 	return peer if peer.create_client(_host_steam_id, VIRTUAL_PORT) == OK else null
+
+
+func account_of(peer: MultiplayerPeer, player_id: int) -> int:
+	var steam_peer: SteamMultiplayerPeer = peer
+	return steam_peer.get_steam_id_for_peer_id(player_id)

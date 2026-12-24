@@ -316,6 +316,7 @@ El transporte `local` solo escucha en `127.0.0.1` y admite unas pocas conexiones
 - **El código de la sala** es su identificador de Steam, de 18 cifras (`B5-D29`).
 - Al pedir la entrada, el cliente envía su versión y su nombre. El anfitrión comprueba la versión, que la partida no haya empezado y que quede sitio, en ese orden, y limpia el nombre. Esa comprobación vale para los dos transportes; en Steam se mira además antes de conectar.
 - **Solo se unen jugadores con la misma versión.** Si no coincide, se muestra un aviso claro (`B5-D21`).
+- **Expulsar** (`B7-D19`). Solo el anfitrión y solo en la sala. Quien sale recibe el motivo y no puede volver a esa sala: el transporte dice de qué cuenta es (`SessionTransport.account_of`). En el transporte `local` no hay cuentas y sí podría volver. Si su juego no se cierra al recibirlo, el anfitrión lo desconecta tras `disconnect_timeout`.
 - Mientras se use el AppID 480 (compartido por todos los desarrolladores), el identificador propio filtra las salas ajenas. Se ofrece también **copiar y pegar el código de la sala**, porque con ese AppID las invitaciones de Steam pueden abrir el programa de ejemplo de Valve si el juego no está ya en marcha.
 
 ### 7.3 Autoridad
