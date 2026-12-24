@@ -26,17 +26,17 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 
 ### Del prototipo técnico (M0)
 
-Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo puede comprobar el autor (#3).
+Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrados** desde el 2026-12-24 (#111). Los detalles que faltan siguen en la #3 y no detienen el trabajo.
 
 | ID | Qué se comprueba |
 |---|---|
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar. La 4.24 carga en Windows y en la CI (#15). Steam se inicia en el PC del autor, y el juego también abre sin Steam (#17) |
-| B4-D14 | Técnica del contorno. La malla invertida cumple en rendimiento (#20); falta que el autor vea el aspecto |
-| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21). En la cocina en gris de M1, 1,89 ms (#48) |
-| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21). En la cocina en gris de M1, también: 547, 422 y 108 MiB (#48) |
-| B5-D29 | Sala de Steam. Con una cuenta se crea con sus datos (#17); falta que entre una segunda cuenta en otro PC |
-| B5-D18 | Sincronización del movimiento. Con 5 instancias y 150 ms de latencia, ningún fotograma se quedó sin datos y no hubo correcciones (#18); falta que el autor diga si se siente fluido |
-| B5-D16, B5-D17 | Voz. Sigue los radios del Anexo A: a 3 m suena entera, a 10 m a −15 dB y a más de 15 m no llega. Cuesta unos 50 µs por paquete de 50 ms (#19); falta oír la calidad y el retardo con micrófonos reales |
+| B4-D14 | Técnica del contorno. La malla invertida cumple en rendimiento (#20), y el aspecto le parece bien al autor (#3) |
+| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21). En la cocina en gris, 1,89 ms en M1 y M2 y 1,90 ms en M3 (#48, #110) |
+| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21). En la cocina en gris, también: 547, 422 y 108 MiB en M1 (#48), y 523, 422 y 109 MiB en M3 (#110) |
+| B5-D29 | Sala de Steam. Con una cuenta se crea con sus datos (#17). Entran otras cuentas desde otros PC, con el código y con una invitación (#3) |
+| B5-D18 | Sincronización del movimiento. Con 5 instancias y 150 ms de latencia, ningún fotograma se quedó sin datos y no hubo correcciones (#18). El autor ve fluido al otro jugador por Steam (#3) |
+| B5-D16, B5-D17 | Voz. Sigue los radios del Anexo A: a 3 m suena entera, a 10 m a −15 dB y a más de 15 m no llega. Cuesta unos 50 µs por paquete de 50 ms (#19). Por Steam, con micrófonos reales, al autor le parece bien (#3) |
 
 
 ## Bloque 1 · Concepto y pilares
@@ -373,5 +373,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | 2026-12-23 | B8-D19 | Sin decidir | Los huecos del hook se aceptan como límite conocido | Cuatro rondas de revisión rechazaron cada intento de taparlos (#33) |
 | 2026-12-23 | B5-D36 | El criterio de la #35 no los permitía | Se aceptan como límite conocido | Una comprobación más estricta puede corregir a jugadores honrados con mala conexión (#35) |
 | 2026-12-24 | B2-D25 | Nunca dos hitos por delante | Excepción del autor solo para M3: puede empezar sin cerrar M1 ni M2. La regla sigue igual para los demás | No parar el desarrollo mientras el autor no puede hacer sus comprobaciones (#78) |
+| 2026-12-24 | B2-D25, B9-D05 | Un hito no se cierra con comprobaciones pendientes en la #3, y cada uno tiene su playtest | Excepción del autor: M0 a M3 se cierran con detalles pendientes, y una partida con la 0.4.0 vale para M2 y M3. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#111) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
