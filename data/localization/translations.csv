@@ -26,6 +26,7 @@ UI_LOBBY_LEAVE,Leave,Salir de la sala
 UI_HUD_USE,[%s] %s,[%s] %s
 UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
 INTERACT_TEST_BELL,Ring the test bell,Tocar el timbre de prueba
+INTERACT_RESCUE,Rescue,Rescatar
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
 UI_MATCH_WAITING,Waiting for everybody to load…,Esperando a que carguen todos…
 UI_REASON_SESSION_FULL,The lobby is full.,La sala está llena.

@@ -8,6 +8,9 @@ const CROUCH_TIME: float = 0.12
 ## Metres per second at which two bodies that overlap get apart: more than anybody runs.
 const SEPARATION_SPEED: float = 10.0
 
+## Of who has been rescued from the station.
+const COOKED_COLOUR: Color = Color(0.85, 0.5, 0.15)
+
 @export var data: CharacterData
 
 var player_id: int = 0
@@ -154,6 +157,13 @@ func set_lit(value: bool) -> void:
 
 func is_lit() -> bool:
 	return _flashlight.visible
+
+
+## Until the end of the match. Provisional: the final looks come in M6 (GDD §6.3).
+func look_cooked() -> void:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = COOKED_COLOUR
+	_visual.material_override = material
 
 
 ## Whether there is room above to stand up.

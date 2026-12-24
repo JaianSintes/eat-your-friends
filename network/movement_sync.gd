@@ -51,6 +51,15 @@ func start_checking(place: Vector3) -> void:
 	)
 
 
+## Whoever was captured moves on its own again, from there. What it did before does not count.
+func restart(place: Vector3) -> void:
+	buffer.clear()
+	_standing = null
+	_returned_to = Vector3.INF
+	if _validator != null:
+		start_checking(place)
+
+
 ## Where the player is, as far as this machine knows. What it shows of the others is older.
 func latest_place() -> Vector3:
 	var state: MovementState = buffer.newest()

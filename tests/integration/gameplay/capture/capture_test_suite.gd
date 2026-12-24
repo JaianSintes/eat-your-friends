@@ -4,6 +4,7 @@ extends SessionTestSuite
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
+const POST: PackedScene = preload("res://gameplay/capture/station_post.tscn")
 
 ## Events heard by all the machines of this process.
 var _grabs: Array[Array] = []
@@ -57,11 +58,11 @@ func _create_match(chef_index: int) -> Array[Node]:
 		else:
 			body.position = places.pop_front()
 		_bodies[id] = body
+	_add_station()
 	for session: Node in sessions:
 		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
 		_service(session).begin(find_player, cast)
 		_service(session).clock = func() -> float: return _now
-	_add_station()
 	for _step: int in 2:
 		await get_tree().physics_frame
 	return sessions
@@ -70,11 +71,9 @@ func _create_match(chef_index: int) -> Array[Node]:
 ## Far from the others, with the posts as close to each other as in the kitchen.
 func _add_station() -> void:
 	for ingredient: StringName in GameConfig.CHARACTERS.slice(1):
-		var post: StationPost = auto_free(StationPost.new())
+		var post: StationPost = auto_free(POST.instantiate())
 		post.ingredient = ingredient
-		post.seat = Vector3(0.0, 0.95, -1.15)
 		post.position = Vector3(1.9 * _posts.size(), 0.0, -30.0)
-		post.add_to_group(StationPost.GROUP)
 		add_child(post)
 		_posts.append(post)
 

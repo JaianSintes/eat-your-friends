@@ -268,8 +268,8 @@ Conoce el mapa y las tareas. Su panel de tareas indica **en qué zona está cada
 2. **Transporte.** El chef lo lleva en brazos sin perder velocidad. Solo puede cargar a uno.
 3. **Colocación.** En la estación, el chef pulsa la tecla de agarre en el puesto de ese ingrediente. Es instantáneo. Tiene que alcanzarlo como a un ingrediente (§5.2) y, si llega a varios puestos, cuenta el más cercano al centro de su mirada (`B3-D47`).
 4. **Macerado (`Marinating`).** 90 s. Si nadie lo rescata, queda eliminado.
-5. **Rescate.** Otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero.
-6. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final.
+5. **Rescate.** Otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero. El rescatado aparece en el suelo, delante del puesto (`B3-D48`).
+6. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Hasta M6 es un color provisional, igual para todos.
 
 **Reglas complementarias** (`B3-D33`):
 

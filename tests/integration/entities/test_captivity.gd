@@ -143,6 +143,57 @@ func test_a_placed_one_stays_in_its_post() -> void:
 	assert_bool(prey.is_crouched).is_false()
 
 
+## Everything that it had comes back, except its look.
+func test_a_released_one_moves_again() -> void:
+	const PLACE: Vector3 = Vector3(3.0, 0.0, 3.0)
+	var chef: PlayerBase = _add(CHEF, Vector3.ZERO, false)
+	var prey: PlayerBase = _add(INGREDIENT, Vector3(0.0, 0.0, 5.0), true)
+	await _wait(3)
+	prey.captivity.be_carried(chef)
+	prey.captivity.be_placed(Vector3(3.0, 0.95, 2.0))
+	await _wait(3)
+	prey.captivity.be_released(PLACE)
+	await _wait(3)
+	assert_vector(prey.global_position).is_equal_approx(PLACE, Vector3.ONE * 0.02)
+	assert_int(prey.collision_layer).is_equal(CollisionLayers.INGREDIENTS)
+	assert_bool(prey.is_physics_interpolated()).is_true()
+	var look: StandardMaterial3D = (prey.get_node("Visual") as MeshInstance3D).material_override
+	assert_object(look.albedo_color).is_equal(PlayerBase.COOKED_COLOUR)
+	_keys(prey).direction = AHEAD
+	await _wait(20)
+	assert_float(prey.global_position.z).is_less(PLACE.z - 0.5)
+	assert_bool(prey.interactor.is_active).is_true()
+
+
+## Its client sends from the new place, and not where it stood before being captured.
+func test_the_host_accepts_a_released_one_from_its_new_place() -> void:
+	# In the air: in the first steps nothing holds it.
+	const PLACE: Vector3 = Vector3(20.0, 0.4, 3.0)
+	var owned: PlayerBase = _add(INGREDIENT, Vector3(0.0, 0.0, 5.0), true)
+	var copy: PlayerBase = _add(INGREDIENT, Vector3(0.0, 0.0, 5.0), false)
+	var sent: Array[MovementState] = []
+	var link: CountingLink = CountingLink.new()
+	link.on_send = func(state: MovementState, standing: MovementState) -> void:
+		sent.append_array([standing, state] if standing != null else [state])
+	owned.sync.set("_link", auto_free(link))
+	copy.sync.buffer.add(MovementState.create(0.001, Vector3.ZERO, Vector2.ZERO, false), 0.0)
+	await _wait(5)
+	# Corrected and captured in the same step.
+	_link.corrected.emit(Vector3(0.0, 0.0, 5.0))
+	for player: PlayerBase in [owned, copy]:
+		player.captivity.be_placed(Vector3.UP)
+		await _wait(2)
+	sent.clear()
+	for player: PlayerBase in [owned, copy]:
+		player.captivity.be_released(PLACE)
+	await _wait(10)
+	assert_vector(copy.global_position).is_equal(PLACE)
+	assert_array(sent).is_not_empty()
+	for state: MovementState in sent:
+		assert_float(state.position.distance_to(PLACE)).is_less(0.5)
+		assert_bool(copy.sync.check(state)).is_true()
+
+
 func test_an_eliminated_one_is_not_seen() -> void:
 	var prey: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
 	prey.captivity.be_eliminated()
@@ -172,7 +223,7 @@ func test_its_client_sends_nothing_and_obeys_no_old_correction() -> void:
 	var sent: Array[int] = [0]
 	_link.free()
 	var link: CountingLink = CountingLink.new()
-	link.on_send = func() -> void: sent[0] += 1
+	link.on_send = func(_state: MovementState, _standing: MovementState) -> void: sent[0] += 1
 	_link = auto_free(link)
 	add_child(_link)
 	var chef: PlayerBase = _add(CHEF, Vector3.ZERO, false)
@@ -230,5 +281,5 @@ class CountingLink:
 	extends MovementLink
 	var on_send: Callable
 
-	func send(_state: MovementState, _standing: MovementState = null) -> void:
-		on_send.call()
+	func send(state: MovementState, standing: MovementState = null) -> void:
+		on_send.call(state, standing)

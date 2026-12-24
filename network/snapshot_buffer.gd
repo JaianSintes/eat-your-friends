@@ -31,6 +31,11 @@ func add(state: MovementState, now: float) -> void:
 		_states.pop_front()
 
 
+## Forgets where the player was. The difference between the clocks is still the same.
+func clear() -> void:
+	_states.clear()
+
+
 ## The last one received, which is not shown yet, or null.
 func newest() -> MovementState:
 	return null if _states.is_empty() else _states[-1]

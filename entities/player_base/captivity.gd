@@ -12,6 +12,8 @@ const ARMS_DROP: float = 1.35
 ## Metres between the wall and who is carried: its camera must not see the other side.
 const WALL_MARGIN: float = 0.3
 
+## Where it starts to move again.
+const FREE: StringName = &"Idle"
 const CARRIED: StringName = &"Carried"
 const MARINATING: StringName = &"Marinating"
 const ELIMINATED: StringName = &"Eliminated"
@@ -53,6 +55,18 @@ func be_placed(seat: Vector3) -> void:
 func be_eliminated() -> void:
 	_enter(ELIMINATED)
 	_body.hide()
+
+
+## Rescued: it stands there, with its keys and its body back.
+func be_released(place: Vector3) -> void:
+	_state = &""
+	_body.collision_layer = CollisionLayers.INGREDIENTS
+	if _body.is_local:
+		_body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	_body.teleport(place)
+	_body.sync.restart(place)
+	_body.enter_state(FREE)
+	_body.look_cooked()
 
 
 func _process(_delta: float) -> void:
