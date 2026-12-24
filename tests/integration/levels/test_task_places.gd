@@ -62,7 +62,7 @@ func _check_place(interactable: Interactable, place: Marker3D) -> void:
 		knee, -place.global_basis.z, 5.0, CollisionLayers.WORLD_WALLS
 	)
 	assert_float(wall).override_failure_message("%s: no wall" % place.name).is_less(TO_WALL)
-	_check_it_is_seen(interactable.get_parent(), wall, place)
+	_check_it_is_seen(interactable.get_parent() as Node3D, wall, place)
 	(
 		assert_bool(_fits(feet))
 		. override_failure_message("%s: nobody fits in front" % place.name)
