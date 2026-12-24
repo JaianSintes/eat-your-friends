@@ -66,6 +66,7 @@ func test_the_match_starts_for_everybody() -> void:
 	var sessions: Array[Node] = await _create_sessions(4)
 	_watch(sessions)
 	GameConfig.debug_allow_small_matches = false
+	await _say_ready(sessions)
 	sessions[0].call("start_match")
 	assert_bool(await _until(func() -> bool: return _started.size() == 4)).is_true()
 
@@ -86,6 +87,22 @@ func test_three_players_cannot_start() -> void:
 	sessions[0].call("start_match")
 	await get_tree().create_timer(TIMEOUT).timeout
 	assert_array(_started).is_empty()
+
+
+## The shortcut of the command line does not wait, but it is only for development.
+func test_the_command_line_does_not_start_a_small_match_in_a_release() -> void:
+	GameConfig.debug_allow_small_matches = false
+	var options: PackedStringArray = ["--local=host", "--local-port=%d" % _port, "--local-start=1"]
+	var session: Node = _create_session()
+	_watch([session])
+	session.call("launch", PackedStringArray(), options)
+	await get_tree().process_frame
+	assert_array(_players(session)).has_size(1)
+	assert_array(_started).is_empty()
+	session.call("leave")
+	GameConfig.debug_allow_small_matches = true
+	session.call("launch", PackedStringArray(), options)
+	assert_bool(await _until(func() -> bool: return _started.size() == 1)).is_true()
 
 
 func test_a_client_cannot_start() -> void:

@@ -390,7 +390,9 @@ Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del
 
 Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disconnect_timeout` (10 s) se considera desconectado. Para medirlo igual en los dos transportes, anfitrión y clientes se envían una señal de vida diez veces en ese plazo (`B5-D26`).
 
-**Reparto** (`B2-D28`). El anfitrión sortea al empezar y manda el personaje de cada jugador con `notify_match_started`, así que todos lo saben mientras cargan. `NetSession.character_of` lo da después.
+**Elecciones de la sala** (`B2-D29`). Cada jugador pide su ingrediente, si quiere ser chef y si está listo con `request_ingredient`, `request_chef` y `request_be_ready`. El anfitrión decide y manda a todos el estado completo con `notify_choices`, también cuando alguien entra. En partida se ignoran. `NetSession.choices.current` (`LobbyChoices`) las da en todas las máquinas.
+
+**Reparto** (`B2-D28`). El anfitrión sortea al empezar, con lo que han elegido, y manda el personaje de cada jugador con `notify_match_started`, así que todos lo saben mientras cargan. `NetSession.character_of` lo da después.
 
 **Final de la partida** (`B5-D38`). El anfitrión lo comprueba después de cada paso de las reglas: si no queda nadie en juego, manda un resultado por jugador con `notify_match_finished`; si falta el chef, `notify_match_aborted`. Todos pasan a la fase `finished`, donde nadie se mueve y la voz llega a todos. A los `results_duration` segundos, o cuando lo decide el anfitrión, `notify_returned` los lleva a la misma sala, que vuelve a admitir jugadores. La sesión no se cierra entre partidas, así que los contadores de las correcciones de movimiento tampoco empiezan de cero.
 

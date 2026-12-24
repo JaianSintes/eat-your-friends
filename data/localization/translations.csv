@@ -23,6 +23,9 @@ UI_LOBBY_START,Start,Empezar
 UI_LOBBY_WAITING,Waiting for the host to start,Esperando a que empiece el anfitrión
 UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como mínimo
 UI_LOBBY_LEAVE,Leave,Salir de la sala
+UI_LOBBY_NOT_ALL_READY,Somebody is not ready yet,Alguien no está listo todavía
+UI_LOBBY_PRESS_READY,"Press ""Ready"" when you are","Pulsa «Listo» cuando lo estés"
+UI_LOBBY_READY,Ready,Listo
 UI_HUD_USE,[%s] %s,[%s] %s
 UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
 UI_HUD_ABILITY_OPTION,%s: %s,%s: %s

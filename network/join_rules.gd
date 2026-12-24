@@ -21,8 +21,10 @@ static func find_rejection(
 	return SESSION_FULL if is_full else &""
 
 
-static func can_start(players: int, allows_small_matches: bool) -> bool:
-	return players >= (1 if allows_small_matches else MIN_PLAYERS)
+## With enough players all of them have to be ready. A small match is only for development, and
+## nobody waits in it.
+static func can_start(players: int, are_ready: bool, allows_small_matches: bool) -> bool:
+	return are_ready if players >= MIN_PLAYERS else allows_small_matches and players > 0
 
 
 ## The name comes from another machine: without control characters and not too long.

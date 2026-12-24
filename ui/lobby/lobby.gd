@@ -13,6 +13,7 @@ var _speaking: Dictionary[int, bool] = {}
 @onready var _copy: Button = %Copy
 @onready var _invite: Button = %Invite
 @onready var _push_to_talk: Button = %PushToTalk
+@onready var _ready_button: CheckBox = %Ready
 @onready var _start: Button = %Start
 @onready var _hint: Label = %Hint
 @onready var _message: Label = %Message
@@ -27,16 +28,22 @@ func _ready() -> void:
 	_push_to_talk.button_pressed = GameConfig.is_push_to_talk
 	_push_to_talk.toggled.connect(_on_push_to_talk_toggled)
 	_show_microphone()
+	_ready_button.toggled.connect(NetSession.choices.set_ready)
+	NetSession.choices.changed.connect(_show_players)
 	EventBus.player_speaking_changed.connect(_show_speaking)
 	EventBus.player_joined.connect(_show_players.unbind(1))
 	EventBus.player_left.connect(_show_players.unbind(1))
 	_code.text = tr("UI_LOBBY_CODE") % NetSession.lobby_code()
 	_invite.visible = NetSession.can_invite()
 	_start.visible = NetSession.is_host()
+	_ready_button.visible = not NetSession.is_host()
 	_show_players()
 
 
 func _show_players() -> void:
+	# The session can end before the screen changes.
+	if not NetSession.is_active():
+		return
 	for label: Node in _players.get_children():
 		label.queue_free()
 	_labels.clear()
@@ -52,7 +59,9 @@ func _show_players() -> void:
 	var counts: Array[int] = [player_ids.size(), SessionRoster.MAX_PLAYERS]
 	_players_title.text = tr("UI_LOBBY_PLAYERS") % counts
 	_start.disabled = not NetSession.can_start_match()
-	_hint.text = _find_hint()
+	var choices: LobbyChoices = NetSession.choices.current
+	_ready_button.set_pressed_no_signal(choices.is_ready(multiplayer.get_unique_id()))
+	_hint.text = _find_hint(player_ids, choices)
 
 
 func _show_speaking(player_id: int, is_speaking: bool) -> void:
@@ -75,10 +84,15 @@ func _describe(player_id: int, index: int) -> String:
 	return tr("UI_LOBBY_YOU") % text if player_id == multiplayer.get_unique_id() else text
 
 
-func _find_hint() -> String:
+func _find_hint(player_ids: PackedInt32Array, choices: LobbyChoices) -> String:
 	if not NetSession.is_host():
-		return "UI_LOBBY_WAITING"
-	return tr("UI_LOBBY_MISSING") % JoinRules.MIN_PLAYERS if _start.disabled else ""
+		var is_ready: bool = choices.is_ready(multiplayer.get_unique_id())
+		return "UI_LOBBY_WAITING" if is_ready else "UI_LOBBY_PRESS_READY"
+	if not _start.disabled:
+		return ""
+	if player_ids.size() < JoinRules.MIN_PLAYERS:
+		return tr("UI_LOBBY_MISSING") % JoinRules.MIN_PLAYERS
+	return "UI_LOBBY_NOT_ALL_READY"
 
 
 func _on_push_to_talk_toggled(is_on: bool) -> void:

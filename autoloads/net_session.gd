@@ -1,7 +1,6 @@
 extends Node
-## Access to the session: create it, join it, leave it and see who is in.
-##
-## It has no rules and no RPC: network/ does the work, over any transport.
+## Access to the session: create it, join it, leave it and see who is in. It has no rules and
+## no RPC: network/ does the work, over any transport.
 
 ## A lobby is being created or joined, also by an invitation. The answer comes later.
 signal attempt_started
@@ -26,6 +25,8 @@ var version: String = ""
 var movement: MovementLink = MovementLink.new()
 ## The same for their voices.
 var voice: VoiceLink = VoiceLink.new()
+## What they choose before it.
+var choices: LobbyLink = LobbyLink.new()
 ## What the players do in a match.
 var services: MatchServices = MatchServices.new()
 var interaction: InteractionLink = services.interaction
@@ -39,6 +40,7 @@ var _lobby: SteamLobby
 ## Who is who in this match. Empty in the lobby.
 var _characters: Dictionary[int, StringName] = {}
 var _local_port: int = 0
+## What the command line asks for. Its match does not wait for anybody: never in a release.
 var _start_at: int = 0
 var _has_chef: bool = true
 
@@ -55,9 +57,11 @@ func _ready() -> void:
 	_add_link(movement, "Movement")
 	_add_link(voice, "Voice")
 	_add_link(services, "Services")
+	_add_link(choices, "Choices")
 	movement.get_players = players
 	voice.start(players, GameConfig.balance.voice_max_radius)
 	services.start(players)
+	choices.start(_link)
 	ending.returned.connect(_on_returned)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
@@ -73,7 +77,7 @@ func _ready() -> void:
 	SteamService.lobby_requested.connect(_on_lobby_requested)
 
 
-## The connection closes before Steam does: the autoloads leave in the opposite order.
+## The connection closes before Steam: the autoloads leave in the opposite order.
 func _exit_tree() -> void:
 	if is_active():
 		multiplayer.multiplayer_peer.close()
@@ -124,13 +128,10 @@ func leave() -> void:
 		_on_ended(SessionLink.LEFT)
 
 
-## Only the host, with enough players.
+## Only the host, with enough players and all of them ready.
 func start_match() -> void:
-	if not can_start_match():
-		return
-	_link.is_locked = true
-	_lobby.set_playing(true)
-	_match.start(RoleDraw.draw(players(), _has_chef, RandomNumberGenerator.new()), load_timeout)
+	if can_start_match():
+		_begin_match()
 
 
 ## This player has loaded the match. `everybody_loaded` answers when the others have too.
@@ -145,7 +146,7 @@ func launch(arguments: PackedStringArray, user_arguments: PackedStringArray) -> 
 	var options: LocalLaunch = LocalLaunch.parse(user_arguments)
 	var invitation: int = LobbyData.find_invitation(arguments)
 	if not options.role.is_empty():
-		_start_at = options.start_at
+		_start_at = options.start_at if GameConfig.allows_small_matches() else 0
 		_has_chef = options.has_chef or not OS.is_debug_build()
 		_match.fixed_seed = options.task_seed if OS.is_debug_build() else 0
 		_play_locally(options.role, options.port)
@@ -167,8 +168,7 @@ func is_host() -> bool:
 
 
 func can_start_match() -> bool:
-	var has_enough: bool = JoinRules.can_start(players().size(), GameConfig.allows_small_matches())
-	return is_host() and not _link.is_locked and has_enough
+	return is_host() and choices.can_start()
 
 
 ## Whether this game can play with others: with Steam, or in a debug build.
@@ -207,6 +207,12 @@ func can_invite() -> bool:
 ## Returns false if Steam cannot show its window: then the code has to be shared.
 func invite() -> bool:
 	return _lobby.invite()
+
+
+func _begin_match() -> void:
+	_link.is_locked = true
+	_lobby.set_playing(true)
+	_match.start(RoleDraw.draw(players(), choices.current, _has_chef), load_timeout)
 
 
 func _add_link(link: Node, link_name: String) -> void:
@@ -272,6 +278,7 @@ func _on_match_started(characters: Dictionary[int, StringName], random_seed: int
 
 func _on_returned() -> void:
 	_characters.clear()
+	choices.return_to_lobby()
 	if is_host():
 		_link.is_locked = false
 		_lobby.set_playing(false)
@@ -281,8 +288,8 @@ func _on_returned() -> void:
 func _on_player_joined(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
 	EventBus.player_joined.emit(player_id)
-	if players().size() == _start_at:
-		start_match()
+	if is_host() and not _link.is_locked and players().size() == _start_at:
+		_begin_match()
 
 
 func _on_player_left(player_id: int) -> void:
