@@ -69,6 +69,11 @@ layout_mode = 2
 toggle_mode = true
 text = "UI_LOBBY_OPEN_MICROPHONE"
 
+[node name="Ready" type="CheckBox" parent="Center/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "UI_LOBBY_READY"
+
 [node name="Start" type="Button" parent="Center/Content"]
 unique_name_in_owner = true
 layout_mode = 2

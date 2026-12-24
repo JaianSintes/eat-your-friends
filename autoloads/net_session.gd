@@ -40,7 +40,7 @@ var _lobby: SteamLobby
 ## Who is who in this match. Empty in the lobby.
 var _characters: Dictionary[int, StringName] = {}
 var _local_port: int = 0
-## What the command line asks for. Its match does not wait until everybody is ready.
+## What the command line asks for. Its match does not wait for anybody: never in a release.
 var _start_at: int = 0
 var _has_chef: bool = true
 
@@ -146,7 +146,7 @@ func launch(arguments: PackedStringArray, user_arguments: PackedStringArray) -> 
 	var options: LocalLaunch = LocalLaunch.parse(user_arguments)
 	var invitation: int = LobbyData.find_invitation(arguments)
 	if not options.role.is_empty():
-		_start_at = options.start_at
+		_start_at = options.start_at if GameConfig.allows_small_matches() else 0
 		_has_chef = options.has_chef or not OS.is_debug_build()
 		_match.fixed_seed = options.task_seed if OS.is_debug_build() else 0
 		_play_locally(options.role, options.port)

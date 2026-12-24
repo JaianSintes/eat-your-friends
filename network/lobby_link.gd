@@ -51,9 +51,12 @@ func return_to_lobby() -> void:
 func request_ingredient(ingredient: StringName) -> void:
 	var player_id: int = _find_who_asks()
 	if player_id != 0:
-		if not current.choose(player_id, ingredient):
+		if current.choose(player_id, ingredient):
+			_announce(_session.players())
+		else:
 			print("[lobby] %d cannot have '%s'" % [player_id, ingredient])
-		_announce()
+			# So that its screen shows again what there is.
+			_announce([player_id])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -61,7 +64,7 @@ func request_chef(value: bool) -> void:
 	var player_id: int = _find_who_asks()
 	if player_id != 0:
 		current.want_chef(player_id, value)
-		_announce()
+		_announce(_session.players())
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -69,7 +72,7 @@ func request_be_ready(value: bool) -> void:
 	var player_id: int = _find_who_asks()
 	if player_id != 0:
 		current.set_ready(player_id, value)
-		_announce()
+		_announce(_session.players())
 
 
 @rpc("authority", "call_local", "reliable")
@@ -93,8 +96,8 @@ func notify_choices(
 	changed.emit()
 
 
-## Only on the host: all of it, to everybody.
-func _announce() -> void:
+## Only on the host: all of it, to those players.
+func _announce(receivers: PackedInt32Array) -> void:
 	var player_ids: PackedInt32Array = _session.players()
 	var ingredients: Array[StringName] = []
 	var wants_chef: Array[bool] = []
@@ -103,7 +106,7 @@ func _announce() -> void:
 		ingredients.append(current.ingredient_of(player_id))
 		wants_chef.append(current.wants_chef(player_id))
 		is_ready.append(current.is_ready(player_id))
-	for player_id: int in player_ids:
+	for player_id: int in receivers:
 		notify_choices.rpc_id(player_id, player_ids, ingredients, wants_chef, is_ready)
 
 
@@ -122,7 +125,7 @@ func _find_who_asks() -> int:
 ## Whoever joins does not know what the others have.
 func _on_player_joined() -> void:
 	if multiplayer.is_server():
-		_announce()
+		_announce(_session.players())
 
 
 func _forget(player_id: int) -> void:

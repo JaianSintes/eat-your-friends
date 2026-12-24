@@ -386,6 +386,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-23 | B5-D36 | El criterio de la #35 no los permitía | Se aceptan como límite conocido | Una comprobación más estricta puede corregir a jugadores honrados con mala conexión (#35) |
 | 2026-12-24 | B2-D25 | Nunca dos hitos por delante | Excepción del autor solo para M3: puede empezar sin cerrar M1 ni M2. La regla sigue igual para los demás | No parar el desarrollo mientras el autor no puede hacer sus comprobaciones (#78) |
 | 2026-12-24 | B2-D25, B9-D05 | Un hito no se cierra con comprobaciones pendientes (lo decía la #3), y cada uno tiene su playtest (B9-D05) | Excepción del autor: M0 a M3 se cierran con detalles pendientes, y una partida con la 0.4.0 vale para M2 y M3. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#111) |
+| 2026-12-24 | B2-D28 | Hasta M5 se sortean el chef y los ingredientes, sin preguntar | Se sortea entre lo que han elegido en la sala | Ya se elige en la sala (#127) |
 | 2026-12-24 | B6-D23 | El anfitrión mide la interacción desde el cuerpo que muestra | Desde la última posición recibida | Tras un corte corto lo muestra más atrás y rechazaba usos válidos (#105) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

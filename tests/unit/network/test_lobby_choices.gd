@@ -28,6 +28,14 @@ func test_changing_lets_the_other_one_go() -> void:
 	assert_int(choices.owner_of(&"steak")).is_equal(0)
 
 
+func test_asking_for_the_same_again_is_not_a_failure() -> void:
+	var choices: LobbyChoices = LobbyChoices.new()
+	assert_bool(choices.choose(FIRST, LobbyChoices.NOTHING)).is_true()
+	choices.choose(FIRST, &"steak")
+	assert_bool(choices.choose(FIRST, &"steak")).is_true()
+	assert_str(choices.ingredient_of(FIRST)).is_equal(&"steak")
+
+
 func test_only_an_ingredient_can_be_chosen() -> void:
 	var choices: LobbyChoices = LobbyChoices.new()
 	for wrong: StringName in [GameConfig.CHEF, &"onion"]:

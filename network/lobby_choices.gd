@@ -12,12 +12,13 @@ var _is_ready: Dictionary[int, bool] = {}
 
 
 ## Returns false, without changes, if it does not exist or somebody else has it. With NOTHING,
-## it lets go the one that it had.
+## it lets go the one that it had, if any.
 func choose(player_id: int, ingredient: StringName) -> bool:
 	if ingredient == NOTHING:
-		return _ingredients.erase(player_id)
+		_ingredients.erase(player_id)
+		return true
 	var is_ingredient: bool = ingredient in GameConfig.CHARACTERS and ingredient != GameConfig.CHEF
-	if not is_ingredient or _ingredients.values().has(ingredient):
+	if not is_ingredient or not owner_of(ingredient) in [0, player_id]:
 		return false
 	_ingredients[player_id] = ingredient
 	return true
