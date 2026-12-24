@@ -5,6 +5,7 @@ extends RefCounted
 
 const NOT_PLAYING: StringName = &"not_playing"
 const NOT_AN_INGREDIENT: StringName = &"not_an_ingredient"
+const CAPTURED: StringName = &"captured"
 const UNKNOWN_OBJECT: StringName = &"unknown_object"
 const NOT_AVAILABLE: StringName = &"not_available"
 const NOT_ON_IT: StringName = &"not_on_it"
@@ -43,6 +44,8 @@ static func find_rejection(player: PlayerBase, object: Interactable, point: Vect
 static func find_reach_problem(
 	player: PlayerBase, object: Interactable, point: Vector3
 ) -> StringName:
+	if player.captivity.is_active():
+		return CAPTURED
 	var eye: Vector3 = player.head().global_position
 	# Not a number is never less.
 	if not eye.distance_to(point) <= highest_distance(player):

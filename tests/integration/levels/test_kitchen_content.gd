@@ -91,6 +91,35 @@ func test_the_markers_are_on_a_free_piece_of_floor() -> void:
 			)
 
 
+## The feet of the ingredient are on top of its counter, and the chef places it from the marker.
+func test_each_ingredient_has_its_post() -> void:
+	var space: PhysicsDirectSpaceState3D = _level.get_world_3d().direct_space_state
+	var posts: Array[StationPost] = StationPost.find_all(get_tree())
+	var seats: Array[Vector3] = []
+	var ingredients: Array[StringName] = []
+	for post: StationPost in posts:
+		seats.append(post.seat_place())
+		ingredients.append(post.ingredient)
+	var expected: Array[StringName] = GameConfig.CHARACTERS.slice(1)
+	assert_array(ingredients).is_equal(expected)
+	var body: CapsuleShape3D = CapsuleShape3D.new()
+	body.radius = GameConfig.characters[GameConfig.INGREDIENT].body_radius
+	body.height = GameConfig.characters[GameConfig.INGREDIENT].body_height
+	for index: int in posts.size():
+		var centre: Vector3 = seats[index] + Vector3.UP * (body.height * 0.5 + 0.01)
+		assert_bool(_probe.is_free(body, centre, CollisionLayers.WORLD)).is_true()
+		var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			centre, seats[index] + Vector3.DOWN * 0.05, CollisionLayers.WORLD_PROPS
+		)
+		assert_dict(space.intersect_ray(line)).is_not_empty()
+		var place: Vector3 = posts[index].global_position
+		var way: Vector3 = seats[index] - place
+		var chosen: int = GrabRules.find_most_centred(
+			_level.get_world_3d(), place, atan2(-way.x, -way.z), seats
+		)
+		assert_int(chosen).is_equal(index)
+
+
 ## Only the walls count, as with the place where the chef appears.
 func test_the_switches_are_far_from_each_other() -> void:
 	var map: RID = _map_for(_ingredient, CollisionLayers.WORLD_WALLS)

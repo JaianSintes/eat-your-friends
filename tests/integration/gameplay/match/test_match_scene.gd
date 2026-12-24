@@ -57,7 +57,7 @@ func test_each_player_has_the_body_and_the_place_of_its_character() -> void:
 		assert_array(places).contains([player.global_position])
 
 
-## From the key of the local chef to the rules, through the session.
+## From the local chef to the rules, through the session.
 func test_the_key_of_the_chef_grabs_who_is_in_front() -> void:
 	var cast: Dictionary[int, StringName] = {7: &"potato", 1: &"chef", 9: &"steak"}
 	NetSession.set("_characters", cast)

@@ -168,6 +168,14 @@ func test_the_host_ignores_what_cannot_be() -> void:
 	assert_bool(await _until(func() -> bool: return _uses.size() == 2)).is_true()
 
 
+func test_who_is_captured_stops_using_the_objects() -> void:
+	var sessions: Array[Node] = await _create_match(2, HOLD * 100.0)
+	_press(sessions[1])
+	assert_bool(await _until(func() -> bool: return _all_have_users(1))).is_true()
+	_bodies[_id(sessions[1])].captivity.be_placed(Vector3.ZERO)
+	assert_bool(await _until(func() -> bool: return _all_have_users(0))).is_true()
+
+
 func test_the_chef_cannot_use_the_objects() -> void:
 	var sessions: Array[Node] = await _create_match(2)
 	var chef: PlayerBase = CHEF.instantiate()

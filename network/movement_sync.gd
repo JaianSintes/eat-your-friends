@@ -79,6 +79,8 @@ func find_problem(state: MovementState) -> StringName:
 func _physics_process(delta: float) -> void:
 	_steps += 1
 	var state: MovementState = _body.state_at(_clock.advance(delta, _now()))
+	if _body.captivity.is_active():
+		return
 	if _returned_to.is_finite():
 		# In this step it may have jumped already.
 		state.position = _returned_to
@@ -92,18 +94,24 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _body.captivity.is_active():
+		return
 	var state: MovementState = buffer.sample(_now())
 	if state != null:
 		_body.show_state(state)
 
 
 func _obey(place: Vector3) -> void:
+	# Sent before the host knew that it was captured.
+	if _body.captivity.is_active():
+		return
 	_body.teleport(place)
 	_returned_to = place
 
 
 func _on_received(player_id: int, state: MovementState) -> void:
-	if player_id != _body.player_id:
+	# The host places who is captured: what its client says does not count.
+	if player_id != _body.player_id or _body.captivity.is_active():
 		return
 	if _validator != null:
 		check(state)
