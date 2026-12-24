@@ -11,6 +11,8 @@ const ABILITIES_ARGUMENT: String = "--local-abilities"
 const DASH_FROM: Vector2 = Vector2(23.0, 4.0)
 ## Far, in a line without furniture.
 const ROLL_TOWARDS: Vector2 = Vector2(24.5, 4.0)
+## Where the others wait: the direction does not matter for the abilities that move nobody.
+const MIDDLE: Vector2 = Vector2(21.0, 6.0)
 ## Beats of the uses before the first capture, and the one of the vision, after it.
 const DASHED: int = 1
 const HIDDEN: int = 2
@@ -94,7 +96,7 @@ static func _wait(until: int) -> MatchStep:
 	return MatchStep.new(MatchStep.Action.WAIT, until)
 
 
-static func _use(until: int, towards: Vector2 = Vector2(21.0, 6.0)) -> MatchStep:
+static func _use(until: int, towards: Vector2 = MIDDLE) -> MatchStep:
 	return MatchStep.new(MatchStep.Action.USE, until, _floor(towards))
 
 
@@ -122,7 +124,8 @@ func _on_ability_ended(player_id: int, _ability: StringName) -> void:
 		_is_moving = false
 
 
-## Only in the machine of the chef.
+## Only the machine of the chef has to hear it. The tool checks whose it is.
 func _on_smell_revealed(player_ids: PackedInt32Array) -> void:
 	beat += 1
-	print("SMELL_FOUND %d" % player_ids.size())
+	var character: StringName = GameConfig.characters.find_key(_body.data)
+	print("SMELL_FOUND %s %d" % [character, player_ids.size()])
