@@ -34,6 +34,37 @@ func test_irregular_packets_do_not_cause_jumps() -> void:
 	assert_int(_buffer.starved).is_equal(0)
 
 
+## All the packets take 60 ms, until one takes 40.
+func test_a_faster_packet_does_not_cause_a_jump() -> void:
+	var last: float = NAN
+	var fastest: float = 0.0
+	var arrived: int = 0
+	for frame: int in range(12, 120):
+		var now: float = frame / 60.0
+		while arrived * STEP + _way_of(arrived) <= now:
+			var time: float = arrived * STEP
+			_buffer.add(_state(time, time * SPEED), time + _way_of(arrived))
+			arrived += 1
+		var place: float = _buffer.sample(now).position.x
+		if is_finite(last):
+			fastest = maxf(fastest, (place - last) * 60.0)
+		last = place
+	assert_float(fastest).is_between(SPEED * 1.05, SPEED * (1.001 + SnapshotBuffer.CATCH_UP))
+	assert_int(_buffer.starved).is_equal(0)
+	# In the end it is as close as if the first one had been the fast one.
+	var expected: float = (119 / 60.0 - 0.04 - SnapshotBuffer.DELAY) * SPEED
+	assert_float(last).is_equal_approx(expected, 0.02)
+
+
+func test_a_long_difference_is_corrected_at_once() -> void:
+	_buffer.add(_state(0.0, 0.0), 1.0)
+	_buffer.sample(1.0)
+	for index: int in range(1, 31):
+		_buffer.add(_state(index * STEP, index * STEP * SPEED), 1.0 + index * 0.001)
+	var expected: float = (1.03 - 0.03 - SnapshotBuffer.DELAY) * SPEED
+	assert_float(_buffer.sample(1.03).position.x).is_equal_approx(expected, 0.02)
+
+
 func test_it_stops_in_the_last_state() -> void:
 	_receive(1.0, 0.0)
 	assert_float(_buffer.sample(9.0).position.x).is_equal_approx(SPEED, 0.001)
@@ -64,6 +95,10 @@ func test_a_state_with_impossible_numbers_is_not_valid() -> void:
 	assert_bool(_state(0.0, 1.0).is_valid()).is_true()
 	assert_bool(_state(0.0, NAN).is_valid()).is_false()
 	assert_bool(_state(INF, 0.0).is_valid()).is_false()
+
+
+func _way_of(index: int) -> float:
+	return 0.04 if index >= 20 else 0.06
 
 
 ## Everybody walks at SPEED. Each packet can be late at random, always the same way.

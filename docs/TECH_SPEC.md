@@ -324,7 +324,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 |---|---|
 | Física | 60 pasos por segundo, con interpolación activada |
 | Envío de movimiento | 30 veces por segundo, no fiable, por un canal propio. El orden se comprueba **por jugador**, no en el canal |
-| Interpolación de los demás jugadores | 100 ms de retraso |
+| Interpolación de los demás jugadores | 100 ms de retraso. Si cambia la estimación del reloj del otro, se le muestra como mucho un 10 % más rápido o más lento hasta corregirla |
 | Latencia objetivo | Jugable hasta 150 ms de ida y vuelta |
 | Validación | Velocidad media en 1 s de hasta `speed_tolerance` (1,25) veces la máxima permitida **en ese momento**. Si se supera, se corrige la posición |
 | Margen del agarre por latencia | `grab_latency_margin` (0,5 m) más sobre `grab_range`, solo en la comprobación del anfitrión |
