@@ -11,6 +11,8 @@ var capture: CaptureLink = CaptureLink.new()
 var tasks: TaskLink = TaskLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
+## The last survivor, and what the chef learns at the end.
+var finale: FinaleLink = FinaleLink.new()
 ## The results, and the way back to the lobby.
 var ending: MatchEnd = MatchEnd.new()
 
@@ -22,12 +24,15 @@ func _init() -> void:
 		[capture, "Capture"],
 		[tasks, "Tasks"],
 		[exit, "Exit"],
+		[finale, "Finale"],
 		[ending, "Ending"]
 	]:
 		var node: Node = service[0]
 		node.name = service[1]
 		add_child(node)
 	exit.capture = capture
+	finale.capture = capture
+	finale.exit = exit
 	tasks.completed.connect(exit.show_task)
 
 
@@ -37,6 +42,7 @@ func start(get_players: Callable) -> void:
 	capture.get_players = get_players
 	tasks.get_players = get_players
 	exit.get_players = get_players
+	finale.get_players = get_players
 	ending.get_players = get_players
 
 
@@ -53,6 +59,7 @@ func finish() -> void:
 	capture.finish()
 	tasks.finish()
 	exit.finish()
+	finale.finish()
 	ending.finish()
 
 

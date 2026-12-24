@@ -8,7 +8,7 @@ signal grabbed(player_id: int, captures: int)
 ## An ingredient is out of the match. The rules are already up to date when it arrives.
 signal eliminated(player_id: int, reason: StringName)
 
-enum Status { FREE, CARRIED, MARINATING, ELIMINATED, ESCAPED }
+enum Status { FREE, CARRIED, MARINATING, ELIMINATED, ESCAPED, SURVIVED }
 
 const CAPTURES: StringName = &"captures"
 const MARINATED: StringName = &"marinated"
@@ -76,6 +76,14 @@ func escape(player_id: int) -> bool:
 	return true
 
 
+## The last one in play has held out until the end. False if it is not a free ingredient.
+func survive(player_id: int) -> bool:
+	if not is_free(player_id):
+		return false
+	_statuses[player_id] = Status.SURVIVED
+	return true
+
+
 ## An ingredient has left the session. Who had already escaped keeps its victory.
 func forget(player_id: int) -> void:
 	if is_in_play(player_id):
@@ -121,9 +129,9 @@ func is_free(player_id: int) -> bool:
 	return status_of(player_id) == Status.FREE
 
 
-## Neither escaped nor eliminated. The captured ones count.
+## It has not escaped, survived or been eliminated. The captured ones count.
 func is_in_play(player_id: int) -> bool:
-	return status_of(player_id) not in [Status.ELIMINATED, Status.ESCAPED]
+	return status_of(player_id) not in [Status.ELIMINATED, Status.ESCAPED, Status.SURVIVED]
 
 
 func is_anybody_in_play() -> bool:
@@ -132,7 +140,11 @@ func is_anybody_in_play() -> bool:
 
 ## It has eliminated somebody, and everybody who did not escape.
 func chef_wins() -> bool:
-	return not is_anybody_in_play() and not _players_in([Status.ELIMINATED]).is_empty()
+	return (
+		not is_anybody_in_play()
+		and not _players_in([Status.ELIMINATED]).is_empty()
+		and _players_in([Status.SURVIVED]).is_empty()
+	)
 
 
 ## Also the captured ones if nobody is free: nobody could rescue them (B3-D24).

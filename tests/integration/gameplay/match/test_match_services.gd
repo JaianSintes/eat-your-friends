@@ -37,11 +37,27 @@ func test_the_exit_opens_only_during_the_match() -> void:
 	assert_array(_openings).has_size(1)
 
 
+func test_the_last_survivor_is_shown_only_during_the_match() -> void:
+	var survivor: Label = _scene.get_node("Interface/Countdowns/Survivor")
+	var sound: AudioStreamPlayer = _scene.get_node("Interface/Countdowns/Sound")
+	_services.finale.notify_last_survivor(7, 90.0)
+	(_scene.get_node("Interface/Countdowns") as Countdowns)._process(0.1)
+	assert_bool(survivor.is_visible_in_tree()).is_true()
+	assert_bool(sound.playing).is_false()
+	_services.finale.notify_pulse()
+	assert_bool(sound.playing).is_true()
+	_end_match()
+	assert_bool(survivor.is_visible_in_tree()).is_false()
+	sound.stop()
+	_services.finale.notify_pulse()
+	assert_bool(sound.playing).is_false()
+
+
 ## As when leaving in the middle of the match: the services outlive the scene.
 func test_nothing_goes_on_when_the_scene_closes() -> void:
 	for task: StringName in TaskBoard.ALL:
 		_services.tasks.notify_task_completed(task, [7])
-	var timed: Array[Node] = [_services.exit]
+	var timed: Array[Node] = [_services.exit, _services.finale]
 	for service: Node in timed:
 		assert_bool(service.is_physics_processing()).is_true()
 	_scene.free()

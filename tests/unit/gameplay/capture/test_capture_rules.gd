@@ -198,11 +198,14 @@ func test_who_leaves_after_the_end_changes_nothing() -> void:
 	assert_dict(_eliminated).has_size(1)
 
 
+## Nor survive as the last one.
 func test_only_a_free_ingredient_can_escape() -> void:
 	_marinate(MUSHROOM)
 	_rules.grab(POTATO)
 	for player_id: int in [MUSHROOM, POTATO, CHEF]:
 		assert_bool(_rules.escape(player_id)).is_false()
+		assert_bool(_rules.survive(player_id)).is_false()
+	assert_bool(_rules.survive(CARROT)).is_true()
 
 
 ## One elimination can cause others: who hears about the first already sees them all.

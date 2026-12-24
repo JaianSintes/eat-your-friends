@@ -61,6 +61,33 @@ func test_who_left_before_the_rules_existed_is_disconnected() -> void:
 	assert_str(outcomes[2]).is_equal(MatchOutcome.BANQUET)
 
 
+## The chef did not catch everybody, also if somebody left before the rules existed.
+func test_with_a_survivor_the_chef_does_not_win() -> void:
+	_rules.escape(1)
+	_rules.forget(3)
+	_rules.forget(4)
+	assert_bool(_rules.survive(5)).is_true()
+	assert_bool(_rules.is_anybody_in_play()).is_false()
+	var outcomes: Dictionary[int, StringName] = MatchOutcome.find_all(CHARACTERS, _rules)
+	assert_str(outcomes[5]).is_equal(MatchOutcome.SURVIVED)
+	assert_str(outcomes[2]).is_equal(MatchOutcome.HUNGRY)
+	_rules = CaptureRules.new(90.0, {5: 2})
+	_rules.survive(5)
+	outcomes = MatchOutcome.find_all(CHARACTERS, _rules)
+	assert_str(outcomes[1]).is_equal(MatchOutcome.DISCONNECTED)
+	assert_str(outcomes[2]).is_equal(MatchOutcome.HUNGRY)
+
+
+## Also the steak, which has three captures.
+func test_the_last_one_is_out_with_its_first_capture() -> void:
+	for player_id: int in [1, 3, 5] as Array[int]:
+		_rules.forget(player_id)
+	_rules.grab(4)
+	assert_int(_rules.status_of(4)).is_equal(CaptureRules.Status.ELIMINATED)
+	assert_bool(_rules.survive(4)).is_false()
+	assert_bool(_rules.chef_wins()).is_true()
+
+
 func test_the_victories_are_the_ones_of_the_document() -> void:
 	assert_array(MatchOutcome.VICTORIES).contains_exactly_in_any_order(
 		[MatchOutcome.ESCAPED, MatchOutcome.SURVIVED, MatchOutcome.BANQUET]
