@@ -1,0 +1,141 @@
+class_name TestSpectator
+extends GdUnitTestSuite
+## Who is out of the match sees it from another player. The local player is the number 1.
+
+const MATCH: PackedScene = preload("res://gameplay/match/match.tscn")
+const ME: int = 1
+const CHEF: int = 9
+const CAST: Dictionary[int, StringName] = {5: &"potato", ME: &"carrot", 7: &"steak", CHEF: &"chef"}
+
+var _scene: MatchScene
+var _spectator: Spectator
+
+
+func before_test() -> void:
+	NetSession.set("_characters", CAST.duplicate())
+	NetSession.ending.prepare(CAST, func(id: int) -> String: return "Ana" if id == 7 else "")
+	_scene = auto_free(MATCH.instantiate())
+	add_child(_scene)
+	NetSession.everybody_loaded.emit()
+	_spectator = _scene.get_node("Spectator")
+
+
+func after_test() -> void:
+	var nobody: Dictionary[int, StringName] = {}
+	NetSession.set("_characters", nobody)
+	NetSession.ending.prepare(nobody, Callable())
+
+
+func test_nobody_is_followed_while_the_player_is_in_play() -> void:
+	_eliminate(5)
+	assert_int(_spectator.followed_id).is_equal(Spectator.NOBODY)
+	assert_int(_seen_from()).is_equal(ME)
+	assert_bool(_label().visible).is_false()
+
+
+func test_an_eliminated_one_changes_of_player_in_both_directions() -> void:
+	_eliminate(ME)
+	assert_int(_seen_from()).is_equal(5)
+	var order: Array[int] = []
+	for step: int in [1, 1, 1, -1, -1]:
+		_spectator.follow_next(step)
+		order.append(_seen_from())
+	assert_array(order).is_equal([7, CHEF, 5, CHEF, 7])
+
+
+func test_the_buttons_of_the_mouse_change_of_player() -> void:
+	_eliminate(ME)
+	# With the menu open, the click only closes it.
+	_spectator.is_mouse_captured = func() -> bool: return false
+	_click(MOUSE_BUTTON_LEFT)
+	assert_int(_seen_from()).is_equal(5)
+	_spectator.is_mouse_captured = func() -> bool: return true
+	_click(MOUSE_BUTTON_LEFT)
+	assert_int(_seen_from()).is_equal(7)
+	_click(MOUSE_BUTTON_RIGHT)
+	assert_int(_seen_from()).is_equal(5)
+
+
+## The body of the followed one would cover the camera.
+func test_only_the_followed_one_is_not_drawn() -> void:
+	_eliminate(ME)
+	assert_bool(_is_drawn(5)).is_false()
+	assert_bool(_is_drawn(7)).is_true()
+	_spectator.follow_next(1)
+	assert_bool(_is_drawn(5)).is_true()
+	assert_bool(_is_drawn(7)).is_false()
+
+
+func test_if_the_followed_one_is_out_it_follows_another() -> void:
+	_eliminate(ME)
+	_eliminate(5)
+	assert_int(_seen_from()).is_equal(7)
+	EventBus.player_left.emit(7)
+	assert_int(_seen_from()).is_equal(CHEF)
+	# With only one left there is nobody else to change to.
+	_spectator.follow_next(1)
+	assert_int(_seen_from()).is_equal(CHEF)
+
+
+func test_another_one_that_is_out_changes_nothing() -> void:
+	_eliminate(ME)
+	_eliminate(7)
+	assert_int(_seen_from()).is_equal(5)
+	_spectator.follow_next(1)
+	assert_int(_seen_from()).is_equal(CHEF)
+
+
+func test_the_screen_says_who_it_is_and_how_many_are_left() -> void:
+	_eliminate(ME)
+	_spectator.follow_next(1)
+	assert_bool(_label().visible).is_true()
+	assert_str((_label().get_node("Player") as Label).text).is_equal("Watching Ana (Steak)")
+	assert_str((_label().get_node("Left") as Label).text).is_equal("Ingredients left: 2")
+	_eliminate(5)
+	assert_str((_label().get_node("Left") as Label).text).is_equal("Ingredients left: 1")
+	EventBus.match_aborted.emit(MatchEnd.CHEF_LEFT)
+	assert_bool(_label().visible).is_false()
+	# Its text does not come back if somebody leaves while the results are on the screen.
+	EventBus.player_left.emit(7)
+	assert_int(_seen_from()).is_equal(CHEF)
+	assert_bool(_label().visible).is_false()
+
+
+## The host decides who hears whom with these places.
+func test_who_is_out_has_no_place_for_its_voice() -> void:
+	_eliminate(ME)
+	var places: Dictionary[int, Vector3] = NetSession.voice.places.call()
+	assert_array(places.keys()).contains_exactly_in_any_order([5, 7, CHEF])
+	assert_bool(NetSession.voice.is_spectator(ME)).is_true()
+	var following: Dictionary[int, int] = NetSession.voice.get("_following")
+	assert_int(following[ME]).is_equal(5)
+	_spectator.follow_next(1)
+	assert_int(following[ME]).is_equal(7)
+
+
+func _click(button: MouseButton) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	_spectator._unhandled_input(event)
+
+
+func _eliminate(player_id: int) -> void:
+	NetSession.capture.notify_ingredient_eliminated(player_id, CaptureRules.CAPTURES)
+
+
+## Whose eyes the screen looks through.
+func _seen_from() -> int:
+	for player_id: int in CAST:
+		var player: PlayerBase = _scene.get_node_or_null(str(player_id))
+		if player != null and (player.head().get_node("Camera") as Camera3D).current:
+			return player_id
+	return Spectator.NOBODY
+
+
+func _is_drawn(player_id: int) -> bool:
+	return (_scene.get_node("%d/Visual" % player_id) as Node3D).visible
+
+
+func _label() -> SpectatorLabel:
+	return _scene.get_node("%SpectatorLabel")

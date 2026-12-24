@@ -159,6 +159,13 @@ func is_lit() -> bool:
 	return _flashlight.visible
 
 
+## Somebody out of the match looks through its eyes: its body would be in the way.
+func set_watched(is_watched: bool) -> void:
+	_visual.visible = not is_watched and not is_local
+	if is_watched:
+		_camera.make_current()
+
+
 ## Until the end of the match. Provisional: the final looks come in M6 (GDD §6.3).
 func look_cooked() -> void:
 	var material: StandardMaterial3D = StandardMaterial3D.new()

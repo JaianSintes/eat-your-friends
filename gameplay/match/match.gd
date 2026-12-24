@@ -12,12 +12,16 @@ var _players: Dictionary[int, PlayerBase] = {}
 @onready var _waiting: Label = %Waiting
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
 @onready var _voice: VoiceChat = $VoiceChat
+@onready var _spectator: Spectator = $Spectator
+@onready var _spectator_label: SpectatorLabel = %SpectatorLabel
 
 
 func _ready() -> void:
 	_leave.pressed.connect(NetSession.leave)
 	EventBus.player_left.connect(_remove_player)
 	NetSession.everybody_loaded.connect(_on_everybody_loaded)
+	EventBus.ingredient_eliminated.connect(_on_out_of_match.unbind(1))
+	_spectator.followed.connect(_on_followed)
 	EventBus.match_finished.connect(_on_match_over.unbind(1))
 	EventBus.match_aborted.connect(_on_match_over.unbind(1))
 	TestBell.add_if_debug(self)
@@ -26,6 +30,7 @@ func _ready() -> void:
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	var characters: Dictionary[int, StringName] = NetSession.cast()
 	NetSession.capture.begin(find_player, characters)
+	_spectator.prepare(characters.keys(), find_player)
 	for player_id: int in characters:
 		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
 	_set_menu_open(not get_window().has_focus())
@@ -86,6 +91,30 @@ func _on_everybody_loaded() -> void:
 	NetSession.ending.begin(NetSession.capture.rules)
 
 
+## Whoever is out sees and hears the match from another player.
+func _on_out_of_match(player_id: int) -> void:
+	_voice.add_spectator(player_id)
+	_spectator.remove(player_id)
+	if player_id == multiplayer.get_unique_id():
+		_spectator.start()
+	_show_followed()
+
+
+func _on_followed(player_id: int) -> void:
+	if not _is_over():
+		_voice.follow(player_id)
+	_show_followed()
+
+
+func _show_followed() -> void:
+	if not _is_over():
+		_spectator_label.show_player(_spectator.followed_id, _spectator.ingredients_left())
+
+
+func _is_over() -> bool:
+	return _controller.current.name == MatchController.FINISHED
+
+
 ## The results are on the screen: nobody plays, and everybody talks.
 func _on_match_over() -> void:
 	_controller.change_to(MatchController.FINISHED)
@@ -94,12 +123,16 @@ func _on_match_over() -> void:
 	for player: PlayerBase in _players.values():
 		player.can_move = false
 	_prompt.watch(null)
+	_spectator.stop()
+	_spectator_label.hide()
 	_voice.stop_placing()
 	_set_menu_open(true)
 	set_process_unhandled_input(false)
 
 
 func _remove_player(player_id: int) -> void:
+	_spectator.remove(player_id)
+	_show_followed()
 	if _players.has(player_id):
 		_players[player_id].queue_free()
 		_players.erase(player_id)

@@ -2,7 +2,8 @@ class_name VoiceChat
 extends Node
 ## Voice of a scene: sends the one of the local player and plays the ones of the others.
 ##
-## In the lobby everybody hears everybody. In the match, `place` says where each one is.
+## In the lobby everybody hears everybody. In the match, `place` says where each one is, and who
+## is out of it has no place.
 
 const PUSH_TO_TALK: StringName = &"push_to_talk"
 
@@ -32,7 +33,7 @@ func start(link: VoiceLink, device: VoiceDevice) -> void:
 
 func _exit_tree() -> void:
 	_capture.stop()
-	_link.places = Callable()
+	_link.forget_places()
 
 
 func _process(delta: float) -> void:
@@ -53,11 +54,22 @@ func place(player_id: int, head: Node3D) -> void:
 	_link.places = find_places
 
 
+## That player is out of the match. Only the others that are out hear it, without a place.
+func add_spectator(player_id: int) -> void:
+	remove(player_id)
+	_link.add_spectator(player_id)
+
+
+## The local player is out of the match, and hears what that one hears.
+func follow(player_id: int) -> void:
+	_link.follow(player_id)
+
+
 ## From now on everybody hears everybody, as in the lobby.
 func stop_placing() -> void:
 	for player_id: int in _places.keys():
 		remove(player_id)
-	_link.places = Callable()
+	_link.forget_places()
 
 
 func remove(player_id: int) -> void:
@@ -77,7 +89,8 @@ func find_places() -> Dictionary[int, Vector3]:
 
 func _on_received(player_id: int, packet: PackedByteArray) -> void:
 	# In the match, a voice without a place does not sound: the player is not there yet.
-	if not _places.is_empty() and not _places.has(player_id):
+	var has_place: bool = _places.is_empty() or _places.has(player_id)
+	if not has_place and not _link.is_spectator(player_id):
 		return
 	var sound: PackedByteArray = _device.decode(packet)
 	if not sound.is_empty():

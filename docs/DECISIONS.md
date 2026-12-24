@@ -215,6 +215,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B5-D36 | Saltos fingidos por un cliente modificado | Se aceptan como límite conocido: nunca pasa de un salto sobre un apoyo de verdad, pero puede parecer que flota ahí | CERRADA | TECH_SPEC §7.4 | Autor | 2026-12-23 |
 | B5-D37 | Choque entre chef e ingredientes | Cada máquina aparta a su jugador, en horizontal, a 10 m/s como máximo. Nadie se queda sobre la cabeza de otro | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 | B5-D38 | Final y vuelta a la sala | La sesión sigue abierta entre partidas y la sala vuelve a admitir jugadores. En los resultados nadie se mueve | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-24 |
+| B5-D39 | Voz de los espectadores en red | El anfitrión decide quién es espectador. Cada uno envía a quién sigue, y así recibe lo que oye ese jugador | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-24 |
 
 ## Bloque 6 · Arquitectura
 
@@ -267,6 +268,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B7-D14 | Silenciar jugadores | Volumen y silencio por persona | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
 | B7-D15 | Voz entre espectadores | Se oyen entre sí | INICIAL | GDD §8.5 | Asistente | 2026-12-22 |
 | B7-D16 | Detalles de los resultados | Cada fila dice el jugador, su personaje, cómo acabó y si gana, con los ganadores en verde. Si se va el chef, solo se dice el motivo | INICIAL | GDD §8.4 | Asistente | 2026-12-24 |
+| B7-D17 | Orden del espectador | Empieza por el primer jugador en juego, en el orden de llegada a la sala, y pasa al siguiente si ese deja la partida | INICIAL | GDD §8.5 | Asistente | 2026-12-24 |
 
 ## Bloque 8 · Control de versiones
 

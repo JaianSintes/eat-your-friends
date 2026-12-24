@@ -93,6 +93,9 @@ func notify_match_finished(player_ids: PackedInt32Array, outcomes: Array[StringN
 ## It ends without winners.
 @rpc("authority", "call_local", "reliable")
 func notify_match_aborted(reason: StringName) -> void:
+	if reason != CHEF_LEFT:
+		print("[match] ignored the interruption: its reason is not valid")
+		return
 	EventBus.match_aborted.emit(reason)
 
 

@@ -73,6 +73,26 @@ func test_in_the_lobby_everybody_hears_everybody() -> void:
 	)
 
 
+## 1 and 2 are near, and 3 is far. 4, 5 and 6 are out of the match.
+func test_who_is_out_hears_what_the_followed_one_hears_and_only_they_hear_it() -> void:
+	const EVERYBODY: PackedInt32Array = [1, 2, 3, 4, 5, 6]
+	var places: Dictionary[int, Vector3] = {
+		1: Vector3.ZERO, 2: Vector3.RIGHT * 5.0, 3: Vector3.RIGHT * 50.0
+	}
+	var following: Dictionary[int, int] = {4: 1, 5: 3, 6: 0}
+	var expected: Dictionary[int, PackedInt32Array] = {
+		1: PackedInt32Array([2, 4]),
+		2: PackedInt32Array([1, 4]),
+		3: PackedInt32Array([5]),
+		4: PackedInt32Array([5, 6]),
+		5: PackedInt32Array([4, 6]),
+	}
+	for speaker: int in expected:
+		assert_array(VoiceLink.find_listeners(speaker, EVERYBODY, places, FAR, following)).is_equal(
+			expected[speaker]
+		)
+
+
 func test_who_is_not_a_player_is_not_heard() -> void:
 	assert_array(VoiceLink.find_listeners(9, [1, 2], null, FAR)).is_empty()
 

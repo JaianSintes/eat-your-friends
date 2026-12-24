@@ -12,10 +12,14 @@ const MAX_PACKET: int = 1200
 
 ## Players of the session. Who is connected but not accepted neither speaks nor hears.
 var players: Callable
-## Where each player is, as Dictionary[int, Vector3]. Without it everybody hears everybody.
+## Where each player in play is, as Dictionary[int, Vector3]. Without it everybody hears
+## everybody.
 var places: Callable
 
 var _max_radius: float = 0.0
+## Who is out of the match, and the player that each one follows. What the host has here
+## decides who hears them.
+var _following: Dictionary[int, int] = {}
 var _sent: int = 0
 ## Number of the last packet of each player: a late one would sound out of place.
 var _latest: Dictionary[int, int] = {}
@@ -30,6 +34,27 @@ func start(find_players: Callable, max_radius: float) -> void:
 func reset() -> void:
 	_sent = 0
 	_latest.clear()
+	forget_places()
+
+
+## From now on everybody hears everybody.
+func forget_places() -> void:
+	places = Callable()
+	_following.clear()
+
+
+## That player is out of the match: only the others that are out hear it.
+func add_spectator(player_id: int) -> void:
+	_following[player_id] = 0
+
+
+func is_spectator(player_id: int) -> bool:
+	return _following.has(player_id)
+
+
+## The local player hears what that one hears. Only for who is out of the match.
+func follow(player_id: int) -> void:
+	request_follow.rpc_id(SessionLink.HOST_ID, player_id)
 
 
 ## The local player speaks.
@@ -41,6 +66,17 @@ func send(packet: PackedByteArray) -> void:
 		_pass_on(multiplayer.get_unique_id(), _sent, packet)
 	else:
 		sync_voice.rpc_id(SessionLink.HOST_ID, _sent, packet)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_follow(target_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var player_id: int = multiplayer.get_remote_sender_id()
+	if not is_spectator(player_id):
+		print("[voice] ignored that %d follows somebody: it is not a spectator" % player_id)
+		return
+	_following[player_id] = target_id
 
 
 @rpc("any_peer", "call_remote", "unreliable", CHANNEL)
@@ -62,15 +98,28 @@ func sync_player_voice(player_id: int, number: int, packet: PackedByteArray) -> 
 		received.emit(player_id, packet)
 
 
-## Who hears a player. Without places, everybody else.
+## Who hears a player. Without places, everybody else. `following` has who is out of the match:
+## they hear each other, and what the player that they follow hears.
 static func find_listeners(
-	speaker: int, player_ids: PackedInt32Array, positions: Variant, max_radius: float
+	speaker: int,
+	player_ids: PackedInt32Array,
+	positions: Variant,
+	max_radius: float,
+	following: Dictionary[int, int] = {}
 ) -> PackedInt32Array:
 	var listeners: PackedInt32Array = []
 	if not player_ids.has(speaker):
 		return listeners
 	for player_id: int in player_ids:
-		if player_id != speaker and _reaches(speaker, player_id, positions, max_radius):
+		if player_id == speaker:
+			continue
+		var ears: int = following.get(player_id, player_id)
+		var hears: bool = (
+			following.has(player_id)
+			if following.has(speaker)
+			else _reaches(speaker, ears, positions, max_radius)
+		)
+		if hears:
 			listeners.append(player_id)
 	return listeners
 
@@ -85,7 +134,7 @@ static func _reaches(from: int, to: int, positions: Variant, max_radius: float) 
 func _pass_on(speaker: int, number: int, packet: PackedByteArray) -> void:
 	var player_ids: PackedInt32Array = players.call()
 	var positions: Variant = places.call() if places.is_valid() else null
-	for player_id: int in find_listeners(speaker, player_ids, positions, _max_radius):
+	for player_id: int in find_listeners(speaker, player_ids, positions, _max_radius, _following):
 		if player_id == multiplayer.get_unique_id():
 			received.emit(speaker, packet)
 		else:
