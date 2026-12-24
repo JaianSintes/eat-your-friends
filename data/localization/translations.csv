@@ -62,6 +62,15 @@ UI_MENU_BACK,Back to the match,Volver a la partida
 UI_MENU_HOST_LEAVES,"You are the host: if you leave, the game ends for everybody.","Eres el anfitrión: si te vas, el juego termina para todos."
 UI_MENU_STAY,Stay,Quedarme
 UI_MENU_END,Leave and end it for everybody,Salir y terminarlo para todos
+UI_MENU_HOW_TO_PLAY,How to play,Cómo se juega
+UI_MENU_GO_BACK,Back,Volver
+UI_CARD_INGREDIENTS,The ingredients,Los ingredientes
+UI_CARD_INGREDIENT,"Complete the 4 tasks to open the exit. If somebody is caught, rescue them in the kitchen. Speak softly: the chef can hear you too.","Completad las 4 tareas para abrir la salida. Si cogen a alguien, rescátalo en la cocina. Habla bajito: el chef también oye."
+UI_CARD_CHEF,"Catch the ingredients and take them to the kitchen. Smell to find them. The longer you take, the hungrier you will be.","Atrapa a los ingredientes y llévalos a la cocina. Huele para encontrarlos. Cuanto más tardes, más hambre tendrás."
+UI_CARD_START,Press %s to start,Pulsa %s para empezar
+UI_HUD_TASKS,Tasks,Tareas
+UI_HUD_TASK_DONE,Done,Hecho
+UI_HUD_TASK_PENDING,Pending,Pendiente
 UI_MATCH_WAITING,Waiting for everybody to load…,Esperando a que carguen todos…
 UI_RESULTS_TITLE,The match is over,Fin de la partida
 UI_RESULTS_ABORTED,Match interrupted,Partida interrumpida
@@ -74,6 +83,15 @@ UI_OUTCOME_COOKED,Cooked,Cocinado
 UI_OUTCOME_DISCONNECTED,Disconnected,Desconectado
 UI_OUTCOME_BANQUET,What a feast!,¡Menudo banquete!
 UI_OUTCOME_HUNGRY,Still hungry,Se quedó con hambre
+TASK_FUSE,"The fuse: from the storeroom to the panel of the kitchen","El fusible: del almacén al cuadro de la cocina"
+TASK_GRATE,The rusty grate: saw it,La reja oxidada: sérrala
+TASK_FREIGHT_LIFT,"The freight lift: between two","El montacargas: entre dos"
+TASK_TWIN_SWITCHES,"The two switches: between two, at the same time","Los dos interruptores: entre dos, a la vez"
+ABILITY_CAMOUFLAGE_TEXT,"you become an object. Choose it with %s to %s, and do not move.","te conviertes en un objeto. Elígelo con %s a %s y no te muevas."
+ABILITY_DASH_TEXT,"a fast leap forward, that pushes the other ingredients.","un salto rápido hacia delante, que empuja a los demás ingredientes."
+ABILITY_ROLL_TEXT,"you roll until you hit something. Downhill it is very fast.","ruedas hasta chocar. Cuesta abajo vas muy deprisa."
+ABILITY_SMELL_TEXT,"stay still for a moment and see who is near.","quédate quieto un momento y verás quién hay cerca."
+ABILITY_VISION_TEXT,"it shows you through the walls where to go.","te enseña a través de las paredes adónde ir."
 ABILITY_CAMOUFLAGE,Camouflage,Camuflaje
 ABILITY_DASH,Dash,Embestida
 ABILITY_ROLL,Roll,Rodar

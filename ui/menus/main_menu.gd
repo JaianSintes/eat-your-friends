@@ -8,9 +8,12 @@ const REASON_KEY: String = "UI_REASON_%s"
 @onready var _code: LineEdit = %Code
 @onready var _join: Button = %Join
 @onready var _cancel: Button = %Cancel
+@onready var _how_to_play: Button = %HowToPlay
 @onready var _quit: Button = %Quit
 @onready var _message: Label = %Message
 @onready var _version: Label = %Version
+@onready var _options: Control = %Center
+@onready var _cards: HowToPlay = %Cards
 
 
 func _ready() -> void:
@@ -18,6 +21,8 @@ func _ready() -> void:
 	_join.pressed.connect(_on_join_pressed)
 	_code.text_submitted.connect(_on_join_pressed.unbind(1))
 	_cancel.pressed.connect(NetSession.leave)
+	_how_to_play.pressed.connect(_on_how_to_play_pressed)
+	_cards.closed.connect(_on_cards_closed)
 	_quit.pressed.connect(get_tree().quit)
 	NetSession.attempt_started.connect(_on_attempt_started)
 	NetSession.session_ended.connect(_show_reason)
@@ -35,6 +40,19 @@ static func key_of(reason: StringName) -> String:
 
 func _on_join_pressed() -> void:
 	NetSession.join_lobby(_code.text)
+
+
+func _on_how_to_play_pressed() -> void:
+	_options.hide()
+	_version.hide()
+	_cards.open()
+
+
+func _on_cards_closed() -> void:
+	_cards.hide()
+	_options.show()
+	_version.show()
+	_how_to_play.grab_focus()
 
 
 ## Deferred: the attempt is announced before it begins, and it can fail at once.

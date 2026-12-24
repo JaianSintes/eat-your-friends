@@ -14,7 +14,8 @@ var _players: Dictionary[int, PlayerBase] = {}
 @onready var _microphone: MicrophoneIcon = %MicrophoneIcon
 ## Only with the results, that are over the menu.
 @onready var _leave: Button = %Leave
-@onready var _waiting: Label = %Waiting
+@onready var _role: RoleScreen = %RoleScreen
+@onready var _task_panel: TaskPanel = %TaskPanel
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
 @onready var _countdowns: Countdowns = %Countdowns
 @onready var _ability_label: AbilityLabel = %AbilityLabel
@@ -44,6 +45,8 @@ func _ready() -> void:
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	var characters: Dictionary[int, StringName] = NetSession.cast()
 	NetSession.capture.begin(_find_player, characters)
+	if characters.has(multiplayer.get_unique_id()):
+		_role.show_character(characters[multiplayer.get_unique_id()])
 	_spectator.prepare(characters.keys(), _find_player)
 	for player_id: int in characters:
 		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
@@ -116,7 +119,7 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 
 func _on_everybody_loaded() -> void:
 	_controller.change_to(MatchController.PLAYING)
-	_waiting.hide()
+	_role.allow_closing()
 	for player: PlayerBase in _players.values():
 		player.can_move = true
 	NetSession.services.hunger.begin(_find_chef)
@@ -147,6 +150,8 @@ func _on_out_of_match(player_id: int) -> void:
 	_spectator.remove(player_id)
 	if player_id == multiplayer.get_unique_id():
 		_spectator.start()
+		_role.stop()
+		_task_panel.stop()
 	_show_followed()
 
 
@@ -177,6 +182,8 @@ func _on_match_over() -> void:
 	_prompt.watch(null)
 	_spectator.stop()
 	_spectator_label.hide()
+	_role.stop()
+	_task_panel.stop()
 	_voice.stop_placing()
 	_menu.hide()
 	_leave.show()
