@@ -44,8 +44,8 @@ func _check_route(character: StringName) -> void:
 	while not route.is_finished() and waited < LONGEST:
 		await get_tree().physics_frame
 		waited += get_physics_process_delta_time()
-		var step: MatchRoute.Step = route.current()
-		if step == null or step.action == MatchRoute.Action.WALK:
+		var step: MatchStep = route.current()
+		if step == null or step.action == MatchStep.Action.WALK:
 			continue
 		await _check_reach(player, step)
 		route.beat = step.until
@@ -71,14 +71,14 @@ func _add(character: StringName) -> PlayerBase:
 	return player
 
 
-func _check_reach(player: PlayerBase, step: MatchRoute.Step) -> void:
+func _check_reach(player: PlayerBase, step: MatchStep) -> void:
 	# The view turns in the next step.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if step.action == MatchRoute.Action.GRAB:
+	if step.action == MatchStep.Action.GRAB:
 		var problem: StringName = GrabRules.find_reach_problem(
 			player.get_world_3d(), player.global_position, player.input.yaw, step.place
 		)
 		assert_str(problem).override_failure_message("%s: %s" % [step.place, problem]).is_empty()
-	elif step.action == MatchRoute.Action.RESCUE:
+	elif step.action == MatchStep.Action.RESCUE:
 		assert_str(player.interactor.target.id).is_equal("rescue_potato")

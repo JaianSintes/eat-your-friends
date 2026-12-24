@@ -12,6 +12,8 @@ const PLACES: Dictionary[StringName, Array] = {
 ## In front of the mechanism, next to the hatch, on its line and out.
 const WORKING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.3)
 const LEAVING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.6)
+## Its next message will be inside.
+const JUST_IN: Vector3 = LIFT + Vector3(0.0, 0.0, 1.1)
 const ON_THE_LINE: Vector3 = LIFT + Vector3(0.0, 0.0, 1.2)
 ## From outside, a bit into the bars: with the delay, bodies are not exact.
 const PUSHING: Vector3 = LIFT + Vector3(0.0, 0.0, 1.3)
@@ -73,6 +75,23 @@ func test_it_only_works_from_inside() -> void:
 	_bodies[id].teleport(WORKING)
 	assert_bool(_object(sessions[0], MECHANISM).is_available_to(id)).is_true()
 	assert_bool(_object(sessions[0], MECHANISM).is_available_to(99)).is_false()
+
+
+## The host still shows it in the doorway, but its last message was already almost inside.
+func test_who_has_just_gone_in_can_work() -> void:
+	var sessions: Array[Node] = await _create_match(2, PLACES)
+	var id: int = _id(sessions[1])
+	var mechanism: Interactable = _object(sessions[0], MECHANISM)
+	_press(sessions[0], _object(sessions[0], LEVER))
+	await _wait_for_the_host()
+	var body: PlayerBase = _bodies[id]
+	body.teleport(PUSHING)
+	assert_bool(mechanism.is_available_to(id)).is_false()
+	var message: MovementState = MovementState.create(1.0, JUST_IN, Vector2.ZERO, false)
+	body.sync.buffer.add(message, 1.0)
+	assert_bool(mechanism.is_available_to(id)).is_true()
+	body.is_local = true
+	assert_bool(mechanism.is_available_to(id)).is_false()
 
 
 func test_from_inside_there_is_always_a_way_out() -> void:
