@@ -13,6 +13,7 @@ const NOTE_SECONDS: float = 0.25
 const ALARM_SECONDS: float = 4.0
 
 @onready var _shutter: Node3D = $ExitDoor
+@onready var _gate: Gate = $ExitDoor/Gate
 @onready var _lights: Node3D = $Lights
 @onready var _crossing: Area3D = $Crossing
 @onready var _alarm: AudioStreamPlayer = $Alarm
@@ -34,6 +35,7 @@ func open() -> void:
 
 func close() -> void:
 	_shutter.position.y = 0.0
+	_gate.close()
 
 
 ## Bodies that are under the shutter, or on the other side.
