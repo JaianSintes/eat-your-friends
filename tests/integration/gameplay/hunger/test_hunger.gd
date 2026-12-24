@@ -50,10 +50,17 @@ func test_the_host_allows_the_new_speed_before_the_chef_uses_it() -> void:
 func test_wrong_messages_change_nothing() -> void:
 	var sessions: Array[Node] = await _create_match(1)
 	var link: HungerLink = _link(sessions[0])
-	link.notify_hunger_phase(-1)
-	link.notify_hunger_phase(3)
+	var lines: CaptureTestSuite.Lines = CaptureTestSuite.Lines.new()
+	OS.add_logger(lines)
+	for phase: int in [-1, 3]:
+		link.notify_hunger_phase(phase)
+		assert_str(lines.text).contains("ignored the hunger %d" % phase)
+	lines.text = ""
 	link.finish()
+	link.notify_hunger_phase(3)
 	link.notify_hunger_phase(1)
+	OS.remove_logger(lines)
+	assert_str(lines.text).is_empty()
 	assert_array(_phases).is_empty()
 	assert_int(_chefs[sessions[0]].hunger_phase).is_equal(0)
 
