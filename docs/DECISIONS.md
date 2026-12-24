@@ -143,6 +143,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D48 | Tras el rescate | El rescatado aparece en el suelo, delante de su puesto. Para rescatar vale apuntar al ingrediente o a su encimera. Hasta M6, el aspecto cocinado es un color igual para todos | INICIAL | GDD §6.1 | Asistente | 2026-12-24 |
 | B3-D49 | Desconexión después del final propio | Quien ya ha escapado conserva su victoria, y quien ya estaba eliminado, su resultado | INICIAL | GDD §3.4 | Asistente | 2026-12-24 |
 | B3-D50 | Progreso de la reja | Se ve en ella: pierde un barrote por cada quinta parte serrada. Los demás lo ven cuando quien sierra suelta. Hasta M6 no suena | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
+| B3-D51 | Sitio inaccesible para un objeto | Lo es si no hay suelo ni mueble debajo o si allí no cabe un ingrediente agachado. No se puede soltar el objeto a propósito | INICIAL | GDD §7.1 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -249,6 +250,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B6-D25 | Comprobación del agarre | El PC del chef elige el objetivo con el alcance exacto y lo envía con su mirada. El anfitrión lo comprueba con `grab_latency_margin` más de alcance; el ángulo y la altura no tienen margen | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-24 |
 | B6-D26 | Cuerpo del capturado | Cada máquina lo coloca a partir del chef que muestra, sin mensajes de posición. Con un muro delante se acerca al chef | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 | B6-D27 | Tareas en red | El anfitrión sortea un número al empezar y cada máquina coloca las tareas con él. `TaskLink` es el único con RPC, y cada tarea es una escena `TaskObject`. Los servicios de la partida cuelgan de `MatchServices` | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
+| B6-D28 | Objeto en la mano | Cada máquina lo coloca junto a la cámara de quien lo lleva, y lo ven todos. El anfitrión decide dónde cae | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
 
 ## Bloque 7 · Sistemas transversales e interfaz
 

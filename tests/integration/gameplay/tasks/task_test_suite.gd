@@ -48,8 +48,8 @@ func _create_match(count: int, places: Dictionary[StringName, Vector3]) -> Array
 			level.add_child(marker)
 		_levels[session] = level
 		_tasks(session).prepare(1)
-		_tasks(session).begin(level)
 		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
+		_tasks(session).begin(level, find_player)
 		_interaction(session).begin(level, find_player)
 	for _step: int in 3:
 		await get_tree().physics_frame

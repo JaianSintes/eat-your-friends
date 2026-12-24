@@ -26,7 +26,7 @@ func _ready() -> void:
 	EventBus.match_aborted.connect(_on_match_over.unbind(1))
 	TestBell.add_if_debug(self)
 	var find_player: Callable = func(id: int) -> PlayerBase: return _players.get(id)
-	NetSession.tasks.begin(self)
+	NetSession.tasks.begin(self, find_player)
 	NetSession.interaction.begin(self, find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	var characters: Dictionary[int, StringName] = NetSession.cast()

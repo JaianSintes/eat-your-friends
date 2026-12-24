@@ -1,0 +1,123 @@
+class_name Fuse
+extends TaskObject
+## The fuse (GDD §7.1 and §7.2): an ingredient takes it from the floor and carries it to its
+## panel. If something happens to who carries it, it falls there, and another one can take it.
+##
+## Every machine shows it in the hands of the body that it sees, like Captivity does.
+
+signal taken(player_id: int)
+## It has to go to that place: who carried it, or NOBODY if it goes back to its origin. Every
+## machine sees it, and only the one of the host counts.
+signal fell(player_id: int, place: Vector3)
+
+const NOBODY: int = 0
+## From the eyes of who carries it: a bit to the right and down, so that it sees it too.
+const IN_HAND: Vector3 = Vector3(0.28, -0.25, -0.55)
+## Metres that it can fall. Under that there is no level.
+const HIGHEST_FALL: float = 10.0
+## A body on the floor touches it, and walls are never exact.
+const SKIN: float = 0.05
+
+## Who carries it, or NOBODY.
+var carrier_id: int = NOBODY
+
+var _origin: Transform3D
+## Last place of the feet of who carries it.
+var _feet: Vector3
+## Seconds until it goes back, if nobody can reach it.
+var _until_return: float = INF
+
+@onready var _interactable: Interactable = $Interactable
+
+
+func _ready() -> void:
+	# After the players have moved in this frame.
+	process_priority = 1
+	_interactable.can_use = func(_id: int) -> bool: return carrier_id == NOBODY
+	_interactable.used.connect(_on_used)
+	EventBus.ingredient_grabbed.connect(_on_lost.unbind(1))
+	EventBus.ingredient_eliminated.connect(_on_lost.unbind(1))
+	EventBus.ingredient_escaped.connect(_on_lost)
+	EventBus.player_left.connect(_on_lost)
+
+
+func _process(_delta: float) -> void:
+	var body: PlayerBase = find_player.call(carrier_id) if carrier_id != NOBODY else null
+	if body == null or body.captivity.is_active():
+		return
+	_feet = body.global_position
+	var shown: Transform3D = body.global_transform
+	if body.is_physics_interpolated():
+		shown = body.get_global_transform_interpolated()
+	global_transform = shown * body.head().transform * Transform3D(Basis.IDENTITY, IN_HAND)
+
+
+func _physics_process(delta: float) -> void:
+	if carrier_id != NOBODY or is_completed:
+		return
+	_until_return -= delta
+	if _until_return <= 0.0:
+		_until_return = INF
+		fell.emit(NOBODY, _origin.origin)
+
+
+## Where it has been drawn.
+func start() -> void:
+	_origin = global_transform
+
+
+## The host says that it is on the floor, in that place.
+func put(place: Vector3) -> void:
+	carrier_id = NOBODY
+	global_transform = Transform3D(_origin.basis, place)
+	_interactable.collision_layer = CollisionLayers.INTERACTABLES
+	var is_lost: bool = not place.is_equal_approx(_origin.origin) and not _can_be_reached(place)
+	_until_return = GameConfig.balance.item_respawn_delay if is_lost else INF
+
+
+## It stays in its panel.
+func complete() -> void:
+	super()
+	carrier_id = NOBODY
+	hide()
+	_interactable.collision_layer = 0
+
+
+func _on_used(player_id: int) -> void:
+	carrier_id = player_id
+	_feet = global_position
+	# In the hand it would be in front of everything else.
+	_interactable.collision_layer = 0
+	taken.emit(player_id)
+
+
+func _on_lost(player_id: int) -> void:
+	if player_id != NOBODY and player_id == carrier_id:
+		fell.emit(player_id, _find_landing(_feet))
+
+
+## The floor or the furniture under that place. Without any, the same place.
+func _find_landing(place: Vector3) -> Vector3:
+	var from: Vector3 = place + Vector3.UP * SKIN
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		from, from + Vector3.DOWN * HIGHEST_FALL, CollisionLayers.WORLD
+	)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return place if hit.is_empty() else hit["position"]
+
+
+## There is something under it, and an ingredient fits there.
+func _can_be_reached(place: Vector3) -> bool:
+	var data: CharacterData = GameConfig.characters[GameConfig.INGREDIENT]
+	var body: CapsuleShape3D = CapsuleShape3D.new()
+	body.radius = data.body_radius - SKIN
+	body.height = data.body_height_crouched - SKIN
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.transform.origin = place + Vector3.UP * (body.height * 0.5 + SKIN)
+	query.collision_mask = CollisionLayers.WORLD
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var ground: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		place + Vector3.UP * SKIN, place + Vector3.DOWN * SKIN, CollisionLayers.WORLD
+	)
+	return space.intersect_shape(query, 1).is_empty() and not space.intersect_ray(ground).is_empty()
