@@ -13,6 +13,7 @@ const KEYS: Dictionary[StringName, Key] = {
 	&"interact": KEY_E,
 	&"grab": KEY_E,
 	&"flashlight": KEY_F,
+	&"ability": KEY_Q,
 	&"push_to_talk": KEY_V,
 	&"menu": KEY_ESCAPE,
 }
@@ -48,6 +49,7 @@ func test_each_action_reaches_the_character() -> void:
 		&"interact": &"wants_interact",
 		&"grab": &"wants_grab",
 		&"flashlight": &"wants_flashlight",
+		&"ability": &"wants_ability",
 	}
 	var input: PlayerInput = auto_free(PlayerInput.new())
 	for action: StringName in wants:

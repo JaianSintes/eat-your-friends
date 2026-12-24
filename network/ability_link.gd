@@ -1,0 +1,131 @@
+class_name AbilityLink
+extends Node
+## Service of the abilities (GDD §4.3): an ingredient asks to use its own, and the host decides
+## and tells everybody.
+##
+## It lives with the session, like the other links: a message that arrives out of the match is
+## ignored without errors.
+
+## Only in the machine of who asked: there was nothing to use it on.
+signal failed
+
+const NOT_PLAYING: StringName = &"not_playing"
+const NO_ABILITY: StringName = &"no_ability"
+const WAITING: StringName = &"waiting"
+
+const SCRIPTS: Dictionary[StringName, GDScript] = {
+	&"vision": preload("res://abilities/vision/vision.gd"),
+}
+
+## Gives the players of the session.
+var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
+## What the abilities can look at.
+var capture: CaptureLink
+var tasks: TaskLink
+var exit: ExitLink
+var cooldowns: Cooldowns = Cooldowns.new()
+## Gives the PlayerBase of a player, or null.
+var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
+
+## The one of each player. Empty out of a match.
+var _abilities: Dictionary[int, Ability] = {}
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+func _physics_process(delta: float) -> void:
+	cooldowns.advance(delta)
+
+
+## The players are in the level, and the other services know it.
+func begin(player_finder: Callable, characters: Dictionary[int, StringName]) -> void:
+	finish()
+	find_player = player_finder
+	for player_id: int in characters:
+		var id: StringName = GameConfig.ABILITIES.get(characters[player_id], &"")
+		var body: PlayerBase = find_player.call(player_id)
+		if body == null or not SCRIPTS.has(id):
+			continue
+		var ability: Ability = SCRIPTS[id].new()
+		ability.name = "Ability"
+		ability.body = body
+		ability.data = GameConfig.abilities[id]
+		ability.link = self
+		ability.ended.connect(func() -> void: EventBus.ability_ended.emit(player_id, id))
+		body.add_child(ability)
+		_abilities[player_id] = ability
+	set_physics_process(true)
+
+
+## The abilities go away with their players.
+func finish() -> void:
+	_abilities.clear()
+	cooldowns = Cooldowns.new()
+	set_physics_process(false)
+
+
+func forget(player_id: int) -> void:
+	_abilities.erase(player_id)
+
+
+## Identifier of the ability of that player, or empty.
+func ability_of(player_id: int) -> StringName:
+	if not _abilities.has(player_id):
+		return &""
+	return GameConfig.abilities.find_key(_abilities[player_id].data)
+
+
+## The local player presses the key.
+func press() -> void:
+	request_ability.rpc_id(SessionLink.HOST_ID)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_ability() -> void:
+	if not multiplayer.is_server():
+		return
+	var player_id: int = multiplayer.get_remote_sender_id()
+	var rejection: StringName = _find_rejection(player_id)
+	if not rejection.is_empty():
+		print("[ability] ignored the one of %d: %s" % [player_id, rejection])
+		return
+	var choice: int = _abilities[player_id].choose()
+	if choice == Ability.NOTHING:
+		notify_ability_failed.rpc_id(player_id)
+		return
+	print("[ability] %d uses %s" % [player_id, ability_of(player_id)])
+	var players: PackedInt32Array = get_players.call()
+	for id: int in players:
+		notify_ability_activated.rpc_id(id, player_id, choice)
+
+
+@rpc("authority", "call_local", "reliable")
+func notify_ability_activated(player_id: int, choice: int) -> void:
+	if _abilities.is_empty():
+		return
+	if not _abilities.has(player_id) or not _abilities[player_id].start(choice):
+		print("[ability] ignored %d of %d: it is not valid" % [choice, player_id])
+		return
+	cooldowns.start(player_id, _abilities[player_id].data.cooldown)
+	EventBus.ability_activated.emit(player_id, ability_of(player_id))
+
+
+## Only for who asked. It costs nothing.
+@rpc("authority", "call_local", "reliable")
+func notify_ability_failed() -> void:
+	if not _abilities.is_empty():
+		failed.emit()
+
+
+## Why that player cannot use it now, or empty.
+func _find_rejection(player_id: int) -> StringName:
+	if capture.rules == null or not capture.rules.is_free(player_id):
+		return NOT_PLAYING
+	if not _abilities.has(player_id):
+		return NO_ABILITY
+	# Nobody plays until everybody has loaded.
+	if not _abilities[player_id].body.can_move:
+		return NOT_PLAYING
+	return WAITING if cooldowns.left_of(player_id) > 0.0 else &""

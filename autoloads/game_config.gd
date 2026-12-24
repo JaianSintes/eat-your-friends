@@ -6,6 +6,13 @@ const CHEF: StringName = &"chef"
 ## Any of them, for what all have in common (GDD §4.1).
 const INGREDIENT: StringName = &"mushroom"
 const CHARACTERS: Array[StringName] = [CHEF, INGREDIENT, &"potato", &"carrot", &"steak"]
+## The ability of each ingredient (GDD §4.3).
+const ABILITIES: Dictionary[StringName, StringName] = {
+	INGREDIENT: &"camouflage",
+	&"potato": &"roll",
+	&"carrot": &"vision",
+	&"steak": &"dash",
+}
 
 ## Generated on import. In the project settings they would be asked for before that, and a
 ## clean clone would start with errors.
@@ -24,6 +31,8 @@ var is_push_to_talk: bool = false
 var voice_threshold_db: float = -45.0
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
+## By their own identifier.
+var abilities: Dictionary[StringName, AbilityData] = {}
 
 
 func _ready() -> void:
@@ -49,7 +58,7 @@ func load_data(folder: String) -> PackedStringArray:
 			continue
 		characters[id] = character
 		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
-	return problems
+	return problems + _load_abilities(folder)
 
 
 ## Adds the texts of every language and returns the problems found.
@@ -84,6 +93,20 @@ func allows_small_matches(is_debug_build: bool = OS.is_debug_build()) -> bool:
 func use_language_of_steam(language: String) -> void:
 	if language in SPANISH_IN_STEAM:
 		TranslationServer.set_locale(SPANISH)
+
+
+func _load_abilities(folder: String) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	abilities.clear()
+	for id: StringName in ABILITIES.values():
+		var path: String = folder.path_join("abilities/%s.tres" % id)
+		var ability: AbilityData = _load_resource(path) as AbilityData
+		if ability == null:
+			problems.append("%s is missing or is not an AbilityData" % path)
+			continue
+		abilities[id] = ability
+		problems.append_array(_with_path(path, ability.find_problems(id)))
+	return problems
 
 
 func _load_resource(path: String) -> Resource:

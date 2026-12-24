@@ -19,6 +19,8 @@
 
 [ext_resource type="PackedScene" path="res://ui/hud/countdowns.tscn" id="10"]
 
+[ext_resource type="PackedScene" path="res://ui/hud/ability_label.tscn" id="11"]
+
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
 
@@ -83,4 +85,7 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="SpectatorLabel" parent="Interface" instance=ExtResource("9")]
+unique_name_in_owner = true
+
+[node name="AbilityLabel" parent="Interface" instance=ExtResource("11")]
 unique_name_in_owner = true
