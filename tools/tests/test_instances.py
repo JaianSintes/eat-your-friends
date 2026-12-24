@@ -66,6 +66,35 @@ class Instances(unittest.TestCase):
                 command = instances.game_command(0, 5000, instances.Plan(5, measure=9, tour=tour))
                 self.assertEqual("--local-no-chef" in command, tour)
 
+    def test_the_whole_match_has_its_own_route(self) -> None:
+        plan = instances.Plan(5, measure=9, whole_match=True)
+        with mock.patch.object(common, "godot", return_value="godot"):
+            for index in range(instances.MAX_INSTANCES):
+                command = instances.game_command(index, 5000, plan)
+                self.assertIn("--local-match", command)
+                self.assertIn("--local-report=9", command)
+                self.assertNotIn("--local-no-chef", command)
+
+    def test_everybody_has_to_see_the_whole_match(self) -> None:
+        seen = "".join(f"[net] x\nMATCH_EVENT {event} 7 1\n" for event in instances.MATCH_EVENTS)
+        seen += 'MATCH_RESULT {"1":"banquet","7":"cooked"}\n'
+        good = {"host": seen, "client1": seen, "client2": seen}
+        self.assertEqual(instances.judge_match(good), [])
+        for event in instances.MATCH_EVENTS:
+            worse = seen.replace(f"MATCH_EVENT {event} 7 1\n", "")
+            self.assertEqual(
+                instances.judge_match(dict.fromkeys(good, worse)), [f"host: nobody was {event}"]
+            )
+        other = "client2: has not seen the same match as the host"
+        for worse in ("", seen.replace("rescued 7", "rescued 8"), seen.replace("cooked", "escaped")):
+            self.assertEqual(instances.judge_match(good | {"client2": worse}), [other])
+
+    def test_a_match_without_the_victory_of_the_chef_is_a_problem(self) -> None:
+        seen = "".join(f"MATCH_EVENT {event} 7 1\n" for event in instances.MATCH_EVENTS)
+        problem = "host: the match did not end with the victory of the chef"
+        for result in ("", 'MATCH_RESULT {"1":"hungry"}\n'):
+            self.assertEqual(instances.judge_match({"host": seen + result}), [problem])
+
     def test_a_report_with_cuts_or_corrections_is_a_problem(self) -> None:
         output = 'MOVE_RESULT {"starved_percent":0.2,"corrections":0}\n'
         self.assertEqual(instances.judge_report("host", instances.parse_report(output)), [])

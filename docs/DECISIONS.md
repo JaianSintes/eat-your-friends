@@ -84,7 +84,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B2-D22 | Sala y voz en M0 | M0 deja una sala mínima y voz básica; M5 las completa. Playtests desde M2 | INICIAL | GDD §2.3 | Asistente | 2026-12-22 |
 | B2-D23 | Dimensiones y requisitos del mapa | Interior de 45 × 30 m y callejón de 45 × 12 m; lista de requisitos del nivel | INICIAL | GDD §8.1 | Asistente | 2026-12-22 |
 | B2-D24 | Ingrediente del chef sorteado | Todos eligen en la sala; el chef libera el suyo para quien no tenga | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
-| B2-D25 | Avance entre hitos | Si solo faltan comprobaciones del autor, se puede empezar el hito siguiente, nunca dos | CERRADA | GDD §2.3 | Autor | 2026-12-22 |
+| B2-D25 | Avance entre hitos | Si solo faltan comprobaciones del autor, se puede empezar el hito siguiente, nunca dos. **Excepción del autor solo para M3** (#78): empieza sin cerrar M1 ni M2 | CERRADA | GDD §2.3 | Autor | 2026-12-22 |
 | B2-D26 | Planta de la cocina | El chef aparece en el extremo este del callejón y los ingredientes en el comedor. Tabiques sueltos cortan las líneas de visión. La cocina principal tiene un anexo que da al callejón | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
 | B2-D27 | Contenido de la cocina en gris | Cinco huecos para ingredientes, todos entre dos zonas. Tres rampas: dos en el muelle del callejón y una en la tarima del comedor. Hay un interruptor cerca de cada esquina del mapa. Tarima, muelle y rampas son suelo, así que cuentan como muro | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
 | B2-D28 | Reparto hasta que exista la sala completa | Hasta M5 se sortean el chef y los ingredientes, sin preguntar. Quien juega solo en depuración es un ingrediente | INICIAL | GDD §2.2, TECH_SPEC §7.5 | Asistente | 2026-12-23 |
@@ -362,5 +362,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | 2026-12-22 | B5-D06 | Jolt, A CONFIRMAR | Jolt, INICIAL | El salto y las velocidades cumplen el Anexo A del GDD, y 5 instancias se mueven sin correcciones (#18) |
 | 2026-12-23 | B8-D19 | Sin decidir | Los huecos del hook se aceptan como límite conocido | Cuatro rondas de revisión rechazaron cada intento de taparlos (#33) |
 | 2026-12-23 | B5-D36 | El criterio de la #35 no los permitía | Se aceptan como límite conocido | Una comprobación más estricta puede corregir a jugadores honrados con mala conexión (#35) |
+| 2026-12-24 | B2-D25 | Nunca dos hitos por delante | Excepción del autor solo para M3: puede empezar sin cerrar M1 ni M2. La regla sigue igual para los demás | No parar el desarrollo mientras el autor no puede hacer sus comprobaciones (#78) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

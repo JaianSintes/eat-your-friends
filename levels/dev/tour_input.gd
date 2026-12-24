@@ -1,5 +1,5 @@
 class_name TourInput
-extends PlayerInput
+extends CornerInput
 ## Development: presses the keys of a fixed tour through the six zones of the kitchen, and uses
 ## the test bell. --local-tour=forward or --local-tour=back turns it on, only in debug builds.
 ## It decides nothing: it is not a bot. tools/instances.py reads what it prints.
@@ -54,7 +54,6 @@ const CORNERS: PackedVector2Array = [
 	Vector2(9.9, 6.2),
 ]
 const BELL_CORNER: Vector2 = Vector2(8.5, 11.7)
-const CLOSE_ENOUGH: float = 0.35
 ## The sprint is let go before the stamina ends, and pressed again later.
 const SPRINT_LAP: float = 6.0
 const SPRINT_UNTIL: float = 2.0
@@ -67,8 +66,6 @@ var _elapsed: float = 0.0
 var _bell: Interactable
 var _has_used_bell: bool = false
 var _seen_zones: Array[StringName] = []
-
-@onready var _body: PlayerBase = get_parent()
 
 
 ## Null if the command line does not ask for it.
@@ -94,11 +91,9 @@ func read(delta: float) -> PlayerIntent:
 	var intent: PlayerIntent = PlayerIntent.new()
 	if _next == _corners.size():
 		return intent
-	var here: Vector2 = Vector2(_body.global_position.x, _body.global_position.z)
 	var corner: Vector2 = _corners[_next]
-	if here.distance_to(corner) > CLOSE_ENOUGH:
-		_look_at(Vector3(corner.x, _eye().y, corner.y))
-		intent.direction = Vector2(0.0, 1.0)
+	if not _is_at(corner):
+		intent = _walk_to(corner)
 		intent.wants_sprint = fmod(_elapsed, SPRINT_LAP) < SPRINT_UNTIL
 	elif corner == BELL_CORNER and not _has_used_bell:
 		_find_bell()
@@ -116,16 +111,6 @@ func is_finished() -> bool:
 
 func seen_zones() -> Array[StringName]:
 	return _seen_zones
-
-
-func _eye() -> Vector3:
-	return _body.head().global_position
-
-
-func _look_at(place: Vector3) -> void:
-	var line: Vector3 = place - _eye()
-	var wanted_pitch: float = atan2(line.y, Vector2(line.x, line.z).length())
-	turn(Vector2(yaw - atan2(-line.x, -line.z), pitch - wanted_pitch))
 
 
 func _find_bell() -> void:
