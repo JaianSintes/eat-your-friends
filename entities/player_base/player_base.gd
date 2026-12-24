@@ -21,6 +21,11 @@ var is_local: bool = false
 var is_crouched: bool = false
 ## While it is false the keys do nothing, but the camera turns.
 var can_move: bool = true
+## Null for the chef, and out of a match.
+var ability: Ability
+## Metres that it still has to go because of a push, and how fast.
+var push: Vector3 = Vector3.ZERO
+var push_speed: float = 0.0
 var intent: PlayerIntent = PlayerIntent.new()
 var stamina: Stamina
 var input: PlayerInput
@@ -124,6 +129,20 @@ func move(speed: float, delta: float) -> void:
 	velocity.z = horizontal.z
 	if jumps:
 		velocity.y = Motion.jump_speed(data.jump_height, data.gravity)
+	_fall_and_slide(horizontal, delta)
+
+
+## Something else moves it: an ability, or a push. Its keys do not count, but it falls the same.
+## Who was crouched stands up when it lets the key go and there is room.
+func glide(horizontal: Vector3, delta: float) -> void:
+	_jump.advance(delta, is_on_floor(), false)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	_fall_and_slide(horizontal, delta)
+	set_crouched(is_crouched and (intent.wants_crouch or not can_stand()))
+
+
+func _fall_and_slide(horizontal: Vector3, delta: float) -> void:
 	# Half of the gravity before moving and half after: so the height of the jump is exact.
 	velocity.y -= data.gravity * delta * 0.5
 	_before_moving(horizontal * delta)

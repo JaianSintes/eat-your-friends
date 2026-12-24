@@ -4,6 +4,9 @@ extends Node
 ## On the host it also checks it. The RPCs are in MovementLink.
 
 const SENDS_PER_SECOND: int = 30
+## Seconds that the host waits to see what it has authorised: the message has to go, and the
+## movement has to come back.
+const LONGEST_TRIP: float = 1.0
 
 ## Movements that the host has not accepted.
 var corrections: int = 0
@@ -64,6 +67,19 @@ func restart(place: Vector3) -> void:
 func latest_place() -> Vector3:
 	var state: MovementState = buffer.newest()
 	return _body.global_position if state == null else state.position
+
+
+## When it was there, in the clock of who moves.
+func latest_time() -> float:
+	var state: MovementState = buffer.newest()
+	return _now() if state == null else state.time
+
+
+## Only on the host: an ability or a push takes it further than its legs. The metres have to be
+## seen in those seconds, and what the messages take.
+func grant(metres: float, seconds: float) -> void:
+	if _validator != null:
+		_validator.grant(metres, _now() + seconds + LONGEST_TRIP)
 
 
 ## Why the player cannot have moved there, or empty if it can.

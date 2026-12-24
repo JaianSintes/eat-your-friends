@@ -42,6 +42,15 @@ func is_by_somebody(place: Vector3) -> bool:
 	return not _characters_at(place, GameConfig.fastest_speed() * HeightValidator.DELAY).is_empty()
 
 
+## Whether a solid character stops who moves that way. What is behind stops nobody.
+func is_somebody_ahead(motion: Vector3) -> bool:
+	for other: PlayerBase in _characters_at(_body.global_position + motion, 0.0):
+		var way: Vector3 = other.global_position - _body.global_position
+		if way.dot(Vector3(motion.x, 0.0, motion.z)) > 0.0:
+			return true
+	return false
+
+
 ## Horizontal way to stop overlapping with the closest solid character, or zero.
 func find_way_out() -> Vector3:
 	var deepest: Vector3 = Vector3.ZERO

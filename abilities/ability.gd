@@ -24,6 +24,11 @@ func start(_choice: int) -> bool:
 	return true
 
 
+## Only for who uses it, in each physics step of the state UsingAbility. False when it is over.
+func move(_delta: float) -> bool:
+	return false
+
+
 ## Whether it is the one of who plays in this machine.
 func is_own() -> bool:
 	return body.player_id == link.multiplayer.get_unique_id()
