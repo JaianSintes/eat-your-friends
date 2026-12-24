@@ -12,6 +12,8 @@ func advance(speed: float, delta: float, is_sprinting: bool = false) -> StringNa
 	return next_state()
 
 
-## After moving.
+## After moving. Who jumps or falls while crouched stands up only if there is room.
 func next_state() -> StringName:
-	return player.choose_ground_state() if player.is_on_floor() else &"Air"
+	if player.is_on_floor():
+		return player.choose_ground_state()
+	return &"Air" if player.can_stand() else &"Crouch"

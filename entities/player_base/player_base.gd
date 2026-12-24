@@ -133,10 +133,13 @@ func move(speed: float, delta: float) -> void:
 
 
 ## Something else moves it: an ability, or a push. Its keys do not count, but it falls the same.
+## Who was crouched stands up when it lets the key go and there is room.
 func glide(horizontal: Vector3, delta: float) -> void:
+	_jump.advance(delta, is_on_floor(), false)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	_fall_and_slide(horizontal, delta)
+	set_crouched(is_crouched and (intent.wants_crouch or not can_stand()))
 
 
 func _fall_and_slide(horizontal: Vector3, delta: float) -> void:

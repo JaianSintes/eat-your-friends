@@ -7,6 +7,9 @@ extends Ability
 
 ## Metres that do not matter.
 const NEARLY: float = 0.001
+## Seconds. The times of two messages can be nearer than the steps between them, and then who runs
+## would look like who dashes: it is better to wait for the next one.
+const SHORTEST_LOOK: float = 0.03
 
 var _direction: Vector3 = Vector3.FORWARD
 ## Metres left, only for who dashes.
@@ -17,6 +20,8 @@ var _left: float = 0.0
 var _watch_left: float = 0.0
 var _place: Vector3
 var _time: float = 0.0
+## Of the physics steps, for the body of the host.
+var _steps: float = 0.0
 var _pushed: Array[int] = []
 
 
@@ -34,7 +39,8 @@ func start(_choice: int) -> bool:
 		body.sync.grant(data.distance, data.duration)
 		_watch_left = data.duration + MovementSync.LONGEST_TRIP
 		_place = body.sync.latest_place()
-		_time = body.sync.latest_time()
+		_steps = 0.0
+		_time = _latest_time()
 		_pushed.clear()
 	set_physics_process(true)
 	return true
@@ -59,6 +65,7 @@ func _physics_process(delta: float) -> void:
 		if _left <= 0.0:
 			_end()
 	_watch_left -= delta
+	_steps += delta
 	if _watch_left > 0.0:
 		_look_for_pushes()
 	elif _left <= 0.0:
@@ -68,9 +75,13 @@ func _physics_process(delta: float) -> void:
 ## Only on the host. The dash of a client arrives late, and nobody says when it starts: it is
 ## seen in its speed, which no legs reach.
 func _look_for_pushes() -> void:
+	# The match can be over.
+	if link.capture.rules == null:
+		_watch_left = 0.0
+		return
 	var from: Vector3 = _place
-	var elapsed: float = body.sync.latest_time() - _time
-	if elapsed <= 0.0:
+	var elapsed: float = _latest_time() - _time
+	if elapsed <= 0.0 or (elapsed < SHORTEST_LOOK and not body.is_local):
 		return
 	_place = body.sync.latest_place()
 	_time += elapsed
@@ -85,6 +96,11 @@ func _look_for_pushes() -> void:
 		if _goes_through(other, from, _place):
 			_pushed.append(player_id)
 			link.push(player_id, way.normalized() * data.push_distance, speed())
+
+
+## The one of the host moves in each step, and several steps can run at the same time.
+func _latest_time() -> float:
+	return _steps if body.is_local else body.sync.latest_time()
 
 
 ## Where this machine shows the other one, which is nearer to what who dashes has seen.

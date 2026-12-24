@@ -7,10 +7,9 @@ func enter() -> void:
 
 
 func update(delta: float) -> StringName:
-	var next: StringName = advance(player.data.crouch_speed, delta)
-	# Who jumps or falls while crouched stands up only if there is room.
-	return name if next == &"Air" and not player.can_stand() else next
+	return advance(player.data.crouch_speed, delta)
 
 
+## An ability or a push can take it out of here in a gap. The captured ones have their own place.
 func exit() -> void:
-	player.set_crouched(false)
+	player.set_crouched(not player.can_stand() and not player.captivity.is_active())
