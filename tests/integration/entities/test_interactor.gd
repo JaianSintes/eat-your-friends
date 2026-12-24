@@ -117,6 +117,36 @@ func test_the_progress_of_others_counts() -> void:
 	assert_float(_player.interactor.progress()).is_equal_approx(0.9, 0.05)
 
 
+## With delay, the host says later what is done. Pressing again before that changes nothing.
+func test_the_progress_does_not_jump_back_when_letting_go() -> void:
+	_object.hold_time = 1.0
+	_object.keeps_progress = true
+	_keys.keys.wants_interact = true
+	await _steps(2)
+	_object.set_users([ID], [_presses[-1]])
+	await _steps(30)
+	for is_pressed: bool in [false, true]:
+		_keys.keys.wants_interact = is_pressed
+		await _steps(3)
+		assert_float(_player.interactor.progress()).is_equal_approx(0.5, 0.05)
+	_object.set_users([], [], 0.45)
+	await _steps(1)
+	assert_float(_player.interactor.progress()).is_equal_approx(0.45, 0.001)
+
+
+## The host never started to count it.
+func test_a_press_without_an_answer_leaves_what_was_done() -> void:
+	_object.hold_time = 1.0
+	_object.keeps_progress = true
+	_object.set_users([], [], 0.3)
+	_keys.keys.wants_interact = true
+	await _steps(10)
+	assert_float(_player.interactor.progress()).is_equal_approx(0.3, 0.001)
+	_keys.keys.wants_interact = false
+	await _steps(2)
+	assert_float(_player.interactor.progress()).is_equal_approx(0.3, 0.001)
+
+
 func test_looking_away_lets_go() -> void:
 	_object.hold_time = 1.0
 	_keys.keys.wants_interact = true
