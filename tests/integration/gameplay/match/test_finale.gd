@@ -41,6 +41,21 @@ func test_only_the_chef_gets_the_place_of_the_last_one() -> void:
 	assert_array(_pulses).is_equal([_id(sessions[1])])
 
 
+## The host knows where everybody is, but whoever plays there must not see it.
+func test_a_host_that_is_not_the_chef_gets_no_places() -> void:
+	var sessions: Array[Node] = await _create_finale(3, 1)
+	_services(sessions[0]).capture.rules.forget(_id(sessions[2]))
+	await _step(sessions, 0.1)
+	await _step(sessions, GameConfig.balance.last_survivor_reveal_interval + 0.1)
+	assert_array(_revealed).has_size(1)
+	assert_array(_pulses).is_equal([SessionLink.HOST_ID])
+	# It was the machine of the chef: without it, nobody shows the next ones.
+	_services(sessions[1]).finale.finish()
+	await _step(sessions, GameConfig.balance.last_survivor_reveal_interval)
+	assert_array(_revealed).has_size(1)
+	assert_int(_pulses.size()).is_equal(2)
+
+
 func test_the_last_one_wins_when_its_time_ends() -> void:
 	var sessions: Array[Node] = await _create_finale(2)
 	await _step(sessions, 0.1)
@@ -85,8 +100,8 @@ func test_wrong_messages_change_nothing() -> void:
 	assert_array(_pulses).is_empty()
 
 
-## The host is the chef.
-func _create_finale(count: int) -> Array[Node]:
+## The host is the chef, if nothing else is said.
+func _create_finale(count: int, chef: int = 0) -> Array[Node]:
 	var sessions: Array[Node] = await _create_sessions(count)
 	for index: int in count:
 		var body: PlayerBase = PLAYER.instantiate()
@@ -97,8 +112,8 @@ func _create_finale(count: int) -> Array[Node]:
 	var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
 	for session: Node in sessions:
 		var services: MatchServices = _services(session)
-		services.capture.begin(find_player, _cast(sessions))
-		services.finale.begin(find_player, _cast(sessions))
+		services.capture.begin(find_player, _cast(sessions, chef))
+		services.finale.begin(find_player, _cast(sessions, chef))
 		services.finale.set_physics_process(false)
 		services.finale.survivor_started.connect(
 			func(id: int, seconds: float) -> void: _survivors.append([id, seconds])
@@ -107,10 +122,10 @@ func _create_finale(count: int) -> Array[Node]:
 	return sessions
 
 
-func _cast(sessions: Array[Node]) -> Dictionary[int, StringName]:
+func _cast(sessions: Array[Node], chef: int = 0) -> Dictionary[int, StringName]:
 	var cast: Dictionary[int, StringName] = {}
 	for index: int in sessions.size():
-		cast[_id(sessions[index])] = GameConfig.CHARACTERS[index]
+		cast[_id(sessions[index])] = GameConfig.CHARACTERS[posmod(index - chef, sessions.size())]
 	return cast
 
 
