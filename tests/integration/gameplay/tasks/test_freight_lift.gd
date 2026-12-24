@@ -122,7 +122,9 @@ func test_the_host_accepts_who_comes_out_with_the_lever_released() -> void:
 	var id: int = _id(sessions[1])
 	for speed: float in [0.05, 0.1, 0.2]:
 		(
-			assert_array(await _walk(id, Vector3.BACK * 0.3, Vector3.BACK * 2.0, speed))
+			assert_array(
+				await _walk(id, LIFT + Vector3.BACK * 0.3, LIFT + Vector3.BACK * 2.0, speed)
+			)
 			. override_failure_message(str(speed))
 			. is_empty()
 		)
@@ -136,25 +138,30 @@ func test_the_host_accepts_who_goes_in_while_the_lever_is_released() -> void:
 	_release(sessions[0])
 	await _wait_for_the_host()
 	assert_array(_hatches(sessions)).is_equal([false, false])
-	assert_array(await _walk(id, Vector3.BACK * 1.5, Vector3.BACK * 0.3, 0.1)).is_empty()
+	(
+		assert_array(await _walk(id, LIFT + Vector3.BACK * 1.5, LIFT + Vector3.BACK * 0.3, 0.1))
+		. is_empty()
+	)
 
 
 func test_the_host_lets_nobody_in_through_the_closed_hatch() -> void:
 	var sessions: Array[Node] = await _create_checked_match()
 	var id: int = _id(sessions[1])
-	assert_array(await _walk(id, Vector3.BACK * 1.5, Vector3.BACK * 0.3, 0.1)).contains(
-		[&"inside something solid"]
+	(
+		assert_array(await _walk(id, LIFT + Vector3.BACK * 1.5, LIFT + Vector3.BACK * 0.3, 0.1))
+		. contains([&"inside something solid"])
 	)
 	# Nor from the side, along the wall.
-	var side: Vector3 = Vector3(1.4, 0.0, 1.1)
-	assert_array(await _walk(id, side, Vector3.BACK * 1.1, 0.1)).is_not_empty()
+	var side: Vector3 = LIFT + Vector3(1.4, 0.0, 1.1)
+	assert_array(await _walk(id, side, LIFT + Vector3.BACK * 1.1, 0.1)).is_not_empty()
 	# Nor some time after closing.
 	_press(sessions[0], _object(sessions[0], LEVER))
 	await _wait_for_the_host()
 	_release(sessions[0])
 	await get_tree().create_timer(Gate.LATE + 0.2).timeout
-	assert_array(await _walk(id, Vector3.BACK * 1.5, Vector3.BACK * 0.3, 0.1)).contains(
-		[&"inside something solid"]
+	(
+		assert_array(await _walk(id, LIFT + Vector3.BACK * 1.5, LIFT + Vector3.BACK * 0.3, 0.1))
+		. contains([&"inside something solid"])
 	)
 
 
@@ -187,36 +194,6 @@ func test_the_fuse_does_not_stay_inside() -> void:
 func _create_checked_match() -> Array[Node]:
 	_add_floor()
 	return await _create_match(2, PLACES)
-
-
-## What the host says of each message of who walks between two places of the lift, with those
-## metres between two of them. The body goes some messages behind.
-func _walk(player_id: int, from: Vector3, to: Vector3, step: float) -> Array[StringName]:
-	const BEHIND: int = 4
-	var body: PlayerBase = _bodies[player_id]
-	var now: Array[float] = [0.0]
-	var places: Array[Vector3] = []
-	var problems: Array[StringName] = []
-	body.sync.clock = func() -> float: return now[0]
-	body.sync.buffer.clear()
-	body.teleport(LIFT + from)
-	body.sync.start_checking(body.global_position)
-	await _wait_for_the_host()
-	var way: Vector3 = from
-	while not way.is_equal_approx(to):
-		way = way.move_toward(to, step)
-		now[0] += 1.0 / MovementSync.SENDS_PER_SECOND
-		places.append(LIFT + way)
-		var state: MovementState = MovementState.create(now[0], places[-1], Vector2.ZERO, false)
-		var problem: StringName = body.sync.find_problem(state)
-		if not problem.is_empty():
-			problems.append(problem)
-			break
-		body.sync.buffer.add(state, now[0])
-		body.global_position = places[maxi(places.size() - BEHIND, 0)]
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	return problems
 
 
 func _shorten(sessions: Array[Node], seconds: float) -> void:
