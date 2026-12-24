@@ -8,17 +8,23 @@ extends RefCounted
 ## It is never ahead of the system: who receives the states takes the fastest one as the
 ## reference, and would run out of them from then on.
 
-## Part of the difference with the time of the system that each step corrects.
+## Part of the difference with the time of the system that each frame corrects.
 const CORRECTION: float = 0.05
-## A longer pause, in seconds, is real: the player was frozen.
-const MAX_LAG: float = 0.1
 
 var _time: float = 0.0
+## Time of the system in the step before.
+var _last_now: float = -INF
 
 
 func advance(step: float, now: float) -> float:
-	_time += step
-	var lag: float = now - _time
-	_time += lag if lag > MAX_LAG else lag * CORRECTION
-	_time = minf(_time, now)
+	if not is_finite(_last_now):
+		_time = now
+	elif now - _last_now > step * 0.5:
+		# Another frame. The steps of the one before had all run, so what was missing is a delay.
+		_time += (_last_now - _time) * CORRECTION
+	_last_now = now
+	# After a pause the engine still runs some steps, one after another, and each one needs its
+	# own time. What does not fit in them is lost: the player was frozen.
+	var to_come: float = (Engine.max_physics_steps_per_frame - 1) * step
+	_time = minf(maxf(_time + step, now - to_come), now)
 	return _time
