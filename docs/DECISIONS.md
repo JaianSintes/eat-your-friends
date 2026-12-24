@@ -291,6 +291,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D16 | Detalles de los resultados | Cada fila dice el jugador, su personaje, cómo acabó y si gana, con los ganadores en verde. Si se va el chef, solo se dice el motivo | INICIAL | GDD §8.4 | Asistente | 2026-12-24 |
 | B7-D17 | Orden del espectador | Empieza por el primer jugador en juego, en el orden de llegada a la sala, y pasa al siguiente si ese deja la partida | INICIAL | GDD §8.5 | Asistente | 2026-12-24 |
 | B7-D18 | Indicador de la habilidad | Abajo a la derecha: la tecla y el nombre o, mientras espera, los segundos que faltan. Provisional hasta M7, y su aviso sonoro hasta M6 | INICIAL | GDD §8.2 | Asistente | 2026-12-24 |
+| B7-D19 | Detalles de la pantalla de sala | Quien es expulsado no puede volver a esa sala, pero sí a otra. Los nombres de más de 20 letras se recortan. El botón de empezar dice cuántos jugadores faltan o quién no está listo. Los controles de Godot se dibujan al doble de tamaño hasta el aspecto final (M7) | INICIAL | GDD §8.4, TECH_SPEC §7.2 | Asistente | 2026-12-24 |
 
 ## Bloque 8 · Control de versiones
 

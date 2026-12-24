@@ -228,7 +228,7 @@ func _start(transport: SessionTransport, create: Callable) -> Error:
 	var peer: MultiplayerPeer = create.call()
 	if peer == null:
 		return ERR_CANT_CREATE
-	_link.start(peer, disconnect_timeout, version, SteamService.player_name)
+	_link.start(peer, disconnect_timeout, version, SteamService.player_name, transport)
 	return OK
 
 

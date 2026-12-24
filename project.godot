@@ -81,6 +81,7 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 
 [gui]
 
+theme/default_theme_scale=2.0
 theme/custom="res://ui/theme/main_theme.tres"
 
 [input]

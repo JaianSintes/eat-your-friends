@@ -45,19 +45,21 @@ func test_everybody_hears_the_same_results_and_goes_back() -> void:
 
 
 func test_nothing_is_left_for_the_second_match() -> void:
-	var sessions: Array[Node] = await _play(3)
+	var sessions: Array[Node] = await _play(4)
 	assert_bool(sessions[0].call("can_start_match")).is_false()
 	_eliminate_all(sessions[0])
-	assert_bool(await _until(func() -> bool: return _back.size() == 3)).is_true()
+	assert_bool(await _until(func() -> bool: return _back.size() == 4)).is_true()
 	for session: Node in sessions:
 		assert_dict(session.call("cast")).is_empty()
+		# Each one has to say again that it is ready.
+		var choices: LobbyLink = session.get("choices")
+		assert_bool(choices.current.are_ready(_players(session))).is_false()
+	assert_bool(sessions[0].call("can_start_match")).is_false()
 	# The lobby is open again.
 	var late: Node = _create_session()
 	late.call("join", LocalTransport.new(_port))
 	sessions.append(late)
-	assert_bool(await _all_see(4, sessions)).is_true()
-	# Each one has to say again that it is ready.
-	assert_bool(sessions[0].call("can_start_match")).is_false()
+	assert_bool(await _all_see(5, sessions)).is_true()
 	await _say_ready(sessions)
 	_results.clear()
 	await _start(sessions)
@@ -66,8 +68,8 @@ func test_nothing_is_left_for_the_second_match() -> void:
 	for player_id: int in _players(sessions[0]):
 		assert_str(_character(late, player_id)).is_equal(_character(sessions[0], player_id))
 	_eliminate_all(sessions[0])
-	assert_bool(await _until(func() -> bool: return _results.size() == 4)).is_true()
-	assert_dict(_results[0]).has_size(4)
+	assert_bool(await _until(func() -> bool: return _results.size() == 5)).is_true()
+	assert_dict(_results[0]).has_size(5)
 
 
 func test_only_the_host_decides_to_go_back_before() -> void:

@@ -14,6 +14,7 @@ const CONNECTION_FAILED: StringName = &"connection_failed"
 const HOST_LEFT: StringName = &"host_left"
 const HOST_LOST: StringName = &"host_lost"
 const LEFT: StringName = &"left"
+const EXPELLED: StringName = &"expelled"
 const ALREADY_JOINED: StringName = &"already_joined"
 ## Several can be lost before somebody seems disconnected.
 const HEARTBEATS_PER_TIMEOUT: float = 10.0
@@ -22,6 +23,7 @@ const HEARTBEATS_PER_TIMEOUT: float = 10.0
 var is_locked: bool = false
 
 var _roster: SessionRoster
+var _transport: SessionTransport
 var _version: String = ""
 var _player_name: String = ""
 var _monitor: ConnectionMonitor
@@ -62,9 +64,14 @@ func _process(delta: float) -> void:
 
 
 func start(
-	peer: MultiplayerPeer, timeout: float, version: String, player_name: String = ""
+	peer: MultiplayerPeer,
+	timeout: float,
+	version: String,
+	player_name: String = "",
+	transport: SessionTransport = SessionTransport.new()
 ) -> void:
 	is_locked = false
+	_transport = transport
 	_version = version
 	_player_name = player_name
 	_roster = SessionRoster.new()
@@ -101,6 +108,19 @@ func drop(player_id: int) -> void:
 	_depart(player_id)
 
 
+## Only the host, and not in a match: that player leaves, and cannot come back.
+func expel(player_id: int) -> void:
+	var is_possible: bool = is_joined() and multiplayer.is_server() and not is_locked
+	if not is_possible or player_id == HOST_ID or not _roster.has(player_id):
+		return
+	print("[net] expelled %d" % player_id)
+	_transport.expel(multiplayer.multiplayer_peer, player_id)
+	notify_rejected.rpc_id(player_id, EXPELLED)
+	_depart(player_id)
+	# It closes on receiving it. If it does not, the monitor will, as with who is not accepted.
+	_monitor.track(player_id)
+
+
 ## There is a session or an attempt to join one.
 func is_active() -> bool:
 	return _roster != null
@@ -130,6 +150,8 @@ func request_join(version: String, player_name: String) -> void:
 	var rejection: StringName = JoinRules.find_rejection(
 		version, _version, is_locked, _roster.is_full()
 	)
+	if _transport.is_expelled(multiplayer.multiplayer_peer, player_id):
+		rejection = EXPELLED
 	if not rejection.is_empty():
 		_log_rejection(player_id, rejection)
 		# It closes on receiving this. If it does not, the monitor will: it never answers.

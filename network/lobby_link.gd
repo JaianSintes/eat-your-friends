@@ -41,6 +41,11 @@ func can_start() -> bool:
 	return is_possible and not _session.is_locked
 
 
+## Only the host.
+func expel(player_id: int) -> void:
+	_session.expel(player_id)
+
+
 ## In every machine: the match is over.
 func return_to_lobby() -> void:
 	current.clear_ready()

@@ -13,6 +13,7 @@ const REASONS: Array[StringName] = [
 	SessionLink.CONNECTION_FAILED,
 	SessionLink.HOST_LEFT,
 	SessionLink.HOST_LOST,
+	SessionLink.EXPELLED,
 	&"no_steam",
 	MatchEnd.CHEF_LEFT,
 ]
