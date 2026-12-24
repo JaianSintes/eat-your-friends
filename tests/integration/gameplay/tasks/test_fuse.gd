@@ -151,6 +151,72 @@ func test_where_nobody_fits_it_goes_back() -> void:
 	assert_float(_fuse(sessions[0]).global_position.x).is_equal(ORIGIN.x)
 
 
+## The centre of who carried it was over the edge: there it touches the counter.
+func test_beside_a_counter_it_stays_unless_it_is_enclosed() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var counter: GreyBlock = auto_free(GreyBlock.new())
+		counter.size = Vector3(0.5, 0.9, 0.5)
+		counter.position = place + side * 0.45
+		add_child(counter)
+		await _wait_for_the_host()
+		_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+		_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+		var stays: bool = _fuse(sessions[0]).global_position.is_equal_approx(place)
+		# With the fourth one there is no side left.
+		assert_bool(stays).override_failure_message(str(side)).is_equal(side != Vector3.BACK)
+
+
+## There is room for a body at every side, but with a wall in between.
+func test_between_thin_walls_it_goes_back() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var wall: GreyBlock = auto_free(GreyBlock.new())
+		wall.size = Vector3(0.05, 0.9, 0.4) if side.z == 0.0 else Vector3(0.4, 0.9, 0.05)
+		wall.position = place + side * 0.175
+		add_child(wall)
+	await _wait_for_the_host()
+	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+	assert_vector(_fuse(sessions[0]).global_position).is_equal_approx(ORIGIN, Vector3.ONE * 0.01)
+
+
+## The shelf leaves no room on top, and all its sides are inside a place that is closed.
+func test_a_side_in_a_closed_place_does_not_count() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
+	var shelf: GreyBlock = auto_free(GreyBlock.new())
+	shelf.size = Vector3(0.1, 0.1, 0.1)
+	shelf.position = place + Vector3.UP * 0.5
+	add_child(shelf)
+	await _wait_for_the_host()
+	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+	assert_vector(_fuse(sessions[0]).global_position).is_equal_approx(place, Vector3.ONE * 0.01)
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		_close(place + side * 0.7)
+	await _wait_for_the_host()
+	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+	assert_vector(_fuse(sessions[0]).global_position).is_equal_approx(ORIGIN, Vector3.ONE * 0.01)
+
+
+func test_out_of_the_match_nobody_listens_to_it() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var fuse: Fuse = _fuse(sessions[0])
+	assert_bool(fuse.taken.has_connections() and fuse.fell.has_connections()).is_true()
+	_tasks(sessions[0]).finish()
+	assert_bool(fuse.taken.has_connections() or fuse.fell.has_connections()).is_false()
+
+
+func test_it_takes_the_time_of_the_balance() -> void:
+	var sessions: Array[Node] = await _create_match(1, PLACES)
+	var seconds: float = _object(sessions[0], PANEL).hold_time
+	assert_float(seconds).is_equal(GameConfig.balance.fuse_install_hold)
+
+
 func test_on_the_floor_it_stays() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, Vector3(2.0, 0.0, 2.0))
@@ -176,6 +242,18 @@ func _create_fuse(count: int) -> Array[Node]:
 	for session: Node in sessions:
 		_object(session, PANEL).hold_time = HOLD
 	return sessions
+
+
+## A cube around that place where the objects cannot stay.
+func _close(place: Vector3) -> void:
+	var area: Area3D = auto_free(Area3D.new())
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = BoxShape3D.new()
+	area.add_child(collision)
+	area.collision_layer = CollisionLayers.TRIGGERS
+	area.add_to_group(Fuse.FORBIDDEN)
+	area.position = place
+	add_child(area)
 
 
 func _take(sessions: Array[Node], index: int) -> void:

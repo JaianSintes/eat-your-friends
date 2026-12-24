@@ -66,6 +66,12 @@ func test_letting_go_of_the_lever_stops_the_work() -> void:
 	assert_array(_completed).is_empty()
 
 
+func test_it_takes_the_time_of_the_balance() -> void:
+	var sessions: Array[Node] = await _create_match(1, PLACES)
+	var seconds: float = _object(sessions[0], MECHANISM).hold_time
+	assert_float(seconds).is_equal(GameConfig.balance.freight_lift_inner_hold)
+
+
 func test_it_only_works_from_inside() -> void:
 	var sessions: Array[Node] = await _create_match(2, PLACES)
 	var id: int = _id(sessions[1])

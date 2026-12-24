@@ -51,6 +51,14 @@ func _process(delta: float) -> void:
 		_sampled_at_end = _count("sampled")
 
 
+## Share of the frames in which another player seems to stop.
+func starved_percent() -> float:
+	var has_ended: bool = _sampled_at_end >= 0
+	var starved: int = (_starved_at_end if has_ended else _count("starved")) - _starved
+	var sampled: int = (_sampled_at_end if has_ended else _count("sampled")) - _sampled
+	return 100.0 * starved / maxi(sampled, 1)
+
+
 func _finish() -> void:
 	set_process(false)
 	_speeds.sort()
@@ -65,14 +73,6 @@ func _finish() -> void:
 		"corrections": corrections,
 	}
 	print("MOVE_RESULT %s" % JSON.stringify(result))
-
-
-## Share of the frames in which another player seems to stop.
-func starved_percent() -> float:
-	var has_ended: bool = _sampled_at_end >= 0
-	var starved: int = (_starved_at_end if has_ended else _count("starved")) - _starved
-	var sampled: int = (_sampled_at_end if has_ended else _count("sampled")) - _sampled
-	return 100.0 * starved / maxi(sampled, 1)
 
 
 ## The one of this machine.

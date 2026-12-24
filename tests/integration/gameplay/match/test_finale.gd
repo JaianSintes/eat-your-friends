@@ -88,6 +88,7 @@ func test_wrong_messages_change_nothing() -> void:
 	var sessions: Array[Node] = await _create_finale(2)
 	var finale: FinaleLink = _services(sessions[1]).finale
 	finale.notify_last_survivor(77, 90.0)
+	finale.notify_last_survivor(SessionLink.HOST_ID, 90.0)
 	finale.notify_last_survivor(_id(sessions[1]), NAN)
 	finale.notify_places([Vector3(NAN, 0.0, 0.0)])
 	finale.notify_places([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])

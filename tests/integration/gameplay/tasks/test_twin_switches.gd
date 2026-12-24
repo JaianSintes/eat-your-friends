@@ -74,7 +74,7 @@ func test_pressing_the_same_one_again_does_not_give_more_time() -> void:
 	_pass_time(sessions, GameConfig.balance.twin_switch_window - 0.3)
 	_press(sessions[1], _object(sessions[1], &"switch_0"))
 	await _wait_for_the_host()
-	assert_int(_switch(sessions[0], 0).presser_id).is_equal(_id(sessions[0]))
+	assert_int(_switch(sessions[0], 0).press.presser_id).is_equal(_id(sessions[0]))
 	_pass_time(sessions, 0.4)
 	assert_bool(_is_in(sessions[0], 0)).is_false()
 

@@ -70,8 +70,11 @@ func show_task(task: StringName, count: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_exit_opened(duration: float) -> void:
+	if _door == null:
+		return
 	# Not a number is never more.
-	if _door == null or not duration > 0.0:
+	if not duration > 0.0:
+		print("[exit] ignored the opening: its time is not valid")
 		return
 	_door.open()
 	EventBus.exit_opened.emit(duration)

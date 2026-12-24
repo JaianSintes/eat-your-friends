@@ -95,6 +95,10 @@ func test_who_crosses_it_escapes() -> void:
 	assert_array(_heard.slice(3)).is_equal(
 		["escaped %d" % id, "escaped %d" % id, "escaped %d" % id]
 	)
+	# Every machine knows that it is not free any more: it cannot rescue anybody.
+	for session: Node in sessions:
+		var statuses: Dictionary = _capture(session).get("_statuses")
+		assert_int(statuses[id]).is_equal(CaptureRules.Status.ESCAPED)
 	assert_bool(_bodies[id].visible).is_false()
 	assert_bool(_bodies[id].captivity.is_active()).is_true()
 	assert_int(_rules(sessions).status_of(id)).is_equal(CaptureRules.Status.ESCAPED)
@@ -168,6 +172,21 @@ func test_a_message_out_of_the_match_changes_nothing() -> void:
 	exit.notify_exit_closed()
 	exit.notify_ingredient_escaped(1)
 	exit.show_task(TaskBoard.FUSE, 4)
+	assert_array(_heard).is_empty()
+
+
+func test_only_an_ingredient_of_the_match_can_escape() -> void:
+	var sessions: Array[Node] = await _create_exit(1)
+	var lines: CaptureTestSuite.Lines = CaptureTestSuite.Lines.new()
+	OS.add_logger(lines)
+	for id: int in [999, CHEF]:
+		_exit(sessions[0]).notify_ingredient_escaped(id)
+		assert_str(lines.text).contains("ignored the state of %d" % id)
+	lines.text = ""
+	_capture(sessions[0]).finish()
+	_exit(sessions[0]).notify_ingredient_escaped(999)
+	OS.remove_logger(lines)
+	assert_str(lines.text).is_empty()
 	assert_array(_heard).is_empty()
 
 
