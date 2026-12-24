@@ -201,15 +201,6 @@ func test_out_of_the_match_nothing_can_be_used() -> void:
 	assert_array(_uses).is_empty()
 
 
-## What a player runs while the host sees it late is not punished, and not more than that.
-func test_the_margin_is_what_a_player_runs_in_the_delay() -> void:
-	var sessions: Array[Node] = await _create_match(2)
-	var reach: float = GameConfig.balance.interact_ray_length
-	assert_float(InteractionRules.highest_distance(_bodies[_id(sessions[1])])).is_between(
-		reach + 0.5, reach + 1.0
-	)
-
-
 ## Each session has its own bell. The host also has the characters.
 func _create_match(count: int, hold_time: float = 0.0) -> Array[Node]:
 	var sessions: Array[Node] = await _create_sessions(count)
@@ -224,6 +215,7 @@ func _create_match(count: int, hold_time: float = 0.0) -> Array[Node]:
 		var body: PlayerBase = PLAYER.instantiate()
 		sessions[0].add_child(body)
 		body.set_process(false)
+		body.sync.set("_body", body)
 		body.player_id = _id(session)
 		_bodies[_id(session)] = body
 	await _steps(2)

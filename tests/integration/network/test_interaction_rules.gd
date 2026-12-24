@@ -1,0 +1,38 @@
+class_name TestInteractionRules
+extends GdUnitTestSuite
+## Where the host measures the distance to an object from.
+
+const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const POINT: Vector3 = Vector3(0.0, 0.85, -1.25)
+const NEAR: Vector3 = Vector3(0.0, 0.0, 0.4)
+const FAR: Vector3 = Vector3(0.0, 0.0, 2.5)
+
+
+## After a cut in the connection, the host shows the player further back for a while.
+func test_only_the_last_known_place_counts() -> void:
+	var body: PlayerBase = auto_free(PLAYER.instantiate())
+	add_child(body)
+	body.sync.set("_body", body)
+	var object: Interactable = auto_free(Interactable.new())
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = BoxShape3D.new()
+	object.add_child(collision)
+	object.position = POINT + Vector3.FORWARD * 0.5
+	add_child(object)
+	await get_tree().physics_frame
+	body.global_position = FAR
+	body.sync.buffer.add(MovementState.create(0.0, NEAR, Vector2.ZERO, false), 0.0)
+	assert_str(InteractionRules.find_reach_problem(body, object, POINT)).is_empty()
+	body.sync.buffer.clear()
+	body.global_position = NEAR
+	body.sync.buffer.add(MovementState.create(0.0, FAR, Vector2.ZERO, false), 0.0)
+	assert_str(InteractionRules.find_reach_problem(body, object, POINT)).is_equal(
+		InteractionRules.TOO_FAR
+	)
+
+
+## What a player runs while its messages are late is not punished, and not more than that.
+func test_the_margin_is_what_a_player_runs_in_the_delay() -> void:
+	var body: PlayerBase = auto_free(PLAYER.instantiate())
+	var reach: float = GameConfig.balance.interact_ray_length
+	assert_float(InteractionRules.highest_distance(body)).is_between(reach + 0.5, reach + 1.0)

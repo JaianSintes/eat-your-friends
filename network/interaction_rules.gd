@@ -46,21 +46,24 @@ static func find_reach_problem(
 ) -> StringName:
 	if player.captivity.is_active():
 		return CAPTURED
-	var eye: Vector3 = player.head().global_position
+	# From the last place that is known, and not from the one that is shown: after a cut in the
+	# connection, that one can be much later.
+	var lateness: Vector3 = player.sync.latest_place() - player.global_position
+	var eye: Vector3 = player.head().global_position + lateness
 	# Not a number is never less.
 	if not eye.distance_to(point) <= highest_distance(player):
 		return TOO_FAR
 	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
 	if not _is_on(object, point, space):
 		return NOT_ON_IT
-	# Furniture does not count: the object can be on it, and the host sees the player a bit late.
+	# Furniture does not count: the object can be on it, and the host knows the place a bit late.
 	var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		eye, point, CollisionLayers.WORLD_WALLS
 	)
 	return &"" if space.intersect_ray(line).is_empty() else BEHIND_A_WALL
 
 
-## The host shows the others a bit in the past: what they can run in that time is allowed.
+## The last messages can be late or lost: what the player can run in that time is allowed.
 static func highest_distance(player: PlayerBase) -> float:
 	var lateness: float = SnapshotBuffer.DELAY + 1.0 / MovementSync.SENDS_PER_SECOND
 	return GameConfig.balance.interact_ray_length + player.allowed_speed(false) * lateness

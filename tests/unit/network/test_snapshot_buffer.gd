@@ -65,6 +65,25 @@ func test_a_long_difference_is_corrected_at_once() -> void:
 	assert_float(_buffer.sample(1.03).position.x).is_equal_approx(expected, 0.02)
 
 
+## The states of that time are lost, but the player went on walking.
+func test_after_a_short_cut_it_catches_up_little_by_little() -> void:
+	var places: PackedFloat64Array = _places_with_a_cut(0.18)
+	var fastest: float = 0.0
+	for frame: int in range(1, places.size()):
+		fastest = maxf(fastest, (places[frame] - places[frame - 1]) * 60.0)
+	assert_int(_buffer.starved).is_greater(0)
+	assert_float(fastest).is_between(SPEED * 1.05, SPEED * (1.001 + SnapshotBuffer.CATCH_UP))
+	assert_float(places[-1]).is_equal_approx((3.0 - SnapshotBuffer.DELAY) * SPEED, 0.02)
+
+
+func test_after_a_long_cut_it_jumps_to_its_place() -> void:
+	var places: PackedFloat64Array = _places_with_a_cut(0.4)
+	# Three frames after the first state that arrives.
+	var frame: int = roundi(1.4 * 60.0) + 3
+	var expected: float = (frame / 60.0 - SnapshotBuffer.DELAY) * SPEED
+	assert_float(places[frame]).is_equal_approx(expected, 0.02)
+
+
 func test_it_stops_in_the_last_state() -> void:
 	_receive(1.0, 0.0)
 	assert_float(_buffer.sample(9.0).position.x).is_equal_approx(SPEED, 0.001)
@@ -95,6 +114,21 @@ func test_a_state_with_impossible_numbers_is_not_valid() -> void:
 	assert_bool(_state(0.0, 1.0).is_valid()).is_true()
 	assert_bool(_state(0.0, NAN).is_valid()).is_false()
 	assert_bool(_state(INF, 0.0).is_valid()).is_false()
+
+
+## What is shown in each frame of 3 s, when nothing arrives for `cut` seconds after the first.
+func _places_with_a_cut(cut: float) -> PackedFloat64Array:
+	var places: PackedFloat64Array = []
+	var arrived: int = 0
+	for frame: int in 181:
+		var now: float = frame / 60.0
+		while arrived * STEP <= now + 0.001:
+			var time: float = arrived * STEP
+			if time <= 1.0 or time >= 1.0 + cut:
+				_buffer.add(_state(time, time * SPEED), time)
+			arrived += 1
+		places.append(_buffer.sample(now).position.x)
+	return places
 
 
 func _way_of(index: int) -> float:
