@@ -84,7 +84,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B2-D22 | Sala y voz en M0 | M0 deja una sala mínima y voz básica; M5 las completa. Playtests desde M2 | INICIAL | GDD §2.3 | Asistente | 2026-12-22 |
 | B2-D23 | Dimensiones y requisitos del mapa | Interior de 45 × 30 m y callejón de 45 × 12 m; lista de requisitos del nivel | INICIAL | GDD §8.1 | Asistente | 2026-12-22 |
 | B2-D24 | Ingrediente del chef sorteado | Todos eligen en la sala; el chef libera el suyo para quien no tenga | INICIAL | GDD §2.2 | Asistente | 2026-12-22 |
-| B2-D25 | Avance entre hitos | Si solo faltan comprobaciones del autor, se puede empezar el hito siguiente, nunca dos. **Excepción del autor solo para M3** (#78): empieza sin cerrar M1 ni M2 | CERRADA | GDD §2.3 | Autor | 2026-12-22 |
+| B2-D25 | Avance entre hitos | Si solo faltan comprobaciones del autor, se puede empezar el hito siguiente, nunca dos. **Excepción del autor solo para M3** (#78): empieza sin cerrar M1 ni M2. **Otra solo para cerrar M0 a M3** (#111): con detalles pendientes en la #3 | CERRADA | GDD §2.3 | Autor | 2026-12-22 |
 | B2-D26 | Planta de la cocina | El chef aparece en el extremo este del callejón y los ingredientes en el comedor. Tabiques sueltos cortan las líneas de visión. La cocina principal tiene un anexo que da al callejón | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
 | B2-D27 | Contenido de la cocina en gris | Cinco huecos para ingredientes, todos entre dos zonas. Tres rampas: dos en el muelle del callejón y una en la tarima del comedor. Hay un interruptor cerca de cada esquina del mapa. Tarima, muelle y rampas son suelo, así que cuentan como muro | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
 | B2-D28 | Reparto hasta que exista la sala completa | Hasta M5 se sortean el chef y los ingredientes, sin preguntar. Quien juega solo en depuración es un ingrediente | INICIAL | GDD §2.2, TECH_SPEC §7.5 | Asistente | 2026-12-23 |
@@ -317,7 +317,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B9-D02 | Cobertura | Reglas y datos, automáticas; lo sensorial, a mano | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-18 |
 | B9-D03 | Pruebas de red | Transporte local; Steam real en hitos | CERRADA | TECH_SPEC §7.1 | Autor | 2026-12-18 |
 | B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07** | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-18 |
-| B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22) | CERRADA | GDD §12 | Autor | 2026-12-18 |
+| B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22). **Excepción del autor solo para M2 y M3** (#111): una partida con la 0.4.0 vale para los dos | CERRADA | GDD §12 | Autor | 2026-12-18 |
 | B9-D06 | Rendimiento | Escena de referencia en cada hito | CERRADA | TECH_SPEC §11.3 | Autor | 2026-12-18 |
 | B9-D07 | Séptima comprobación | Todo asset nuevo, con ficha y en CREDITS.md | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-22 |
 | B9-D08 | Formato de criterios | GIVEN / WHEN / THEN con valores medibles | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
@@ -378,7 +378,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-23 | B8-D19 | Sin decidir | Los huecos del hook se aceptan como límite conocido | Cuatro rondas de revisión rechazaron cada intento de taparlos (#33) |
 | 2026-12-23 | B5-D36 | El criterio de la #35 no los permitía | Se aceptan como límite conocido | Una comprobación más estricta puede corregir a jugadores honrados con mala conexión (#35) |
 | 2026-12-24 | B2-D25 | Nunca dos hitos por delante | Excepción del autor solo para M3: puede empezar sin cerrar M1 ni M2. La regla sigue igual para los demás | No parar el desarrollo mientras el autor no puede hacer sus comprobaciones (#78) |
-| 2026-12-24 | B2-D25, B9-D05 | Un hito no se cierra con comprobaciones pendientes en la #3, y cada uno tiene su playtest | Excepción del autor: M0 a M3 se cierran con detalles pendientes, y una partida con la 0.4.0 vale para M2 y M3. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#111) |
+| 2026-12-24 | B2-D25, B9-D05 | Un hito no se cierra con comprobaciones pendientes (lo dice la #3), y cada uno tiene su playtest (B9-D05) | Excepción del autor: M0 a M3 se cierran con detalles pendientes, y una partida con la 0.4.0 vale para M2 y M3. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#111) |
 | 2026-12-24 | B6-D23 | El anfitrión mide la interacción desde el cuerpo que muestra | Desde la última posición recibida | Tras un corte corto lo muestra más atrás y rechazaba usos válidos (#105) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
