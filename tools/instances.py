@@ -155,13 +155,18 @@ def last_scene(output: str) -> str:
     return scenes[-1] if scenes else ""
 
 
+def engine_problems(name: str, output: str) -> list[str]:
+    """The errors of the engine, with the instance that printed them."""
+    return [f"{name}: {problem}" for problem in split_problems(output, Allowlist())[0]]
+
+
 def find_problems(name: str, output: str, expected: int, scene: str) -> list[str]:
-    problems, _ = split_problems(output, Allowlist())
+    problems = []
     if last_scene(output) != scene:
         problems.append(f"is in the scene '{last_scene(output)}', '{scene}' expected")
     if last_count(output) != expected:
         problems.append(f"sees {last_count(output)} players, {expected} expected")
-    return [f"{name}: {problem}" for problem in problems]
+    return engine_problems(name, output) + [f"{name}: {problem}" for problem in problems]
 
 
 def start(index: int, port: int, plan: Plan) -> Instance:
@@ -279,7 +284,7 @@ def open_session(plan: Plan) -> list[str]:
             problems = measure(instances, plan.measure)
             for item in instances:
                 output = item.output()
-                problems += split_problems(output, Allowlist())[0]
+                problems += engine_problems(item.name, output)
                 problems += judge_tour(item.name, output) if plan.tour else []
             if plan.whole_match:
                 problems += judge_match({item.name: item.output() for item in instances})
@@ -309,7 +314,7 @@ def main() -> int:
     parser.add_argument("--start", action="store_true", help="start the match when all are in")
     parser.add_argument("--latency", type=float, default=0.0, help="round trip to the host, in ms")
     parser.add_argument("--jitter", type=float, default=0.0, help="random extra delay, in ms")
-    parser.add_argument("--measure", type=int, default=0, help="walk without windows, in seconds")
+    parser.add_argument("--measure", type=int, default=0, help="walk without windows, in seconds; with a fixed route, not less than what it takes")
     parser.add_argument("--tour", action="store_true", help="go through the kitchen and measure")
     parser.add_argument("--match", action="store_true", help="play a whole match and measure")
     parser.add_argument("--tasks", action="store_true", help="do the tasks, escape and measure")
@@ -319,7 +324,10 @@ def main() -> int:
     if (args.match or args.tasks) and args.count != MAX_INSTANCES:
         parser.error(f"--match and --tasks need {MAX_INSTANCES} instances")
     route_time = (args.tour and TOUR_TIME) or (args.match and MATCH_TIME)
-    seconds = args.measure or route_time or (TASKS_TIME if args.tasks else 0)
+    route_time = route_time or (TASKS_TIME if args.tasks else 0)
+    if 0 < args.measure < route_time:
+        parser.error(f"that route needs {route_time} seconds: leave --measure out, or give it more")
+    seconds = args.measure or route_time
     common.use_utf8_output()
     common.check_godot_version()
     common.declare_extensions()

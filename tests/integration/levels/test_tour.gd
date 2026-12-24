@@ -7,7 +7,7 @@ const KITCHEN: PackedScene = preload("res://levels/kitchen/kitchen.tscn")
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const BELL: PackedScene = preload("res://levels/dev/test_bell.tscn")
 const ID: int = 1
-const HURRY: int = 8
+const HURRY: int = 32
 const LONGEST: float = 50.0
 const ZONES: int = 6
 

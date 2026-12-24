@@ -7,7 +7,7 @@ const KITCHEN: PackedScene = preload("res://levels/kitchen/kitchen.tscn")
 const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 const ID: int = 1
-const HURRY: int = 8
+const HURRY: int = 32
 ## Seconds between two keys, at most.
 const LONGEST: float = 30.0
 

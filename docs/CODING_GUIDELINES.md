@@ -186,7 +186,7 @@ Sensación de movimiento, ambiente, gráficos, sonido, diversión y todo lo que 
 
 - Archivo `test_<clase>.gd`, en la misma estructura que el código.
 - Cada prueba comprueba una regla y su nombre la describe.
-- Los sorteos usan una semilla fija y las reglas reciben el tiempo: ninguna prueba espera segundos reales.
+- Los sorteos usan una semilla fija y las reglas reciben el tiempo: ninguna prueba espera segundos reales. Hay dos excepciones: las que recorren el nivel con el motor aceleran el tiempo (`Engine.time_scale` y los pasos de física, en la misma proporción), y las de red esperan solo a que lleguen los mensajes o a un plazo de menos de 1 s.
 - Todo fallo corregido añade una prueba que lo reproduce.
 
 ---

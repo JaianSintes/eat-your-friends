@@ -6,7 +6,7 @@ const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const AHEAD: Vector2 = Vector2(0.0, 1.0)
 ## The steps are the same as in the game, but more of them fit in a second.
-const HURRY: int = 8
+const HURRY: int = 32
 
 var _data: CharacterData = GameConfig.characters[GameConfig.CHEF]
 var _link: MovementLink

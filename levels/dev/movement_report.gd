@@ -14,6 +14,10 @@ var _last: Dictionary[int, Vector3] = {}
 var _speeds: PackedFloat64Array = []
 var _starved: int = 0
 var _sampled: int = 0
+## The counts when the tour ends: standing at the end there are no cuts to see, and those frames
+## would hide the ones of the route. Negative until then.
+var _starved_at_end: int = -1
+var _sampled_at_end: int = -1
 
 
 static func add_if_requested(scene: Node, players: Dictionary[int, PlayerBase]) -> void:
@@ -42,23 +46,42 @@ func _process(delta: float) -> void:
 		_sampled = _count("sampled")
 	elif _elapsed > WARM_UP + _duration:
 		_finish()
+	elif _sampled_at_end < 0 and _has_finished_tour():
+		_starved_at_end = _count("starved")
+		_sampled_at_end = _count("sampled")
 
 
 func _finish() -> void:
 	set_process(false)
 	_speeds.sort()
-	var sampled: int = maxi(_count("sampled") - _sampled, 1)
 	var corrections: int = 0
 	for player: PlayerBase in _players.values():
 		corrections += player.sync.corrections
 	var result: Dictionary = {
 		"round_trip_ms": _round_trip(),
-		"starved_percent": 100.0 * (_count("starved") - _starved) / sampled,
+		"starved_percent": starved_percent(),
 		"median_speed": _speeds[_speeds.size() >> 1] if not _speeds.is_empty() else 0.0,
 		"highest_speed": _speeds[-1] if not _speeds.is_empty() else 0.0,
 		"corrections": corrections,
 	}
 	print("MOVE_RESULT %s" % JSON.stringify(result))
+
+
+## Share of the frames in which another player seems to stop.
+func starved_percent() -> float:
+	var has_ended: bool = _sampled_at_end >= 0
+	var starved: int = (_starved_at_end if has_ended else _count("starved")) - _starved
+	var sampled: int = (_sampled_at_end if has_ended else _count("sampled")) - _sampled
+	return 100.0 * starved / maxi(sampled, 1)
+
+
+## The one of this machine.
+func _has_finished_tour() -> bool:
+	for player: PlayerBase in _players.values():
+		var tour: TourInput = player.input as TourInput
+		if tour != null:
+			return tour.is_finished()
+	return false
 
 
 func _count(field: StringName) -> int:
