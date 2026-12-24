@@ -65,7 +65,7 @@ const TO_EXIT: PackedVector2Array = [
 	Vector2(9.4, 30.5), Vector2(7.6, 31.7), Vector2(1.3, 35.7), Vector2(-2.1, 35.75)
 ]
 
-var _steps: Array[Step] = []
+var _steps: Array[TaskStep] = []
 var _next: int = 0
 ## Tasks completed, and FUSE_TAKEN.
 var _done: Array[StringName] = []
@@ -87,7 +87,7 @@ func _ready() -> void:
 	EventBus.match_finished.connect(_on_match_finished)
 
 
-static func steps_of(character: StringName) -> Array[Step]:
+static func steps_of(character: StringName) -> Array[TaskStep]:
 	match character:
 		GameConfig.CHEF:
 			return []
@@ -141,7 +141,7 @@ static func steps_of(character: StringName) -> Array[Step]:
 func read(_delta: float) -> PlayerIntent:
 	if is_finished():
 		return PlayerIntent.new()
-	var step: Step = _steps[_next]
+	var step: TaskStep = _steps[_next]
 	if step.until.is_empty():
 		var corner: Vector2 = Vector2(step.place.x, step.place.z)
 		if not _is_at(corner, EXACT):
@@ -159,7 +159,7 @@ func read(_delta: float) -> PlayerIntent:
 
 
 ## The one that it is doing, or null at the end.
-func current() -> Step:
+func current() -> TaskStep:
 	return null if is_finished() else _steps[_next]
 
 
@@ -172,15 +172,15 @@ func note(what: StringName) -> void:
 	_done.append(what)
 
 
-static func _walk(corners: PackedVector2Array) -> Array[Step]:
-	var steps: Array[Step] = []
+static func _walk(corners: PackedVector2Array) -> Array[TaskStep]:
+	var steps: Array[TaskStep] = []
 	for corner: Vector2 in corners:
-		steps.append(Step.new(Vector3(corner.x, 0.0, corner.y)))
+		steps.append(TaskStep.new(Vector3(corner.x, 0.0, corner.y)))
 	return steps
 
 
-static func _use(place: Vector3, until: StringName) -> Array[Step]:
-	return [Step.new(place, until)]
+static func _use(place: Vector3, until: StringName) -> Array[TaskStep]:
+	return [TaskStep.new(place, until)]
 
 
 func _on_picked_up(task: StringName, player_id: int, _place: Vector3) -> void:
@@ -199,16 +199,3 @@ func _on_match_finished(outcomes: Dictionary[int, StringName]) -> void:
 
 func _print(event: String, details: Array) -> void:
 	print("MATCH_EVENT %s %s" % [event, " ".join(details)])
-
-
-class Step:
-	extends RefCounted
-	## To walk to a place, or to use what is there until something happens.
-
-	var place: Vector3
-	## Empty if it is only walking.
-	var until: StringName
-
-	func _init(where: Vector3, last: StringName = &"") -> void:
-		place = where
-		until = last
