@@ -70,7 +70,8 @@ func send(packet: PackedByteArray) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_follow(target_id: int) -> void:
-	if not multiplayer.is_server():
+	# In the results there are no places. The last ones to follow somebody ask for it then.
+	if not multiplayer.is_server() or not places.is_valid():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
 	if not is_spectator(player_id):
