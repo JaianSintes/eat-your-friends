@@ -25,6 +25,8 @@ UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como m�
 UI_LOBBY_LEAVE,Leave,Salir de la sala
 UI_HUD_USE,[%s] %s,[%s] %s
 UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
+UI_HUD_ABILITY_OPTION,%s: %s,%s: %s
+UI_HUD_ABILITY_STOP,[%s] Take off the disguise,[%s] Quitarte el disfraz
 UI_HUD_ABILITY_WAIT,%s: %d s,%s: %d s
 UI_HUD_EXIT_OPEN,The exit closes in %d s,La salida se cierra en %d s
 UI_HUD_LAST_SURVIVOR,Last survivor: %d s left,Último superviviente: quedan %d s
@@ -53,9 +55,14 @@ UI_OUTCOME_COOKED,Cooked,Cocinado
 UI_OUTCOME_DISCONNECTED,Disconnected,Desconectado
 UI_OUTCOME_BANQUET,What a feast!,¡Menudo banquete!
 UI_OUTCOME_HUNGRY,Still hungry,Se quedó con hambre
+ABILITY_CAMOUFLAGE,Camouflage,Camuflaje
 ABILITY_DASH,Dash,Embestida
 ABILITY_ROLL,Roll,Rodar
 ABILITY_VISION,Vision,Visión
+DISGUISE_ROCK,Rock,Roca
+DISGUISE_CRATE,Box,Caja
+DISGUISE_POT,Flowerpot,Maceta
+DISGUISE_BIN,Trash can,Cubo de basura
 CHARACTER_CHEF,Chef,Chef
 CHARACTER_MUSHROOM,Mushroom,Seta
 CHARACTER_POTATO,Potato,Patata

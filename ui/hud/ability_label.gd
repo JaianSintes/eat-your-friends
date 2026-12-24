@@ -26,8 +26,13 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var ability_name: String = tr("ABILITY_%s" % ability.to_upper())
+	var own: Ability = _abilities.find_ability(_player.player_id)
+	if not own.option_text().is_empty():
+		ability_name = tr("UI_HUD_ABILITY_OPTION") % [ability_name, tr(own.option_text())]
 	var left: float = _abilities.cooldowns.left_of(_player.player_id)
-	if left > 0.0:
+	if own.is_active and own.lasts():
+		_text.text = tr("UI_HUD_ABILITY_STOP") % InteractionPrompt.key_name(ACTION)
+	elif left > 0.0:
 		_text.text = tr("UI_HUD_ABILITY_WAIT") % [ability_name, ceili(left)]
 	else:
 		_text.text = tr("UI_HUD_USE") % [InteractionPrompt.key_name(ACTION), ability_name]

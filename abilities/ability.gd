@@ -14,10 +14,28 @@ var data: AbilityData
 var link: AbilityLink
 ## From its start until its end, in this machine.
 var is_active: bool = false
+## What its player has chosen to use, if there is something to choose. It travels with the key.
+var option: int = 0
 
 
-## Only on the host: what it would do now, or NOTHING. Then it is not used and it costs nothing.
-func choose() -> int:
+## Whether it goes on until its player stops it. The same key does it, and it waits from then on.
+func lasts() -> bool:
+	return false
+
+
+## Key of the text of what is chosen, or empty.
+func option_text() -> String:
+	return ""
+
+
+## Only for who uses it: one of the keys to choose, from 0.
+func pick(_option: int) -> void:
+	pass
+
+
+## Only on the host: what it would do now with that option, or NOTHING. Then it is not used and
+## it costs nothing.
+func choose(_option: int) -> int:
 	return 0
 
 

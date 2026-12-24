@@ -16,3 +16,5 @@ var wants_grab: bool = false
 var wants_flashlight: bool = false
 ## Only in the step in which the key is pressed.
 var wants_ability: bool = false
+## From 1 to 4, or 0. Only in the step in which its key is pressed.
+var disguise: int = 0

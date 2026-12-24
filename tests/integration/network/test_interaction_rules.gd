@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## Where the host measures the distance to an object from.
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 const POINT: Vector3 = Vector3(0.0, 0.85, -1.25)
 const NEAR: Vector3 = Vector3(0.0, 0.0, 0.4)
 const FAR: Vector3 = Vector3(0.0, 0.0, 2.5)
@@ -28,6 +29,23 @@ func test_only_the_last_known_place_counts() -> void:
 	body.sync.buffer.add(MovementState.create(0.0, FAR, Vector2.ZERO, false), 0.0)
 	assert_str(InteractionRules.find_reach_problem(body, object, POINT)).is_equal(
 		InteractionRules.TOO_FAR
+	)
+
+
+## The reason goes to the log. The chef is not in disguise.
+func test_each_one_that_cannot_use_objects_has_its_reason() -> void:
+	var body: PlayerBase = auto_free(PLAYER.instantiate())
+	add_child(body)
+	body.can_move = true
+	body.is_disguised = true
+	assert_str(InteractionRules.find_rejection(body, null, POINT)).is_equal(
+		InteractionRules.DISGUISED
+	)
+	var chef: Chef = auto_free(CHEF.instantiate())
+	add_child(chef)
+	chef.can_move = true
+	assert_str(InteractionRules.find_rejection(chef, null, POINT)).is_equal(
+		InteractionRules.NOT_AN_INGREDIENT
 	)
 
 

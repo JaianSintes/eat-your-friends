@@ -25,7 +25,7 @@ func finish() -> void:
 
 ## Index in `targets`. An unfinished task goes before who marinates, and that before the exit
 ## (B3-D34), however near they are.
-func choose() -> int:
+func choose(_option: int) -> int:
 	var place: Vector3 = body.sync.latest_place()
 	for group: Array[Node3D] in [_pending_tasks(), _busy_posts(), _open_exit()]:
 		var nearest: Node3D = _find_nearest(place, group)

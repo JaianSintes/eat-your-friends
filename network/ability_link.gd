@@ -12,8 +12,10 @@ signal failed
 const NOT_PLAYING: StringName = &"not_playing"
 const NO_ABILITY: StringName = &"no_ability"
 const WAITING: StringName = &"waiting"
+const IN_USE: StringName = &"in_use"
 
 const SCRIPTS: Dictionary[StringName, GDScript] = {
+	&"camouflage": preload("res://abilities/camouflage/camouflage.gd"),
 	&"dash": preload("res://abilities/dash/dash.gd"),
 	&"roll": preload("res://abilities/roll/roll.gd"),
 	&"vision": preload("res://abilities/vision/vision.gd"),
@@ -35,6 +37,8 @@ var _abilities: Dictionary[int, Ability] = {}
 
 func _ready() -> void:
 	set_physics_process(false)
+	# Every machine hears it. Whatever it was doing, it is over.
+	EventBus.ingredient_grabbed.connect(_end_of.unbind(1))
 
 
 func _physics_process(delta: float) -> void:
@@ -55,16 +59,21 @@ func begin(player_finder: Callable, characters: Dictionary[int, StringName]) -> 
 		ability.body = body
 		ability.data = GameConfig.abilities[id]
 		ability.link = self
-		ability.ended.connect(func() -> void: EventBus.ability_ended.emit(player_id, id))
+		ability.ended.connect(_on_ended.bind(player_id))
 		body.add_child(ability)
 		body.ability = ability
 		_abilities[player_id] = ability
 	set_physics_process(true)
 
 
-## The abilities go away with their players.
+## The abilities go away with their players. The ones in use end without telling anybody: the
+## match is over.
 func finish() -> void:
+	var left: Array[Ability] = _abilities.values()
 	_abilities.clear()
+	for ability: Ability in left:
+		if is_instance_valid(ability):
+			ability.finish()
 	cooldowns = Cooldowns.new()
 	set_physics_process(false)
 
@@ -80,9 +89,18 @@ func ability_of(player_id: int) -> StringName:
 	return GameConfig.abilities.find_key(_abilities[player_id].data)
 
 
+## Null if that player has none.
+func find_ability(player_id: int) -> Ability:
+	return _abilities.get(player_id)
+
+
 ## The local player presses the key.
 func press() -> void:
-	request_ability.rpc_id(SessionLink.HOST_ID)
+	var own: Ability = find_ability(multiplayer.get_unique_id())
+	if own != null and own.is_active and own.lasts():
+		stop()
+		return
+	request_ability.rpc_id(SessionLink.HOST_ID, 0 if own == null else own.option)
 
 
 ## The ability of the local player has ended before its time.
@@ -100,7 +118,7 @@ func push(player_id: int, way: Vector3, speed: float) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func request_ability() -> void:
+func request_ability(option: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
@@ -108,7 +126,7 @@ func request_ability() -> void:
 	if not rejection.is_empty():
 		print("[ability] ignored the one of %d: %s" % [player_id, rejection])
 		return
-	var choice: int = _abilities[player_id].choose()
+	var choice: int = _abilities[player_id].choose(option)
 	if choice == Ability.NOTHING:
 		notify_ability_failed.rpc_id(player_id)
 		return
@@ -123,8 +141,12 @@ func request_ability_end() -> void:
 	if not multiplayer.is_server():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
-	if not _abilities.has(player_id) or not _abilities[player_id].is_active:
-		return
+	if _abilities.has(player_id) and _abilities[player_id].is_active:
+		tell_ended(player_id)
+
+
+## Only on the host.
+func tell_ended(player_id: int) -> void:
 	var players: PackedInt32Array = get_players.call()
 	for id: int in players:
 		notify_ability_ended.rpc_id(id, player_id)
@@ -132,8 +154,7 @@ func request_ability_end() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_ability_ended(player_id: int) -> void:
-	if _abilities.has(player_id):
-		_abilities[player_id].finish()
+	_end_of(player_id)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -144,7 +165,8 @@ func notify_ability_activated(player_id: int, choice: int) -> void:
 		print("[ability] ignored %d of %d: it is not valid" % [choice, player_id])
 		return
 	_abilities[player_id].is_active = true
-	cooldowns.start(player_id, _abilities[player_id].data.cooldown)
+	if not _abilities[player_id].lasts():
+		cooldowns.start(player_id, _abilities[player_id].data.cooldown)
 	EventBus.ability_activated.emit(player_id, ability_of(player_id))
 
 
@@ -179,4 +201,21 @@ func _find_rejection(player_id: int) -> StringName:
 	# Nobody plays until everybody has loaded.
 	if not _abilities[player_id].body.can_move:
 		return NOT_PLAYING
+	if _abilities[player_id].is_active and _abilities[player_id].lasts():
+		return IN_USE
 	return WAITING if cooldowns.left_of(player_id) > 0.0 else &""
+
+
+func _end_of(player_id: int) -> void:
+	if _abilities.has(player_id):
+		_abilities[player_id].finish()
+
+
+func _on_ended(player_id: int) -> void:
+	# It can end when the match is already over.
+	if not _abilities.has(player_id):
+		return
+	var ability: Ability = _abilities[player_id]
+	if ability.lasts():
+		cooldowns.start(player_id, ability.data.cooldown)
+	EventBus.ability_ended.emit(player_id, ability_of(player_id))
