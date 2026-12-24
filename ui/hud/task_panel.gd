@@ -22,7 +22,7 @@ func _process(_delta: float) -> void:
 	visible = is_held
 
 
-## The results are on the screen.
+## The local player is out of the match (GDD §8.5), or the match is over.
 func stop() -> void:
 	hide()
 	set_process(false)

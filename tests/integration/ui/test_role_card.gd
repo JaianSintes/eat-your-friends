@@ -74,12 +74,19 @@ func test_the_card_waits_for_everybody_and_for_who_reads() -> void:
 	var screen: RoleScreen = auto_free(SCREEN.instantiate())
 	add_child(screen)
 	screen._process(RoleScreen.READ_SECONDS * 2.0)
-	screen._input(_press(true))
+	get_viewport().push_input(_press(KEY_ENTER))
 	assert_bool(screen.visible).is_true()
 	screen.allow_closing()
-	screen._input(_press(false))
+	assert_str(_text(screen, "%Hint")).is_equal("Press Enter to start")
+	# The keys of the match: it would be lost unread.
+	for key: Key in [KEY_W, KEY_V, KEY_SPACE, KEY_Q, KEY_TAB]:
+		get_viewport().push_input(_press(key))
+	var click: InputEventMouseButton = InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	get_viewport().push_input(click)
 	assert_bool(screen.visible).is_true()
-	screen._input(_press(true))
+	get_viewport().push_input(_press(KEY_ENTER))
 	assert_bool(screen.visible).is_false()
 
 
@@ -123,10 +130,10 @@ func _done(panel: TaskPanel) -> Array[bool]:
 	return done
 
 
-func _press(is_pressed: bool) -> InputEventKey:
+func _press(key: Key) -> InputEventKey:
 	var event: InputEventKey = InputEventKey.new()
-	event.physical_keycode = KEY_W
-	event.pressed = is_pressed
+	event.physical_keycode = key
+	event.pressed = true
 	return event
 
 

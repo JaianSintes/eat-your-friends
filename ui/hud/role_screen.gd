@@ -1,10 +1,12 @@
 class_name RoleScreen
 extends Control
 ## The card of the own role while the match loads. It stays until there has been time to read
-## it, or until any key, but never before everybody has loaded.
+## it, or until its key, but never before everybody has loaded. No key of the match closes it:
+## somebody that is already running or talking would lose it unread.
 
 ## The longest card takes this at a normal reading speed.
 const READ_SECONDS: float = 10.0
+const ACTION: StringName = &"close_card"
 
 var _left: float = READ_SECONDS
 var _has_started: bool = false
@@ -19,10 +21,8 @@ func _process(delta: float) -> void:
 		stop()
 
 
-func _input(event: InputEvent) -> void:
-	var is_press: bool = event is InputEventKey or event is InputEventMouseButton
-	if _has_started and is_press and event.is_pressed() and not event.is_echo():
-		# The same key also does what it does in the match.
+func _unhandled_input(event: InputEvent) -> void:
+	if _has_started and event.is_action_pressed(ACTION):
 		stop()
 
 
@@ -33,10 +33,10 @@ func show_character(character: StringName) -> void:
 ## Everybody has loaded: the match goes on behind it.
 func allow_closing() -> void:
 	_has_started = true
-	_hint.text = "UI_CARD_START"
+	_hint.text = tr("UI_CARD_START") % InteractionPrompt.key_name(ACTION)
 
 
 func stop() -> void:
 	hide()
 	set_process(false)
-	set_process_input(false)
+	set_process_unhandled_input(false)

@@ -150,6 +150,8 @@ func _on_out_of_match(player_id: int) -> void:
 	_spectator.remove(player_id)
 	if player_id == multiplayer.get_unique_id():
 		_spectator.start()
+		_role.stop()
+		_task_panel.stop()
 	_show_followed()
 
 
