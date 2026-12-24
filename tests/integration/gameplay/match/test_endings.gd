@@ -73,6 +73,21 @@ func test_three_are_eliminated_and_the_last_one_holds_out() -> void:
 	_check_winners([CARROT])
 
 
+## With the exit open, it does not have to wait for its time.
+func test_three_are_eliminated_and_the_last_one_escapes() -> void:
+	await _play()
+	for player_id: int in [MUSHROOM, POTATO, STEAK] as Array[int]:
+		await _eliminate(player_id)
+	await _step(GameConfig.balance.last_survivor_duration * 0.5)
+	assert_array(_results).is_empty()
+	await _escape(CARROT)
+	_check_winners([CARROT, CHEF])
+	assert_str(_results[0][CARROT]).is_equal(MatchOutcome.ESCAPED)
+	# Its countdown gives it nothing else.
+	await _step(GameConfig.balance.last_survivor_duration)
+	assert_array(_results).has_size(1)
+
+
 func test_everybody_is_eliminated() -> void:
 	await _play()
 	for player_id: int in [MUSHROOM, POTATO, CARROT] as Array[int]:
