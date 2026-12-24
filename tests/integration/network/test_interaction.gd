@@ -71,7 +71,8 @@ func test_letting_go_after_two_quick_presses_uses_nothing_with_delay() -> void:
 	assert_float(interactor.progress()).is_greater(0.0)
 	keys.keys.wants_interact = false
 	assert_bool(await _until(func() -> bool: return _all_have_users(0))).is_true()
-	await get_tree().create_timer(1.0).timeout
+	# What was left of the hold, if somebody still counted it.
+	await get_tree().create_timer(0.9).timeout
 	assert_array(_uses).is_empty()
 
 

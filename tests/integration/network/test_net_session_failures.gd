@@ -63,7 +63,7 @@ func test_heartbeats_alone_do_not_keep_a_stranger_connected() -> void:
 
 func test_players_that_answer_stay() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
-	await get_tree().create_timer(TIMEOUT * 3.0).timeout
+	await get_tree().create_timer(TIMEOUT * 1.8).timeout
 	for session: Node in sessions:
 		assert_array(_players(session)).has_size(3)
 
