@@ -168,6 +168,21 @@ func test_beside_a_counter_it_stays_unless_it_is_enclosed() -> void:
 		assert_bool(stays).override_failure_message(str(side)).is_equal(side != Vector3.BACK)
 
 
+## There is room for a body at every side, but with a wall in between.
+func test_between_thin_walls_it_goes_back() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var wall: GreyBlock = auto_free(GreyBlock.new())
+		wall.size = Vector3(0.05, 0.9, 0.4) if side.z == 0.0 else Vector3(0.4, 0.9, 0.05)
+		wall.position = place + side * 0.175
+		add_child(wall)
+	await _wait_for_the_host()
+	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+	assert_vector(_fuse(sessions[0]).global_position).is_equal_approx(ORIGIN, Vector3.ONE * 0.01)
+
+
 func test_out_of_the_match_nobody_listens_to_it() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	var fuse: Fuse = _fuse(sessions[0])
