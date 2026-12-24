@@ -213,3 +213,17 @@ func test_wrong_pushes_change_nothing() -> void:
 	link.notify_pushed(Vector3.RIGHT, 5.0)
 	await _wait(5)
 	assert_vector(_place(sessions, 0)).is_equal_approx(AHEAD, Vector3.ONE * 0.01)
+
+
+## Pushed while it jumps, with the key to crouch, that it lets go before landing.
+func test_who_is_pushed_in_the_air_stands_up() -> void:
+	for steak: int in 2:
+		var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
+		var pushed: PlayerBase = _body(sessions, 1 - steak)
+		(pushed.input as FixedInput).keys.wants_jump = true
+		(pushed.input as FixedInput).keys.wants_crouch = true
+		_use(sessions[steak])
+		assert_bool(await _until(func() -> bool: return pushed.is_crouched)).is_true()
+		await _assert_it_lands_standing(pushed)
+		assert_int(_corrections(sessions)).is_equal(0)
+		await _close(sessions)

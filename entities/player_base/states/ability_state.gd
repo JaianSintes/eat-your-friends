@@ -13,3 +13,8 @@ func update(delta: float) -> StringName:
 	# The match can end in the middle of it.
 	var goes_on: bool = player.can_move and player.ability.move(delta)
 	return name if goes_on else next_state()
+
+
+## It can end in the air, where nobody is crouched.
+func exit() -> void:
+	stand_up()

@@ -76,3 +76,38 @@ func test_a_wall_stops_both() -> void:
 	for player: int in 2:
 		assert_float(_place(sessions, player).z).is_equal_approx(-2.7, 0.05)
 	assert_int(_corrections(sessions)).is_equal(0)
+
+
+## It jumps and dashes with the key to crouch, and lets it go before landing.
+func test_who_dashes_in_the_air_stands_up() -> void:
+	for steak: int in 2:
+		var sessions: Array[Node] = await _create_pair(&"steak", steak, ASIDE)
+		var body: PlayerBase = _body(sessions, steak)
+		(body.input as FixedInput).keys.wants_jump = true
+		await _wait(8)
+		(body.input as FixedInput).keys.wants_crouch = true
+		await _wait(1)
+		_use(sessions[steak])
+		assert_bool(await _until(func() -> bool: return body.is_crouched)).is_true()
+		await _assert_it_lands_standing(body)
+		assert_int(_corrections(sessions)).is_equal(0)
+		await _close(sessions)
+
+
+## In the same step the chef stops it and it lets the key go.
+func test_who_is_stopped_while_it_lets_the_key_go_stands_up() -> void:
+	var place: Vector3 = Vector3(0.0, 0.0, -2.5)
+	var sessions: Array[Node] = await _create_pair(&"steak", 0, place, GameConfig.CHEF)
+	var body: PlayerBase = _body(sessions, 0)
+	var keys: PlayerIntent = (body.input as FixedInput).keys
+	keys.wants_crouch = true
+	_use(sessions[0])
+	var speed: float = _dash.distance / _dash.duration
+	var step: Vector3 = Vector3.FORWARD * speed / Engine.physics_ticks_per_second
+	var is_stopped: Callable = func() -> bool:
+		return body.is_crouched and body.probe.is_somebody_ahead(step)
+	assert_bool(await _until(is_stopped)).is_true()
+	keys.wants_crouch = false
+	await _wait(2)
+	assert_str(_state_of(sessions, 0)).is_equal(&"Idle")
+	assert_bool(body.is_crouched).is_false()

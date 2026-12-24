@@ -140,3 +140,17 @@ func _crouch_to(body: PlayerBase, z: float) -> void:
 	keys.direction = Vector2.ZERO
 	await _wait(10)
 	assert_bool(body.is_crouched).is_true()
+
+
+## Something moves it in the air. It lets the key to crouch go, and runs when it lands.
+func _assert_it_lands_standing(body: PlayerBase) -> void:
+	var states: StateMachine = body.get_node("StateMachine")
+	assert_bool(await _until(func() -> bool: return states.current.name == &"Air")).is_true()
+	assert_bool(body.is_crouched).is_false()
+	var keys: PlayerIntent = (body.input as FixedInput).keys
+	keys.wants_crouch = false
+	keys.wants_sprint = true
+	keys.direction = Vector2(0.0, 1.0)
+	assert_bool(await _until(func() -> bool: return states.current.name == &"Sprint")).is_true()
+	await _wait(LATER)
+	assert_bool(body.is_crouched).is_false()

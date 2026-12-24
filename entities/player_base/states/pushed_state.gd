@@ -17,3 +17,8 @@ func update(delta: float) -> StringName:
 	player.push -= step
 	player.glide(step / delta, delta)
 	return next_state() if player.push.is_zero_approx() else name
+
+
+## It can end in the air, where nobody is crouched.
+func exit() -> void:
+	stand_up()
