@@ -42,8 +42,9 @@ func test_the_storage_is_dark_but_not_black() -> void:
 			var lit: Array = points.filter(_is_lit)
 			assert_int(points.size()).is_greater(0)
 			assert_int(lit.size()).is_less(int(points.size() * LIT_SHARE))
+	# With 0.07 the author did not need the flashlight. With 0.007 a player beside you is hardly seen.
 	var world: WorldEnvironment = _level.get_node("Environment")
-	assert_float(world.environment.ambient_light_energy).is_between(0.03, 0.1)
+	assert_float(world.environment.ambient_light_energy).is_between(0.01, 0.02)
 
 
 func _free_points(zone: LevelZone) -> Array[Vector3]:
