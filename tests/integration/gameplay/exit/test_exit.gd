@@ -127,7 +127,7 @@ func test_the_host_accepts_who_was_crossing_when_it_closed() -> void:
 	for session: Node in sessions:
 		_exit(session).notify_exit_closed()
 	assert_array(await _walk(id, INSIDE * 0.5, UNDER, 0.2)).is_empty()
-	await get_tree().create_timer(Gate.LATE + 0.2).timeout
+	_let_the_gates_forget(sessions)
 	assert_array(await _walk(id, INSIDE, UNDER, 0.2)).contains([&"inside something solid"])
 
 

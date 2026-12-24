@@ -164,7 +164,8 @@ func test_the_host_lets_nobody_in_through_the_closed_hatch() -> void:
 	_press(sessions[0], _object(sessions[0], LEVER))
 	await _wait_for_the_host()
 	_release(sessions[0])
-	await get_tree().create_timer(Gate.LATE + 0.2).timeout
+	await _wait_for_the_host()
+	_let_the_gates_forget(sessions)
 	(
 		assert_array(await _walk(id, LIFT + Vector3.BACK * 1.5, LIFT + Vector3.BACK * 0.3, 0.1))
 		. contains([&"inside something solid"])
