@@ -11,7 +11,7 @@ const TEXTS: Array[String] = ["DISGUISE_ROCK", "DISGUISE_CRATE", "DISGUISE_POT",
 const FURTHEST: float = 0.5
 
 var _disguises: Node3D
-## Only for who uses it. The keys that were held when it began do not count.
+## Only for who uses it. The keys to walk that were held when it began do not count.
 var _has_let_go: bool = false
 ## Only on the host: where it stands, once its last steps have arrived.
 var _place: Vector3
@@ -74,10 +74,11 @@ func leave() -> void:
 
 func move(delta: float) -> bool:
 	body.glide(Vector3.ZERO, delta)
-	var is_moving: bool = not body.intent.direction.is_zero_approx() or body.intent.wants_jump
-	if not is_moving:
+	var is_walking: bool = not body.intent.direction.is_zero_approx()
+	if not is_walking:
 		_has_let_go = true
-	return is_active and not (is_moving and _has_let_go)
+	# The jump is not a key that is held: it always comes from now.
+	return is_active and not (body.intent.wants_jump or is_walking and _has_let_go)
 
 
 func _physics_process(delta: float) -> void:

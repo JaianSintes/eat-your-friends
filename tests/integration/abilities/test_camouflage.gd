@@ -57,6 +57,28 @@ func test_the_jump_ends_it_too() -> void:
 	assert_array(_seen(sessions, 1)).is_equal([&"", &""])
 
 
+## Also with a key to walk held since before.
+func test_the_jump_ends_it_while_another_key_is_held() -> void:
+	var sessions: Array[Node] = await _create_pair(&"mushroom", 1, FAR)
+	_keys(sessions, 1).direction = Vector2.RIGHT
+	await _use_and_wait(sessions, 1)
+	assert_array(_seen(sessions, 1)).is_equal([&"Rock", &"Rock"])
+	_keys(sessions, 1).wants_jump = true
+	await _wait(SOON)
+	assert_array(_seen(sessions, 1)).is_equal([&"", &""])
+
+
+## The steak of the other machine goes through it.
+func test_a_push_ends_it() -> void:
+	var sessions: Array[Node] = await _create_pair(&"steak", 0, Vector3.FORWARD * 1.5, &"mushroom")
+	await _use_and_wait(sessions, 1)
+	assert_array(_seen(sessions, 1)).is_equal([&"Rock", &"Rock"])
+	_use(sessions[0])
+	await _wait(SOON * 2)
+	assert_array(_seen(sessions, 1)).is_equal([&"", &""])
+	assert_float(_place(sessions, 1).z).is_less(-2.0)
+
+
 ## Who runs when it uses it stops there, until it presses again.
 func test_the_keys_that_were_already_held_do_not_end_it() -> void:
 	var sessions: Array[Node] = await _create_pair(&"mushroom", 1, FAR)

@@ -3,7 +3,8 @@ extends TaskObject
 ## The fuse (GDD §7.1 and §7.2): an ingredient takes it from the floor and carries it to its
 ## panel. If something happens to who carries it, it falls there, and another one can take it.
 ##
-## Every machine shows it in the hands of the body that it sees, like Captivity does.
+## Every machine shows it in the hands of the body that it sees, like Captivity does. In disguise
+## those hands are not seen, and neither is the fuse.
 
 signal taken(player_id: int)
 ## It has to go to that place: who carried it, or NOBODY if it goes back to its origin. Every
@@ -51,6 +52,7 @@ func _process(_delta: float) -> void:
 	if body == null or body.captivity.is_active():
 		return
 	_feet = body.global_position
+	visible = not body.is_disguised
 	var shown: Transform3D = body.global_transform
 	if body.is_physics_interpolated():
 		shown = body.get_global_transform_interpolated()
@@ -74,6 +76,7 @@ func start() -> void:
 ## The host says that it is on the floor, in that place.
 func put(place: Vector3) -> void:
 	carrier_id = NOBODY
+	show()
 	global_transform = Transform3D(_origin.basis, place)
 	_interactable.collision_layer = CollisionLayers.INTERACTABLES
 	var is_lost: bool = not place.is_equal_approx(_origin.origin) and not _can_be_reached(place)
