@@ -11,6 +11,8 @@ const SUPPORT_DROP: float = 0.35
 const FALL_STEP: float = 0.03
 const FALL_STEPS: int = 4
 const DEEPEST_FALL: float = 100.0
+## Solid bodies that are looked at in one place.
+const MAX_SOLIDS: int = 16
 
 var _body: PlayerBase
 
@@ -89,7 +91,7 @@ func _would_fall_from(place: Vector3) -> bool:
 
 ## Whether the body is out of walls and furniture. It is as narrow as the sphere that looks for
 ## the support: so that one only finds what is really below. The other characters do not count:
-## with the delay, two bodies can overlap.
+## with the delay, two bodies can overlap. A gate does not count for who can cross it.
 func fits_at(place: Vector3) -> bool:
 	var capsule: CapsuleShape3D = CapsuleShape3D.new()
 	capsule.radius = _body.data.body_radius * SUPPORT_WIDTH
@@ -100,7 +102,13 @@ func fits_at(place: Vector3) -> bool:
 	query.shape = capsule
 	query.transform.origin = place + Vector3.UP * _body.data.body_height_crouched * 0.5
 	query.collision_mask = CollisionLayers.WORLD
-	return _body.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+	var space: PhysicsDirectSpaceState3D = _body.get_world_3d().direct_space_state
+	for hit: Dictionary in space.intersect_shape(query, MAX_SOLIDS):
+		var solid: Node = hit["collider"]
+		var gate: Gate = Gate.of(solid)
+		if gate == null or not gate.lets_through(_body):
+			return false
+	return true
 
 
 ## Whether there is a floor below, at any distance: who crosses the last one has none.
