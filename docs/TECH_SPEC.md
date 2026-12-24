@@ -175,7 +175,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 
 Una prueba automática comprueba estos mínimos y las distancias de recorrido del Anexo A.
 
-Los marcadores de las tareas van en el suelo, a menos de 0,75 m de un muro, que queda a su espalda (−Z). El objeto se coloca con esa orientación, y el jugador lo usa desde +Z. `test_task_places.gd` lo comprueba en todos los puntos posibles.
+Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de 0,75 m de un muro, que queda a su espalda (−Z). El objeto se coloca con esa orientación, y el jugador lo usa desde +Z. `test_task_places.gd` lo comprueba en todos los puntos posibles.
 
 ### 5.5 Interacción
 
@@ -204,6 +204,7 @@ En `gameplay/tasks/` (`B6-D27`):
 - **`TaskLink`** coloca en esos puntos la escena de cada tarea, y es el único con RPC. Cuando el anfitrión ve una tarea hecha, avisa con `notify_task_completed`.
 - **`TaskObject`** es la base de esas escenas. Solo dice que los jugadores la han hecho: las teclas y las distancias ya las comprueba la interacción.
 - **`TaskBoard`** es la regla pura: qué tareas están completas. Ninguna se deshace.
+- **El fusible** (`Fuse`) es lo único que se lleva en la mano (`B6-D28`). Como el cuerpo de un capturado, lo coloca cada máquina junto a la cámara de quien lo lleva, sin mensajes de posición. Cuando ese jugador lo pierde, el anfitrión dice dónde cae con `notify_item_dropped`: el suelo o el mueble que haya bajo sus pies. En la mano no se puede apuntar, para que no tape el cuadro.
 - `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
 
 Los servicios de una partida (interacción, capturas, tareas y final) cuelgan de `MatchServices`, que vive con la sesión.

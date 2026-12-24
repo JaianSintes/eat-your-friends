@@ -55,6 +55,10 @@ func test_without_the_fuse_nothing_can_be_held() -> void:
 func test_nobody_takes_it_from_who_carries_it() -> void:
 	var sessions: Array[Node] = await _create_fuse(3)
 	await _take(sessions, 1)
+	for session: Node in sessions:
+		assert_bool(_object(session, FUSE).is_available_to(_id(sessions[2]))).is_false()
+		# It is in front of the eyes of who carries it, and must not hide the panel.
+		assert_int(_object(session, FUSE).collision_layer).is_equal(0)
 	_press(sessions[2], _object(sessions[2], FUSE))
 	await _wait_for_the_host()
 	assert_int(_fuse(sessions[0]).carrier_id).is_equal(_id(sessions[1]))
@@ -64,7 +68,7 @@ func test_nobody_takes_it_from_who_carries_it() -> void:
 func test_everybody_sees_it_with_who_carries_it() -> void:
 	var sessions: Array[Node] = await _create_fuse(2)
 	await _take(sessions, 1)
-	_bodies[_id(sessions[1])].position = Vector3(4.0, 0.0, 3.0)
+	_bodies[_id(sessions[1])].teleport(Vector3(4.0, 0.0, 3.0))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	for session: Node in sessions:
@@ -76,7 +80,7 @@ func test_who_is_captured_drops_it_there_and_another_takes_it() -> void:
 	var sessions: Array[Node] = await _create_fuse(3)
 	await _take(sessions, 1)
 	var id: int = _id(sessions[1])
-	_bodies[id].position = Vector3(0.5, 0.0, 0.5)
+	_bodies[id].teleport(Vector3(0.5, 0.0, 0.5))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	EventBus.ingredient_grabbed.emit(id, 1)
@@ -93,13 +97,15 @@ func test_who_is_captured_drops_it_there_and_another_takes_it() -> void:
 
 
 func test_it_falls_for_any_reason() -> void:
-	for lose: Callable in [
+	var sessions: Array[Node] = await _create_fuse(1)
+	var reasons: Array[Callable] = [
 		func(id: int) -> void: EventBus.ingredient_eliminated.emit(id, CaptureRules.MARINATED),
-		func(id: int) -> void: EventBus.ingredient_escaped.emit(id),
-		func(id: int) -> void: EventBus.player_left.emit(id),
-	]:
-		var sessions: Array[Node] = await _create_fuse(1)
+		EventBus.ingredient_escaped.emit,
+		EventBus.player_left.emit,
+	]
+	for lose: Callable in reasons:
 		await _take(sessions, 0)
+		# Something happens to another one.
 		lose.call(SessionLink.HOST_ID + 1)
 		assert_int(_drops.size()).is_equal(0)
 		lose.call(SessionLink.HOST_ID)
@@ -107,15 +113,12 @@ func test_it_falls_for_any_reason() -> void:
 		assert_int(_fuse(sessions[0]).carrier_id).is_equal(Fuse.NOBODY)
 		_drops.clear()
 		_pick_ups.clear()
-		_levels[sessions[0]].free()
-		sessions[0].call("leave")
-		await get_tree().process_frame
 
 
 func test_in_the_air_it_falls_to_what_is_below() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	await _take(sessions, 0)
-	_bodies[1].position = Vector3(0.0, 1.3, 0.0)
+	_bodies[1].teleport(Vector3(0.0, 1.3, 0.0))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	EventBus.ingredient_grabbed.emit(1, 1)
@@ -127,25 +130,25 @@ func test_where_nobody_can_reach_it_goes_back() -> void:
 	await _take(sessions, 1)
 	# Out of the level: there is nothing below.
 	_tasks(sessions[0]).notify_item_dropped(FUSE, _id(sessions[1]), Vector3(500.0, 0.0, 0.0))
-	var before: Vector3 = _fuse(sessions[0]).global_position
-	assert_float(before.x).is_equal(500.0)
 	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay - 0.1)
 	assert_float(_fuse(sessions[0]).global_position.x).is_equal(500.0)
 	_wait_on(_fuse(sessions[0]), 0.2)
-	(
-		assert_bool(
-			await _until(
-				func() -> bool:
-					return sessions.all(
-						func(session: Node) -> bool:
-							return _fuse(session).global_position.is_equal_approx(ORIGIN)
-					)
-			)
-		)
-		. is_true()
-	)
+	await _wait_for_the_host()
+	for session: Node in sessions:
+		assert_vector(_fuse(session).global_position).is_equal_approx(ORIGIN, Vector3.ONE * 0.01)
 	# It has not been dropped by anybody.
 	assert_int(_drops.size()).is_equal(1)
+
+
+func test_where_nobody_fits_it_goes_back() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var shelf: GreyBlock = auto_free(GreyBlock.new())
+	shelf.position = Vector3(3.0, 0.3, 3.0)
+	add_child(shelf)
+	await _wait_for_the_host()
+	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, Vector3(3.0, 0.0, 3.0))
+	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+	assert_float(_fuse(sessions[0]).global_position.x).is_equal(ORIGIN.x)
 
 
 func test_on_the_floor_it_stays() -> void:
