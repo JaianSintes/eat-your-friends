@@ -11,6 +11,8 @@ signal taken(player_id: int)
 signal fell(player_id: int, place: Vector3)
 
 const NOBODY: int = 0
+## Group of the areas where it cannot stay: getting there needs another task.
+const FORBIDDEN: StringName = &"no_items"
 ## From the eyes of who carries it: a bit to the right and down, so that it sees it too.
 const IN_HAND: Vector3 = Vector3(0.28, -0.25, -0.55)
 ## Metres that it can fall. Under that there is no level.
@@ -106,7 +108,7 @@ func _find_landing(place: Vector3) -> Vector3:
 	return place if hit.is_empty() else hit["position"]
 
 
-## There is something under it, and an ingredient fits there.
+## There is something under it, an ingredient fits there, and it is not a closed place.
 func _can_be_reached(place: Vector3) -> bool:
 	var data: CharacterData = GameConfig.characters[GameConfig.INGREDIENT]
 	var body: CapsuleShape3D = CapsuleShape3D.new()
@@ -120,4 +122,21 @@ func _can_be_reached(place: Vector3) -> bool:
 	var ground: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		place + Vector3.UP * SKIN, place + Vector3.DOWN * SKIN, CollisionLayers.WORLD
 	)
-	return space.intersect_shape(query, 1).is_empty() and not space.intersect_ray(ground).is_empty()
+	return (
+		space.intersect_shape(query, 1).is_empty()
+		and not space.intersect_ray(ground).is_empty()
+		and not _is_forbidden(place)
+	)
+
+
+func _is_forbidden(place: Vector3) -> bool:
+	var query: PhysicsPointQueryParameters3D = PhysicsPointQueryParameters3D.new()
+	query.position = place + Vector3.UP * SKIN
+	query.collision_mask = CollisionLayers.TRIGGERS
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_point(query):
+		var area: Area3D = hit["collider"]
+		if area.is_in_group(FORBIDDEN):
+			return true
+	return false

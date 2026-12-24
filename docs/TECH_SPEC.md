@@ -165,6 +165,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 | `task_fuse_item` / `task_fuse_panel` | Fusible y cuadro | 4 / 2 |
 | `task_grate` | Rejas | 3 |
 | `task_lift_lever` | Palancas del montacargas | 2 |
+| `task_lift` | Hueco del montacargas | 1 |
 | `task_switch` | Interruptores | 4, en al menos 3 salas |
 | `exit_door` | Salida | 1 |
 | `ingredient_gap` | Dintel de cada hueco para ingredientes | 1 |
@@ -207,6 +208,9 @@ En `gameplay/tasks/` (`B6-D27`):
 - **El fusible** (`Fuse`) es lo único que se lleva en la mano (`B6-D28`). Como el cuerpo de un capturado, lo coloca cada máquina junto a la cámara de quien lo lleva, sin mensajes de posición. Cuando ese jugador lo pierde, el anfitrión dice dónde cae con `notify_item_dropped`: el suelo o el mueble que haya bajo sus pies. En la mano no se puede apuntar, para que no tape el cuadro.
 - **Orden de los avisos:** si aplicar un aviso puede provocar otro, el anfitrión se lo aplica el último, después de mandarlo a los demás. Así, el uso llega siempre antes que la tarea completada.
 - **Los dos interruptores** (`TwinSwitch`): el anfitrión cuenta `twin_switch_window` entre los dos mensajes que recibe. Si se acaba, avisa con `notify_task_reset`, así que todas las máquinas ven las pulsaciones y el reinicio en el mismo orden. La latencia de cada jugador sí cuenta dentro de la ventana.
+- **El montacargas** son dos objetos de la misma tarea: `LiftLever` y `FreightLift`. La palanca se mantiene sin límite de tiempo. Cada máquina abre su trampilla según quién dice el anfitrión que la mantiene y según los cuerpos que ve, sin mensajes propios. La trampilla cuenta como mueble (capa 2), así que no protege del agarre.
+- **Puertas que se cierran** (`Gate`, hijo del cuerpo sólido): las máquinas no las abren ni las cierran a la vez. Al comprobar un movimiento (§7.4), el anfitrión deja cruzarlas durante 1 s después de cerrarse y, en el montacargas, siempre a quien ya estaba dentro. Quien viene de fuera con la puerta cerrada se corrige como con cualquier pared.
+- Un objeto que cae dentro de un área del grupo `no_items` vuelve a su origen, como en cualquier sitio inaccesible.
 - `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
 
 Los servicios de una partida (interacción, capturas, tareas y final) cuelgan de `MatchServices`, que vive con la sesión.

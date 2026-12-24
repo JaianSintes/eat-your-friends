@@ -9,6 +9,7 @@ const MINIMUMS: Dictionary[StringName, int] = {
 	&"task_fuse_panel": 2,
 	&"task_grate": 3,
 	&"task_lift_lever": 2,
+	&"task_lift": 1,
 	&"task_switch": 4,
 	&"exit_door": 1,
 }
