@@ -70,15 +70,20 @@ func prepare(
 	tasks.prepare(random_seed)
 
 
-func finish() -> void:
+## The results are on the screen: nobody plays. The kitchen stays as it is, behind them.
+func stop() -> void:
 	interaction.finish()
 	capture.finish()
-	tasks.finish()
 	exit.finish()
 	hunger.finish()
 	finale.finish()
 	abilities.finish()
 	smell.finish()
+
+
+func finish() -> void:
+	stop()
+	tasks.finish()
 	ending.finish()
 
 

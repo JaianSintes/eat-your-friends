@@ -185,6 +185,10 @@ func mark_escaped(player_id: int) -> bool:
 	return _set_status(player_id, CaptureRules.Status.ESCAPED)
 
 
+func players_in(status: CaptureRules.Status) -> Array[int]:
+	return _statuses.keys().filter(func(id: int) -> bool: return _statuses[id] == status)
+
+
 ## False if it is not an ingredient. Out of a match nobody is: it can arrive before or after it.
 func _set_status(player_id: int, status: CaptureRules.Status) -> bool:
 	var is_ingredient: bool = _characters.get(player_id, GameConfig.CHEF) != GameConfig.CHEF
@@ -193,10 +197,6 @@ func _set_status(player_id: int, status: CaptureRules.Status) -> bool:
 	elif not _characters.is_empty():
 		print("[capture] ignored the state of %d: it is not an ingredient" % player_id)
 	return is_ingredient
-
-
-func players_in(status: CaptureRules.Status) -> Array[int]:
-	return _statuses.keys().filter(func(id: int) -> bool: return _statuses[id] == status)
 
 
 ## Only a free ingredient, and only while somebody marinates in that post.

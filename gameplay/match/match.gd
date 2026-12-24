@@ -149,12 +149,7 @@ func _is_over() -> bool:
 ## The results are on the screen: nobody plays, and everybody talks.
 func _on_match_over() -> void:
 	_controller.change_to(MatchController.FINISHED)
-	NetSession.interaction.finish()
-	NetSession.capture.finish()
-	NetSession.services.exit.finish()
-	NetSession.services.hunger.finish()
-	NetSession.services.finale.finish()
-	NetSession.services.abilities.finish()
+	NetSession.services.stop()
 	_countdowns.stop()
 	_ability_label.stop()
 	_smell_label.stop()
