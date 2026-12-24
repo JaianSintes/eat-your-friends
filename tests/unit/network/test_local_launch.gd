@@ -20,10 +20,16 @@ func test_a_match_can_be_asked_for_without_a_chef() -> void:
 	assert_bool(LocalLaunch.parse(["--local=host", "--local-no-chef"]).has_chef).is_false()
 
 
+func test_the_places_of_the_tasks_can_be_fixed() -> void:
+	assert_int(LocalLaunch.parse(["--local=host", "--local-seed=105"]).task_seed).is_equal(105)
+	assert_int(LocalLaunch.parse(["--local=host"]).task_seed).is_equal(0)
+
+
 func test_values_that_are_not_valid_are_ignored() -> void:
 	var launch: LocalLaunch = LocalLaunch.parse(["--local=other", "--local-port=abc"])
 	assert_str(launch.role).is_empty()
 	assert_int(launch.port).is_equal(LocalTransport.DEFAULT_PORT)
+	assert_int(LocalLaunch.parse(["--local=host", "--local-seed=abc"]).task_seed).is_equal(0)
 
 
 func test_a_release_build_has_no_local_transport() -> void:
