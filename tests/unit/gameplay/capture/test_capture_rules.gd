@@ -92,6 +92,14 @@ func test_two_marinating_have_their_own_time() -> void:
 	_wait(DURATION - 30.0)
 	assert_dict(_eliminated).is_equal({MUSHROOM: CaptureRules.MARINATED})
 	assert_float(_rules.remaining_of(POTATO)).is_equal(30.0)
+	# Both can also run out of it in the same step.
+	_start(LIMITS)
+	_marinate(MUSHROOM)
+	_marinate(POTATO)
+	_rules.advance(DURATION)
+	assert_dict(_eliminated).is_equal(
+		{MUSHROOM: CaptureRules.MARINATED, POTATO: CaptureRules.MARINATED}
+	)
 
 
 func test_each_capture_has_the_complete_time() -> void:

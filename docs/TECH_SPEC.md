@@ -318,6 +318,10 @@ Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disco
 
 **Reparto** (`B2-D28`). El anfitrión sortea al empezar y manda el personaje de cada jugador con `notify_match_started`, así que todos lo saben mientras cargan. `NetSession.character_of` lo da después.
 
+**Final de la partida** (`B5-D38`). El anfitrión lo comprueba después de cada paso de las reglas: si no queda nadie en juego, manda un resultado por jugador con `notify_match_finished`; si falta el chef, `notify_match_aborted`. Todos pasan a la fase `finished`, donde nadie se mueve y la voz llega a todos. A los `results_duration` segundos, o cuando lo decide el anfitrión, `notify_returned` los lleva a la misma sala, que vuelve a admitir jugadores. La sesión no se cierra entre partidas, así que los contadores de las correcciones de movimiento tampoco empiezan de cero.
+
+Los resultados son `escaped`, `survived`, `cooked` y `disconnected` para los ingredientes, y `banquet` o `hungry` para el chef.
+
 **Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. Si cargar bloquea el juego más de `disconnect_timeout`, ese jugador se considera desconectado antes (#52).
 
 ---

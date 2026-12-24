@@ -8,7 +8,7 @@ const FRIEND: int = 77
 var opened: Array[int] = []
 var entered: Array[int] = []
 var left: Array[int] = []
-var locked: Array[int] = []
+var joinable: Dictionary[int, bool] = {}
 var data: Dictionary[String, String] = {}
 
 
@@ -24,8 +24,8 @@ func leave_lobby(lobby_id: int) -> void:
 	left.append(lobby_id)
 
 
-func lock_lobby(lobby_id: int) -> void:
-	locked.append(lobby_id)
+func set_lobby_joinable(lobby_id: int, is_joinable: bool) -> void:
+	joinable[lobby_id] = is_joinable
 
 
 func set_lobby_data(_lobby_id: int, key: String, value: String) -> void:

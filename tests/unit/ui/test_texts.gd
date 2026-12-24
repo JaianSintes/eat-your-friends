@@ -14,6 +14,7 @@ const REASONS: Array[StringName] = [
 	SessionLink.HOST_LEFT,
 	SessionLink.HOST_LOST,
 	&"no_steam",
+	MatchEnd.CHEF_LEFT,
 ]
 
 
@@ -24,6 +25,15 @@ func after_test() -> void:
 func test_every_reason_has_its_text() -> void:
 	for reason: StringName in REASONS:
 		assert_array(_keys()).contains([MainMenu.key_of(reason)])
+
+
+func test_every_character_and_outcome_has_its_text() -> void:
+	for character: StringName in GameConfig.CHARACTERS:
+		var key: String = ResultsScreen.CHARACTER_KEY % String(character).to_upper()
+		assert_array(_keys()).contains([key])
+	for outcome: StringName in MatchOutcome.ALL:
+		var key: String = ResultsScreen.OUTCOME_KEY % String(outcome).to_upper()
+		assert_array(_keys()).contains([key])
 
 
 func test_every_key_in_use_is_in_the_table() -> void:

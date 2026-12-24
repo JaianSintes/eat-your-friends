@@ -14,6 +14,7 @@ var _pending_reason: StringName = &""
 func _ready() -> void:
 	NetSession.session_started.connect(_go_to.bind(LOBBY))
 	NetSession.match_started.connect(_go_to.bind(MATCH))
+	NetSession.returned_to_lobby.connect(_go_to.bind(LOBBY))
 	NetSession.session_ended.connect(_on_session_ended)
 	# The first scene does not exist yet.
 	_launch.call_deferred()

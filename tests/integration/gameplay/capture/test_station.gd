@@ -35,7 +35,7 @@ func test_it_is_placed_only_in_its_post() -> void:
 		Vector3.ZERO: 0.0,
 		_in_front_of(&"potato") + Vector3.BACK: 0.0,
 	}
-	var rules: CaptureRules = _service(sessions[0]).get("_rules")
+	var rules: CaptureRules = _service(sessions[0]).rules
 	var lines: Lines = Lines.new()
 	OS.add_logger(lines)
 	for place: Vector3 in attempts:

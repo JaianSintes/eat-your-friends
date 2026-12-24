@@ -89,10 +89,14 @@ func test_giving_up_while_entering_leaves_it() -> void:
 
 
 func test_the_match_closes_the_lobby() -> void:
-	_lobby.lock()
-	assert_array(_steam.locked).is_empty()
+	_lobby.set_playing(true)
+	assert_dict(_steam.joinable).is_empty()
 	_lobby.open()
 	_steam.lobby_created.emit(ID)
-	_lobby.lock()
-	assert_array(_steam.locked).is_equal([ID])
+	_lobby.set_playing(true)
+	assert_dict(_steam.joinable).is_equal({ID: false})
 	assert_str(_steam.data[LobbyData.STATE]).is_equal(LobbyData.PLAYING)
+	# Back in the lobby, others can enter again.
+	_lobby.set_playing(false)
+	assert_dict(_steam.joinable).is_equal({ID: true})
+	assert_str(_steam.data[LobbyData.STATE]).is_equal(LobbyData.WAITING)

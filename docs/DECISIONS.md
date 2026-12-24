@@ -141,6 +141,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D46 | Caída del chef | Gravedad de 18 m/s² y control en el aire de 0,8, como los ingredientes. Faltaban en el Anexo A.3: no salta, pero cae del muelle y de la tarima | INICIAL | GDD An. A.3 | Asistente | 2026-12-24 |
 | B3-D47 | Colocación y linterna del capturado | El chef alcanza el puesto con la distancia y el ángulo del agarre, y cuenta el puesto más centrado en su mirada. Al capturado se le apaga la linterna | INICIAL | GDD §6.1 | Asistente | 2026-12-24 |
 | B3-D48 | Tras el rescate | El rescatado aparece en el suelo, delante de su puesto. Para rescatar vale apuntar al ingrediente o a su encimera. Hasta M6, el aspecto cocinado es un color igual para todos | INICIAL | GDD §6.1 | Asistente | 2026-12-24 |
+| B3-D49 | Desconexión después del final propio | Quien ya ha escapado conserva su victoria, y quien ya estaba eliminado, su resultado | INICIAL | GDD §3.4 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -213,6 +214,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B5-D35 | Estado de la linterna en red | Viaja en cada mensaje de movimiento | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-23 |
 | B5-D36 | Saltos fingidos por un cliente modificado | Se aceptan como límite conocido: nunca pasa de un salto sobre un apoyo de verdad, pero puede parecer que flota ahí | CERRADA | TECH_SPEC §7.4 | Autor | 2026-12-23 |
 | B5-D37 | Choque entre chef e ingredientes | Cada máquina aparta a su jugador, en horizontal, a 10 m/s como máximo. Nadie se queda sobre la cabeza de otro | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
+| B5-D38 | Final y vuelta a la sala | La sesión sigue abierta entre partidas y la sala vuelve a admitir jugadores. En los resultados nadie se mueve | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-24 |
 
 ## Bloque 6 · Arquitectura
 
@@ -241,7 +243,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B6-D21 | Entorno del agente | `.claude/` (hooks, skills y revisor) y `tools/` (verificación, capturas e instancias) | CERRADA | TECH_SPEC §3 | Autor | 2026-12-22 |
 | B6-D22 | Herramientas de Python | uv instala las versiones fijadas en `tools/uv.lock`. `builds/` guarda lo generado | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
 | B6-D23 | Comprobación de la interacción | El cliente envía el punto apuntado. Margen por retraso: lo que corre el personaje en 0,1 s más un envío. El progreso empieza al confirmar el anfitrión | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-23 |
-| B6-D24 | Motivos de eliminación | `captures`, `marinated`, `nobody_free` y `disconnected`. Quien ya ha escapado y se desconecta conserva su victoria | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-23 |
+| B6-D24 | Motivos de eliminación | `captures`, `marinated`, `nobody_free` y `disconnected` | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-23 |
 | B6-D25 | Comprobación del agarre | El PC del chef elige el objetivo con el alcance exacto y lo envía con su mirada. El anfitrión lo comprueba con `grab_latency_margin` más de alcance; el ángulo y la altura no tienen margen | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-24 |
 | B6-D26 | Cuerpo del capturado | Cada máquina lo coloca a partir del chef que muestra, sin mensajes de posición. Con un muro delante se acerca al chef | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 
@@ -264,6 +266,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B7-D13 | Lista de ajustes | Ver tabla | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
 | B7-D14 | Silenciar jugadores | Volumen y silencio por persona | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
 | B7-D15 | Voz entre espectadores | Se oyen entre sí | INICIAL | GDD §8.5 | Asistente | 2026-12-22 |
+| B7-D16 | Detalles de los resultados | Cada fila dice el jugador, su personaje, cómo acabó y si gana, con los ganadores en verde. Si se va el chef, solo se dice el motivo | INICIAL | GDD §8.4 | Asistente | 2026-12-24 |
 
 ## Bloque 8 · Control de versiones
 

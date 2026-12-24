@@ -82,6 +82,50 @@ func test_the_key_of_the_chef_grabs_who_is_in_front() -> void:
 	assert_array(grabbed).is_equal([9])
 
 
+## The host counts them, and it would ignore a player that has forgotten one.
+func test_a_correction_that_arrives_while_loading_is_not_forgotten() -> void:
+	NetSession.movement.notify_corrected(3, Vector3.ZERO)
+	_open_match()
+	assert_int(NetSession.movement.get("_corrections")).is_equal(3)
+	NetSession.movement.reset()
+
+
+## The session goes on in the lobby, and the players still send for a moment.
+func test_what_arrives_after_leaving_the_match_is_ignored() -> void:
+	var cast: Dictionary[int, StringName] = {7: &"potato", 1: &"chef"}
+	NetSession.set("_characters", cast)
+	var scene: MatchScene = _open_match()
+	var sync: MovementSync = (scene.get_node("7") as PlayerBase).sync
+	var chef: PlayerBase = scene.get_node("1")
+	var place: Vector3 = chef.position
+	remove_child(scene)
+	var state: MovementState = MovementState.create(1.0, Vector3.ZERO, Vector2.ZERO, false)
+	NetSession.movement.received.emit(7, state)
+	NetSession.movement.corrected.emit(place + Vector3.UP)
+	assert_vector(chef.position).is_equal(place)
+	assert_int(sync.corrections).is_equal(0)
+	assert_object(sync.buffer.newest()).is_null()
+
+
+## Nobody plays with the results on the screen, and everybody hears everybody.
+func test_the_end_stops_the_match_and_shows_the_results() -> void:
+	var cast: Dictionary[int, StringName] = {7: &"potato", 1: &"chef", 9: &"steak"}
+	NetSession.set("_characters", cast)
+	var scene: MatchScene = _open_match()
+	NetSession.everybody_loaded.emit()
+	assert_bool(NetSession.voice.places.is_valid()).is_true()
+	scene.call("_set_menu_open", false)
+	var outcomes: Dictionary[int, StringName] = {1: MatchOutcome.BANQUET, 7: MatchOutcome.COOKED}
+	EventBus.match_finished.emit(outcomes)
+	assert_str((scene.get_node("MatchController") as MatchController).phase()).is_equal(&"finished")
+	assert_bool((scene.get_node("Interface/Results") as Control).visible).is_true()
+	assert_bool((scene.get_node("1") as PlayerBase).can_move).is_false()
+	assert_bool(NetSession.voice.places.is_valid()).is_false()
+	assert_object(NetSession.capture.rules).is_null()
+	# The mouse is free to press the buttons.
+	assert_bool((scene.get_node("%Leave") as Button).visible).is_true()
+
+
 func _open_match() -> MatchScene:
 	var scene: MatchScene = auto_free(MATCH.instantiate())
 	add_child(scene)

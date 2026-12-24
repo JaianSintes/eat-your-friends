@@ -11,6 +11,8 @@ signal session_ended(reason: StringName)
 signal match_started
 ## Every player has loaded the match: from now on they can move.
 signal everybody_loaded
+## After the results, with the same players.
+signal returned_to_lobby
 
 const NO_STEAM: StringName = &"no_steam"
 
@@ -28,6 +30,8 @@ var voice: VoiceLink = VoiceLink.new()
 var interaction: InteractionLink = InteractionLink.new()
 ## Who the chef catches.
 var capture: CaptureLink = CaptureLink.new()
+## The results, and the way back to the lobby.
+var ending: MatchEnd = MatchEnd.new()
 
 var _link: SessionLink = SessionLink.new()
 var _match: MatchLink = MatchLink.new()
@@ -52,10 +56,13 @@ func _ready() -> void:
 	_add_link(voice, "Voice")
 	_add_link(interaction, "Interaction")
 	_add_link(capture, "Capture")
+	_add_link(ending, "Ending")
 	movement.get_players = players
 	voice.start(players, GameConfig.balance.voice_max_radius)
 	interaction.get_players = players
 	capture.get_players = players
+	ending.get_players = players
+	ending.returned.connect(_on_returned)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
 	_link.player_joined.connect(_on_player_joined)
@@ -64,8 +71,8 @@ func _ready() -> void:
 	_match.everybody_loaded.connect(everybody_loaded.emit)
 	_match.took_too_long.connect(_link.drop)
 	_lobby = SteamLobby.new(SteamService, version)
-	_lobby.opened.connect(_on_lobby_opened)
-	_lobby.found.connect(_on_lobby_found)
+	_lobby.opened.connect(func() -> void: _check(host(SteamTransport.new())))
+	_lobby.found.connect(func(id: int) -> void: _check(join(SteamTransport.new(id))))
 	_lobby.failed.connect(_on_ended)
 	SteamService.lobby_requested.connect(_on_lobby_requested)
 
@@ -126,9 +133,8 @@ func start_match() -> void:
 	if not can_start_match():
 		return
 	_link.is_locked = true
-	_lobby.lock()
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	_match.start(RoleDraw.draw(players(), _has_chef, random), load_timeout)
+	_lobby.set_playing(true)
+	_match.start(RoleDraw.draw(players(), _has_chef, RandomNumberGenerator.new()), load_timeout)
 
 
 ## This player has loaded the match. `everybody_loaded` answers when the others have too.
@@ -164,11 +170,8 @@ func is_host() -> bool:
 
 
 func can_start_match() -> bool:
-	return (
-		is_host()
-		and not _link.is_locked
-		and JoinRules.can_start(players().size(), GameConfig.allows_small_matches())
-	)
+	var has_enough: bool = JoinRules.can_start(players().size(), GameConfig.allows_small_matches())
+	return is_host() and not _link.is_locked and has_enough
 
 
 ## Whether this game can play with others: with Steam, or in a debug build.
@@ -240,14 +243,6 @@ func _check(error: Error) -> void:
 		_on_ended(SessionLink.CONNECTION_FAILED)
 
 
-func _on_lobby_opened() -> void:
-	_check(host(SteamTransport.new()))
-
-
-func _on_lobby_found(host_steam_id: int) -> void:
-	_check(join(SteamTransport.new(host_steam_id)))
-
-
 ## Nobody is taken out of a session by an invitation: it has to be accepted again later.
 func _on_lobby_requested(lobby_id: int) -> void:
 	if is_busy():
@@ -256,6 +251,7 @@ func _on_lobby_requested(lobby_id: int) -> void:
 
 
 func _on_started() -> void:
+	movement.reset()
 	voice.reset()
 	print("[net] started as %s" % ("host" if is_host() else "client"))
 	session_started.emit()
@@ -267,24 +263,30 @@ func _on_ended(reason: StringName) -> void:
 	_characters.clear()
 	interaction.finish()
 	capture.finish()
+	ending.finish()
 	print("[net] ended: %s" % reason)
 	session_ended.emit(reason)
 
 
 func _on_match_started(characters: Dictionary[int, StringName]) -> void:
 	_characters = characters
-	for player_id: int in characters:
-		var is_chef: bool = characters[player_id] == GameConfig.CHEF
-		var ingredient: StringName = &"" if is_chef else characters[player_id]
-		EventBus.role_assigned.emit(player_id, &"chef" if is_chef else &"ingredient", ingredient)
+	ending.prepare(characters, player_name)
 	print("[net] playing as %s" % character_of(multiplayer.get_unique_id()))
 	match_started.emit()
+
+
+func _on_returned() -> void:
+	_characters.clear()
+	if is_host():
+		_link.is_locked = false
+		_lobby.set_playing(false)
+	returned_to_lobby.emit()
 
 
 func _on_player_joined(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
 	EventBus.player_joined.emit(player_id)
-	if _start_at > 0 and players().size() == _start_at:
+	if players().size() == _start_at:
 		start_match()
 
 

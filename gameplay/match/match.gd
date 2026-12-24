@@ -18,7 +18,8 @@ func _ready() -> void:
 	_leave.pressed.connect(NetSession.leave)
 	EventBus.player_left.connect(_remove_player)
 	NetSession.everybody_loaded.connect(_on_everybody_loaded)
-	NetSession.movement.reset()
+	EventBus.match_finished.connect(_on_match_over.unbind(1))
+	EventBus.match_aborted.connect(_on_match_over.unbind(1))
 	TestBell.add_if_debug(self)
 	var find_player: Callable = func(id: int) -> PlayerBase: return _players.get(id)
 	NetSession.interaction.begin(self, find_player)
@@ -35,6 +36,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	NetSession.interaction.finish()
 	NetSession.capture.finish()
+	NetSession.ending.finish()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -81,6 +83,20 @@ func _on_everybody_loaded() -> void:
 	_waiting.hide()
 	for player: PlayerBase in _players.values():
 		player.can_move = true
+	NetSession.ending.begin(NetSession.capture.rules)
+
+
+## The results are on the screen: nobody plays, and everybody talks.
+func _on_match_over() -> void:
+	_controller.change_to(MatchController.FINISHED)
+	NetSession.interaction.finish()
+	NetSession.capture.finish()
+	for player: PlayerBase in _players.values():
+		player.can_move = false
+	_prompt.watch(null)
+	_voice.stop_placing()
+	_set_menu_open(true)
+	set_process_unhandled_input(false)
 
 
 func _remove_player(player_id: int) -> void:

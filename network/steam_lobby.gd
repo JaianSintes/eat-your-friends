@@ -59,11 +59,12 @@ func leave() -> void:
 	_lobby_id = 0
 
 
-## Nobody else can enter: the match starts.
-func lock() -> void:
+## Only the host. Nobody else can enter during the match.
+func set_playing(is_playing: bool) -> void:
 	if _step == Step.INSIDE:
-		_steam.set_lobby_data(_lobby_id, LobbyData.STATE, LobbyData.PLAYING)
-		_steam.lock_lobby(_lobby_id)
+		var state: String = LobbyData.PLAYING if is_playing else LobbyData.WAITING
+		_steam.set_lobby_data(_lobby_id, LobbyData.STATE, state)
+		_steam.set_lobby_joinable(_lobby_id, not is_playing)
 
 
 ## What a friend pastes to join. Empty outside a lobby.

@@ -1,7 +1,8 @@
 class_name CaptureLink
 extends Node
-## Service that lets the chef catch the ingredients (GDD §5.2 and §6). The machine of the chef
-## asks, and the host decides and tells everybody.
+## Service of the captures (GDD §5.2 and §6): the chef catches the ingredients and places them,
+## they marinate, and the others rescue them. A player asks, and the host decides and tells
+## everybody.
 ##
 ## It lives with the session, like the other links: a message that arrives out of the match is
 ## ignored without errors.
@@ -19,6 +20,8 @@ const NO_POST: StringName = &"no_post"
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
 ## Seconds. The tests give their own, so that they do not wait.
 var clock: Callable = func() -> float: return Time.get_ticks_usec() / 1_000_000.0
+## Only on the host, and only during a match.
+var rules: CaptureRules
 
 ## Gives the PlayerBase of a player, or null.
 var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
@@ -26,8 +29,6 @@ var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 var _characters: Dictionary[int, StringName] = {}
 ## Status of each ingredient, as this machine knows it. Empty out of a match.
 var _statuses: Dictionary[int, CaptureRules.Status] = {}
-## Only on the host, and only during a match.
-var _rules: CaptureRules
 ## Only on the host: until then, the chef recovers from a miss.
 var _waits_until: float = 0.0
 
@@ -38,7 +39,7 @@ func _ready() -> void:
 
 ## Only on the host: the time of who marinates passes.
 func _physics_process(delta: float) -> void:
-	_rules.advance(delta)
+	rules.advance(delta)
 
 
 ## The match is ready, with the character of each player.
@@ -52,9 +53,9 @@ func begin(find_player: Callable, characters: Dictionary[int, StringName]) -> vo
 			_statuses[player_id] = CaptureRules.Status.FREE
 			limits[player_id] = GameConfig.characters[characters[player_id]].captures_to_eliminate
 	if multiplayer.is_server():
-		_rules = CaptureRules.new(GameConfig.balance.marinate_duration, limits)
-		_rules.grabbed.connect(_tell_grabbed)
-		_rules.eliminated.connect(_tell_eliminated)
+		rules = CaptureRules.new(GameConfig.balance.marinate_duration, limits)
+		rules.grabbed.connect(_tell_grabbed)
+		rules.eliminated.connect(_tell_eliminated)
 		set_physics_process(true)
 	for post: StationPost in StationPost.find_all(get_tree()):
 		post.rescue.can_use = _can_rescue.bind(post.ingredient)
@@ -64,7 +65,7 @@ func begin(find_player: Callable, characters: Dictionary[int, StringName]) -> vo
 func finish() -> void:
 	_characters.clear()
 	_statuses.clear()
-	_rules = null
+	rules = null
 	set_physics_process(false)
 	_waits_until = 0.0
 
@@ -72,8 +73,8 @@ func finish() -> void:
 ## That player has left the session.
 func forget(player_id: int) -> void:
 	_statuses.erase(player_id)
-	if _rules != null:
-		_rules.forget(player_id)
+	if rules != null:
+		rules.forget(player_id)
 
 
 ## The local chef presses the key: to place who it carries, or to grab somebody. It chooses with
@@ -101,14 +102,14 @@ func request_grab(target_id: int, yaw: float) -> void:
 	if not multiplayer.is_server():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
-	var chef: PlayerBase = _find_player.call(player_id) if _rules != null else null
+	var chef: PlayerBase = _find_player.call(player_id) if rules != null else null
 	var rejection: StringName = _find_rejection(chef)
 	if not rejection.is_empty():
 		print("[capture] ignored the grab of %d: %s" % [player_id, rejection])
 		return
 	var problem: StringName = _find_miss(chef, target_id, yaw)
 	if problem.is_empty():
-		_rules.grab(target_id)
+		rules.grab(target_id)
 		return
 	_waits_until = _now() + GameConfig.balance.grab_miss_cooldown
 	print("[capture] %d misses: %s" % [player_id, problem])
@@ -120,13 +121,13 @@ func request_place(yaw: float) -> void:
 	if not multiplayer.is_server():
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
-	var chef: PlayerBase = _find_player.call(player_id) if _rules != null else null
+	var chef: PlayerBase = _find_player.call(player_id) if rules != null else null
 	var rejection: StringName = _find_place_problem(chef, yaw)
 	if not rejection.is_empty():
 		print("[capture] %d cannot place anybody: %s" % [player_id, rejection])
 		return
-	var ingredient_id: int = _rules.carried()
-	_rules.place()
+	var ingredient_id: int = rules.carried()
+	rules.place()
 	_tell_placed(ingredient_id, _post_of(ingredient_id))
 
 
@@ -209,7 +210,7 @@ func _find_marinating(ingredient: StringName) -> int:
 ## Every machine hears it, but only the host has the rules.
 func _on_rescue_held(rescuer_id: int, ingredient: StringName) -> void:
 	var player_id: int = _find_marinating(ingredient)
-	if _rules != null and _rules.rescue(player_id, rescuer_id):
+	if rules != null and rules.rescue(player_id, rescuer_id):
 		_tell_rescued(player_id, rescuer_id)
 
 
@@ -218,9 +219,9 @@ func _find_place_problem(player: PlayerBase, yaw: float) -> StringName:
 		return NOT_PLAYING
 	if not player is Chef:
 		return NOT_THE_CHEF
-	if _rules.carried() == NOBODY:
+	if rules.carried() == NOBODY:
 		return NOT_CARRYING
-	var index: int = _post_of(_rules.carried())
+	var index: int = _post_of(rules.carried())
 	if index < 0:
 		return NO_POST
 	return GrabRules.find_reach_problem(
@@ -247,13 +248,13 @@ func _find_rejection(player: PlayerBase) -> StringName:
 		return NOT_PLAYING
 	if not player is Chef:
 		return NOT_THE_CHEF
-	if _rules.carried() != NOBODY:
+	if rules.carried() != NOBODY:
 		return CARRYING
 	return WAITING if _now() < _waits_until else &""
 
 
 func _find_miss(chef: PlayerBase, target_id: int, yaw: float) -> StringName:
-	var target: PlayerBase = _find_player.call(target_id) if _rules.is_free(target_id) else null
+	var target: PlayerBase = _find_player.call(target_id) if rules.is_free(target_id) else null
 	if target == null:
 		return NOBODY_THERE
 	# The chef is shown a bit in the past, but its last place is already known. The target is

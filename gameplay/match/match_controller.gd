@@ -4,6 +4,7 @@ extends StateMachine
 ## every machine follows the same ones.
 
 const PLAYING: StringName = &"Playing"
+const FINISHED: StringName = &"Finished"
 
 
 func _ready() -> void:

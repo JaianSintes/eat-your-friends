@@ -164,7 +164,7 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 ### 3.4 Desconexiones
 
-- **Ingrediente:** cuenta como eliminado a todos los efectos y suelta lo que lleve.
+- **Ingrediente:** cuenta como eliminado a todos los efectos y suelta lo que lleve. Si ya había escapado, conserva su victoria, y si ya estaba eliminado, su resultado no cambia (`B3-D49`).
 - **Chef o anfitrión:** la partida termina sin ganadores.
 - No hay reconexión ni cambio de anfitrión. Si el anfitrión intenta salir, se le avisa de que terminará la partida para todos.
 
@@ -405,7 +405,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 |---|---|
 | Menú principal | Crear sala, unirse, cómo se juega, ajustes, créditos, salir |
 | Sala (`Lobby`) | Lista de jugadores, casilla «Quiero ser chef», los 4 ingredientes con su habilidad (los ya elegidos aparecen bloqueados), botón Listo e invitar. El anfitrión puede empezar con 4 o 5 listos y expulsar jugadores. La voz de la sala es global, sin proximidad |
-| Resultados | Una fila por jugador: *Escapó*, *Sobrevivió*, *Cocinado* o *Desconectado*, y si ganó. Chef: *¡Menudo banquete!* si gana o *Se quedó con hambre* si no. Vuelve a la sala a los 20 s o cuando lo decide el anfitrión |
+| Resultados | Una fila por jugador: *Escapó*, *Sobrevivió*, *Cocinado* o *Desconectado*, y si ganó. Chef: *¡Menudo banquete!* si gana o *Se quedó con hambre* si no. Cada fila dice también el personaje. Si se va el chef, no hay filas: solo el motivo (`B7-D16`). Vuelve a la sala a los 20 s o cuando lo decide el anfitrión |
 | Ajustes | Volumen de los 5 buses, dispositivo y modo de micrófono, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
 | Menú en partida | Volver, ajustes, volumen y silencio por jugador, abandonar |
 

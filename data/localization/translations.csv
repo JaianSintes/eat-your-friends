@@ -29,6 +29,22 @@ INTERACT_TEST_BELL,Ring the test bell,Tocar el timbre de prueba
 INTERACT_RESCUE,Rescue,Rescatar
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
 UI_MATCH_WAITING,Waiting for everybody to load…,Esperando a que carguen todos…
+UI_RESULTS_TITLE,The match is over,Fin de la partida
+UI_RESULTS_ABORTED,Match interrupted,Partida interrumpida
+UI_RESULTS_WINS,Wins,Gana
+UI_RESULTS_COUNTDOWN,Back to the lobby in %d s,Vuelta a la sala en %d s
+UI_RESULTS_BACK,Back to the lobby now,Volver ya a la sala
+UI_OUTCOME_ESCAPED,Escaped,Escapó
+UI_OUTCOME_SURVIVED,Survived,Sobrevivió
+UI_OUTCOME_COOKED,Cooked,Cocinado
+UI_OUTCOME_DISCONNECTED,Disconnected,Desconectado
+UI_OUTCOME_BANQUET,What a feast!,¡Menudo banquete!
+UI_OUTCOME_HUNGRY,Still hungry,Se quedó con hambre
+CHARACTER_CHEF,Chef,Chef
+CHARACTER_MUSHROOM,Mushroom,Seta
+CHARACTER_POTATO,Potato,Patata
+CHARACTER_CARROT,Carrot,Zanahoria
+CHARACTER_STEAK,Steak,Filete
 UI_REASON_SESSION_FULL,The lobby is full.,La sala está llena.
 UI_REASON_VERSION_MISMATCH,The host has another version of the game. You all need the same one.,El anfitrión tiene otra versión del juego. Todos necesitáis la misma.
 UI_REASON_MATCH_IN_PROGRESS,The match has already started.,La partida ya ha empezado.
@@ -38,3 +54,4 @@ UI_REASON_CONNECTION_FAILED,The host does not answer.,El anfitrión no responde.
 UI_REASON_HOST_LEFT,The connection with the host was closed.,Se ha cerrado la conexión con el anfitrión.
 UI_REASON_HOST_LOST,The connection with the host was lost.,Se ha perdido la conexión con el anfitrión.
 UI_REASON_NO_STEAM,Steam is not running. Open it and start the game again.,Steam no está abierto. Ábrelo y vuelve a iniciar el juego.
+UI_REASON_CHEF_LEFT,The chef has left. Nobody wins.,El chef se ha ido. No gana nadie.

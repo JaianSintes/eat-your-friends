@@ -99,8 +99,8 @@ func leave_lobby(lobby_id: int) -> void:
 	Steam.leaveLobby(lobby_id)
 
 
-func lock_lobby(lobby_id: int) -> void:
-	Steam.setLobbyJoinable(lobby_id, false)
+func set_lobby_joinable(lobby_id: int, is_joinable: bool) -> void:
+	Steam.setLobbyJoinable(lobby_id, is_joinable)
 
 
 func set_lobby_data(lobby_id: int, key: String, value: String) -> void:
