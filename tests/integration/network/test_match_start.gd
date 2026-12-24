@@ -22,6 +22,25 @@ func test_nobody_starts_until_the_last_one_has_loaded() -> void:
 	assert_bool(await _all_are_ready(sessions)).is_true()
 
 
+## tools/instances.py --tasks needs always the same draw, in every machine.
+func test_the_seed_of_the_command_line_is_the_one_of_everybody() -> void:
+	var seeds: Array[int] = []
+	var host: Node = _create_session()
+	var options: PackedStringArray = ["--local=host", "--local-seed=105", "--local-port=%d" % _port]
+	host.call("launch", PackedStringArray(), options)
+	var client: Node = _create_session()
+	assert_int(client.call("join", LocalTransport.new(_port))).is_equal(OK)
+	assert_bool(await _all_see(2, [host, client])).is_true()
+	for session: Node in [host, client]:
+		var link: MatchLink = session.get("_match")
+		link.started.connect(
+			func(_who: Dictionary[int, StringName], number: int) -> void: seeds.append(number)
+		)
+	host.call("start_match")
+	assert_bool(await _until(func() -> bool: return seeds.size() == 2)).is_true()
+	assert_array(seeds).is_equal([105, 105])
+
+
 func test_who_takes_too_long_counts_as_disconnected() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
 	sessions[0].set("load_timeout", TIMEOUT)
