@@ -54,6 +54,7 @@ UI_OUTCOME_DISCONNECTED,Disconnected,Desconectado
 UI_OUTCOME_BANQUET,What a feast!,¡Menudo banquete!
 UI_OUTCOME_HUNGRY,Still hungry,Se quedó con hambre
 ABILITY_DASH,Dash,Embestida
+ABILITY_ROLL,Roll,Rodar
 ABILITY_VISION,Vision,Visión
 CHARACTER_CHEF,Chef,Chef
 CHARACTER_MUSHROOM,Mushroom,Seta

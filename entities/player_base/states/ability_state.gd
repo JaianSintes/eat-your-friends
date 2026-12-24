@@ -1,6 +1,7 @@
 class_name AbilityState
 extends PlayerState
-## The ability moves the body, until it says that it has finished.
+## The ability moves the body, until it says that it has finished, or until something worse
+## happens to the player.
 
 
 ## Who goes crouched fits in a gap.
@@ -17,4 +18,5 @@ func update(delta: float) -> StringName:
 
 ## It can end in the air, where nobody is crouched.
 func exit() -> void:
+	player.ability.leave()
 	stand_up()

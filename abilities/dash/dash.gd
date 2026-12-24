@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	if _left > 0.0:
 		_left -= delta
 		if _left <= 0.0:
-			_end()
+			finish()
 	_watch_left -= delta
 	_steps += delta
 	if _watch_left > 0.0:

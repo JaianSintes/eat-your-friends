@@ -12,6 +12,8 @@ const NOTHING: int = -1
 var body: PlayerBase
 var data: AbilityData
 var link: AbilityLink
+## From its start until its end, in this machine.
+var is_active: bool = false
 
 
 ## Only on the host: what it would do now, or NOTHING. Then it is not used and it costs nothing.
@@ -34,5 +36,13 @@ func is_own() -> bool:
 	return body.player_id == link.multiplayer.get_unique_id()
 
 
-func _end() -> void:
-	ended.emit()
+## In every machine, when its time passes or when the host says it.
+func finish() -> void:
+	if is_active:
+		is_active = false
+		ended.emit()
+
+
+## Only for who uses it: it does not move the body any more.
+func leave() -> void:
+	pass

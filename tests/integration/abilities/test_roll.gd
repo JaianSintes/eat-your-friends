@@ -1,0 +1,137 @@
+class_name TestRoll
+extends MovingAbilityTestSuite
+## Roll of the potato (GDD §4.3) between two machines.
+
+const FAR: Vector3 = Vector3(9.0, 0.0, 9.0)
+const RAMP_DEGREES: float = 15.0
+
+var _roll: AbilityData = GameConfig.abilities[&"roll"]
+
+
+## Forward if it is still, and in the direction of its keys if it moves.
+func test_on_the_flat_it_goes_slowly_for_its_time() -> void:
+	for direction: Vector2 in [Vector2.ZERO, Vector2.RIGHT]:
+		var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+		var keys: PlayerIntent = (_body(sessions, 1).input as FixedInput).keys
+		keys.direction = direction
+		_use(sessions[1])
+		await _until(func() -> bool: return _state_of(sessions, 1) == &"UsingAbility")
+		var start: Vector3 = _place(sessions, 1)
+		keys.direction = Vector2.ZERO
+		await _wait(roundi(_roll.max_duration * Engine.physics_ticks_per_second) + 10)
+		var way: Vector3 = _place(sessions, 1) - start
+		var forward: Vector3 = Vector3.RIGHT if direction.x > 0.0 else Vector3.FORWARD
+		assert_float(way.dot(forward)).is_equal_approx(_roll.flat_speed * _roll.max_duration, 0.3)
+		assert_str(_state_of(sessions, 1)).is_equal(&"Idle")
+		assert_int(_corrections(sessions)).is_equal(0)
+		assert_array(_ended).has_size(2)
+		await _close(sessions)
+
+
+## With the host and with a client. Crouched, its own limit is the lowest one.
+func test_down_a_slope_it_goes_fast_and_nobody_corrects_it() -> void:
+	_add_ramp()
+	for user: int in 2:
+		var sessions: Array[Node] = await _create_pair(&"potato", user, FAR)
+		var body: PlayerBase = _body(sessions, user)
+		(body.input as FixedInput).keys.wants_crouch = true
+		await _wait(60)
+		_use(sessions[user])
+		var fastest: float = 0.0
+		for _step: int in 130:
+			await _wait(1)
+			var velocity: Vector3 = body.get_real_velocity()
+			fastest = maxf(fastest, Vector2(velocity.x, velocity.z).length())
+		assert_float(fastest).is_equal_approx(_roll.max_speed, 0.5)
+		assert_int(_corrections(sessions)).is_equal(0)
+		await _close(sessions)
+
+
+func test_a_wall_ends_it_for_everybody() -> void:
+	_add_box(Vector3(6.0, 3.0, 1.0), Vector3(0.0, 1.5, -3.5))
+	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+	_use(sessions[1])
+	await _wait(12)
+	for session: Node in sessions:
+		assert_bool(_lies_down(session, _id(sessions[1]))).is_true()
+	await _wait(LATER)
+	assert_array(_ended).has_size(2)
+	for session: Node in sessions:
+		assert_bool(_lies_down(session, _id(sessions[1]))).is_false()
+	assert_float(_place(sessions, 1).z).is_equal_approx(-2.7, 0.05)
+	assert_str(_state_of(sessions, 1)).is_equal(&"Idle")
+
+
+func test_the_chef_stops_it_and_does_not_move() -> void:
+	var place: Vector3 = Vector3(0.0, 0.0, -3.0)
+	var sessions: Array[Node] = await _create_pair(&"potato", 1, place, GameConfig.CHEF)
+	_use(sessions[1])
+	await _wait(LATER)
+	assert_float(_place(sessions, 1).z).is_between(-2.2, -1.9)
+	assert_vector(_place(sessions, 0)).is_equal_approx(place, Vector3.ONE * 0.01)
+	assert_array(_ended).has_size(2)
+
+
+## Crouched, it fits: the host and a client.
+func test_it_goes_through_a_gap() -> void:
+	_add_gap(-1.5)
+	for user: int in 2:
+		var sessions: Array[Node] = await _create_pair(&"potato", user, FAR)
+		var body: PlayerBase = _body(sessions, user)
+		await _crouch_to(body, -1.4)
+		(body.input as FixedInput).keys.wants_crouch = false
+		_use(sessions[user])
+		await _wait(LATER)
+		assert_float(body.global_position.z).is_less(-3.0)
+		assert_float(body.global_position.y).is_equal_approx(0.0, 0.01)
+		assert_bool(body.is_crouched).is_false()
+		# Standing up does not lift the body that rolls.
+		assert_float(body.visual.position.y).is_equal_approx(body.data.body_radius, 0.001)
+		assert_int(_corrections(sessions)).is_equal(0)
+		await _close(sessions)
+
+
+## The camera does not turn with the body.
+func test_the_camera_stays_up() -> void:
+	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+	_use(sessions[1])
+	await _wait(20)
+	for session: Node in sessions:
+		var body: PlayerBase = _bodies[session][_id(sessions[1])]
+		assert_float(body.head().rotation.z).is_equal(0.0)
+		assert_float(body.head().position.y).is_equal_approx(body.data.camera_height, 0.001)
+
+
+func test_a_push_or_a_capture_ends_it() -> void:
+	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+	_use(sessions[1])
+	await _wait(12)
+	_services(sessions[0]).abilities.push(_id(sessions[1]), Vector3.RIGHT, 5.0)
+	await _wait(LATER)
+	assert_array(_ended).has_size(2)
+	assert_str(_state_of(sessions, 1)).is_equal(&"Idle")
+
+
+## Without the ability, an end means nothing.
+func test_wrong_messages_change_nothing() -> void:
+	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+	for session: Node in sessions:
+		_services(session).abilities.stop()
+	_services(sessions[1]).abilities.notify_ability_ended(12345)
+	await _wait(12)
+	assert_array(_ended).is_empty()
+
+
+func _lies_down(session: Node, player_id: int) -> bool:
+	var body: PlayerBase = _bodies[session][player_id]
+	return not is_zero_approx(body.visual.rotation.z)
+
+
+## It goes down from the origin, forward. The floor would cover it.
+func _add_ramp() -> void:
+	(find_children("*", "GreyBlock", false, false)[0] as GreyBlock).position.y = -20.0
+	var ramp: GreyBlock = auto_free(GreyBlock.new())
+	ramp.size = Vector3(6.0, 1.0, 40.0)
+	add_child(ramp)
+	ramp.rotation.x = -deg_to_rad(RAMP_DEGREES)
+	ramp.position = -ramp.basis.y - ramp.basis.z * 15.0

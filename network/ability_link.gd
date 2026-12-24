@@ -15,6 +15,7 @@ const WAITING: StringName = &"waiting"
 
 const SCRIPTS: Dictionary[StringName, GDScript] = {
 	&"dash": preload("res://abilities/dash/dash.gd"),
+	&"roll": preload("res://abilities/roll/roll.gd"),
 	&"vision": preload("res://abilities/vision/vision.gd"),
 }
 
@@ -84,6 +85,11 @@ func press() -> void:
 	request_ability.rpc_id(SessionLink.HOST_ID)
 
 
+## The ability of the local player has ended before its time.
+func stop() -> void:
+	request_ability_end.rpc_id(SessionLink.HOST_ID)
+
+
 ## Only on the host: something moves that player, whatever its keys say. The others see it with
 ## its movement.
 func push(player_id: int, way: Vector3, speed: float) -> void:
@@ -112,6 +118,24 @@ func request_ability() -> void:
 		notify_ability_activated.rpc_id(id, player_id, choice)
 
 
+@rpc("any_peer", "call_local", "reliable")
+func request_ability_end() -> void:
+	if not multiplayer.is_server():
+		return
+	var player_id: int = multiplayer.get_remote_sender_id()
+	if not _abilities.has(player_id) or not _abilities[player_id].is_active:
+		return
+	var players: PackedInt32Array = get_players.call()
+	for id: int in players:
+		notify_ability_ended.rpc_id(id, player_id)
+
+
+@rpc("authority", "call_local", "reliable")
+func notify_ability_ended(player_id: int) -> void:
+	if _abilities.has(player_id):
+		_abilities[player_id].finish()
+
+
 @rpc("authority", "call_local", "reliable")
 func notify_ability_activated(player_id: int, choice: int) -> void:
 	if _abilities.is_empty():
@@ -119,6 +143,7 @@ func notify_ability_activated(player_id: int, choice: int) -> void:
 	if not _abilities.has(player_id) or not _abilities[player_id].start(choice):
 		print("[ability] ignored %d of %d: it is not valid" % [choice, player_id])
 		return
+	_abilities[player_id].is_active = true
 	cooldowns.start(player_id, _abilities[player_id].data.cooldown)
 	EventBus.ability_activated.emit(player_id, ability_of(player_id))
 

@@ -245,6 +245,7 @@ En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
 - **`Cooldowns`** cuenta la espera de cada jugador en todas las máquinas. La del anfitrión decide; las demás solo se enseñan.
 - **La Visión** (`Vision`) manda el índice de su objetivo en una lista que tiene el mismo orden en todas las máquinas. Solo la Zanahoria pinta el contorno, con `Highlight`: una pasada marca en el *stencil* dónde está el objeto entero y otra pinta el borde fuera de esa marca. El bit 1 del *stencil* queda reservado para ella.
 - **La Embestida** (`Dash`) la mueve la máquina de quien embiste, en el estado `UsingAbility`, y los demás la ven con su movimiento. El anfitrión la reconoce porque va más rápido de lo que nadie corre, y empuja a quien atraviesa donde él lo muestra. Deja de mirar si atrapan al Filete: el salto a los brazos del chef es igual de rápido. El empujado recibe `notify_pushed` y mueve su propio cuerpo, en el estado `Pushed`. En los dos estados, quien va agachado sigue así mientras mantenga la tecla o no quepa de pie: si no, se atascaría en los huecos.
+- **Rodar** (`Roll`) la mueve también la máquina de quien rueda, con la regla pura `RollRules`. Al chocar, o si algo le saca de `UsingAbility`, lo dice con `request_ability_end`, y el anfitrión lo cuenta a todos con `notify_ability_ended`. Si ese aviso no llegara, acaba en cada máquina al pasar su tiempo.
 
 Los servicios de una partida (interacción, capturas, tareas, salida, hambre, último superviviente, habilidades y final) cuelgan de `MatchServices`, que vive con la sesión.
 
@@ -341,7 +342,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 
 **La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
-Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más.
+Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más. Rodar no sabe cuántos metros serán: mientras puede verse, el anfitrión sube el límite a su `max_speed`.
 
 - **Los RPC del movimiento están en `MovementLink`**, un nodo de la sesión, y no en la escena del jugador (`B5-D31`). Así un mensaje que llega antes de cargar la partida, o después de salir, se ignora sin errores.
 - **La linterna viaja con el movimiento**, encendida o apagada en cada mensaje (`B5-D35`). Si se pierde uno, el siguiente lo corrige.
