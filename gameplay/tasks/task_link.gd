@@ -145,6 +145,10 @@ func _on_finished(player_ids: PackedInt32Array, task: StringName) -> void:
 		return
 	print("[tasks] %s completed by %s" % [task, player_ids])
 	var players: PackedInt32Array = get_players.call()
+	# The host is the last one: with the fourth task it opens the exit at once, and nobody can
+	# hear of that before.
+	players.erase(multiplayer.get_unique_id())
+	players.append(multiplayer.get_unique_id())
 	for player_id: int in players:
 		notify_task_completed.rpc_id(player_id, task, player_ids)
 
