@@ -13,15 +13,15 @@ const NO_FILTER_HZ: float = 20500.0
 var _playback: AudioStreamGeneratorPlayback
 var _capacity: int = 0
 var _placed: AudioStreamPlayer3D
-var _clear_radius: float = 0.0
-var _max_radius: float = 0.0
+## The radii of the match, or null: then it sounds the same everywhere.
+var _balance: BalanceConfig
+var _occlusion: Occlusion = Occlusion.new()
+var _bus: MuffledBus
 
 
-## Without radii, it sounds the same everywhere.
-static func create(clear_radius: float = 0.0, max_radius: float = 0.0) -> VoiceSpeaker:
+static func create(balance: BalanceConfig = null) -> VoiceSpeaker:
 	var speaker: VoiceSpeaker = VoiceSpeaker.new()
-	speaker._clear_radius = clear_radius
-	speaker._max_radius = max_radius
+	speaker._balance = balance
 	return speaker
 
 
@@ -29,13 +29,14 @@ func _ready() -> void:
 	var stream: AudioStreamGenerator = AudioStreamGenerator.new()
 	stream.mix_rate = VoiceDevice.SAMPLE_RATE
 	stream.buffer_length = LONGEST_WAIT
-	if _max_radius > 0.0:
+	if _balance != null:
+		_bus = MuffledBus.new(BUS)
 		_placed = AudioStreamPlayer3D.new()
 		_placed.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 		_placed.attenuation_filter_cutoff_hz = NO_FILTER_HZ
 		_placed.volume_db = Attenuation.SILENCE_DB
 		_placed.stream = stream
-		_placed.bus = BUS
+		_placed.bus = _bus.name
 		add_child(_placed)
 		_placed.play()
 		_playback = _placed.get_stream_playback()
@@ -49,17 +50,24 @@ func _ready() -> void:
 	_capacity = _playback.get_frames_available()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _placed == null:
 		return
 	var listener: Camera3D = get_viewport().get_camera_3d()
 	if listener != null:
+		_occlusion.advance(delta, get_world_3d(), global_position, listener.global_position)
+		_bus.set_cutoff(_occlusion.cutoff_hz())
 		_placed.volume_db = volume_from(listener.global_position)
 
 
 func volume_from(place: Vector3) -> float:
 	var distance: float = global_position.distance_to(place)
-	return Attenuation.volume_db(distance, _clear_radius, _max_radius)
+	return _occlusion.volume_db(
+		Attenuation.volume_db(distance, _balance.voice_clear_radius, _balance.voice_max_radius),
+		Attenuation.volume_db(
+			distance, _balance.voice_wall_clear_radius, _balance.voice_wall_max_radius
+		)
+	)
 
 
 ## There is something left to sound.

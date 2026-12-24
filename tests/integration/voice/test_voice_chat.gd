@@ -144,6 +144,99 @@ func test_the_voice_has_its_own_bus() -> void:
 		assert_int(AudioServer.get_bus_index(bus)).is_greater(0)
 
 
+## Behind a wall, near and far. Furniture changes nothing.
+func test_a_wall_muffles_it() -> void:
+	# The layer, the distance, the volume and whether it is muffled.
+	const CASES: Array[Vector4] = [
+		Vector4(CollisionLayers.WORLD_WALLS, 1.5, 0.0, 1),
+		Vector4(CollisionLayers.WORLD_WALLS, 4.0, -15.0, 1),
+		Vector4(CollisionLayers.WORLD_WALLS, 7.0, Attenuation.SILENCE_DB, 1),
+		Vector4(CollisionLayers.WORLD_PROPS, 4.0, 0.0, 0),
+	]
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	for case: Vector4 in CASES:
+		var head: Node3D = auto_free(Node3D.new())
+		add_child(head)
+		head.position = Vector3(case.y, 0.0, 0.0)
+		var wall: StaticBody3D = _add_wall(int(case.x))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_chat.place(SPEAKER, head)
+		NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var player: AudioStreamPlayer3D = _player_of(head)
+		assert_float(player.volume_db).is_equal_approx(case.z, 0.01)
+		assert_bool(_is_muffled(player.bus)).is_equal(case.w > 0.0)
+		_chat.remove(SPEAKER)
+		wall.free()
+
+
+## It goes behind a wall while it speaks: soon, and not at once.
+func test_the_change_is_fast_and_without_a_jump() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	var head: Node3D = auto_free(Node3D.new())
+	add_child(head)
+	head.position = Vector3(4.0, 0.0, 0.0)
+	_chat.place(SPEAKER, head)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var player: AudioStreamPlayer3D = _player_of(head)
+	assert_float(player.volume_db).is_equal(0.0)
+	_add_wall(CollisionLayers.WORLD_WALLS)
+	var between: int = 0
+	var start: int = Time.get_ticks_msec()
+	while player.volume_db > -14.99 and Time.get_ticks_msec() < start + 1000:
+		await get_tree().process_frame
+		if player.volume_db < -0.1 and player.volume_db > -14.9:
+			between += 1
+	assert_int(Time.get_ticks_msec() - start).is_between(100, 350)
+	assert_int(between).is_greater(2)
+
+
+func test_the_bus_of_a_voice_goes_away_with_it() -> void:
+	var count: int = AudioServer.bus_count
+	var head: Node3D = Node3D.new()
+	add_child(head)
+	_chat.place(SPEAKER, head)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	assert_int(AudioServer.bus_count).is_equal(count + 1)
+	var index: int = AudioServer.get_bus_index(_player_of(head).bus)
+	assert_str(AudioServer.get_bus_send(index)).is_equal(VoiceSpeaker.BUS)
+	head.free()
+	await get_tree().process_frame
+	assert_int(AudioServer.bus_count).is_equal(count)
+
+
+## Between the origin and who speaks, 1 m away.
+func _add_wall(layer: int) -> StaticBody3D:
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(0.2, 4.0, 4.0)
+	var wall: StaticBody3D = auto_free(StaticBody3D.new())
+	wall.collision_layer = layer
+	wall.add_child(shape)
+	wall.position = Vector3(1.0, 0.0, 0.0)
+	add_child(wall)
+	return wall
+
+
+func _player_of(head: Node3D) -> AudioStreamPlayer3D:
+	return _speakers(head)[0].find_children("*", "AudioStreamPlayer3D", true, false)[0]
+
+
+func _is_muffled(bus: StringName) -> bool:
+	var index: int = AudioServer.get_bus_index(bus)
+	var filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(index, 0)
+	var is_on: bool = AudioServer.is_bus_effect_enabled(index, 0)
+	return is_on and is_equal_approx(filter.cutoff_hz, Occlusion.MUFFLED_HZ)
+
+
 func _tone(seconds: float) -> PackedByteArray:
 	var tone: ToneVoice = ToneVoice.new(SPEAKER)
 	tone.start()

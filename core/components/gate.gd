@@ -11,6 +11,10 @@ const LATE: float = 1.0
 ## Whether that player can cross it also when it is closed. It gets its body.
 var is_free_for: Callable = func(_player: PlayerBase) -> bool: return false
 
+## Whether there is a way through it: a part of the body can still be there, as in a shutter that
+## does not go up to the top.
+var is_open: bool = false
+
 var _closed_for: float = INF
 
 
@@ -26,8 +30,13 @@ func _physics_process(delta: float) -> void:
 	_closed_for += delta
 
 
+func open() -> void:
+	is_open = true
+
+
 ## It has just closed.
 func close() -> void:
+	is_open = false
 	_closed_for = 0.0
 
 

@@ -248,7 +248,7 @@ En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
 - **Rodar** (`Roll`) la mueve también la máquina de quien rueda, con la regla pura `RollRules`. Al chocar, o si algo le saca de `UsingAbility`, lo dice con `request_ability_end`, y el anfitrión lo cuenta a todos con `notify_ability_ended`. Si ese aviso no llegara, acaba en cada máquina al pasar su tiempo.
 - **El Camuflaje** (`Camouflage`) no tiene duración: `lasts` dice que la misma tecla lo quita y que la espera empieza entonces. El disfraz elegido viaja en `request_ability`. Solo cambia lo que se ve: el cuerpo, la voz y el agarre siguen igual. El fusible que lleve tampoco se ve mientras tanto. La máquina de la Seta dice cuándo se mueve, y el anfitrión lo quita de todas formas a quien se aleja más de 0,5 m de donde se plantó. Lo mide desde 1 s después de empezar, porque antes pueden estar llegando sus últimos pasos: en ese segundo, un cliente modificado puede andar disfrazado (límite conocido).
 - **El Olfato** es del chef y tiene su propio nodo de red, `SmellLink`. El anfitrión cuenta los 2 s, y al terminar manda `notify_smell_revealed`, con las posiciones, **solo al chef**. A los demás solo les llega que empieza y que acaba. `Smell` es su componente en el cuerpo del chef, en el estado `Smelling`, y hace sonar la inhalación.
-- **Hasta dónde llega** lo dice `SmellReach`, igual para lo que revela y para lo que se oye: de la cabeza del chef a la del ingrediente, o a la cámara de quien escucha. El filtro de los sonidos tras un muro (§8.2) llegará con la oclusión de la voz.
+- **Hasta dónde llega** lo dice `SmellReach`, igual para lo que revela y para lo que se oye: de la cabeza del chef a la del ingrediente, o a la cámara de quien escucha. El filtro de los sonidos tras un muro (§8.2) llegará en M6, con los demás efectos.
 - **Quedarse quieto** (`Stillness`) es común al Olfato y al Camuflaje. La máquina de cada uno lo sabe por sus teclas. El anfitrión lo comprueba por su posición, pero solo desde 1 s después de empezar: antes pueden estar llegando sus últimos pasos.
 
 Los servicios de una partida (interacción, capturas, tareas, salida, hambre, último superviviente, habilidades, olfato y final) cuelgan de `MatchServices`, que vive con la sesión.
@@ -434,6 +434,8 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 3. Más allá del máximo, silencio.
 4. Si un muro (capa `world_walls`) corta la línea entre emisor y oyente, se usan los radios a través de paredes y un filtro paso bajo de 1500 Hz.
 5. La oclusión se comprueba 10 veces por segundo y se suaviza en 0,15 s.
+
+`Occlusion` (`core/utils/`) decide si hay muro y cuánto queda del cambio. Una puerta abierta (`Gate.is_open`) no cuenta, aunque la línea toque lo que queda de ella: la persiana de la salida no sube hasta arriba. El filtro de `AudioStreamPlayer3D` no sirve: depende de su volumen y de cerca no hace nada. Por eso cada voz con sitio tiene su propio bus, `MuffledBus`, con el filtro y con salida a `Voice`, que desaparece con ella.
 
 ### 8.3 Buses
 
