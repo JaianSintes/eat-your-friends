@@ -42,9 +42,12 @@ func finish() -> void:
 	set_physics_process(false)
 
 
-@rpc("authority", "call_local", "reliable")
+@rpc("authority", "reliable")
 func notify_hunger_phase(phase: int) -> void:
-	if not _is_playing or phase < 0 or phase >= HungerRules.PHASES.size():
+	if not _is_playing:
+		return
+	if phase < 0 or phase >= HungerRules.PHASES.size():
+		print("[match] ignored the hunger %d: there is no such phase" % phase)
 		return
 	var chef: Chef = _find_chef.call()
 	if chef != null:

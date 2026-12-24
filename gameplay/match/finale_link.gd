@@ -55,17 +55,25 @@ func finish() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_last_survivor(player_id: int, duration: float) -> void:
+	if _characters.is_empty():
+		return
 	# Not a number is never more.
-	if _characters.has(player_id) and duration > 0.0:
-		survivor_started.emit(player_id, duration)
+	if not _characters.has(player_id) or not duration > 0.0:
+		print("[match] ignored the last survivor %d: it is not valid" % player_id)
+		return
+	survivor_started.emit(player_id, duration)
 
 
 ## Only for the chef.
 @rpc("authority", "call_local", "reliable")
 func notify_places(places: PackedVector3Array) -> void:
 	var are_valid: bool = Array(places).all(func(place: Vector3) -> bool: return place.is_finite())
-	if are_valid and places.size() < _characters.size():
-		EventBus.ingredients_revealed.emit(places)
+	if _characters.is_empty():
+		return
+	if not are_valid or places.size() >= _characters.size():
+		print("[match] ignored the positions: they are not valid")
+		return
+	EventBus.ingredients_revealed.emit(places)
 
 
 ## Only for the last survivor.
