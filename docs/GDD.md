@@ -82,7 +82,7 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 
 ### 2.3 Roadmap
 
-Diez hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su tiempo libre. Un hito termina cuando cumple sus criterios, no en una fecha. No se empieza un hito sin haber terminado el anterior; si solo le faltan comprobaciones del autor, se puede avanzar **un hito** como máximo (`B2-D25`).
+Diez hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su tiempo libre. Un hito termina cuando cumple sus criterios, no en una fecha. No se empieza un hito sin haber terminado el anterior; si solo le faltan comprobaciones del autor, se puede avanzar **un hito** como máximo (`B2-D25`). Única excepción, aprobada por el autor: M3 puede empezar sin cerrar M1 ni M2 (#78).
 
 | Hito | Versión | Contenido | Se cierra cuando… |
 |---|---|---|---|
