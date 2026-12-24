@@ -44,6 +44,7 @@ func _check_place(scene: PackedScene, place: Marker3D) -> void:
 		knee, -place.global_basis.z, 5.0, CollisionLayers.WORLD_WALLS
 	)
 	assert_float(wall).override_failure_message("%s: no wall" % place.name).is_less(TO_WALL)
+	_check_it_is_seen(object, wall, place)
 	var body: CapsuleShape3D = CapsuleShape3D.new()
 	body.radius = _player.data.body_radius
 	body.height = _player.data.body_height - 0.1
@@ -63,3 +64,16 @@ func _check_place(scene: PackedScene, place: Marker3D) -> void:
 		. is_same(interactable)
 	)
 	object.free()
+
+
+## Each piece comes out of the wall, and none goes deep into it.
+func _check_it_is_seen(object: Node3D, wall: float, place: Marker3D) -> void:
+	for node: Node in object.find_children("*", "MeshInstance3D"):
+		var piece: MeshInstance3D = node
+		var to_object: Transform3D = object.global_transform.inverse() * piece.global_transform
+		var box: AABB = to_object * piece.get_aabb()
+		(
+			assert_bool(box.end.z > -wall + 0.02 and box.position.z > -wall - 0.05)
+			. override_failure_message("%s: %s is inside the wall" % [place.name, piece.name])
+			. is_true()
+		)
