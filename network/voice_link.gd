@@ -16,6 +16,9 @@ var players: Callable
 ## everybody.
 var places: Callable
 
+## What the local player has chosen for each voice. It lasts as long as the session.
+var volumes: PlayerVolumes = PlayerVolumes.new()
+
 var _max_radius: float = 0.0
 ## Who is out of the match, and the player that each one follows. What the host has here
 ## decides who hears them.
@@ -34,6 +37,7 @@ func start(find_players: Callable, max_radius: float) -> void:
 func reset() -> void:
 	_sent = 0
 	_latest.clear()
+	volumes = PlayerVolumes.new()
 	forget_places()
 
 

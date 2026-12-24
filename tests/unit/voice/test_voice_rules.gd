@@ -40,6 +40,36 @@ class FakeMicrophone:
 		return packet
 
 
+func test_each_voice_has_its_own_volume() -> void:
+	var volumes: PlayerVolumes = PlayerVolumes.new()
+	assert_float(volumes.gain_db(7)).is_equal(0.0)
+	volumes.set_volume(7, 0.5)
+	assert_float(volumes.gain_db(7)).is_equal_approx(-6.02, 0.01)
+	assert_float(volumes.gain_db(9)).is_equal(0.0)
+	volumes.set_volume(7, 0.0)
+	assert_float(volumes.gain_db(7)).is_equal(Attenuation.SILENCE_DB)
+	volumes.set_volume(7, 3.0)
+	volumes.silence(7, true)
+	assert_float(volumes.gain_db(7)).is_equal(Attenuation.SILENCE_DB)
+	volumes.silence(7, false)
+	assert_float(volumes.gain_db(7)).is_equal(0.0)
+
+
+## In both modes, and what was said before it is not sent later.
+func test_a_silenced_microphone_sends_nothing() -> void:
+	for is_push_to_talk: bool in [false, true]:
+		var microphone: FakeMicrophone = FakeMicrophone.new()
+		microphone.amplitude = 20000
+		var capture: VoiceCapture = VoiceCapture.new(microphone, THRESHOLD)
+		assert_array(capture.advance(STEP, is_push_to_talk, true)).is_not_empty()
+		for step: int in 3:
+			assert_array(capture.advance(STEP, is_push_to_talk, true, true)).is_empty()
+			assert_bool(capture.is_speaking).is_false()
+			assert_bool(microphone.is_on).is_false()
+		assert_int(microphone.tail).is_equal(0)
+		assert_array(capture.advance(STEP, is_push_to_talk, true)).is_not_empty()
+
+
 func test_the_volume_goes_down_in_a_straight_line() -> void:
 	assert_float(Attenuation.volume_db(0.0, CLEAR, FAR)).is_equal(0.0)
 	assert_float(Attenuation.volume_db(5.0, CLEAR, FAR)).is_equal(0.0)

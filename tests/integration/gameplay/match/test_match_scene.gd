@@ -191,6 +191,24 @@ func test_the_end_stops_the_match_and_shows_the_results() -> void:
 	assert_object(NetSession.capture.rules).is_null()
 	# The mouse is free to press the buttons.
 	assert_bool((scene.get_node("%Leave") as Button).visible).is_true()
+	assert_bool(_menu_of(scene).visible).is_false()
+
+
+## The match goes on behind it: only the keys of the player stop, because the mouse is free.
+func test_the_key_opens_and_closes_the_menu() -> void:
+	var scene: MatchScene = _open_match()
+	scene.call("_set_menu_open", false)
+	assert_bool(_menu_of(scene).visible).is_false()
+	scene.call("_set_menu_open", true)
+	assert_bool(_menu_of(scene).visible).is_true()
+	assert_bool(PlayerInput.is_captured()).is_false()
+	assert_bool(get_tree().paused).is_false()
+	(_menu_of(scene).get_node("%Back") as Button).pressed.emit()
+	assert_bool(_menu_of(scene).visible).is_false()
+
+
+func _menu_of(scene: MatchScene) -> MatchMenu:
+	return scene.get_node("%MatchMenu")
 
 
 func _open_match() -> MatchScene:

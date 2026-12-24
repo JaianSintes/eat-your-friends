@@ -54,6 +54,14 @@ INTERACT_LIFT_LEVER,Hold the lever,Mantener la palanca
 INTERACT_LIFT_MECHANISM,Start the freight lift,Poner en marcha el montacargas
 INTERACT_SWITCH,Press the switch,Pulsar el interruptor
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
+UI_MATCH_MENU_TITLE,Menu,Menú
+UI_MENU_VOICES,Volume of the others,Volumen de los demás
+UI_MENU_ALONE,There is nobody else.,No hay nadie más.
+UI_MENU_SILENCE,Silence,Silenciar
+UI_MENU_BACK,Back to the match,Volver a la partida
+UI_MENU_HOST_LEAVES,"You are the host: if you leave, the game ends for everybody.","Eres el anfitrión: si te vas, el juego termina para todos."
+UI_MENU_STAY,Stay,Quedarme
+UI_MENU_END,Leave and end it for everybody,Salir y terminarlo para todos
 UI_MATCH_WAITING,Waiting for everybody to load…,Esperando a que carguen todos…
 UI_RESULTS_TITLE,The match is over,Fin de la partida
 UI_RESULTS_ABORTED,Match interrupted,Partida interrumpida

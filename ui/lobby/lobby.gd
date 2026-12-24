@@ -15,6 +15,8 @@ extends Control
 @onready var _hint: Label = %Hint
 @onready var _message: Label = %Message
 @onready var _leave: Button = %Leave
+@onready var _voice: VoiceChat = $VoiceChat
+@onready var _microphone: MicrophoneIcon = %MicrophoneIcon
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_push_to_talk.button_pressed = GameConfig.is_push_to_talk
 	_push_to_talk.toggled.connect(_on_push_to_talk_toggled)
 	_show_microphone()
+	_microphone.watch(_voice)
 	_ingredients.chosen.connect(NetSession.choices.choose_ingredient)
 	_want_chef.toggled.connect(NetSession.choices.want_chef)
 	_ready_button.toggled.connect(NetSession.choices.set_ready)

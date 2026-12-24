@@ -8,6 +8,9 @@ const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 var _players: Dictionary[int, PlayerBase] = {}
 
 @onready var _controller: MatchController = $MatchController
+@onready var _menu: MatchMenu = %MatchMenu
+@onready var _microphone: MicrophoneIcon = %MicrophoneIcon
+## Only with the results, that are over the menu.
 @onready var _leave: Button = %Leave
 @onready var _waiting: Label = %Waiting
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
@@ -20,7 +23,9 @@ var _players: Dictionary[int, PlayerBase] = {}
 
 
 func _ready() -> void:
-	_leave.pressed.connect(NetSession.leave)
+	_leave.pressed.connect(_menu.ask_to_leave)
+	_menu.closed.connect(_on_menu_closed)
+	_microphone.watch(_voice)
 	EventBus.player_left.connect(_remove_player)
 	NetSession.everybody_loaded.connect(_on_everybody_loaded)
 	EventBus.ingredient_eliminated.connect(_on_out_of_match.unbind(1))
@@ -61,8 +66,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## With the menu open the mouse is free and the character stays still. The match goes on.
 func _set_menu_open(is_open: bool) -> void:
-	_leave.visible = is_open
+	if is_open:
+		_menu.open()
+	else:
+		_menu.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if is_open else Input.MOUSE_MODE_CAPTURED
+
+
+## With the results on the screen the mouse stays free.
+func _on_menu_closed() -> void:
+	if _is_over():
+		_menu.hide()
+	else:
+		_set_menu_open(false)
 
 
 ## The machine of each player decides its position: the place only has to be a free one.
@@ -159,7 +175,9 @@ func _on_match_over() -> void:
 	_spectator.stop()
 	_spectator_label.hide()
 	_voice.stop_placing()
-	_set_menu_open(true)
+	_menu.hide()
+	_leave.show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	set_process_unhandled_input(false)
 
 

@@ -6,6 +6,7 @@ extends Node
 ## is out of it has no place.
 
 const PUSH_TO_TALK: StringName = &"push_to_talk"
+const TOGGLE_MUTE: StringName = &"toggle_mute"
 
 var _link: VoiceLink
 var _device: VoiceDevice
@@ -38,12 +39,30 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	var is_key_held: bool = Input.is_action_pressed(PUSH_TO_TALK)
-	var packet: PackedByteArray = _capture.advance(delta, GameConfig.is_push_to_talk, is_key_held)
+	var packet: PackedByteArray = _capture.advance(
+		delta, GameConfig.is_push_to_talk, is_key_held, is_silenced()
+	)
 	if not packet.is_empty():
 		_link.send(packet)
 	_set_speaking(multiplayer.get_unique_id(), _capture.is_speaking)
 	for player_id: int in _speakers:
+		_speakers[player_id].gain_db = _link.volumes.gain_db(player_id)
 		_set_speaking(player_id, _speakers[player_id].is_sounding())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(TOGGLE_MUTE):
+		_link.volumes.silence(multiplayer.get_unique_id(), not is_silenced())
+
+
+## The local player has silenced its own microphone.
+func is_silenced() -> bool:
+	return _link.volumes.is_silenced(multiplayer.get_unique_id())
+
+
+## The local player is heard now.
+func is_speaking() -> bool:
+	return _capture.is_speaking
 
 
 ## From now on that player speaks from there, and hears from there.
@@ -92,6 +111,8 @@ func _on_received(player_id: int, packet: PackedByteArray) -> void:
 	var has_place: bool = _places.is_empty() or _places.has(player_id)
 	if not has_place and not _link.is_spectator(player_id):
 		return
+	if _link.volumes.is_silenced(player_id):
+		return
 	var sound: PackedByteArray = _device.decode(packet)
 	if not sound.is_empty():
 		_find_speaker(player_id).play(sound)
@@ -107,6 +128,7 @@ func _find_speaker(player_id: int) -> VoiceSpeaker:
 	else:
 		speaker = VoiceSpeaker.create()
 		add_child(speaker)
+	speaker.gain_db = _link.volumes.gain_db(player_id)
 	_speakers[player_id] = speaker
 	return speaker
 

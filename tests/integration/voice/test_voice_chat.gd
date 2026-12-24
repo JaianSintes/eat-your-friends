@@ -10,6 +10,7 @@ var _changes: Array[bool] = []
 
 func before_test() -> void:
 	_changes.clear()
+	NetSession.voice.volumes = PlayerVolumes.new()
 	_chat = auto_free(VoiceChat.new())
 	add_child(_chat)
 	EventBus.player_speaking_changed.connect(_on_speaking_changed)
@@ -41,6 +42,42 @@ func test_in_the_match_it_sounds_from_the_head_of_who_speaks() -> void:
 	assert_dict(NetSession.voice.places.call()).is_equal({SPEAKER: head.global_position})
 
 
+func test_who_is_silenced_does_not_sound() -> void:
+	NetSession.voice.volumes.silence(SPEAKER, true)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	assert_int(_speakers(_chat).size()).is_equal(0)
+	NetSession.voice.volumes.silence(SPEAKER, false)
+	NetSession.voice.volumes.set_volume(SPEAKER, 0.5)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	var speaker: VoiceSpeaker = _speakers(_chat)[0]
+	assert_float(speaker.gain_db).is_equal_approx(-6.02, 0.01)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var flat: AudioStreamPlayer = speaker.get_child(0)
+	assert_float(flat.volume_db).is_equal_approx(-6.02, 0.01)
+	NetSession.voice.volumes.set_volume(SPEAKER, 1.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(flat.volume_db).is_equal(0.0)
+
+
+func test_the_key_silences_the_own_microphone() -> void:
+	var icon: MicrophoneIcon = auto_free(MicrophoneIcon.new())
+	icon.watch(_chat)
+	add_child(icon)
+	var event: InputEventAction = InputEventAction.new()
+	event.action = VoiceChat.TOGGLE_MUTE
+	event.pressed = true
+	_chat._unhandled_input(event)
+	assert_bool(_chat.is_silenced()).is_true()
+	icon._process(0.0)
+	assert_int(icon.look).is_equal(MicrophoneIcon.Look.SILENCED)
+	_chat._unhandled_input(event)
+	assert_bool(_chat.is_silenced()).is_false()
+	icon._process(0.0)
+	assert_int(icon.look).is_equal(MicrophoneIcon.Look.OPEN)
+
+
 func test_in_the_match_who_has_no_place_does_not_sound() -> void:
 	var head: Node3D = auto_free(Node3D.new())
 	add_child(head)
@@ -69,13 +106,15 @@ func test_the_volume_follows_the_camera() -> void:
 	camera.make_current()
 	camera.position = Vector3(10.0, 0.0, 0.0)
 	_chat.place(SPEAKER, head)
+	# The one that the local player has chosen is added to it.
+	NetSession.voice.volumes.set_volume(SPEAKER, 0.5)
 	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var players: Array[Node] = _speakers(head)[0].find_children(
 		"*", "AudioStreamPlayer3D", true, false
 	)
-	assert_float((players[0] as AudioStreamPlayer3D).volume_db).is_equal_approx(-15.0, 0.001)
+	assert_float((players[0] as AudioStreamPlayer3D).volume_db).is_equal_approx(-21.02, 0.01)
 
 
 func test_what_would_sound_too_late_is_discarded() -> void:
@@ -91,8 +130,15 @@ func test_the_key_sends_the_voice() -> void:
 	Input.action_press(VoiceChat.PUSH_TO_TALK)
 	await get_tree().create_timer(VoiceCapture.READ_INTERVAL * 3.0).timeout
 	Input.action_release(VoiceChat.PUSH_TO_TALK)
-	EventBus.player_speaking_changed.connect(_on_speaking_changed)
 	assert_int(NetSession.voice.get("_sent")).is_greater(sent)
+	# Silenced, the same key sends nothing.
+	NetSession.voice.volumes.silence(multiplayer.get_unique_id(), true)
+	sent = NetSession.voice.get("_sent")
+	Input.action_press(VoiceChat.PUSH_TO_TALK)
+	await get_tree().create_timer(VoiceCapture.READ_INTERVAL * 3.0).timeout
+	Input.action_release(VoiceChat.PUSH_TO_TALK)
+	EventBus.player_speaking_changed.connect(_on_speaking_changed)
+	assert_int(NetSession.voice.get("_sent")).is_equal(sent)
 
 
 ## In the match, from outside of it: its body is not there any more.

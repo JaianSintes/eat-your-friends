@@ -20,6 +20,7 @@ const KEYS: Dictionary[StringName, Key] = {
 	&"disguise_3": KEY_3,
 	&"disguise_4": KEY_4,
 	&"push_to_talk": KEY_V,
+	&"toggle_mute": KEY_M,
 	&"menu": KEY_ESCAPE,
 }
 
