@@ -1,0 +1,99 @@
+class_name TaskTestSuite
+extends SessionTestSuite
+## A match with tasks between a host and its clients. Each machine has its own level, one on top
+## of the other: only the bodies of the host are checked.
+
+const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+
+## Tasks completed, as [task, players], and progress, as [task, progress], in all the machines.
+var _completed: Array[Array] = []
+var _progress: Array[Array] = []
+var _bodies: Dictionary[int, PlayerBase] = {}
+var _levels: Dictionary[Node, Node3D] = {}
+var _presses: int = 0
+
+
+func before_test() -> void:
+	super()
+	_completed.clear()
+	_progress.clear()
+	_bodies.clear()
+	_levels.clear()
+	EventBus.task_completed.connect(_note_completed)
+	EventBus.task_progressed.connect(_note_progress)
+
+
+func after_test() -> void:
+	EventBus.task_completed.disconnect(_note_completed)
+	EventBus.task_progressed.disconnect(_note_progress)
+	super()
+
+
+## `places` are the markers of the level: group and position.
+func _create_match(count: int, places: Dictionary[StringName, Vector3]) -> Array[Node]:
+	var sessions: Array[Node] = await _create_sessions(count)
+	for session: Node in sessions:
+		var body: PlayerBase = PLAYER.instantiate()
+		sessions[0].add_child(body)
+		body.set_physics_process(false)
+		body.sync.set("_body", body)
+		body.player_id = _id(session)
+		_bodies[body.player_id] = body
+		var level: Node3D = auto_free(Node3D.new())
+		add_child(level)
+		for group: StringName in places:
+			var marker: Marker3D = Marker3D.new()
+			marker.add_to_group(group)
+			marker.position = places[group]
+			level.add_child(marker)
+		_levels[session] = level
+		_tasks(session).prepare(1)
+		_tasks(session).begin(level)
+		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
+		_interaction(session).begin(level, find_player)
+	for _step: int in 3:
+		await get_tree().physics_frame
+	return sessions
+
+
+## That player holds the object, pointing at its middle.
+func _press(session: Node, object: Interactable) -> void:
+	_presses += 1
+	_interaction(session).press(object, object.global_position, _presses)
+
+
+func _release(session: Node) -> void:
+	_interaction(session).release()
+
+
+func _object(session: Node, id: StringName) -> Interactable:
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var object: Interactable = node
+		if object.id == id and _levels[session].is_ancestor_of(object):
+			return object
+	return null
+
+
+func _tasks(session: Node) -> TaskLink:
+	return session.get("tasks")
+
+
+func _interaction(session: Node) -> InteractionLink:
+	return session.get("interaction")
+
+
+func _id(session: Node) -> int:
+	return session.multiplayer.get_unique_id()
+
+
+func _wait_for_the_host() -> void:
+	for _step: int in 6:
+		await get_tree().physics_frame
+
+
+func _note_completed(task: StringName, player_ids: PackedInt32Array) -> void:
+	_completed.append([task, Array(player_ids)])
+
+
+func _note_progress(task: StringName, progress: float) -> void:
+	_progress.append([task, progress])

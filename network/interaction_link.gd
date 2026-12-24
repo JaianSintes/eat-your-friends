@@ -67,6 +67,9 @@ func forget(player_id: int) -> void:
 	var object_id: StringName = _holds.object_of(player_id)
 	if object_id.is_empty():
 		return
+	var object: Interactable = _find_object(object_id)
+	if object != null and object.keeps_progress:
+		object.done = minf(object.done + _holds.elapsed_of(player_id), object.hold_time)
 	_holds.stop(player_id)
 	_points.erase(player_id)
 	set_physics_process(not _holds.players().is_empty())
@@ -90,7 +93,7 @@ func request_interact(object_id: StringName, point: Vector3, press_number: int) 
 	if object.hold_time <= 0.0:
 		_tell_used(object_id, player_id)
 		return
-	_holds.start(player_id, object_id, press_number, object.hold_time)
+	_holds.start(player_id, object_id, press_number, object.hold_time - object.done)
 	_points[player_id] = point
 	set_physics_process(true)
 	_tell_users(object_id)
@@ -104,11 +107,11 @@ func request_release() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_users(
-	object_id: StringName, users: PackedInt32Array, presses: PackedInt32Array
+	object_id: StringName, users: PackedInt32Array, presses: PackedInt32Array, done: float
 ) -> void:
 	var object: Interactable = _find_object(object_id)
 	if object != null:
-		object.set_users(users, presses)
+		object.set_users(users, presses, done)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -123,9 +126,11 @@ func _tell_users(object_id: StringName) -> void:
 	var presses: PackedInt32Array = []
 	for user_id: int in users:
 		presses.append(_holds.press_of(user_id))
+	var object: Interactable = _find_object(object_id)
+	var done: float = object.done if object != null else 0.0
 	var players: PackedInt32Array = get_players.call()
 	for player_id: int in players:
-		notify_users.rpc_id(player_id, object_id, users, presses)
+		notify_users.rpc_id(player_id, object_id, users, presses, done)
 
 
 func _tell_used(object_id: StringName, user_id: int) -> void:

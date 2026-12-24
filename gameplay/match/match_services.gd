@@ -1,0 +1,51 @@
+class_name MatchServices
+extends Node
+## The services of a match, which live with the session: a message that arrives out of the match
+## is ignored without errors. The host decides in them.
+
+## The objects that the players use.
+var interaction: InteractionLink = InteractionLink.new()
+## Who the chef catches.
+var capture: CaptureLink = CaptureLink.new()
+## What the ingredients have to do to open the exit.
+var tasks: TaskLink = TaskLink.new()
+## The results, and the way back to the lobby.
+var ending: MatchEnd = MatchEnd.new()
+
+
+## The same names in every instance: the RPCs find each other by path.
+func _init() -> void:
+	for service: Array in [
+		[interaction, "Interaction"], [capture, "Capture"], [tasks, "Tasks"], [ending, "Ending"]
+	]:
+		var node: Node = service[0]
+		node.name = service[1]
+		add_child(node)
+
+
+## `get_players` gives the players of the session: who is not accepted yet hears nothing.
+func start(get_players: Callable) -> void:
+	interaction.get_players = get_players
+	capture.get_players = get_players
+	tasks.get_players = get_players
+	ending.get_players = get_players
+
+
+## A match starts to load.
+func prepare(
+	characters: Dictionary[int, StringName], find_name: Callable, random_seed: int
+) -> void:
+	ending.prepare(characters, find_name)
+	tasks.prepare(random_seed)
+
+
+func finish() -> void:
+	interaction.finish()
+	capture.finish()
+	tasks.finish()
+	ending.finish()
+
+
+func forget(player_id: int) -> void:
+	interaction.forget(player_id)
+	capture.forget(player_id)

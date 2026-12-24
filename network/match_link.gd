@@ -3,8 +3,9 @@ extends Node
 ## Tells everybody that the match starts, and that they can move once all have loaded it.
 ## Only the host decides it.
 
-## With the character of each player: they are known while the match loads.
-signal started(characters: Dictionary[int, StringName])
+## With the character of each player: they are known while the match loads. The number draws the
+## places of the tasks, the same ones in every machine.
+signal started(characters: Dictionary[int, StringName], random_seed: int)
 signal everybody_loaded
 ## Only on the host: that player has used up the time to load.
 signal took_too_long(player_id: int)
@@ -34,8 +35,9 @@ func start(characters: Dictionary[int, StringName], load_timeout: float) -> void
 	var player_ids: PackedInt32Array = PackedInt32Array(characters.keys())
 	_gate = LoadGate.new(player_ids, SessionLink.HOST_ID, load_timeout)
 	set_process(true)
+	var random_seed: int = randi()
 	for player_id: int in player_ids:
-		notify_match_started.rpc_id(player_id, player_ids, characters.values())
+		notify_match_started.rpc_id(player_id, player_ids, characters.values(), random_seed)
 
 
 func reset() -> void:
@@ -59,7 +61,9 @@ func request_loaded() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func notify_match_started(player_ids: PackedInt32Array, characters: Array[StringName]) -> void:
+func notify_match_started(
+	player_ids: PackedInt32Array, characters: Array[StringName], random_seed: int
+) -> void:
 	var is_known: Callable = func(id: StringName) -> bool: return GameConfig.CHARACTERS.has(id)
 	if player_ids.size() != characters.size() or not characters.all(is_known):
 		print("[net] ignored the start of the match: its characters are not valid")
@@ -67,7 +71,7 @@ func notify_match_started(player_ids: PackedInt32Array, characters: Array[String
 	var drawn: Dictionary[int, StringName] = {}
 	for index: int in player_ids.size():
 		drawn[player_ids[index]] = characters[index]
-	started.emit(drawn)
+	started.emit(drawn, random_seed)
 	for player_id: int in drawn:
 		var is_chef: bool = drawn[player_id] == GameConfig.CHEF
 		var ingredient: StringName = &"" if is_chef else drawn[player_id]

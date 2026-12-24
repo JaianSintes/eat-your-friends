@@ -5,6 +5,8 @@ extends Area3D
 
 ## Somebody has used it: at once, or after holding the key for the whole time.
 signal used(player_id: int)
+## Somebody has let go of one that keeps its progress: the seconds done until now.
+signal kept(seconds: float)
 
 const GROUP: StringName = &"interactable"
 
@@ -17,9 +19,13 @@ const GROUP: StringName = &"interactable"
 @export var hold_time: float = 0.0
 ## How many players can hold it at the same time.
 @export var max_users: int = 1
+## The next one goes on from where the last one let go. Only with one user at a time.
+@export var keeps_progress: bool = false
 
 ## Who is holding it, as the host says. Change it with `set_users`.
 var users: PackedInt32Array = []
+## Seconds held until now, as the host says. Always 0 if it does not keep its progress.
+var done: float = 0.0
 ## Other conditions, depending on the player.
 var can_use: Callable = func(_player_id: int) -> bool: return true
 
@@ -34,10 +40,15 @@ func _ready() -> void:
 	monitoring = false
 
 
-## The host says who is holding it, and with which press of each one.
-func set_users(player_ids: PackedInt32Array, presses: PackedInt32Array) -> void:
+## The host says who is holding it, with which press of each one, and what was already done.
+func set_users(
+	player_ids: PackedInt32Array, presses: PackedInt32Array, seconds: float = 0.0
+) -> void:
 	users = player_ids
 	_presses = presses
+	if keeps_progress and player_ids.is_empty():
+		done = seconds
+		kept.emit(done)
 
 
 ## With the delay, the answer to an old press can arrive after pressing again.

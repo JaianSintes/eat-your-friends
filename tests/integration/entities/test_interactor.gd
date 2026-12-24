@@ -103,6 +103,20 @@ func test_the_progress_waits_for_the_host_and_starts_again() -> void:
 	assert_float(_player.interactor.progress()).is_equal(0.0)
 
 
+## The bar shows it before pressing, and goes on from there.
+func test_the_progress_of_others_counts() -> void:
+	_object.hold_time = 1.0
+	_object.keeps_progress = true
+	_object.set_users([], [], 0.4)
+	await _steps(2)
+	assert_float(_player.interactor.progress()).is_equal_approx(0.4, 0.01)
+	_keys.keys.wants_interact = true
+	await _steps(2)
+	_object.set_users([ID], [_presses[-1]])
+	await _steps(30)
+	assert_float(_player.interactor.progress()).is_equal_approx(0.9, 0.05)
+
+
 func test_looking_away_lets_go() -> void:
 	_object.hold_time = 1.0
 	_keys.keys.wants_interact = true

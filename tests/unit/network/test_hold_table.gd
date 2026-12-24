@@ -45,3 +45,11 @@ func test_changing_object_leaves_the_one_before() -> void:
 	assert_int(_table.press_of(2)).is_equal(2)
 	_table.stop(2)
 	assert_int(_table.press_of(2)).is_equal(0)
+
+
+func test_it_knows_how_long_each_one_has_held() -> void:
+	_table.start(2, BELL, 1, 1.0)
+	_table.advance(0.3)
+	assert_float(_table.elapsed_of(2)).is_equal_approx(0.3, 0.001)
+	_table.stop(2)
+	assert_float(_table.elapsed_of(2)).is_equal(0.0)

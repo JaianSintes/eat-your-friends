@@ -77,15 +77,16 @@ func test_everybody_knows_the_same_roles_before_loading() -> void:
 func test_a_start_with_wrong_characters_is_ignored() -> void:
 	var session: Node = (await _create_sessions(1))[0]
 	var link: MatchLink = session.get_node("Match")
-	var starts: Array[Dictionary] = []
+	var starts: Array[Array] = []
 	link.started.connect(
-		func(characters: Dictionary[int, StringName]) -> void: starts.append(characters)
+		func(characters: Dictionary[int, StringName], random_seed: int) -> void:
+			starts.append([characters, random_seed])
 	)
-	link.notify_match_started([1, 2], [&"chef"])
-	link.notify_match_started([1, 2], [&"chef", &"banana"])
+	link.notify_match_started([1, 2], [&"chef"], 5)
+	link.notify_match_started([1, 2], [&"chef", &"banana"], 5)
 	assert_array(starts).is_empty()
-	link.notify_match_started([1, 2], [&"chef", &"potato"])
-	assert_array(starts).is_equal([{1: &"chef", 2: &"potato"}])
+	link.notify_match_started([1, 2], [&"chef", &"potato"], 5)
+	assert_array(starts).is_equal([[{1: &"chef", 2: &"potato"}, 5]])
 
 
 ## The scene of who loads later must not put it in the kitchen.

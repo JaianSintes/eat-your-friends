@@ -175,6 +175,8 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 
 Una prueba automática comprueba estos mínimos y las distancias de recorrido del Anexo A.
 
+Los marcadores de las tareas van en el suelo, a menos de 0,75 m de un muro, que queda a su espalda (−Z). El objeto se coloca con esa orientación, y el jugador lo usa desde +Z. `test_task_places.gd` lo comprueba en todos los puntos posibles.
+
 ### 5.5 Interacción
 
 - Todo lo interactuable lleva un nodo `Interactable` con: tipo, tiempo de mantener, número de usuarios y condiciones de uso.
@@ -182,6 +184,7 @@ Una prueba automática comprueba estos mínimos y las distancias de recorrido de
 - `Interactable` **no declara RPC**. Lo usa el servicio de interacción de `network/` (`InteractionLink`), que envía la petición al anfitrión (§7.3).
 - `Interactor`, en la escena del jugador, lanza el rayo y emite `pressed` y `released`. La barra de progreso empieza cuando el anfitrión confirma, no al pulsar.
 - Cada pulsación lleva un número, y el anfitrión lo devuelve al decir quién usa el objeto. Así, con retraso, la respuesta a una pulsación vieja no se toma por la de la nueva.
+- Con `keeps_progress`, lo hecho no se pierde al soltar: el anfitrión guarda los segundos y los manda junto a quién lo usa, y el siguiente continúa desde ahí. Es para objetos de un solo usuario a la vez, como la reja.
 - El `id` de cada `Interactable` no puede estar vacío ni repetido: `InteractionLink` da un error al empezar la partida.
 - La petición lleva el identificador del objeto y el punto apuntado. El anfitrión comprueba que el punto esté en el objeto, a distancia y sin un muro en medio, y lo repite mientras se mantiene la tecla. Los muebles no cuentan para él: el objeto puede estar sobre uno.
 - El anfitrión ve a los demás un poco en el pasado. Por eso admite, además de `interact_ray_length`, lo que ese personaje corre en ese tiempo: 0,1 s de interpolación y un envío (`B6-D23`). No es un número de balance.
@@ -192,6 +195,18 @@ Una prueba automática comprueba estos mínimos y las distancias de recorrido de
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras macera su ingrediente. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
   - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera.
+
+### 5.6 Tareas
+
+En `gameplay/tasks/` (`B6-D27`):
+
+- **`TaskDraw`** elige los puntos de cada grupo a partir de un número. El anfitrión lo sortea y lo manda con `notify_match_started`: con el mismo número y el mismo nivel, todas las máquinas eligen lo mismo.
+- **`TaskLink`** coloca en esos puntos la escena de cada tarea, y es el único con RPC. Cuando el anfitrión ve una tarea hecha, avisa con `notify_task_completed`.
+- **`TaskObject`** es la base de esas escenas. Solo dice que los jugadores la han hecho: las teclas y las distancias ya las comprueba la interacción.
+- **`TaskBoard`** es la regla pura: qué tareas están completas. Ninguna se deshace.
+- `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
+
+Los servicios de una partida (interacción, capturas, tareas y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ---
 
