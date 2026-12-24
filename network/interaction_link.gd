@@ -133,10 +133,14 @@ func _tell_users(object_id: StringName) -> void:
 		notify_users.rpc_id(player_id, object_id, users, presses, done)
 
 
+## The host is the last one: what it does with the use can send more messages, and the others
+## have to hear of the use before.
 func _tell_used(object_id: StringName, user_id: int) -> void:
 	var players: PackedInt32Array = get_players.call()
 	for player_id: int in players:
-		notify_used.rpc_id(player_id, object_id, user_id)
+		if player_id != SessionLink.HOST_ID:
+			notify_used.rpc_id(player_id, object_id, user_id)
+	notify_used(object_id, user_id)
 
 
 func _find_object(object_id: StringName) -> Interactable:
