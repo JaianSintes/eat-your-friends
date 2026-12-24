@@ -164,8 +164,13 @@ func test_the_last_free_one_escapes_before_the_captured_ones_are_out() -> void:
 func test_a_message_out_of_the_match_changes_nothing() -> void:
 	var sessions: Array[Node] = await _create_exit(1)
 	var exit: ExitLink = _exit(sessions[0])
+	var lines: CaptureTestSuite.Lines = CaptureTestSuite.Lines.new()
+	OS.add_logger(lines)
 	for duration: float in [0.0, -1.0, NAN] as Array[float]:
+		lines.text = ""
 		exit.notify_exit_opened(duration)
+		assert_str(lines.text).contains("[exit] ignored the opening")
+	OS.remove_logger(lines)
 	assert_float(_shutter(sessions[0]).position.y).is_equal(0.0)
 	exit.finish()
 	exit.notify_exit_opened(30.0)
