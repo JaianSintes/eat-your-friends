@@ -37,6 +37,8 @@ func start(_choice: int) -> bool:
 func finish() -> void:
 	set_physics_process(false)
 	_lie_down(false)
+	if is_active and link.multiplayer.is_server():
+		body.sync.end_speed()
 	super()
 
 

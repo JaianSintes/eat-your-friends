@@ -102,7 +102,29 @@ func test_the_camera_stays_up() -> void:
 		assert_float(body.head().position.y).is_equal_approx(body.data.camera_height, 0.001)
 
 
-func test_a_push_or_a_capture_ends_it() -> void:
+## It has crashed before its time: the host stops allowing its speed.
+func test_who_crashes_cannot_go_on_at_its_speed() -> void:
+	_add_box(Vector3(6.0, 3.0, 1.0), Vector3(0.0, 1.5, -3.5))
+	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+	var copy: PlayerBase = _bodies[sessions[0]][_id(sessions[1])]
+	_use(sessions[1])
+	assert_bool(await _until(func() -> bool: return _ended.size() == 2)).is_true()
+	var end: float = copy.sync.clock.call()
+	assert_float(copy.sync.get("_fast_until")).is_between(end, end + MovementSync.LONGEST_TRIP)
+
+
+func test_a_capture_ends_it() -> void:
+	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR, GameConfig.CHEF)
+	_use(sessions[1])
+	await _wait(12)
+	assert_array(_ended).is_empty()
+	for session: Node in sessions:
+		_services(session).capture.notify_ingredient_grabbed(_id(sessions[1]), 1)
+	await _wait(LATER)
+	assert_array(_ended).has_size(2)
+
+
+func test_a_push_ends_it() -> void:
 	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
 	_use(sessions[1])
 	await _wait(12)

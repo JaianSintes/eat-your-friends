@@ -342,7 +342,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 
 **La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
-Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más. Rodar no sabe cuántos metros serán: mientras puede verse, el anfitrión sube el límite a su `max_speed`.
+Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más. Rodar no sabe cuántos metros serán: mientras dura, el anfitrión sube el límite a su `max_speed`, y lo quita 1 s después de que termine, también si termina antes de tiempo. Límite conocido: durante esos segundos, un cliente modificado puede ir a esa velocidad también en llano.
 
 - **Los RPC del movimiento están en `MovementLink`**, un nodo de la sesión, y no en la escena del jugador (`B5-D31`). Así un mensaje que llega antes de cargar la partida, o después de salir, se ignora sin errores.
 - **La linterna viaja con el movimiento**, encendida o apagada en cada mensaje (`B5-D35`). Si se pierde uno, el siguiente lo corrige.

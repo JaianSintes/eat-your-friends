@@ -74,6 +74,36 @@ func test_moving_forward_from_each_correction_is_not_faster() -> void:
 	assert_float(_places[-1].x).is_less(limit * (SECONDS + 1.0))
 
 
+## The host lets an ability go faster while it lasts, and what the messages take. Not later, nor
+## when it ends before, nor after a capture.
+func test_a_faster_ability_is_only_allowed_while_it_lasts() -> void:
+	const FAST: float = 10.0
+	const LASTS: float = 2.0
+	var trip: float = MovementSync.LONGEST_TRIP
+	var sessions: Array[Node] = await _create_sessions(2)
+	var sync: MovementSync = _add_copy(sessions[0], _id(sessions[1])).sync
+	var now: Array[float] = [0.0]
+	sync.clock = func() -> float: return now[0]
+	assert_bool(_can_go_at(FAST, sync, now)).is_false()
+	var start: float = now[0]
+	sync.grant_speed(FAST, LASTS)
+	assert_bool(_can_go_at(FAST, sync, now)).is_true()
+	now[0] = start + LASTS + trip
+	assert_bool(_can_go_at(FAST, sync, now)).is_false()
+	start = now[0]
+	sync.grant_speed(FAST, LASTS)
+	sync.end_speed()
+	assert_bool(_can_go_at(FAST, sync, now)).is_true()
+	now[0] = start + trip
+	assert_bool(_can_go_at(FAST, sync, now)).is_false()
+	# The end of one that was already over gives nothing more.
+	sync.end_speed()
+	assert_bool(_can_go_at(FAST, sync, now)).is_false()
+	sync.grant_speed(FAST, LASTS)
+	sync.restart(Vector3.ZERO)
+	assert_bool(_can_go_at(FAST, sync, now)).is_false()
+
+
 func test_who_is_not_accepted_sees_nothing() -> void:
 	var sessions: Array[Node] = await _create_sessions(2)
 	var stranger: Node = _create_session()

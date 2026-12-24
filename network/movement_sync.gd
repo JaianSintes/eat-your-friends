@@ -92,6 +92,11 @@ func grant_speed(speed: float, seconds: float) -> void:
 	_fast_until = _now() + seconds + LONGEST_TRIP
 
 
+## That ability has ended, maybe before its time: only what is on its way still counts.
+func end_speed() -> void:
+	_fast_until = minf(_fast_until, _now() + LONGEST_TRIP)
+
+
 ## Why the player cannot have moved there, or empty if it can.
 func find_problem(state: MovementState) -> StringName:
 	var place: Vector3 = state.position
