@@ -13,6 +13,7 @@ var _players: Dictionary[int, PlayerBase] = {}
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
 @onready var _countdowns: Countdowns = %Countdowns
 @onready var _ability_label: AbilityLabel = %AbilityLabel
+@onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _spectator: Spectator = $Spectator
 @onready var _spectator_label: SpectatorLabel = %SpectatorLabel
@@ -40,6 +41,7 @@ func _ready() -> void:
 	for player_id: int in characters:
 		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
 	NetSession.services.abilities.begin(_find_player, characters)
+	NetSession.services.smell.begin(_find_player, characters)
 	_set_menu_open(not get_window().has_focus())
 	MovementReport.add_if_requested(self, _players)
 	NetSession.report_loaded()
@@ -85,6 +87,8 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		_prompt.watch(player.interactor)
 		if is_chef:
 			(player as Chef).grab_pressed.connect(NetSession.capture.press.bind(player))
+			(player as Chef).smell_pressed.connect(NetSession.services.smell.press)
+			_smell_label.watch(NetSession.services.smell, NetSession.capture)
 		else:
 			player.ability_pressed.connect(NetSession.services.abilities.press)
 			_ability_label.watch(player, NetSession.services.abilities)
@@ -153,6 +157,7 @@ func _on_match_over() -> void:
 	NetSession.services.abilities.finish()
 	_countdowns.stop()
 	_ability_label.stop()
+	_smell_label.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false
 	_prompt.watch(null)

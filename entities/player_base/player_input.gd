@@ -41,6 +41,7 @@ func read_keys() -> PlayerIntent:
 	intent.wants_grab = Input.is_action_just_pressed("grab")
 	intent.wants_flashlight = Input.is_action_just_pressed("flashlight")
 	intent.wants_ability = Input.is_action_just_pressed("ability")
+	intent.wants_smell = Input.is_action_just_pressed("smell")
 	for number: int in range(1, DISGUISES + 1):
 		if Input.is_action_just_pressed("disguise_%d" % number):
 			intent.disguise = number

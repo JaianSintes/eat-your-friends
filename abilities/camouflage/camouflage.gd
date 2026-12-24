@@ -7,15 +7,9 @@ extends Ability
 
 const DISGUISES: PackedScene = preload("res://abilities/camouflage/disguises.tscn")
 const TEXTS: Array[String] = ["DISGUISE_ROCK", "DISGUISE_CRATE", "DISGUISE_POT", "DISGUISE_BIN"]
-## Metres. Who is further from the place where it stood has moved, whatever its machine says.
-const FURTHEST: float = 0.5
 
 var _disguises: Node3D
-## Only for who uses it. The keys to walk that were held when it began do not count.
-var _has_let_go: bool = false
-## Only on the host: where it stands, once its last steps have arrived.
-var _place: Vector3
-var _until_place: float = 0.0
+var _stillness: Stillness = Stillness.new()
 
 
 func _ready() -> void:
@@ -52,8 +46,7 @@ func start(choice: int) -> bool:
 	for index: int in _disguises.get_child_count():
 		(_disguises.get_child(index) as Node3D).visible = index == choice
 	_set_disguised(true)
-	_until_place = MovementSync.LONGEST_TRIP
-	_has_let_go = false
+	_stillness.start()
 	if body.is_local:
 		body.set_lit(false)
 		body.enter_state(&"UsingAbility")
@@ -74,20 +67,13 @@ func leave() -> void:
 
 func move(delta: float) -> bool:
 	body.glide(Vector3.ZERO, delta)
-	var is_walking: bool = not body.intent.direction.is_zero_approx()
-	if not is_walking:
-		_has_let_go = true
-	# The jump is not a key that is held: it always comes from now.
-	return is_active and not (body.intent.wants_jump or is_walking and _has_let_go)
+	return is_active and not _stillness.is_broken_by(body.intent)
 
 
 func _physics_process(delta: float) -> void:
 	if not link.multiplayer.is_server():
 		return
-	if _until_place > 0.0:
-		_until_place -= delta
-		_place = body.sync.latest_place()
-	elif body.sync.latest_place().distance_to(_place) > FURTHEST:
+	if _stillness.has_left(body.sync.latest_place(), delta):
 		link.tell_ended(body.player_id)
 
 

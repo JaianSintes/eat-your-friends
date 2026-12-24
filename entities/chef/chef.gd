@@ -5,6 +5,8 @@ extends PlayerBase
 
 ## The local player wants to grab, or to place who it carries.
 signal grab_pressed
+## The local player wants to smell.
+signal smell_pressed
 
 ## Metres past the edge of a step where its top is looked for.
 const LEDGE_DEPTH: float = 0.05
@@ -13,6 +15,10 @@ const LOWEST_STEP: float = 0.02
 
 ## From 0, as in `chef_speed_by_phase`.
 var hunger_phase: int = 0
+## Null out of a match.
+var smell: Smell
+
+@onready var silhouettes: Silhouettes = $Silhouettes
 
 
 func _ready() -> void:
@@ -25,6 +31,8 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if intent.wants_grab:
 		grab_pressed.emit()
+	if intent.wants_smell:
+		smell_pressed.emit()
 
 
 func walk_speed() -> float:

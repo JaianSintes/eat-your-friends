@@ -17,6 +17,8 @@ var hunger: HungerLink = HungerLink.new()
 var finale: FinaleLink = FinaleLink.new()
 ## What each ingredient can do.
 var abilities: AbilityLink = AbilityLink.new()
+## How the chef finds them.
+var smell: SmellLink = SmellLink.new()
 ## The results, and the way back to the lobby.
 var ending: MatchEnd = MatchEnd.new()
 
@@ -31,6 +33,7 @@ func _init() -> void:
 		[hunger, "Hunger"],
 		[finale, "Finale"],
 		[abilities, "Abilities"],
+		[smell, "Smell"],
 		[ending, "Ending"]
 	]:
 		var node: Node = service[0]
@@ -40,6 +43,7 @@ func _init() -> void:
 	finale.capture = capture
 	finale.exit = exit
 	abilities.capture = capture
+	smell.capture = capture
 	abilities.tasks = tasks
 	abilities.exit = exit
 	tasks.completed.connect(exit.show_task)
@@ -54,6 +58,7 @@ func start(get_players: Callable) -> void:
 	hunger.get_players = get_players
 	finale.get_players = get_players
 	abilities.get_players = get_players
+	smell.get_players = get_players
 	ending.get_players = get_players
 
 
@@ -73,6 +78,7 @@ func finish() -> void:
 	hunger.finish()
 	finale.finish()
 	abilities.finish()
+	smell.finish()
 	ending.finish()
 
 
@@ -80,3 +86,4 @@ func forget(player_id: int) -> void:
 	interaction.forget(player_id)
 	capture.forget(player_id)
 	abilities.forget(player_id)
+	smell.forget(player_id)

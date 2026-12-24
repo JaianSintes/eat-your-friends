@@ -63,6 +63,7 @@ func _create_cast(characters: Array[StringName], places: Array[Vector3]) -> Arra
 		var find_player: Callable = func(id: int) -> PlayerBase: return own.get(id)
 		_services(session).capture.begin(find_player, cast)
 		_services(session).abilities.begin(find_player, cast)
+		_services(session).smell.begin(find_player, cast)
 	# The host has to hear where each one is.
 	await _wait(20)
 	return sessions

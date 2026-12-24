@@ -27,6 +27,7 @@ UI_HUD_USE,[%s] %s,[%s] %s
 UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
 UI_HUD_ABILITY_OPTION,%s: %s,%s: %s
 UI_HUD_ABILITY_STOP,[%s] Take off the disguise,[%s] Quitarte el disfraz
+UI_HUD_SMELLING,Smelling…,Oliendo…
 UI_HUD_ABILITY_WAIT,%s: %d s,%s: %d s
 UI_HUD_EXIT_OPEN,The exit closes in %d s,La salida se cierra en %d s
 UI_HUD_LAST_SURVIVOR,Last survivor: %d s left,Último superviviente: quedan %d s
@@ -58,6 +59,7 @@ UI_OUTCOME_HUNGRY,Still hungry,Se quedó con hambre
 ABILITY_CAMOUFLAGE,Camouflage,Camuflaje
 ABILITY_DASH,Dash,Embestida
 ABILITY_ROLL,Roll,Rodar
+ABILITY_SMELL,Smell,Olfato
 ABILITY_VISION,Vision,Visión
 DISGUISE_ROCK,Rock,Roca
 DISGUISE_CRATE,Box,Caja
