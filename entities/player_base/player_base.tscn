@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://entities/player_base/states/sprint_state.gd" id="5"]
 [ext_resource type="Script" path="res://entities/player_base/states/crouch_state.gd" id="6"]
 [ext_resource type="Script" path="res://entities/player_base/states/air_state.gd" id="7"]
+[ext_resource type="Script" path="res://entities/player_base/states/ability_state.gd" id="20"]
+[ext_resource type="Script" path="res://entities/player_base/states/pushed_state.gd" id="21"]
 [ext_resource type="Script" path="res://network/movement_sync.gd" id="8"]
 [ext_resource type="Resource" path="res://data/characters/mushroom.tres" id="9"]
 [ext_resource type="Script" path="res://entities/player_base/interactor.gd" id="10"]
@@ -51,6 +53,12 @@ script = ExtResource("6")
 
 [node name="Air" type="Node" parent="StateMachine"]
 script = ExtResource("7")
+
+[node name="UsingAbility" type="Node" parent="StateMachine"]
+script = ExtResource("20")
+
+[node name="Pushed" type="Node" parent="StateMachine"]
+script = ExtResource("21")
 
 [node name="Carried" type="Node" parent="StateMachine"]
 script = ExtResource("11")

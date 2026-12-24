@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 const TOLERANCE: float = 1.25
 const SPEED: float = 6.5
 const STEP: float = 1.0 / 30.0
+const DASH: float = 4.0
 
 var _validator: MovementValidator
 ## Last valid place.
@@ -60,6 +61,39 @@ func test_a_cut_in_the_connection_is_not_punished() -> void:
 	assert_int(_walk(SPEED, SPEED, 2.0)).is_equal(0)
 	var target: Vector3 = _place + Vector3.RIGHT * SPEED * 3.0
 	assert_bool(_accept(target, SPEED, 5.0)).is_true()
+
+
+func test_what_is_authorised_lets_it_go_those_metres_further() -> void:
+	assert_int(_walk(SPEED, SPEED, 2.0)).is_equal(0)
+	assert_bool(_accept(_place + Vector3.RIGHT * DASH * 1.5, SPEED, 2.0 + STEP)).is_false()
+	_validator.grant(DASH, 3.0)
+	assert_bool(_accept(_place + Vector3.RIGHT * DASH, SPEED, 2.0 + STEP)).is_true()
+	var start: Vector3 = _place
+	# It goes on running, and the dash is still in the last second.
+	for index: int in range(1, 61):
+		var target: Vector3 = start + Vector3.RIGHT * SPEED * index * STEP
+		assert_bool(_accept(target, SPEED, 2.0 + STEP + index * STEP)).is_true()
+
+
+## Who asks for a dash and runs with its metres wins those metres at most.
+func test_it_is_spent_only_once() -> void:
+	const SECONDS: float = 5.0
+	var reached: Array[float] = []
+	for metres: float in [0.0, DASH]:
+		before_test()
+		_validator.grant(metres, SECONDS)
+		for index: int in range(1, roundi(SECONDS / STEP) + 1):
+			for step: float in [1.0, 0.5, 0.25, 0.1, 0.05]:
+				if _accept(_place + Vector3.RIGHT * step, SPEED, index * STEP):
+					break
+		reached.append(_place.x)
+	assert_float(reached[1] - reached[0]).is_between(DASH * 0.5, DASH)
+
+
+func test_it_expires() -> void:
+	_validator.grant(DASH, 1.0)
+	assert_int(_walk(SPEED, SPEED, 2.0)).is_equal(0)
+	assert_bool(_accept(_place + Vector3.RIGHT * DASH, SPEED, 2.0 + STEP)).is_false()
 
 
 func test_falling_has_no_limit() -> void:

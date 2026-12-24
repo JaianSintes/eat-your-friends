@@ -14,6 +14,7 @@ const NO_ABILITY: StringName = &"no_ability"
 const WAITING: StringName = &"waiting"
 
 const SCRIPTS: Dictionary[StringName, GDScript] = {
+	&"dash": preload("res://abilities/dash/dash.gd"),
 	&"vision": preload("res://abilities/vision/vision.gd"),
 }
 
@@ -55,6 +56,7 @@ func begin(player_finder: Callable, characters: Dictionary[int, StringName]) -> 
 		ability.link = self
 		ability.ended.connect(func() -> void: EventBus.ability_ended.emit(player_id, id))
 		body.add_child(ability)
+		body.ability = ability
 		_abilities[player_id] = ability
 	set_physics_process(true)
 
@@ -80,6 +82,15 @@ func ability_of(player_id: int) -> StringName:
 ## The local player presses the key.
 func press() -> void:
 	request_ability.rpc_id(SessionLink.HOST_ID)
+
+
+## Only on the host: something moves that player, whatever its keys say. The others see it with
+## its movement.
+func push(player_id: int, way: Vector3, speed: float) -> void:
+	print("[ability] %d is pushed" % player_id)
+	var body: PlayerBase = find_player.call(player_id)
+	body.sync.grant(way.length(), way.length() / speed)
+	notify_pushed.rpc_id(player_id, way, speed)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -117,6 +128,21 @@ func notify_ability_activated(player_id: int, choice: int) -> void:
 func notify_ability_failed() -> void:
 	if not _abilities.is_empty():
 		failed.emit()
+
+
+## Only for who is pushed.
+@rpc("authority", "call_local", "reliable")
+func notify_pushed(way: Vector3, speed: float) -> void:
+	var body: PlayerBase = find_player.call(multiplayer.get_unique_id())
+	# Out of a match, or captured in the meantime.
+	if _abilities.is_empty() or body == null or body.captivity.is_active():
+		return
+	if not way.is_finite() or not is_finite(speed) or speed <= 0.0:
+		print("[ability] ignored a push: it is not valid")
+		return
+	body.push = way
+	body.push_speed = speed
+	body.enter_state(&"Pushed")
 
 
 ## Why that player cannot use it now, or empty.

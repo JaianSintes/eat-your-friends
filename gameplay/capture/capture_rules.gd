@@ -129,6 +129,10 @@ func is_free(player_id: int) -> bool:
 	return status_of(player_id) == Status.FREE
 
 
+func free_players() -> Array[int]:
+	return _players_in([Status.FREE])
+
+
 ## It has not escaped, survived or been eliminated. The captured ones count.
 func is_in_play(player_id: int) -> bool:
 	return status_of(player_id) not in [Status.ELIMINATED, Status.ESCAPED, Status.SURVIVED]

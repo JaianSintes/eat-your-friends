@@ -149,6 +149,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D54 | Puerta de la salida | Es una persiana que sube hasta 1,3 m: los ingredientes pasan de pie y el chef no cabe. Escapa quien está libre y tiene el cuerpo bajo ella o al otro lado. Quien la cruza justo al cerrarse, por la latencia, también escapa | INICIAL | GDD §7.3, TECH_SPEC §5.7 | Asistente | 2026-12-24 |
 | B3-D55 | Avisos del final | La cuenta atrás del último superviviente la ven todos, y la suya lleva un texto distinto. El primer revelado llega al pasar el primer intervalo, no al empezar. Tras cerrarse la salida se revela también a los capturados que siguen en juego, y los ingredientes no reciben aviso: solo lo recibe el último. Las siluetas no se mueven | INICIAL | GDD §3.3, §8.2 | Asistente | 2026-12-24 |
 | B3-D56 | Detalles de la Visión | El radio se mide en línea recta desde los pies, sin contar paredes. Todos los objetos de una tarea pendiente cuentan, como el cuadro o la palanca. Marca el objeto entero y, en el puesto, a quien macera. Elige al usarla: el contorno no cambia de objetivo mientras dura, aunque la tarea se complete | INICIAL | GDD §4.3 | Asistente | 2026-12-24 |
+| B3-D57 | Detalles de la Embestida | Va hacia donde mira el Filete, también agachado o en el aire, y sigue cayendo mientras dura. Empuja en su misma dirección y a su misma velocidad, una vez a cada uno por embestida, y solo a quien está libre y a su altura. El empujado no controla su cuerpo mientras dura. El chef también frena al empujado, como siempre que se tocan | INICIAL | GDD §4.3 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -258,6 +259,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B6-D27 | Tareas en red | El anfitrión sortea un número al empezar y cada máquina coloca las tareas con él. `TaskLink` es el único con RPC, y cada tarea es una escena `TaskObject`. Los servicios de la partida cuelgan de `MatchServices` | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
 | B6-D28 | Objeto en la mano | Cada máquina lo coloca junto a la cámara de quien lo lleva, y lo ven todos. El anfitrión decide dónde cae | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
 | B6-D29 | Habilidades en red | `AbilityLink` es el único con RPC y cuelga de `MatchServices`. Cada habilidad es un componente `Ability` de `abilities/`: el anfitrión elige con `choose` y todas las máquinas lo aplican con `start` | INICIAL | TECH_SPEC §5.10 | Asistente | 2026-12-24 |
+| B6-D30 | Embestida y empujones en red | Quien embiste y quien es empujado mueven su propio cuerpo cuando les llega el aviso del anfitrión. Los metros autorizados se gastan una sola vez y caducan. El anfitrión reconoce la embestida por su velocidad y decide a quién ha empujado | INICIAL | TECH_SPEC §5.10, §7.4 | Asistente | 2026-12-24 |
 
 ## Bloque 7 · Sistemas transversales e interfaz
 
