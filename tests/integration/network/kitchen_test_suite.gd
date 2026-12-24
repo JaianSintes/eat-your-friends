@@ -6,7 +6,7 @@ const KITCHEN: PackedScene = preload("res://levels/kitchen/kitchen.tscn")
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const STEPS_PER_MESSAGE: int = 2
 ## The steps are the same as in the game, but more of them fit in a second.
-const HURRY: int = 8
+const HURRY: int = 32
 
 var _level: Node3D
 var _player: PlayerBase

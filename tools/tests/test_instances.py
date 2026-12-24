@@ -1,3 +1,6 @@
+import contextlib
+import io
+import sys
 import unittest
 from unittest import mock
 
@@ -42,7 +45,12 @@ class Instances(unittest.TestCase):
 
     def test_an_engine_error_is_a_problem(self) -> None:
         output = READY + "ERROR: something\n"
-        self.assertEqual(len(instances.find_problems("host", output, 5, "match")), 1)
+        for problems in (
+            instances.find_problems("client2", output, 5, "match"),
+            instances.engine_problems("client2", output),
+        ):
+            self.assertEqual(len(problems), 1)
+            self.assertTrue(problems[0].startswith("client2: "))
 
     def test_who_misses_something_in_the_tour_is_a_problem(self) -> None:
         zones = [f"TOUR_ZONE {zone}\n" for zone in instances.ZONES]
@@ -122,6 +130,14 @@ class Instances(unittest.TestCase):
             self.assertEqual(problems, [f"host: nothing was '{event}'"])
         worse = {"host": seen.replace("hungry", "banquet")}
         self.assertEqual(len(instances.judge_match(worse, events, loses)), 1)
+
+    def test_a_route_without_enough_time_is_refused(self) -> None:
+        for route in ("--tour", "--match", "--tasks"):
+            message = io.StringIO()
+            arguments = ["instances.py", "5", route, "--measure", "10"]
+            with mock.patch.object(sys, "argv", arguments), contextlib.redirect_stderr(message):
+                self.assertRaises(SystemExit, instances.main)
+            self.assertIn("that route needs", message.getvalue())
 
     def test_a_report_with_cuts_or_corrections_is_a_problem(self) -> None:
         output = 'MOVE_RESULT {"starved_percent":0.2,"corrections":0}\n'
