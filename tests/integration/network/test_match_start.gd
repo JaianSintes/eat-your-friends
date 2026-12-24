@@ -74,6 +74,23 @@ func test_everybody_knows_the_same_roles_before_loading() -> void:
 	assert_array(events).has_size(9)
 
 
+## With the same number, every machine puts the tasks in the same places.
+func test_everybody_draws_the_tasks_with_the_number_of_the_host() -> void:
+	var sessions: Array[Node] = await _create_sessions(3)
+	var heard: Array[int] = []
+	for session: Node in sessions:
+		(session.get_node("Match") as MatchLink).started.connect(
+			func(_characters: Dictionary[int, StringName], random_seed: int) -> void:
+				heard.append(random_seed)
+		)
+	await _begin(sessions)
+	assert_array(heard).is_equal([heard[0], heard[0], heard[0]])
+	for session: Node in sessions:
+		var services: MatchServices = session.get("services")
+		var own_seed: int = services.tasks.get("_seed")
+		assert_int(own_seed).is_equal(heard[0])
+
+
 func test_a_start_with_wrong_characters_is_ignored() -> void:
 	var session: Node = (await _create_sessions(1))[0]
 	var link: MatchLink = session.get_node("Match")
