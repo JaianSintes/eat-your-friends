@@ -27,6 +27,19 @@ func test_the_match_waits_until_everybody_has_loaded() -> void:
 	assert_array(_phases).is_equal([[&"waiting", &"playing"]])
 
 
+func test_the_exit_changes_the_phase() -> void:
+	var controller: MatchController = _open_match().get_node("MatchController")
+	EventBus.exit_opened.emit(30.0)
+	assert_str(controller.phase()).is_equal(&"waiting")
+	NetSession.everybody_loaded.emit()
+	EventBus.exit_closed.emit()
+	assert_str(controller.phase()).is_equal(&"playing")
+	EventBus.exit_opened.emit(30.0)
+	assert_str(controller.phase()).is_equal(&"exit_open")
+	EventBus.exit_closed.emit()
+	assert_str(controller.phase()).is_equal(&"exit_closed")
+
+
 func test_the_ingredients_appear_together_and_the_chef_alone() -> void:
 	_open_match()
 	var places: SpawnPoints = SpawnPoints.new(get_tree())

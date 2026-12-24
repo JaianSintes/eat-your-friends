@@ -146,6 +146,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D51 | Sitio inaccesible para un objeto | Lo es si no hay suelo ni mueble debajo o si allí no cabe un ingrediente agachado. No se puede soltar el objeto a propósito | INICIAL | GDD §7.1 | Asistente | 2026-12-24 |
 | B3-D52 | Aviso de los interruptores | Al pulsar uno, el botón se hunde y su luz pasa a ámbar, solo en ese. Quien está en el otro tiene que enterarse por la voz. Con los dos, verde. No se puede volver a pulsar para ganar tiempo | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
 | B3-D53 | Montacargas | Está en el muro norte del callejón, a la vista de las dos palancas, con 1,4 m de fondo. La trampilla es una reja: el chef agarra a través de ella, así que dentro nadie está a salvo. Se abre sola cuando alguien se acerca desde dentro, y no se cierra encima de nadie. El mecanismo solo funciona estando dentro, y soltar la palanca reinicia sus 4 s. El fusible no se queda dentro | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
+| B3-D54 | Puerta de la salida | Es una persiana que sube hasta 1,3 m: los ingredientes pasan de pie y el chef no cabe. Escapa quien está libre y tiene el cuerpo bajo ella o al otro lado. Quien la cruza justo al cerrarse, por la latencia, también escapa | INICIAL | GDD §7.3, TECH_SPEC §5.7 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 

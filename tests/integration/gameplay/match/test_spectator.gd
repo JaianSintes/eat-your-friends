@@ -33,6 +33,13 @@ func test_nobody_is_followed_while_the_player_is_in_play() -> void:
 	assert_bool(_label().visible).is_false()
 
 
+func test_who_escapes_follows_the_match_too() -> void:
+	EventBus.ingredient_escaped.emit(5)
+	assert_int(_spectator.followed_id).is_equal(Spectator.NOBODY)
+	EventBus.ingredient_escaped.emit(ME)
+	assert_int(_seen_from()).is_equal(7)
+
+
 func test_an_eliminated_one_changes_of_player_in_both_directions() -> void:
 	_eliminate(ME)
 	assert_int(_seen_from()).is_equal(5)

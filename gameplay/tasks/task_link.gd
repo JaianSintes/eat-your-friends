@@ -6,6 +6,9 @@ extends Node
 ## It lives with the session, like the other links: a message that arrives out of the match is
 ## ignored without errors.
 
+## In every machine, with how many are completed.
+signal completed(task: StringName, count: int)
+
 ## What is put in each drawn place.
 const SCENES: Dictionary[StringName, PackedScene] = {
 	TaskDraw.FUSE_ITEM: preload("res://gameplay/tasks/fuse/fuse.tscn"),
@@ -78,6 +81,7 @@ func notify_task_completed(task: StringName, player_ids: PackedInt32Array) -> vo
 		if object.task == task:
 			object.complete()
 	EventBus.task_completed.emit(task, player_ids)
+	completed.emit(task, board.count())
 
 
 ## The players were too slow: it goes back to the start.

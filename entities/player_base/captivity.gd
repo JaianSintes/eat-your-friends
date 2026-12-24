@@ -17,6 +17,7 @@ const FREE: StringName = &"Idle"
 const CARRIED: StringName = &"Carried"
 const MARINATING: StringName = &"Marinating"
 const ELIMINATED: StringName = &"Eliminated"
+const ESCAPED: StringName = &"Escaped"
 
 var _body: PlayerBase
 ## Name of its state, or empty while it is free.
@@ -51,9 +52,9 @@ func be_placed(seat: Vector3) -> void:
 	_body.teleport(seat)
 
 
-## The body disappears, and its camera stays where it was.
-func be_eliminated() -> void:
-	_enter(ELIMINATED)
+## Eliminated or escaped: the body disappears, and its camera stays where it was.
+func be_out(state: StringName) -> void:
+	_enter(state)
 	_body.hide()
 
 

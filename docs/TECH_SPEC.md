@@ -211,7 +211,18 @@ En `gameplay/tasks/` (`B6-D27`):
 - Un objeto que cae dentro de un área del grupo `no_items` vuelve a su origen, como en cualquier sitio inaccesible.
 - `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
 
-Los servicios de una partida (interacción, capturas, tareas y final) cuelgan de `MatchServices`, que vive con la sesión.
+### 5.7 Salida
+
+En `gameplay/exit/` (`B3-D54`):
+
+- **`ExitRules`** es la regla pura: sin abrir, abierta o cerrada, y el tiempo que queda. Solo la tiene el anfitrión.
+- **`ExitLink`** enciende las luces, abre la puerta con la última tarea y la cierra. Es el único con RPC: `notify_exit_opened`, `notify_exit_closed` y `notify_ingredient_escaped`.
+- **`ExitDoor`** es la puerta del nivel. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias.
+- El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
+- Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
+- La alarma es provisional, hecha por código, hasta los sonidos de M6.
+
+Los servicios de una partida (interacción, capturas, tareas, salida y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ---
 
@@ -359,7 +370,7 @@ Recorrido de un paquete de voz:
 2. Envía el audio comprimido al anfitrión por un canal **no fiable** y propio (`B5-D17`, INICIAL).
 3. El anfitrión decide a quién lo reenvía:
    - De un jugador activo: a los activos en `voice_max_radius` y a los espectadores que sigan a alguno de ellos o al que habla.
-   - De un espectador: **solo a otros espectadores**. El anfitrión sabe quién lo es por la eliminación, no porque lo diga el cliente (`B5-D39`). Cada espectador le dice a quién sigue con `request_follow`, y de quien no lo es se ignora.
+   - De un espectador: **solo a otros espectadores**. El anfitrión sabe quién lo es por la eliminación o la fuga, no porque lo diga el cliente (`B5-D39`). Cada espectador le dice a quién sigue con `request_follow`, y de quien no lo es se ignora.
    - En la sala y en resultados: a todos.
 4. Cada cliente descomprime y reproduce en un emisor 3D sujeto al personaje que habla. La voz de otro espectador se reproduce sin posición.
 

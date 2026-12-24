@@ -111,7 +111,7 @@ func request_grab(target_id: int, yaw: float) -> void:
 	if problem.is_empty():
 		rules.grab(target_id)
 		return
-	_waits_until = _now() + GameConfig.balance.grab_miss_cooldown
+	_waits_until = clock.call() + GameConfig.balance.grab_miss_cooldown
 	print("[capture] %d misses: %s" % [player_id, problem])
 
 
@@ -176,8 +176,13 @@ func notify_ingredient_eliminated(player_id: int, reason: StringName) -> void:
 		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:
-		ingredient.captivity.be_eliminated()
+		ingredient.captivity.be_out(Captivity.ELIMINATED)
 	EventBus.ingredient_eliminated.emit(player_id, reason)
+
+
+## ExitLink says it. False out of a match.
+func mark_escaped(player_id: int) -> bool:
+	return _set_status(player_id, CaptureRules.Status.ESCAPED)
 
 
 ## False out of a match: it can arrive before loading it, or after leaving.
@@ -250,7 +255,7 @@ func _find_rejection(player: PlayerBase) -> StringName:
 		return NOT_THE_CHEF
 	if rules.carried() != NOBODY:
 		return CARRYING
-	return WAITING if _now() < _waits_until else &""
+	return WAITING if clock.call() < _waits_until else &""
 
 
 func _find_miss(chef: PlayerBase, target_id: int, yaw: float) -> StringName:
@@ -291,7 +296,3 @@ func _tell_eliminated(ingredient_id: int, reason: StringName) -> void:
 	var players: PackedInt32Array = get_players.call()
 	for player_id: int in players:
 		notify_ingredient_eliminated.rpc_id(player_id, ingredient_id, reason)
-
-
-func _now() -> float:
-	return clock.call()

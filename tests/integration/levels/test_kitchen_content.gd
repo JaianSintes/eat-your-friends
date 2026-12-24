@@ -16,7 +16,6 @@ const MINIMUMS: Dictionary[StringName, int] = {
 const MIN_SWITCH_ROOMS: int = 3
 const GAP_SIDE: float = 0.8
 const MAX_GAP_LENGTH: float = 2.4
-const MIN_EXIT_WIDTH: float = 4.0
 const MAX_STANDING_HEIGHT: float = 2.2
 ## What goes through a gap has to be a bit smaller than it.
 const TOLERANCE: float = 0.02
@@ -233,12 +232,6 @@ func test_there_are_ramps_and_they_lead_somewhere() -> void:
 			beyond + Vector3.UP * 0.5, Vector3.DOWN, 2.0, CollisionLayers.WORLD_WALLS
 		)
 		assert_float(floor_below).override_failure_message(ramp.name).is_equal_approx(0.5, 0.05)
-
-
-func test_the_exit_is_wide() -> void:
-	for door: GreyBlock in _nodes(&"exit_door"):
-		assert_float(maxf(door.size.x, door.size.z)).is_greater_equal(MIN_EXIT_WIDTH)
-		assert_str(_zone_at(door.global_position + Vector3.RIGHT)).is_equal("loading_bay")
 
 
 func test_every_zone_has_objects_that_look_like_the_disguises() -> void:

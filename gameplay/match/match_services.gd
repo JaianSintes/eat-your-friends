@@ -9,6 +9,8 @@ var interaction: InteractionLink = InteractionLink.new()
 var capture: CaptureLink = CaptureLink.new()
 ## What the ingredients have to do to open the exit.
 var tasks: TaskLink = TaskLink.new()
+## The door that they open, and who escapes.
+var exit: ExitLink = ExitLink.new()
 ## The results, and the way back to the lobby.
 var ending: MatchEnd = MatchEnd.new()
 
@@ -16,11 +18,17 @@ var ending: MatchEnd = MatchEnd.new()
 ## The same names in every instance: the RPCs find each other by path.
 func _init() -> void:
 	for service: Array in [
-		[interaction, "Interaction"], [capture, "Capture"], [tasks, "Tasks"], [ending, "Ending"]
+		[interaction, "Interaction"],
+		[capture, "Capture"],
+		[tasks, "Tasks"],
+		[exit, "Exit"],
+		[ending, "Ending"]
 	]:
 		var node: Node = service[0]
 		node.name = service[1]
 		add_child(node)
+	exit.capture = capture
+	tasks.completed.connect(exit.show_task)
 
 
 ## `get_players` gives the players of the session: who is not accepted yet hears nothing.
@@ -28,6 +36,7 @@ func start(get_players: Callable) -> void:
 	interaction.get_players = get_players
 	capture.get_players = get_players
 	tasks.get_players = get_players
+	exit.get_players = get_players
 	ending.get_players = get_players
 
 
@@ -43,6 +52,7 @@ func finish() -> void:
 	interaction.finish()
 	capture.finish()
 	tasks.finish()
+	exit.finish()
 	ending.finish()
 
 
