@@ -68,6 +68,7 @@ func finish() -> void:
 			object.progressed.disconnect(_on_progressed)
 			object.failed.disconnect(_on_failed)
 			if object is Fuse:
+				(object as Fuse).taken.disconnect(_on_taken)
 				(object as Fuse).fell.disconnect(_on_fell)
 	_objects.clear()
 

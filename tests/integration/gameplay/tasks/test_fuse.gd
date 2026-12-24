@@ -151,6 +151,37 @@ func test_where_nobody_fits_it_goes_back() -> void:
 	assert_float(_fuse(sessions[0]).global_position.x).is_equal(ORIGIN.x)
 
 
+## The centre of who carried it was over the edge: there it touches the counter.
+func test_beside_a_counter_it_stays_unless_it_is_enclosed() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var counter: GreyBlock = auto_free(GreyBlock.new())
+		counter.size = Vector3(0.5, 0.9, 0.5)
+		counter.position = place + side * 0.45
+		add_child(counter)
+		await _wait_for_the_host()
+		_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+		_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+		var stays: bool = _fuse(sessions[0]).global_position.is_equal_approx(place)
+		# With the fourth one there is no side left.
+		assert_bool(stays).override_failure_message(str(side)).is_equal(side != Vector3.BACK)
+
+
+func test_out_of_the_match_nobody_listens_to_it() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var fuse: Fuse = _fuse(sessions[0])
+	assert_bool(fuse.taken.has_connections() and fuse.fell.has_connections()).is_true()
+	_tasks(sessions[0]).finish()
+	assert_bool(fuse.taken.has_connections() or fuse.fell.has_connections()).is_false()
+
+
+func test_it_takes_the_time_of_the_balance() -> void:
+	var sessions: Array[Node] = await _create_match(1, PLACES)
+	var seconds: float = _object(sessions[0], PANEL).hold_time
+	assert_float(seconds).is_equal(GameConfig.balance.fuse_install_hold)
+
+
 func test_on_the_floor_it_stays() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, Vector3(2.0, 0.0, 2.0))

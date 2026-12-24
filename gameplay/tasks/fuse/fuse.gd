@@ -19,6 +19,9 @@ const IN_HAND: Vector3 = Vector3(0.28, -0.25, -0.55)
 const HIGHEST_FALL: float = 10.0
 ## A body on the floor touches it, and walls are never exact.
 const SKIN: float = 0.05
+## Metres and number of the sides from which somebody can take it, if nobody fits on top of it.
+const BESIDE: float = 0.7
+const SIDES: int = 8
 
 ## Who carries it, or NOBODY.
 var carrier_id: int = NOBODY
@@ -108,8 +111,26 @@ func _find_landing(place: Vector3) -> Vector3:
 	return place if hit.is_empty() else hit["position"]
 
 
-## There is something under it, an ingredient fits there, and it is not a closed place.
+## An ingredient can be there, or next to it with nothing in between, as beside a counter.
 func _can_be_reached(place: Vector3) -> bool:
+	if _is_forbidden(place):
+		return false
+	if _can_stand_at(place):
+		return true
+	var eyes: float = GameConfig.characters[GameConfig.INGREDIENT].camera_height_crouched
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	for index: int in SIDES:
+		var side: Vector3 = place + Vector3.BACK.rotated(Vector3.UP, TAU * index / SIDES) * BESIDE
+		var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			side + Vector3.UP * eyes, place + _interactable.position, CollisionLayers.WORLD
+		)
+		if _can_stand_at(side) and space.intersect_ray(line).is_empty():
+			return true
+	return false
+
+
+## There is something under it, an ingredient fits there, and it is not a closed place.
+func _can_stand_at(place: Vector3) -> bool:
 	var data: CharacterData = GameConfig.characters[GameConfig.INGREDIENT]
 	var body: CapsuleShape3D = CapsuleShape3D.new()
 	body.radius = data.body_radius - SKIN
