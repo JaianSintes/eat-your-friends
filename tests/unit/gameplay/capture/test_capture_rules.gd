@@ -198,7 +198,8 @@ func test_who_leaves_after_the_end_changes_nothing() -> void:
 	assert_dict(_eliminated).has_size(1)
 
 
-func test_only_a_free_ingredient_can_escape_or_survive() -> void:
+## Nor survive as the last one.
+func test_only_a_free_ingredient_can_escape() -> void:
 	_marinate(MUSHROOM)
 	_rules.grab(POTATO)
 	for player_id: int in [MUSHROOM, POTATO, CHEF]:
