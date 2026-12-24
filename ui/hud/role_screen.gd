@@ -11,12 +11,15 @@ const ACTION: StringName = &"close_card"
 var _left: float = READ_SECONDS
 var _has_started: bool = false
 
+@onready var _content: Control = $Center
 @onready var _card: RoleCard = %Card
 @onready var _hint: Label = %Hint
 
 
 func _process(delta: float) -> void:
 	_left -= delta
+	# The panel of the tasks takes the same place.
+	_content.visible = not Input.is_action_pressed(TaskPanel.ACTION)
 	if _has_started and _left <= 0.0:
 		stop()
 
