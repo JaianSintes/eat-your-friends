@@ -179,9 +179,10 @@ func set_crouched(value: bool) -> void:
 	_set_height(data.body_height_crouched if value else data.body_height)
 
 
-## Everybody sees the light, the chef too (B3-D35). Who has no flashlight never turns it on.
+## Everybody sees the light, the chef too (B3-D35). Who has no flashlight never turns it on, and
+## neither does who is disguised, whatever its machine says.
 func set_lit(value: bool) -> void:
-	_flashlight.visible = value and data.flashlight_range > 0.0
+	_flashlight.visible = value and not is_disguised and data.flashlight_range > 0.0
 
 
 func is_lit() -> bool:

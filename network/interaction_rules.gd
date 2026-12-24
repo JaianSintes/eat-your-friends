@@ -6,6 +6,7 @@ extends RefCounted
 const NOT_PLAYING: StringName = &"not_playing"
 const NOT_AN_INGREDIENT: StringName = &"not_an_ingredient"
 const CAPTURED: StringName = &"captured"
+const DISGUISED: StringName = &"disguised"
 const UNKNOWN_OBJECT: StringName = &"unknown_object"
 const NOT_AVAILABLE: StringName = &"not_available"
 const NOT_ON_IT: StringName = &"not_on_it"
@@ -31,8 +32,9 @@ static func find_rejection(player: PlayerBase, object: Interactable, point: Vect
 	# Nobody plays until everybody has loaded.
 	if player == null or not player.can_move:
 		return NOT_PLAYING
-	if not player.can_use_objects():
-		return NOT_AN_INGREDIENT
+	var problem: StringName = _find_problem_of(player)
+	if not problem.is_empty():
+		return problem
 	if object == null:
 		return UNKNOWN_OBJECT
 	if not object.is_available_to(player.player_id):
@@ -44,8 +46,9 @@ static func find_rejection(player: PlayerBase, object: Interactable, point: Vect
 static func find_reach_problem(
 	player: PlayerBase, object: Interactable, point: Vector3
 ) -> StringName:
-	if player.captivity.is_active():
-		return CAPTURED
+	var problem: StringName = _find_problem_of(player)
+	if not problem.is_empty():
+		return problem
 	# From the last place that is known, and not from the one that is shown: after a cut in the
 	# connection, that one can be much later.
 	var lateness: Vector3 = player.sync.latest_place() - player.global_position
@@ -67,6 +70,15 @@ static func find_reach_problem(
 static func highest_distance(player: PlayerBase) -> float:
 	var lateness: float = SnapshotBuffer.DELAY + 1.0 / MovementSync.SENDS_PER_SECOND
 	return GameConfig.balance.interact_ray_length + player.allowed_speed(false) * lateness
+
+
+## Whatever the object is.
+static func _find_problem_of(player: PlayerBase) -> StringName:
+	if player.is_disguised:
+		return DISGUISED
+	if not player.can_use_objects():
+		return NOT_AN_INGREDIENT
+	return CAPTURED if player.captivity.is_active() else &""
 
 
 static func _is_on(object: Interactable, point: Vector3, space: PhysicsDirectSpaceState3D) -> bool:

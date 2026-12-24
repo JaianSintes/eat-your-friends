@@ -125,6 +125,10 @@ func test_it_only_looks_around() -> void:
 	assert_bool(body.can_use_objects()).is_false()
 	assert_float(body.head().rotation.y).is_equal_approx(1.0, 0.001)
 	assert_array(_seen(sessions, 1)).is_equal([&"Rock", &"Rock"])
+	# A modified client says that it is on.
+	var seen_by_host: PlayerBase = _bodies[sessions[0]][_id(sessions[1])]
+	seen_by_host.set_lit(true)
+	assert_bool(seen_by_host.is_lit()).is_false()
 	await _use_and_wait(sessions, 1)
 	assert_bool(body.can_use_objects()).is_true()
 

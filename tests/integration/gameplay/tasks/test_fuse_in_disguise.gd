@@ -1,9 +1,11 @@
 class_name TestFuseInDisguise
 extends TaskTestSuite
-## The fuse in the hands of a disguised mushroom (GDD §4.3): it would hang in the air next to the
-## object that its carrier seems to be.
+## A disguised mushroom with the fuse (GDD §4.3): nobody sees it, because it would hang in the air
+## next to the object, and it cannot go on with its panel.
 
 const FUSE: StringName = &"fuse"
+const PANEL: StringName = &"fuse_panel"
+const HOLD: float = 0.3
 const PLACES: Dictionary[StringName, Array] = {
 	TaskDraw.FUSE_ITEM: [Vector3(0.0, 0.0, -1.0)], TaskDraw.FUSE_PANEL: [Vector3(1.0, 0.0, -1.0)]
 }
@@ -29,6 +31,21 @@ func test_on_the_floor_it_is_seen_again() -> void:
 	await _wait_for_the_host()
 	assert_int(_fuse(sessions[0]).carrier_id).is_equal(Fuse.NOBODY)
 	assert_array(_seen(sessions)).is_equal([true, true])
+
+
+## A modified client that does not say that it lets the key go. Without the disguise it ends.
+func test_the_host_stops_who_uses_an_object() -> void:
+	var sessions: Array[Node] = await _create_carried()
+	var body: PlayerBase = _bodies[_id(sessions[1])]
+	for session: Node in sessions:
+		_object(session, PANEL).hold_time = HOLD
+	for is_disguised: bool in [true, false]:
+		_press(sessions[1], _object(sessions[1], PANEL))
+		await _wait_for_the_host()
+		body.is_disguised = is_disguised
+		await get_tree().create_timer(HOLD * 2.0).timeout
+		assert_int(_completed.size()).is_equal(0 if is_disguised else 2)
+		body.is_disguised = false
 
 
 ## The client carries it.
