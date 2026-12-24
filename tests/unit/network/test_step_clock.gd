@@ -28,7 +28,23 @@ func test_the_steps_of_uneven_frames_have_a_regular_time() -> void:
 
 
 func test_it_follows_the_system_after_a_pause() -> void:
-	assert_float(_clock.advance(STEP, 103.0)).is_equal_approx(103.0, 0.0001)
+	var time: float = 0.0
+	for _step: int in Engine.max_physics_steps_per_frame:
+		time = _clock.advance(STEP, 103.0)
+	assert_float(time).is_equal_approx(103.0, 0.0001)
+
+
+## With the same time in all of them, the others would see the whole way in one moment.
+func test_the_steps_after_a_pause_have_a_regular_time() -> void:
+	for pause: float in [0.09, 0.12, 0.2, 3.0] as Array[float]:
+		before_test()
+		var now: float = 100.0 + pause
+		var count: int = mini(floori(pause / STEP + 0.01), Engine.max_physics_steps_per_frame)
+		var previous: float = _clock.advance(STEP, now)
+		for _step: int in count - 1:
+			var time: float = _clock.advance(STEP, now)
+			assert_float(time - previous).is_equal_approx(STEP, 0.0001)
+			previous = time
 
 
 func test_a_small_delay_disappears() -> void:
@@ -38,7 +54,7 @@ func test_a_small_delay_disappears() -> void:
 	assert_float(time).is_equal_approx(100.08 + 119 * STEP, 0.005)
 
 
-## After a pause, the engine runs up to 8 steps in a row.
+## Not even with more steps than the engine runs in a row.
 func test_it_is_never_ahead_of_the_system() -> void:
-	for step: int in 8:
-		assert_float(_clock.advance(STEP, 103.0)).is_equal_approx(103.0, 0.0001)
+	for _step: int in Engine.max_physics_steps_per_frame + 2:
+		assert_float(_clock.advance(STEP, 103.0)).is_less_equal(103.0)
