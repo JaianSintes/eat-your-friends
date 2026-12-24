@@ -19,8 +19,8 @@ var _held: Interactable
 var _press: int = 0
 var _is_accepted: bool = false
 var _elapsed: float = 0.0
-## What the last object that was let go had then, in seconds.
-var _let_go: Interactable
+## The last press that the host had accepted when it was let go, and the seconds done then.
+var _press_then: int = 0
 var _done_then: float = 0.0
 
 
@@ -46,15 +46,17 @@ func progress() -> float:
 	var object: Interactable = _held if is_holding else target
 	if not is_instance_valid(object) or not object.keeps_progress:
 		return 0.0
-	# The host has not said yet that this player let go, so `done` is still the one from before.
-	var is_old: bool = object == _let_go and object.users.has(player_id)
+	# The host has not said yet that this press has ended, so `done` is still the one from before.
+	var is_old: bool = object.is_held_with(player_id, _press_then)
 	return clampf((_done_then if is_old else object.done) / object.hold_time, 0.0, 1.0)
 
 
 func _hold(delta: float, is_pressed: bool) -> void:
 	if not is_pressed or target != _held:
-		_let_go = _held if _is_accepted else null
-		_done_then = _held.done + _elapsed
+		# Without an answer there is nothing new to keep: what was let go before may still count.
+		if _is_accepted:
+			_press_then = _press
+			_done_then = _held.done + _elapsed
 		_held = null
 		released.emit()
 	elif _held.is_held_with(player_id, _press):
