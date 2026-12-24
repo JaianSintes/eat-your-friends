@@ -1,7 +1,7 @@
 class_name PerfCharacter
 extends Node3D
-## Stand-in for a real character, with its budget: 20,000 triangles, a skeleton and a
-## 2048 x 2048 texture. The real ones arrive in M4.
+## Stand-in for a character without a model yet (M6), with its budget: 20,000 triangles, a
+## skeleton and a 2048 x 2048 texture.
 
 const TOON: Shader = preload("res://assets/shaders/character_toon.gdshader")
 const OUTLINE: Shader = preload("res://assets/shaders/character_outline.gdshader")

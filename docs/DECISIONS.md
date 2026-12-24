@@ -183,6 +183,9 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D23 | Piloto de arte | La Seta completa, de Blender al juego, antes de cerrar M4 | INICIAL | GDD §10.3 | Asistente | 2026-12-22 |
 | B4-D24 | Grosor del contorno | Constante en pantalla cerca de la cámara y limitado a 2,5 cm lejos | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-22 |
 | B4-D25 | Luz provisional del nivel | Ambiente mínimo en todo el nivel y lámparas en cada zona menos el almacén, hasta la luz precalculada de M6 | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-23 |
+| B4-D26 | Aspecto de la Seta | El autor aprueba la Seta, cruda y cocinada, y le pide un cambio menor: los ojos parecían bizcos. Ahora las dos pupilas miran al frente | CERRADA | GDD §10.3 | Autor | 2026-12-24 |
+| B4-D27 | Detalles del aspecto en el juego | La animación sale de la velocidad a la que se ve moverse al personaje, no de un mensaje de red. Hasta M6, agachado se aplasta y tumbado se gira entero, sin animación propia, y los que no tienen modelo siguen siendo cápsulas | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
+| B4-D28 | Forma de hacer los demás personajes | Igual que la Seta: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | A CONFIRMAR | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
 
 ## Bloque 5 · Técnica
 

@@ -229,6 +229,6 @@ func _seen(sessions: Array[Node], user: int) -> Array[StringName]:
 		for disguise: Node3D in body.get_node("Disguises").get_children():
 			if disguise.is_visible_in_tree():
 				shown = disguise.name
-		assert_int(body.visual.layers).is_equal(1 if shown.is_empty() else 0)
+		assert_bool(body.visual.is_shown()).is_equal(shown.is_empty())
 		seen.append(shown)
 	return seen

@@ -157,8 +157,7 @@ func test_a_released_one_moves_again() -> void:
 	assert_vector(prey.global_position).is_equal_approx(PLACE, Vector3.ONE * 0.02)
 	assert_int(prey.collision_layer).is_equal(CollisionLayers.INGREDIENTS)
 	assert_bool(prey.is_physics_interpolated()).is_true()
-	var look: StandardMaterial3D = (prey.get_node("Visual") as MeshInstance3D).material_override
-	assert_object(look.albedo_color).is_equal(PlayerBase.COOKED_COLOUR)
+	assert_bool(prey.visual.is_cooked()).is_true()
 	_keys(prey).direction = AHEAD
 	await _wait(20)
 	assert_float(prey.global_position.z).is_less(PLACE.z - 0.5)
@@ -166,7 +165,7 @@ func test_a_released_one_moves_again() -> void:
 	# Captured again, it still looks cooked.
 	prey.captivity.be_carried(chef)
 	prey.captivity.be_placed(PLACE)
-	assert_object((prey.get_node("Visual") as MeshInstance3D).material_override).is_same(look)
+	assert_bool(prey.visual.is_cooked()).is_true()
 
 
 ## Its client sends from the new place, and not where it stood before being captured.

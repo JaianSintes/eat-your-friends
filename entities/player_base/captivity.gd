@@ -67,7 +67,7 @@ func be_released(place: Vector3) -> void:
 	_body.teleport(place)
 	_body.sync.restart(place)
 	_body.enter_state(FREE)
-	_body.look_cooked()
+	_body.visual.set_cooked()
 
 
 func _process(_delta: float) -> void:

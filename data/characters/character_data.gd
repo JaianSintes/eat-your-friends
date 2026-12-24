@@ -1,6 +1,7 @@
 class_name CharacterData
 extends Resource
-## Numbers of one character (GDD, Annex A.2 and A.3). The values live only in the .tres files.
+## Numbers and model of one character (GDD, Annex A.2 and A.3). The values live only in the .tres
+## files.
 ##
 ## A field that does not apply to a character stays at 0: the chef has no stamina, and its
 ## standing speed comes from BalanceConfig.chef_speed_by_phase.
@@ -30,6 +31,12 @@ const ONLY_INGREDIENTS: Array[StringName] = [
 	&"captures_to_eliminate",
 ]
 const ONLY_CHEF: Array[StringName] = [&"step_height"]
+
+@export_group("Look")
+## Without them, a capsule: the other characters get theirs in M6. The cooked one is for who has
+## been rescued.
+@export var model: PackedScene
+@export var cooked_model: PackedScene
 
 @export_group("Movement")
 @export var walk_speed: float
