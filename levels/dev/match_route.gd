@@ -6,8 +6,6 @@ extends CornerInput
 ## --local-match turns it on, only in debug builds, for five players. It decides nothing: it is
 ## not a bot. tools/instances.py reads what it prints.
 
-enum Action { WALK, WAIT, GRAB, RESCUE }
-
 const ARGUMENT: String = "--local-match"
 ## Between two presses of the chef: longer than its wait after a miss.
 const PRESS_EVERY: float = 1.5
@@ -54,7 +52,7 @@ const CHEF_WAY_IN: PackedVector2Array = [
 ## What has been told about the captures: how many times something has happened to somebody.
 var beat: int = 0
 
-var _steps: Array[Step] = []
+var _steps: Array[MatchStep] = []
 var _next: int = 0
 var _until_press: float = 0.0
 
@@ -76,15 +74,15 @@ func _ready() -> void:
 
 
 ## The number of each step is the beat that ends it.
-static func steps_of(character: StringName) -> Array[Step]:
+static func steps_of(character: StringName) -> Array[MatchStep]:
 	match character:
 		GameConfig.CHEF:
 			return _steps_of_chef()
 		&"carrot":
-			var steps: Array[Step] = _walk(WAY_IN + PackedVector2Array([CARROT]))
-			steps.append(Step.new(Action.WAIT, 2))
+			var steps: Array[MatchStep] = _walk(WAY_IN + PackedVector2Array([CARROT]))
+			steps.append(MatchStep.new(MatchStep.Action.WAIT, 2))
 			steps.append_array(_walk([Vector2(21.0, 1.9)]))
-			steps.append(Step.new(Action.RESCUE, 3, POTATO_SEAT))
+			steps.append(MatchStep.new(MatchStep.Action.RESCUE, 3, POTATO_SEAT))
 			steps.append_array(_walk([CARROT]))
 			return steps
 		&"mushroom":
@@ -98,8 +96,8 @@ func read(delta: float) -> PlayerIntent:
 	_until_press -= delta
 	if is_finished():
 		return PlayerIntent.new()
-	var step: Step = _steps[_next]
-	if step.action == Action.WALK:
+	var step: MatchStep = _steps[_next]
+	if step.action == MatchStep.Action.WALK:
 		if not _is_at(step.corner(), EXACT):
 			return _walk_to(step.corner())
 		_next += 1
@@ -111,7 +109,7 @@ func read(delta: float) -> PlayerIntent:
 
 
 ## The one that it is doing, or null at the end.
-func current() -> Step:
+func current() -> MatchStep:
 	return null if is_finished() else _steps[_next]
 
 
@@ -119,34 +117,34 @@ func is_finished() -> bool:
 	return _next == _steps.size()
 
 
-static func _steps_of_chef() -> Array[Step]:
-	var steps: Array[Step] = _walk(CHEF_WAY_IN)
-	steps.append(Step.new(Action.GRAB, 1, _floor(POTATO)))
+static func _steps_of_chef() -> Array[MatchStep]:
+	var steps: Array[MatchStep] = _walk(CHEF_WAY_IN)
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 1, _floor(POTATO)))
 	steps.append_array(_walk([Vector2(20.2, 2.0)]))
-	steps.append(Step.new(Action.GRAB, 2, POTATO_SEAT))
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 2, POTATO_SEAT))
 	steps.append_array(_walk([Vector2(18.6, 5.6)]))
-	steps.append(Step.new(Action.WAIT, 3))
+	steps.append(MatchStep.new(MatchStep.Action.WAIT, 3))
 	steps.append_array(_walk([Vector2(19.5, 3.0)]))
 	# The second capture eliminates the potato: two beats.
-	steps.append(Step.new(Action.GRAB, 5, _floor(RESCUED)))
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 5, _floor(RESCUED)))
 	steps.append_array(_walk([Vector2(21.6, 3.7)]))
-	steps.append(Step.new(Action.GRAB, 6, _floor(CARROT)))
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 6, _floor(CARROT)))
 	steps.append_array(_walk([Vector2(22.1, 2.0)]))
-	steps.append(Step.new(Action.GRAB, 7, CARROT_SEAT))
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 7, CARROT_SEAT))
 	steps.append_array(_walk([Vector2(22.3, 5.2)]))
-	steps.append(Step.new(Action.GRAB, 8, _floor(MUSHROOM)))
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 8, _floor(MUSHROOM)))
 	steps.append_array(_walk([Vector2(18.3, 2.0)]))
-	steps.append(Step.new(Action.GRAB, 9, MUSHROOM_SEAT))
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 9, MUSHROOM_SEAT))
 	steps.append_array(_walk([Vector2(22.1, 3.4)]))
 	# Nobody is free then: the three of them are out.
-	steps.append(Step.new(Action.GRAB, 13, _floor(STEAK)))
+	steps.append(MatchStep.new(MatchStep.Action.GRAB, 13, _floor(STEAK)))
 	return steps
 
 
-static func _walk(corners: PackedVector2Array) -> Array[Step]:
-	var steps: Array[Step] = []
+static func _walk(corners: PackedVector2Array) -> Array[MatchStep]:
+	var steps: Array[MatchStep] = []
 	for corner: Vector2 in corners:
-		steps.append(Step.new(Action.WALK, 0, _floor(corner)))
+		steps.append(MatchStep.new(MatchStep.Action.WALK, 0, _floor(corner)))
 	return steps
 
 
@@ -154,12 +152,12 @@ static func _floor(corner: Vector2) -> Vector3:
 	return Vector3(corner.x, 0.5, corner.y)
 
 
-func _press_for(step: Step) -> PlayerIntent:
+func _press_for(step: MatchStep) -> PlayerIntent:
 	var intent: PlayerIntent = PlayerIntent.new()
-	if step.action == Action.WAIT:
+	if step.action == MatchStep.Action.WAIT:
 		return intent
 	_look_at(step.place)
-	if step.action == Action.RESCUE:
+	if step.action == MatchStep.Action.RESCUE:
 		intent.wants_interact = _body.interactor.target != null
 	elif _until_press <= 0.0:
 		_until_press = PRESS_EVERY
@@ -190,20 +188,3 @@ func _on_match_finished(outcomes: Dictionary[int, StringName]) -> void:
 func _note(event: String, details: Array) -> void:
 	beat += 1
 	print("MATCH_EVENT %s %s" % [event, " ".join(details)])
-
-
-class Step:
-	extends RefCounted
-	## Something to do, until that beat or until arriving.
-
-	var action: Action
-	var until: int
-	var place: Vector3
-
-	func _init(what: Action, last_beat: int, where: Vector3 = Vector3.ZERO) -> void:
-		action = what
-		until = last_beat
-		place = where
-
-	func corner() -> Vector2:
-		return Vector2(place.x, place.z)
