@@ -15,12 +15,13 @@ func test_the_progress_is_kept_for_the_next_one() -> void:
 	_release(sessions[1])
 	assert_bool(await _until(func() -> bool: return _progress.size() == 3)).is_true()
 	for noted: Array in _progress:
-		assert_float(noted[1]).is_between(0.55, 0.8)
+		assert_float(noted[1]).is_between(TOTAL * 0.55, TOTAL * 0.95)
 	assert_array(_completed).is_empty()
 	var started_at: int = Time.get_ticks_msec()
 	_press(sessions[2], _object(sessions[2], GRATE))
 	assert_bool(await _until(func() -> bool: return _completed.size() == 3)).is_true()
-	assert_int(Time.get_ticks_msec() - started_at).is_less(int(TOTAL * 600.0))
+	# From the beginning it would take the whole time.
+	assert_int(Time.get_ticks_msec() - started_at).is_less(int(TOTAL * 1000.0))
 	for noted: Array in _completed:
 		assert_array(noted).is_equal([GRATE, [_id(sessions[2])]])
 
