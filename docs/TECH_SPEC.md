@@ -209,6 +209,7 @@ En `gameplay/tasks/` (`B6-D27`):
 - **Orden de los avisos:** si aplicar un aviso puede provocar otro, el anfitrión se lo aplica el último, después de mandarlo a los demás. Así, el uso llega siempre antes que la tarea completada.
 - **Los dos interruptores** (`TwinSwitch`): el anfitrión cuenta `twin_switch_window` entre los dos mensajes que recibe. Si se acaba, avisa con `notify_task_reset`, así que todas las máquinas ven las pulsaciones y el reinicio en el mismo orden. La latencia de cada jugador sí cuenta dentro de la ventana.
 - **El montacargas** son dos objetos de la misma tarea: `LiftLever` y `FreightLift`. La palanca se mantiene sin límite de tiempo. Cada máquina abre su trampilla según quién dice el anfitrión que la mantiene y según los cuerpos que ve, sin mensajes propios. La trampilla cuenta como mueble (capa 2), así que no protege del agarre.
+- **Puertas que se cierran** (`Gate`, hijo del cuerpo sólido): las máquinas no las abren ni las cierran a la vez. Al comprobar un movimiento (§7.4), el anfitrión deja cruzarlas durante 1 s después de cerrarse y, en el montacargas, siempre a quien ya estaba dentro. Quien viene de fuera con la puerta cerrada se corrige como con cualquier pared.
 - Un objeto que cae dentro de un área del grupo `no_items` vuelve a su origen, como en cualquier sitio inaccesible.
 - `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
 
