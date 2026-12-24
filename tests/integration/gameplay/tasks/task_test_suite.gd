@@ -118,8 +118,11 @@ func _walk(player_id: int, from: Vector3, to: Vector3, step: float) -> Array[Str
 	return problems
 
 
+## The messages arrive with the drawn frames, and the level sees them in its next physics step:
+## when a test starts, several of those steps can pass in only one frame.
 func _wait_for_the_host() -> void:
 	for _step: int in 6:
+		await get_tree().process_frame
 		await get_tree().physics_frame
 
 

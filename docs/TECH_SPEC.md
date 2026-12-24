@@ -466,7 +466,7 @@ Registro de errores de Godot activado en `user://logs/`. Los avisos del juego ll
 
 | N.º | Capa | Contenido | Choca con |
 |---|---|---|---|
-| 1 | `world_walls` | Muros, suelos, techos y puertas cerradas | 3, 4 |
+| 1 | `world_walls` | Muros, suelos, techos y puertas cerradas, menos la trampilla de rejas del montacargas (§5.6) | 3, 4 |
 | 2 | `world_props` | Muebles, cajas, encimeras | 3, 4 |
 | 3 | `ingredients` | Cuerpos de los ingredientes | 1, 2, 4 (§7.4) |
 | 4 | `chef` | Cuerpo del chef | 1, 2, 3 (§7.4) |
