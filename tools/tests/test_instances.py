@@ -131,8 +131,37 @@ class Instances(unittest.TestCase):
         worse = {"host": seen.replace("hungry", "banquet")}
         self.assertEqual(len(instances.judge_match(worse, events, loses)), 1)
 
+    def test_the_abilities_have_their_own_route(self) -> None:
+        plan = instances.Plan(5, measure=9, abilities=True)
+        with mock.patch.object(common, "godot", return_value="godot"):
+            for index in range(instances.MAX_INSTANCES):
+                command = instances.game_command(index, 5000, plan)
+                self.assertIn("--local-abilities", command)
+                self.assertNotIn("--local-match", command)
+
+    def test_every_ability_has_to_be_used(self) -> None:
+        events = instances.ABILITIES_EVENTS
+        seen = "[ability] 7 is pushed\n"
+        seen += "".join(f"MATCH_EVENT {event} 7\n" for event in events)
+        seen += 'MATCH_RESULT {"1":"banquet","7":"cooked"}\n'
+        chef = seen + "SMELL_FOUND 4\n"
+        self.assertEqual(instances.judge_abilities({"host": seen, "client1": chef}), [])
+        for event in events:
+            worse = chef.replace(f"MATCH_EVENT {event} 7\n", "")
+            problems = instances.judge_abilities({"host": worse})
+            self.assertEqual(problems, [f"host: nothing was '{event}'"])
+        self.assertEqual(
+            instances.judge_abilities({"host": chef.replace("is pushed", "")}),
+            ["host: the dash has pushed nobody"],
+        )
+        # Nobody, too few, and somebody who is not the chef too.
+        for host, client in ((seen, seen), (seen, seen + "SMELL_FOUND 3\n"), (chef, chef)):
+            problems = instances.judge_abilities({"host": host, "client1": client})
+            self.assertEqual(len(problems), 1)
+            self.assertIn("the smell has found", problems[0])
+
     def test_a_route_without_enough_time_is_refused(self) -> None:
-        for route in ("--tour", "--match", "--tasks"):
+        for route in ("--tour", "--match", "--tasks", "--abilities"):
             message = io.StringIO()
             arguments = ["instances.py", "5", route, "--measure", "10"]
             with mock.patch.object(sys, "argv", arguments), contextlib.redirect_stderr(message):
