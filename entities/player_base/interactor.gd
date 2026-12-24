@@ -19,6 +19,9 @@ var _held: Interactable
 var _press: int = 0
 var _is_accepted: bool = false
 var _elapsed: float = 0.0
+## The last press that the host had accepted when it was let go, and the seconds done then.
+var _press_then: int = 0
+var _done_then: float = 0.0
 
 
 ## In each physics step, after moving. The direction is the one of the camera.
@@ -37,15 +40,23 @@ func update(delta: float, is_pressed: bool, eye: Vector3, direction: Vector3) ->
 
 ## From 0 to 1. What others had already done counts too.
 func progress() -> float:
-	if is_instance_valid(_held):
+	var is_holding: bool = is_instance_valid(_held)
+	if is_holding and _is_accepted:
 		return clampf((_held.done + _elapsed) / _held.hold_time, 0.0, 1.0)
-	if is_instance_valid(target) and target.keeps_progress:
-		return clampf(target.done / target.hold_time, 0.0, 1.0)
-	return 0.0
+	var object: Interactable = _held if is_holding else target
+	if not is_instance_valid(object) or not object.keeps_progress:
+		return 0.0
+	# The host has not said yet that this press has ended, so `done` is still the one from before.
+	var is_old: bool = object.is_held_with(player_id, _press_then)
+	return clampf((_done_then if is_old else object.done) / object.hold_time, 0.0, 1.0)
 
 
 func _hold(delta: float, is_pressed: bool) -> void:
 	if not is_pressed or target != _held:
+		# Without an answer there is nothing new to keep: what was let go before may still count.
+		if _is_accepted:
+			_press_then = _press
+			_done_then = _held.done + _elapsed
 		_held = null
 		released.emit()
 	elif _held.is_held_with(player_id, _press):
