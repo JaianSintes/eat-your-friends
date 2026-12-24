@@ -314,7 +314,8 @@ def main() -> int:
     parser.add_argument("--start", action="store_true", help="start the match when all are in")
     parser.add_argument("--latency", type=float, default=0.0, help="round trip to the host, in ms")
     parser.add_argument("--jitter", type=float, default=0.0, help="random extra delay, in ms")
-    parser.add_argument("--measure", type=int, default=0, help="walk without windows, in seconds; with a fixed route, not less than what it takes")
+    measure_help = "walk without windows, in seconds; with a fixed route, not less than what it takes"
+    parser.add_argument("--measure", type=int, default=0, help=measure_help)
     parser.add_argument("--tour", action="store_true", help="go through the kitchen and measure")
     parser.add_argument("--match", action="store_true", help="play a whole match and measure")
     parser.add_argument("--tasks", action="store_true", help="do the tasks, escape and measure")
