@@ -8,7 +8,8 @@ const DELAY: float = 0.1
 const CAPACITY: int = 60
 ## The clocks of two PCs do not run exactly the same: the estimate forgets slowly.
 const CLOCK_DRIFT: float = 0.001
-## How much faster or slower the other player is shown while the estimate is corrected.
+## How much faster or slower the other player is shown while the estimate is corrected, and
+## after a cut.
 const CATCH_UP: float = 0.1
 
 ## Steps without a newer state to go to: the player seems to stop.
@@ -20,7 +21,8 @@ var _states: Array[MovementState] = []
 var _offset: float = INF
 var _last_arrival: float = 0.0
 ## The one that is shown. It follows the other one little by little: the first fast packet would
-## make the player cover in one frame the time that the estimate changes.
+## make the player cover in one frame the time that the estimate changes. A short cut moves it
+## away, for the same reason.
 var _shown_offset: float = INF
 var _last_sample: float = 0.0
 
@@ -60,6 +62,9 @@ func sample(now: float) -> MovementState:
 		return from
 	if _states.size() == 1:
 		starved += 1
+		# It waits here. What comes next goes on from this place, and not from where the player
+		# should be by then, unless the cut is too long (_follow_offset).
+		_shown_offset = now - DELAY - from.time
 		return from
 	return from.blend(_states[1], inverse_lerp(from.time, _states[1].time, time))
 

@@ -225,6 +225,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B5-D38 | Final y vuelta a la sala | La sesión sigue abierta entre partidas y la sala vuelve a admitir jugadores. En los resultados nadie se mueve | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-24 |
 | B5-D39 | Voz de los espectadores en red | El anfitrión decide quién es espectador. Cada uno envía a quién sigue, y así recibe lo que oye ese jugador | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-24 |
 | B5-D40 | Corrección del reloj de los demás | Al cambiar la estimación, el otro jugador se ve como mucho un 10 % más rápido o más lento hasta corregirla. Una diferencia de más de 0,1 s se corrige de golpe | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
+| B5-D41 | Cortes breves de conexión | Tras un corte de hasta unos 0,2 s, el otro jugador sigue desde donde se paró, un 10 % más rápido, hasta recuperar el retraso. A cambio, durante ese segundo se le ve hasta 0,1 s más tarde, y un agarre que parecía bueno puede fallar | INICIAL | TECH_SPEC §7.4 | Autor | 2026-12-24 |
 
 ## Bloque 6 · Arquitectura
 
@@ -252,7 +253,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B6-D20 | Reglas puras | La lógica de juego va en clases sin nodos ni red | INICIAL | TECH_SPEC §5.1 | Asistente | 2026-12-22 |
 | B6-D21 | Entorno del agente | `.claude/` (hooks, skills y revisor) y `tools/` (verificación, capturas e instancias) | CERRADA | TECH_SPEC §3 | Autor | 2026-12-22 |
 | B6-D22 | Herramientas de Python | uv instala las versiones fijadas en `tools/uv.lock`. `builds/` guarda lo generado | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
-| B6-D23 | Comprobación de la interacción | El cliente envía el punto apuntado. Margen por retraso: lo que corre el personaje en 0,1 s más un envío. El progreso empieza al confirmar el anfitrión | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-23 |
+| B6-D23 | Comprobación de la interacción | El cliente envía el punto apuntado, y el anfitrión mide desde la última posición recibida. Margen por retraso: lo que corre el personaje en 0,1 s más un envío. El progreso empieza al confirmar el anfitrión | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-23 |
 | B6-D24 | Motivos de eliminación | `captures`, `marinated`, `nobody_free` y `disconnected` | INICIAL | TECH_SPEC §6 | Asistente | 2026-12-23 |
 | B6-D25 | Comprobación del agarre | El PC del chef elige el objetivo con el alcance exacto y lo envía con su mirada. El anfitrión lo comprueba con `grab_latency_margin` más de alcance; el ángulo y la altura no tienen margen | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-24 |
 | B6-D26 | Cuerpo del capturado | Cada máquina lo coloca a partir del chef que muestra, sin mensajes de posición. Con un muro delante se acerca al chef | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
@@ -378,5 +379,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-23 | B5-D36 | El criterio de la #35 no los permitía | Se aceptan como límite conocido | Una comprobación más estricta puede corregir a jugadores honrados con mala conexión (#35) |
 | 2026-12-24 | B2-D25 | Nunca dos hitos por delante | Excepción del autor solo para M3: puede empezar sin cerrar M1 ni M2. La regla sigue igual para los demás | No parar el desarrollo mientras el autor no puede hacer sus comprobaciones (#78) |
 | 2026-12-24 | B2-D25, B9-D05 | Un hito no se cierra con comprobaciones pendientes en la #3, y cada uno tiene su playtest | Excepción del autor: M0 a M3 se cierran con detalles pendientes, y una partida con la 0.4.0 vale para M2 y M3. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#111) |
+| 2026-12-24 | B6-D23 | El anfitrión mide la interacción desde el cuerpo que muestra | Desde la última posición recibida | Tras un corte corto lo muestra más atrás y rechazaba usos válidos (#105) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
