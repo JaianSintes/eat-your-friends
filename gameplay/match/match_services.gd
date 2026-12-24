@@ -11,6 +11,8 @@ var capture: CaptureLink = CaptureLink.new()
 var tasks: TaskLink = TaskLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
+## How hungry the chef is.
+var hunger: HungerLink = HungerLink.new()
 ## The last survivor, and what the chef learns at the end.
 var finale: FinaleLink = FinaleLink.new()
 ## The results, and the way back to the lobby.
@@ -24,6 +26,7 @@ func _init() -> void:
 		[capture, "Capture"],
 		[tasks, "Tasks"],
 		[exit, "Exit"],
+		[hunger, "Hunger"],
 		[finale, "Finale"],
 		[ending, "Ending"]
 	]:
@@ -42,6 +45,7 @@ func start(get_players: Callable) -> void:
 	capture.get_players = get_players
 	tasks.get_players = get_players
 	exit.get_players = get_players
+	hunger.get_players = get_players
 	finale.get_players = get_players
 	ending.get_players = get_players
 
@@ -59,6 +63,7 @@ func finish() -> void:
 	capture.finish()
 	tasks.finish()
 	exit.finish()
+	hunger.finish()
 	finale.finish()
 	ending.finish()
 

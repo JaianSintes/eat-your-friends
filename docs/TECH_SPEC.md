@@ -232,7 +232,11 @@ En `gameplay/exit/` (`B3-D54`):
 - `Countdowns` (`ui/hud/`) muestra las dos cuentas atrás. Solo las enseña: el final lo decide el anfitrión.
 - Sus sonidos son provisionales, hechos por código con `Tone`, hasta M6.
 
-Los servicios de una partida (interacción, capturas, tareas, salida, último superviviente y final) cuelgan de `MatchServices`, que vive con la sesión.
+### 5.9 Hambre
+
+`HungerRules` (`gameplay/hunger/`) cuenta el tiempo de partida, y `HungerLink` avisa de cada fase con `notify_hunger_phase`. El anfitrión se aplica la fase antes de avisar: cuando el chef empieza a correr más, su nueva velocidad ya está permitida, así que no se corrige.
+
+Los servicios de una partida (interacción, capturas, tareas, salida, hambre, último superviviente y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ---
 
