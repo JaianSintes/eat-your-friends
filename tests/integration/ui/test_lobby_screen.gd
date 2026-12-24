@@ -4,30 +4,6 @@ extends GdUnitTestSuite
 const LOBBY: PackedScene = preload("res://ui/lobby/lobby.tscn")
 const GUEST: int = 7
 
-
-## A connection of a client that carries nothing.
-class GuestPeer:
-	extends MultiplayerPeerExtension
-
-	func _get_unique_id() -> int:
-		return GUEST
-
-	func _get_connection_status() -> ConnectionStatus:
-		return CONNECTION_CONNECTED
-
-	func _is_server() -> bool:
-		return false
-
-	func _get_available_packet_count() -> int:
-		return 0
-
-	func _poll() -> void:
-		pass
-
-	func _close() -> void:
-		pass
-
-
 var _link: SessionLink
 var _lobby: LobbyScreen
 var _roster: SessionRoster
@@ -223,7 +199,7 @@ func test_a_long_name_does_not_hide_the_rest() -> void:
 
 ## The same screen for somebody that is not the host.
 func _be_the_guest() -> void:
-	multiplayer.multiplayer_peer = GuestPeer.new()
+	multiplayer.multiplayer_peer = GuestPeer.new(GUEST)
 	_lobby.free()
 	_lobby = auto_free(LOBBY.instantiate())
 	add_child(_lobby)
