@@ -53,11 +53,20 @@ func test_the_last_survivor_is_shown_only_during_the_match() -> void:
 	assert_bool(sound.playing).is_false()
 
 
+func test_the_hunger_reaches_the_chef_only_during_the_match() -> void:
+	var chef: Chef = _scene.get_node("1")
+	_services.hunger.notify_hunger_phase(1)
+	assert_int(chef.hunger_phase).is_equal(1)
+	_end_match()
+	_services.hunger.notify_hunger_phase(2)
+	assert_int(chef.hunger_phase).is_equal(1)
+
+
 ## As when leaving in the middle of the match: the services outlive the scene.
 func test_nothing_goes_on_when_the_scene_closes() -> void:
 	for task: StringName in TaskBoard.ALL:
 		_services.tasks.notify_task_completed(task, [7])
-	var timed: Array[Node] = [_services.exit, _services.finale]
+	var timed: Array[Node] = [_services.exit, _services.finale, _services.hunger]
 	for service: Node in timed:
 		assert_bool(service.is_physics_processing()).is_true()
 	_scene.free()
