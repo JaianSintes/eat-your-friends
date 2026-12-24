@@ -91,12 +91,21 @@ func _on_everybody_loaded() -> void:
 	_waiting.hide()
 	for player: PlayerBase in _players.values():
 		player.can_move = true
+	NetSession.services.hunger.begin(_find_chef)
 	NetSession.services.finale.begin(_find_player, NetSession.cast())
 	NetSession.ending.begin(NetSession.capture.rules)
 
 
 func _find_player(player_id: int) -> PlayerBase:
 	return _players.get(player_id)
+
+
+## The matches to test the network do not have one.
+func _find_chef() -> Chef:
+	for player: PlayerBase in _players.values():
+		if player is Chef:
+			return player
+	return null
 
 
 func _on_last_survivor(player_id: int, duration: float) -> void:
@@ -134,6 +143,7 @@ func _on_match_over() -> void:
 	NetSession.interaction.finish()
 	NetSession.capture.finish()
 	NetSession.services.exit.finish()
+	NetSession.services.hunger.finish()
 	NetSession.services.finale.finish()
 	_countdowns.stop()
 	for player: PlayerBase in _players.values():
