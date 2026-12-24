@@ -18,11 +18,7 @@ func _ready() -> void:
 func complete() -> void:
 	super()
 	_installed.show()
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = LIT
-	material.emission_enabled = true
-	material.emission = LIT
-	_light.material_override = material
+	_light_up(_light, LIT)
 
 
 func _has_fuse(player_id: int) -> bool:

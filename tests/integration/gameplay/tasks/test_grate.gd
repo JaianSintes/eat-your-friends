@@ -3,7 +3,7 @@ extends TaskTestSuite
 ## Sawing the grate between several players (GDD §7.2).
 
 const GRATE: StringName = &"grate"
-const PLACES: Dictionary[StringName, Vector3] = {TaskDraw.GRATE: Vector3(0.0, 0.0, -1.0)}
+const PLACES: Dictionary[StringName, Array] = {TaskDraw.GRATE: [Vector3(0.0, 0.0, -1.0)]}
 const TOTAL: float = 1.0
 
 

@@ -5,8 +5,8 @@ extends TaskTestSuite
 const FUSE: StringName = &"fuse"
 const PANEL: StringName = &"fuse_panel"
 const ORIGIN: Vector3 = Vector3(0.0, 0.0, -1.0)
-const PLACES: Dictionary[StringName, Vector3] = {
-	TaskDraw.FUSE_ITEM: ORIGIN, TaskDraw.FUSE_PANEL: Vector3(1.0, 0.0, -1.0)
+const PLACES: Dictionary[StringName, Array] = {
+	TaskDraw.FUSE_ITEM: [ORIGIN], TaskDraw.FUSE_PANEL: [Vector3(1.0, 0.0, -1.0)]
 }
 const HOLD: float = 0.3
 

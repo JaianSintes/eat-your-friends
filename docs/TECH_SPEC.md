@@ -205,6 +205,7 @@ En `gameplay/tasks/` (`B6-D27`):
 - **`TaskObject`** es la base de esas escenas. Solo dice que los jugadores la han hecho: las teclas y las distancias ya las comprueba la interacción.
 - **`TaskBoard`** es la regla pura: qué tareas están completas. Ninguna se deshace.
 - **El fusible** (`Fuse`) es lo único que se lleva en la mano (`B6-D28`). Como el cuerpo de un capturado, lo coloca cada máquina junto a la cámara de quien lo lleva, sin mensajes de posición. Cuando ese jugador lo pierde, el anfitrión dice dónde cae con `notify_item_dropped`: el suelo o el mueble que haya bajo sus pies. En la mano no se puede apuntar, para que no tape el cuadro.
+- **Los dos interruptores** (`TwinSwitch`): el anfitrión cuenta `twin_switch_window` entre los dos mensajes que recibe. Si se acaba, avisa con `notify_task_reset`, así que todas las máquinas ven las pulsaciones y el reinicio en el mismo orden. La latencia de cada jugador sí cuenta dentro de la ventana.
 - `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
 
 Los servicios de una partida (interacción, capturas, tareas y final) cuelgan de `MatchServices`, que vive con la sesión.

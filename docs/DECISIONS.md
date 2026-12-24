@@ -144,6 +144,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | B3-D49 | Desconexión después del final propio | Quien ya ha escapado conserva su victoria, y quien ya estaba eliminado, su resultado | INICIAL | GDD §3.4 | Asistente | 2026-12-24 |
 | B3-D50 | Progreso de la reja | Se ve en ella: pierde un barrote por cada quinta parte serrada. Los demás lo ven cuando quien sierra suelta. Hasta M6 no suena | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
 | B3-D51 | Sitio inaccesible para un objeto | Lo es si no hay suelo ni mueble debajo o si allí no cabe un ingrediente agachado. No se puede soltar el objeto a propósito | INICIAL | GDD §7.1 | Asistente | 2026-12-24 |
+| B3-D52 | Aviso de los interruptores | Al pulsar uno, el botón se hunde y su luz pasa a ámbar, solo en ese. Quien está en el otro tiene que enterarse por la voz. Con los dos, verde. No se puede volver a pulsar para ganar tiempo | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
 
 ## Bloque 4 · Arte, audio y assets
 

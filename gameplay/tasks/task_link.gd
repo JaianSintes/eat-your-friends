@@ -11,6 +11,7 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	TaskDraw.FUSE_ITEM: preload("res://gameplay/tasks/fuse/fuse.tscn"),
 	TaskDraw.FUSE_PANEL: preload("res://gameplay/tasks/fuse/fuse_panel.tscn"),
 	TaskDraw.GRATE: preload("res://gameplay/tasks/grate/grate.tscn"),
+	TaskDraw.SWITCH: preload("res://gameplay/tasks/twin_switches/twin_switch.tscn"),
 }
 
 ## Gives the players of the session.
@@ -41,9 +42,10 @@ func begin(level: Node, find_player: Callable) -> void:
 	var drawn: Dictionary[StringName, PackedInt32Array] = TaskDraw.draw(_seed, sizes)
 	print("[tasks] drawn: %s" % drawn)
 	for group: StringName in SCENES:
-		for index: int in drawn[group]:
+		for number: int in drawn[group].size():
 			var object: TaskObject = SCENES[group].instantiate()
-			var place: Marker3D = places[group][index]
+			var place: Marker3D = places[group][drawn[group][number]]
+			object.number = number
 			object.find_player = find_player
 			_add(object, level, place)
 	for object: TaskObject in _objects:
@@ -59,6 +61,7 @@ func finish() -> void:
 		if is_instance_valid(object):
 			object.finished.disconnect(_on_finished)
 			object.progressed.disconnect(_on_progressed)
+			object.failed.disconnect(_on_failed)
 			if object is Fuse:
 				(object as Fuse).fell.disconnect(_on_fell)
 	_objects.clear()
@@ -73,6 +76,14 @@ func notify_task_completed(task: StringName, player_ids: PackedInt32Array) -> vo
 		if object.task == task:
 			object.complete()
 	EventBus.task_completed.emit(task, player_ids)
+
+
+## The players were too slow: it goes back to the start.
+@rpc("authority", "call_local", "reliable")
+func notify_task_reset(task: StringName) -> void:
+	for object: TaskObject in _objects:
+		if object.task == task and not object.is_completed:
+			object.reset()
 
 
 ## `player_id` is who carried it, or nobody if it goes back to its origin.
@@ -91,6 +102,7 @@ func _add(object: TaskObject, level: Node, place: Marker3D) -> void:
 	object.global_transform = place.global_transform
 	object.finished.connect(_on_finished.bind(object.task))
 	object.progressed.connect(_on_progressed.bind(object.task))
+	object.failed.connect(_on_failed.bind(object.task))
 	if object is Fuse:
 		var fuse: Fuse = object
 		fuse.taken.connect(_on_taken)
@@ -129,6 +141,16 @@ func _on_finished(player_ids: PackedInt32Array, task: StringName) -> void:
 	var players: PackedInt32Array = get_players.call()
 	for player_id: int in players:
 		notify_task_completed.rpc_id(player_id, task, player_ids)
+
+
+## Every machine sees it, but only the host tells it.
+func _on_failed(task: StringName) -> void:
+	if not multiplayer.is_server():
+		return
+	print("[tasks] %s goes back to the start" % task)
+	var players: PackedInt32Array = get_players.call()
+	for player_id: int in players:
+		notify_task_reset.rpc_id(player_id, task)
 
 
 func _on_progressed(progress: float, task: StringName) -> void:
