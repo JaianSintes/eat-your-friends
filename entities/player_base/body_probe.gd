@@ -69,7 +69,7 @@ func find_way_out() -> Vector3:
 func _characters_at(place: Vector3, margin: float) -> Array[PlayerBase]:
 	var column: CylinderShape3D = CylinderShape3D.new()
 	column.radius = _body.data.body_radius + margin
-	column.height = _body.data.body_height_crouched if _body.is_crouched else _body.data.body_height
+	column.height = height()
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	query.shape = column
 	query.transform.origin = place + Vector3.UP * column.height * 0.5
@@ -127,3 +127,8 @@ func is_over_ground(place: Vector3) -> bool:
 		from, from + Vector3.DOWN * DEEPEST_FALL, CollisionLayers.WORLD
 	)
 	return not _body.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## In its current posture.
+func height() -> float:
+	return _body.data.body_height_crouched if _body.is_crouched else _body.data.body_height

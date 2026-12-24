@@ -120,6 +120,21 @@ func test_who_is_higher_is_not_pushed() -> void:
 	assert_vector(_place(sessions, 0)).is_equal_approx(above, Vector3.ONE * 0.02)
 
 
+## Crouched, beside a table with somebody on its edge.
+func test_who_dashes_crouched_passes_below() -> void:
+	for steak: int in 2:
+		_add_box(Vector3(2.0, 0.9, 2.0), Vector3(1.35, 0.45, -2.0))
+		var above: Vector3 = Vector3(0.45, 0.9, -2.0)
+		var sessions: Array[Node] = await _create_pair(&"steak", steak, above)
+		(_body(sessions, steak).input as FixedInput).keys.wants_crouch = true
+		await _wait(10)
+		_use(sessions[steak])
+		await _wait(LATER)
+		assert_float(_place(sessions, steak).z).is_equal_approx(-_dash.distance, 0.01)
+		assert_vector(_place(sessions, 1 - steak)).is_equal_approx(above, Vector3.ONE * 0.02)
+		await _close(sessions)
+
+
 func test_a_captured_one_is_not_pushed() -> void:
 	var sessions: Array[Node] = await _create_pair(&"steak", 1, AHEAD)
 	var statuses: Dictionary = _services(sessions[0]).capture.rules.get("_statuses")

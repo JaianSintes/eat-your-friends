@@ -108,6 +108,7 @@ func _goes_through(other: PlayerBase, from: Vector3, to: Vector3) -> bool:
 	var place: Vector3 = other.global_position
 	var nearest: Vector3 = Geometry3D.get_closest_point_to_segment(place, from, to)
 	var apart: Vector3 = place - nearest
-	var is_level: bool = absf(apart.y) < body.data.body_height
+	# One is not above the other: who is crouched passes under who stands on a table.
+	var is_level: bool = -other.probe.height() < apart.y and apart.y < body.probe.height()
 	apart.y = 0.0
 	return is_level and apart.length() < body.data.body_radius + other.data.body_radius
