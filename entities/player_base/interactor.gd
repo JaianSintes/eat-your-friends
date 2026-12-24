@@ -35,9 +35,13 @@ func update(delta: float, is_pressed: bool, eye: Vector3, direction: Vector3) ->
 	_was_pressed = is_pressed
 
 
-## From 0 to 1.
+## From 0 to 1. What others had already done counts too.
 func progress() -> float:
-	return clampf(_elapsed / _held.hold_time, 0.0, 1.0) if is_instance_valid(_held) else 0.0
+	if is_instance_valid(_held):
+		return clampf((_held.done + _elapsed) / _held.hold_time, 0.0, 1.0)
+	if is_instance_valid(target) and target.keeps_progress:
+		return clampf(target.done / target.hold_time, 0.0, 1.0)
+	return 0.0
 
 
 func _hold(delta: float, is_pressed: bool) -> void:

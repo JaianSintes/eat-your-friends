@@ -26,12 +26,12 @@ var version: String = ""
 var movement: MovementLink = MovementLink.new()
 ## The same for their voices.
 var voice: VoiceLink = VoiceLink.new()
-## The objects that they use.
-var interaction: InteractionLink = InteractionLink.new()
-## Who the chef catches.
-var capture: CaptureLink = CaptureLink.new()
-## The results, and the way back to the lobby.
-var ending: MatchEnd = MatchEnd.new()
+## What the players do in a match.
+var services: MatchServices = MatchServices.new()
+var interaction: InteractionLink = services.interaction
+var capture: CaptureLink = services.capture
+var tasks: TaskLink = services.tasks
+var ending: MatchEnd = services.ending
 
 var _link: SessionLink = SessionLink.new()
 var _match: MatchLink = MatchLink.new()
@@ -54,14 +54,10 @@ func _ready() -> void:
 	_add_link(_match, "Match")
 	_add_link(movement, "Movement")
 	_add_link(voice, "Voice")
-	_add_link(interaction, "Interaction")
-	_add_link(capture, "Capture")
-	_add_link(ending, "Ending")
+	_add_link(services, "Services")
 	movement.get_players = players
 	voice.start(players, GameConfig.balance.voice_max_radius)
-	interaction.get_players = players
-	capture.get_players = players
-	ending.get_players = players
+	services.start(players)
 	ending.returned.connect(_on_returned)
 	_link.started.connect(_on_started)
 	_link.ended.connect(_on_ended)
@@ -261,16 +257,14 @@ func _on_ended(reason: StringName) -> void:
 	_lobby.leave()
 	_match.reset()
 	_characters.clear()
-	interaction.finish()
-	capture.finish()
-	ending.finish()
+	services.finish()
 	print("[net] ended: %s" % reason)
 	session_ended.emit(reason)
 
 
-func _on_match_started(characters: Dictionary[int, StringName]) -> void:
+func _on_match_started(characters: Dictionary[int, StringName], random_seed: int) -> void:
 	_characters = characters
-	ending.prepare(characters, player_name)
+	services.prepare(characters, player_name, random_seed)
 	print("[net] playing as %s" % character_of(multiplayer.get_unique_id()))
 	match_started.emit()
 
@@ -293,7 +287,6 @@ func _on_player_joined(player_id: int) -> void:
 func _on_player_left(player_id: int) -> void:
 	print("[net] players=%d" % players().size())
 	_match.forget(player_id)
-	interaction.forget(player_id)
-	capture.forget(player_id)
+	services.forget(player_id)
 	_characters.erase(player_id)
 	EventBus.player_left.emit(player_id)

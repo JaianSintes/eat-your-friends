@@ -324,7 +324,7 @@ omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Grate3" type="Marker3D" parent="." groups=["task_grate"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 11.4)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, 11.4)
 
 [node name="Lever1" type="Marker3D" parent="." groups=["task_lift_lever"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 11.4)

@@ -206,7 +206,7 @@ omni_range = 9.0
 omni_attenuation = 0.6
 
 [node name="Grate1" type="Marker3D" parent="." groups=["task_grate"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, 8)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.4, 0, 8)
 
 [node name="Switch1" type="Marker3D" parent="." groups=["task_switch"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, 1)

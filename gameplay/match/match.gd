@@ -26,6 +26,7 @@ func _ready() -> void:
 	EventBus.match_aborted.connect(_on_match_over.unbind(1))
 	TestBell.add_if_debug(self)
 	var find_player: Callable = func(id: int) -> PlayerBase: return _players.get(id)
+	NetSession.tasks.begin(self)
 	NetSession.interaction.begin(self, find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	var characters: Dictionary[int, StringName] = NetSession.cast()
@@ -39,9 +40,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	NetSession.interaction.finish()
-	NetSession.capture.finish()
-	NetSession.ending.finish()
+	NetSession.services.finish()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
