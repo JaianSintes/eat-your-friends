@@ -25,7 +25,7 @@ var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array(
 var board: TaskBoard = TaskBoard.new()
 
 var _seed: int = 0
-## Empty out of a match.
+## In the same order in every machine. Empty out of a match.
 var _objects: Array[TaskObject] = []
 
 
@@ -71,6 +71,11 @@ func finish() -> void:
 				(object as Fuse).taken.disconnect(_on_taken)
 				(object as Fuse).fell.disconnect(_on_fell)
 	_objects.clear()
+
+
+## The ones of this match, completed or not.
+func objects() -> Array[TaskObject]:
+	return _objects
 
 
 ## Who has completed it. With two players in the cooperative ones.

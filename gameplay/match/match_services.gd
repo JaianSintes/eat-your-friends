@@ -15,6 +15,8 @@ var exit: ExitLink = ExitLink.new()
 var hunger: HungerLink = HungerLink.new()
 ## The last survivor, and what the chef learns at the end.
 var finale: FinaleLink = FinaleLink.new()
+## What each ingredient can do.
+var abilities: AbilityLink = AbilityLink.new()
 ## The results, and the way back to the lobby.
 var ending: MatchEnd = MatchEnd.new()
 
@@ -28,6 +30,7 @@ func _init() -> void:
 		[exit, "Exit"],
 		[hunger, "Hunger"],
 		[finale, "Finale"],
+		[abilities, "Abilities"],
 		[ending, "Ending"]
 	]:
 		var node: Node = service[0]
@@ -36,6 +39,9 @@ func _init() -> void:
 	exit.capture = capture
 	finale.capture = capture
 	finale.exit = exit
+	abilities.capture = capture
+	abilities.tasks = tasks
+	abilities.exit = exit
 	tasks.completed.connect(exit.show_task)
 
 
@@ -47,6 +53,7 @@ func start(get_players: Callable) -> void:
 	exit.get_players = get_players
 	hunger.get_players = get_players
 	finale.get_players = get_players
+	abilities.get_players = get_players
 	ending.get_players = get_players
 
 
@@ -65,9 +72,11 @@ func finish() -> void:
 	exit.finish()
 	hunger.finish()
 	finale.finish()
+	abilities.finish()
 	ending.finish()
 
 
 func forget(player_id: int) -> void:
 	interaction.forget(player_id)
 	capture.forget(player_id)
+	abilities.forget(player_id)

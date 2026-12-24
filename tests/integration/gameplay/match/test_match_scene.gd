@@ -126,6 +126,29 @@ func test_the_key_of_the_chef_grabs_who_is_in_front() -> void:
 	assert_array(grabbed).is_equal([9])
 
 
+## The host can be an ingredient too.
+func test_the_key_of_an_ingredient_uses_its_ability() -> void:
+	var cast: Dictionary[int, StringName] = {7: &"chef", 1: &"carrot"}
+	NetSession.set("_characters", cast)
+	var used: Array[Array] = []
+	var note: Callable = func(id: int, ability: StringName) -> void: used.append([id, ability])
+	EventBus.ability_activated.connect(note)
+	NetSession.services.abilities.get_players = func() -> PackedInt32Array: return [1]
+	var scene: MatchScene = _open_match()
+	NetSession.everybody_loaded.emit()
+	var carrot: PlayerBase = scene.get_node("1")
+	carrot.global_position = NetSession.tasks.objects()[0].global_position
+	carrot.ability_pressed.emit()
+	NetSession.services.abilities.get_players = NetSession.players
+	EventBus.ability_activated.disconnect(note)
+	assert_array(used).is_equal([[1, &"vision"]])
+	var label: AbilityLabel = scene.get_node("Interface/AbilityLabel")
+	label._process(0.0)
+	assert_bool(label.visible).is_true()
+	EventBus.match_finished.emit(cast)
+	assert_bool(label.visible).is_false()
+
+
 ## The host counts them, and it would ignore a player that has forgotten one.
 func test_a_correction_that_arrives_while_loading_is_not_forgotten() -> void:
 	NetSession.movement.notify_corrected(3, Vector3.ZERO)

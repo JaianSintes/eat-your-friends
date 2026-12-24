@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## Body of a player: movement, posture and camera. In the machine of its owner it obeys the
 ## keys; in the others it goes where the network says.
 
+## The local player wants to use its ability.
+signal ability_pressed
+
 ## Seconds that the camera takes to go down or up. It changes nothing of the game.
 const CROUCH_TIME: float = 0.12
 ## Metres per second at which two bodies that overlap get apart: more than anybody runs.
@@ -94,6 +97,8 @@ func _physics_process(delta: float) -> void:
 	intent = input.read(delta) if has_keys else PlayerIntent.new()
 	if intent.wants_flashlight:
 		set_lit(not is_lit())
+	if intent.wants_ability:
+		ability_pressed.emit()
 	_states.update(delta)
 	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
 	interactor.is_active = has_keys and can_use_objects()

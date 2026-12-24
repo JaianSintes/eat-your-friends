@@ -236,7 +236,16 @@ En `gameplay/exit/` (`B3-D54`):
 
 `HungerRules` (`gameplay/hunger/`) cuenta el tiempo de partida, y `HungerLink` avisa de cada fase con `notify_hunger_phase`. El anfitrión se aplica la fase antes de avisar: cuando el chef empieza a correr más, su nueva velocidad ya está permitida, así que no se corrige.
 
-Los servicios de una partida (interacción, capturas, tareas, salida, hambre, último superviviente y final) cuelgan de `MatchServices`, que vive con la sesión.
+### 5.10 Habilidades
+
+En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
+
+- **`AbilityLink`** es el único con RPC. El cliente pide con `request_ability`. El anfitrión comprueba que juega, que está libre y que no espera, y avisa a todos con `notify_ability_activated` o, si no hay nada sobre lo que usarla, solo a quien la pidió con `notify_ability_failed`.
+- **`Ability`** es la base de cada una: un nodo hijo del jugador, en todas las máquinas. `choose` decide en el anfitrión y `start` lo aplica en todas. El número que viaja entre ambos solo lo entiende cada habilidad.
+- **`Cooldowns`** cuenta la espera de cada jugador en todas las máquinas. La del anfitrión decide; las demás solo se enseñan.
+- **La Visión** (`Vision`) manda el índice de su objetivo en una lista que tiene el mismo orden en todas las máquinas. Solo la Zanahoria pinta el contorno, con `Highlight`: una pasada marca en el *stencil* dónde está el objeto entero y otra pinta el borde fuera de esa marca. El bit 1 del *stencil* queda reservado para ella.
+
+Los servicios de una partida (interacción, capturas, tareas, salida, hambre, último superviviente, habilidades y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ---
 
@@ -311,7 +320,7 @@ Nombres de los RPC (`B6-D17`):
 | `notify_` | Anfitrión → uno o todos | Sí | `notify_ingredient_grabbed` |
 | `sync_` | Continuo | No | `sync_movement` |
 
-- **Los RPC solo se declaran en `network/` y `gameplay/`** (`B6-D16`). Los componentes de `core/`, `entities/`, `abilities/`, `voice/` y `ui/` se comunican por señales con los nodos de red. El sincronizador de movimiento y el de habilidades son componentes de `network/` que se añaden a la escena del jugador.
+- **Los RPC solo se declaran en `network/` y `gameplay/`** (`B6-D16`). Los componentes de `core/`, `entities/`, `abilities/`, `voice/` y `ui/` se comunican por señales con los nodos de red. El sincronizador de movimiento es un componente de `network/` que se añade a la escena del jugador. El nodo de red de las habilidades cuelga de la sesión, como los demás servicios de la partida (§5.10).
 - El anfitrión comprueba siempre quién envía, su rol, su estado, la distancia y el enfriamiento. Una petición no válida se ignora y se registra.
 - El anfitrión también juega: sus peticiones siguen el mismo camino que las de un cliente.
 - **Un cliente solo habla con el anfitrión** (`B5-D27`). La retransmisión de Godot entre clientes está desactivada: lo que otro deba saber lo reenvía el anfitrión.

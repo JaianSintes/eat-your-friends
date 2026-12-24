@@ -12,6 +12,8 @@ const NOTES: Array[float] = [880.0, 660.0]
 const NOTE_SECONDS: float = 0.25
 const ALARM_SECONDS: float = 4.0
 
+var is_open: bool = false
+
 @onready var _shutter: Node3D = $ExitDoor
 @onready var _gate: Gate = $ExitDoor/Gate
 @onready var _lights: Node3D = $Lights
@@ -27,6 +29,7 @@ func light_up(index: int) -> void:
 
 ## At once: the way is free as soon as it is seen.
 func open() -> void:
+	is_open = true
 	_shutter.position.y = OPENING
 	_alarm.stream = Tone.create(NOTES, NOTE_SECONDS, true)
 	_alarm.play()
@@ -34,6 +37,7 @@ func open() -> void:
 
 
 func close() -> void:
+	is_open = false
 	_shutter.position.y = 0.0
 	_gate.close()
 

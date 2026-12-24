@@ -10,11 +10,11 @@ extends Node
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
 ## Who is free. It hears about the ones that escape.
 var capture: CaptureLink
+## Null out of a match.
+var door: ExitDoor
 
 ## Only on the host.
 var _rules: ExitRules
-## Null out of a match.
-var _door: ExitDoor
 var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 ## Only on the host, and only once it is open.
 func _physics_process(delta: float) -> void:
 	if _rules.lets_out():
-		for player: PlayerBase in _door.find_crossing():
+		for player: PlayerBase in door.find_crossing():
 			if capture.rules != null and capture.rules.is_free(player.player_id):
 				_tell_escaped(player.player_id)
 	if _rules.advance(delta):
@@ -36,13 +36,13 @@ func _physics_process(delta: float) -> void:
 func begin(level: Node, find_player: Callable) -> void:
 	finish()
 	_find_player = find_player
-	for door: ExitDoor in level.find_children("*", "ExitDoor", true, false):
-		_door = door
+	for found: ExitDoor in level.find_children("*", "ExitDoor", true, false):
+		door = found
 	_rules = ExitRules.new() if multiplayer.is_server() else null
 
 
 func finish() -> void:
-	_door = null
+	door = null
 	_rules = null
 	set_physics_process(false)
 
@@ -54,9 +54,9 @@ func is_closed() -> bool:
 
 ## In every machine, when the host says that a task is completed.
 func show_task(task: StringName, count: int) -> void:
-	if _door == null:
+	if door == null:
 		return
-	_door.light_up(TaskBoard.ALL.find(task))
+	door.light_up(TaskBoard.ALL.find(task))
 	if _rules == null or count < TaskBoard.ALL.size():
 		return
 	var duration: float = GameConfig.balance.exit_open_duration
@@ -70,27 +70,27 @@ func show_task(task: StringName, count: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_exit_opened(duration: float) -> void:
-	if _door == null:
+	if door == null:
 		return
 	# Not a number is never more.
 	if not duration > 0.0:
 		print("[exit] ignored the opening: its time is not valid")
 		return
-	_door.open()
+	door.open()
 	EventBus.exit_opened.emit(duration)
 
 
 @rpc("authority", "call_local", "reliable")
 func notify_exit_closed() -> void:
-	if _door == null:
+	if door == null:
 		return
-	_door.close()
+	door.close()
 	EventBus.exit_closed.emit()
 
 
 @rpc("authority", "call_local", "reliable")
 func notify_ingredient_escaped(player_id: int) -> void:
-	if _door == null or not capture.mark_escaped(player_id):
+	if door == null or not capture.mark_escaped(player_id):
 		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:
