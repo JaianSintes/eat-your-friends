@@ -18,11 +18,11 @@ func before_test() -> void:
 	_scene = MATCH.instantiate()
 	add_child(_scene)
 	NetSession.everybody_loaded.emit()
-	EventBus.exit_opened.connect(_openings.append)
+	EventBus.exit_opened.connect(_note_opening)
 
 
 func after_test() -> void:
-	EventBus.exit_opened.disconnect(_openings.append)
+	EventBus.exit_opened.disconnect(_note_opening)
 	if is_instance_valid(_scene):
 		_scene.free()
 	var nobody: Dictionary[int, StringName] = {}
@@ -58,3 +58,7 @@ func test_nothing_goes_on_when_the_scene_closes() -> void:
 func _end_match() -> void:
 	var nobody: Dictionary[int, StringName] = {}
 	EventBus.match_finished.emit(nobody)
+
+
+func _note_opening(duration: float) -> void:
+	_openings.append(duration)
