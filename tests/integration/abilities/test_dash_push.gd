@@ -154,6 +154,55 @@ func test_the_chef_stops_who_is_pushed() -> void:
 	assert_float(_place(sessions, 0).x).is_equal_approx(0.0, 0.01)
 
 
+## Near and far, with the host in each one of the three.
+func test_who_is_pushed_against_the_chef_does_not_move_it() -> void:
+	var cast: Array[StringName] = [&"steak", &"mushroom", GameConfig.CHEF]
+	for first: int in cast.size():
+		for gap: float in [0.85, 2.0]:
+			var pushed: Vector3 = Vector3(0.0, 0.0, -1.5)
+			var chef: Vector3 = pushed + Vector3.FORWARD * gap
+			var characters: Array[StringName] = []
+			var places: Array[Vector3] = []
+			for index: int in cast.size():
+				var turn: int = (first + index) % cast.size()
+				characters.append(cast[turn])
+				places.append([Vector3.ZERO, pushed, chef][turn])
+			var sessions: Array[Node] = await _create_cast(characters, places)
+			_use(sessions[characters.find(&"steak")])
+			await _wait(LATER)
+			var message: String = "%s, %s m" % [characters, gap]
+			(
+				assert_vector(_place(sessions, characters.find(GameConfig.CHEF)))
+				. override_failure_message(message)
+				. is_equal_approx(chef, Vector3.ONE * 0.01)
+			)
+			var place: Vector3 = _place(sessions, characters.find(&"mushroom"))
+			assert_float(place.distance_to(chef)).is_between(0.79, maxf(gap, 1.05) + 0.01)
+			assert_int(_corrections(sessions)).is_equal(0)
+			await _close(sessions)
+
+
+## Its jump to the arms of the chef is as fast as a dash. The host is the steak, and then not.
+func test_a_grab_after_the_dash_pushes_nobody() -> void:
+	var near: Vector3 = Vector3(0.52, 0.0, -4.5)
+	var chef: Vector3 = Vector3(0.0, 0.0, -5.7)
+	for steak: int in 2:
+		var characters: Array[StringName] = [&"steak", &"mushroom", GameConfig.CHEF]
+		var places: Array[Vector3] = [Vector3.ZERO, near, chef]
+		if steak == 1:
+			characters = [&"mushroom", &"steak", GameConfig.CHEF]
+			places = [near, Vector3.ZERO, chef]
+		var sessions: Array[Node] = await _create_cast(characters, places)
+		_use(sessions[steak])
+		await _wait(30)
+		assert_vector(_place(sessions, 1 - steak)).is_equal_approx(near, Vector3.ONE * 0.01)
+		_services(sessions[0]).capture.rules.grab(_id(sessions[steak]))
+		await _wait(LATER)
+		assert_float(_place(sessions, steak).distance_to(chef)).is_less(1.5)
+		assert_vector(_place(sessions, 1 - steak)).is_equal_approx(near, Vector3.ONE * 0.01)
+		await _close(sessions)
+
+
 func test_wrong_pushes_change_nothing() -> void:
 	var sessions: Array[Node] = await _create_pair(&"steak", 1, AHEAD)
 	var link: AbilityLink = _services(sessions[0]).abilities

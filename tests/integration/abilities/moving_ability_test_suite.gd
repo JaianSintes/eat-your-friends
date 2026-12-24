@@ -1,7 +1,7 @@
 class_name MovingAbilityTestSuite
 extends SessionTestSuite
-## An ability that moves its player, between two machines. Each one has its own bodies in the
-## same place: the ingredients do not touch each other.
+## An ability that moves its player, between two or more machines. Each one has its own bodies, in
+## the same place: the ingredients do not touch each other.
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
@@ -30,9 +30,20 @@ func after_test() -> void:
 func _create_pair(
 	character: StringName, user: int, place: Vector3, other: StringName = &"mushroom"
 ) -> Array[Node]:
-	var sessions: Array[Node] = await _create_sessions(2)
-	var cast: Dictionary[int, StringName] = {_id(sessions[user]): character}
-	cast[_id(sessions[1 - user])] = other
+	var characters: Array[StringName] = [character, other]
+	var places: Array[Vector3] = [Vector3.ZERO, place]
+	if user == 1:
+		characters.reverse()
+		places.reverse()
+	return await _create_cast(characters, places)
+
+
+## A machine for each character, in its place. The first one is the host.
+func _create_cast(characters: Array[StringName], places: Array[Vector3]) -> Array[Node]:
+	var sessions: Array[Node] = await _create_sessions(characters.size())
+	var cast: Dictionary[int, StringName] = {}
+	for index: int in sessions.size():
+		cast[_id(sessions[index])] = characters[index]
 	for session: Node in sessions:
 		var own: Dictionary[int, PlayerBase] = {}
 		for id: int in cast:
@@ -40,7 +51,7 @@ func _create_pair(
 			var body: PlayerBase = (CHEF if is_chef else PLAYER).instantiate()
 			body.data = GameConfig.characters[cast[id]]
 			session.add_child(body)
-			body.teleport(Vector3.ZERO if cast[id] == character else place)
+			body.teleport(places[characters.find(cast[id])])
 			var source: FixedInput = null
 			if id == _id(session):
 				source = FixedInput.new()
