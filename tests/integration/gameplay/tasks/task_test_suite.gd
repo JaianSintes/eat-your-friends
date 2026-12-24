@@ -122,6 +122,8 @@ func _walk(player_id: int, from: Vector3, to: Vector3, step: float) -> Array[Str
 func _let_the_gates_forget(sessions: Array[Node]) -> void:
 	for session: Node in sessions:
 		for gate: Gate in _levels[session].find_children("*", "Gate", true, false):
+			# In the game it passes by itself.
+			assert_bool(gate.is_physics_processing()).is_true()
 			gate._physics_process(Gate.LATE)
 
 
