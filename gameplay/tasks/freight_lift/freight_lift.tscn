@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://gameplay/tasks/freight_lift/freight_lift.gd" id="1"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+[ext_resource type="Script" path="res://core/components/gate.gd" id="gate"]
 
 [sub_resource type="StandardMaterial3D" id="steel"]
 albedo_color = Color(0.9, 0.7, 0.1, 1)
@@ -58,6 +59,9 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape3D" parent="Hatch"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 1)
 shape = SubResource("hatch")
+
+[node name="Gate" type="Node" parent="Hatch"]
+script = ExtResource("gate")
 
 [node name="WayOut" type="Area3D" parent="."]
 collision_layer = 32
