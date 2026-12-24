@@ -102,8 +102,7 @@ func _find_speaker(player_id: int) -> VoiceSpeaker:
 		return _speakers[player_id]
 	var speaker: VoiceSpeaker
 	if _places.has(player_id):
-		var balance: BalanceConfig = GameConfig.balance
-		speaker = VoiceSpeaker.create(balance.voice_clear_radius, balance.voice_max_radius)
+		speaker = VoiceSpeaker.create(GameConfig.balance)
 		_places[player_id].add_child(speaker)
 	else:
 		speaker = VoiceSpeaker.create()
