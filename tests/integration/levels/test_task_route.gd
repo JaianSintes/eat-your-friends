@@ -66,7 +66,7 @@ func _check_route(character: StringName, used: Array[StringName]) -> void:
 	while not route.is_finished() and waited < LONGEST:
 		await get_tree().physics_frame
 		waited += get_physics_process_delta_time()
-		var step: TaskRoute.Step = route.current()
+		var step: TaskStep = route.current()
 		if step == null or step.until.is_empty():
 			continue
 		# The view turns in the next step.
