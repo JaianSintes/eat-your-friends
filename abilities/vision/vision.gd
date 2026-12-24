@@ -14,9 +14,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_left -= delta
 	if _left <= 0.0:
-		_highlight.clear()
-		set_process(false)
-		_end()
+		finish()
+
+
+func finish() -> void:
+	_highlight.clear()
+	set_process(false)
+	super()
 
 
 ## Index in `targets`. An unfinished task goes before who marinates, and that before the exit

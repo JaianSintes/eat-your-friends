@@ -25,6 +25,9 @@ var _standing: MovementState
 ## Where a correction has just put it. Until the host sees it there, it accepts nothing else.
 var _returned_to: Vector3 = Vector3.INF
 var _clock: StepClock = StepClock.new()
+## Only on the host: how fast an ability takes it, and until when.
+var _fast_speed: float = 0.0
+var _fast_until: float = 0.0
 
 
 func _ready() -> void:
@@ -59,6 +62,7 @@ func restart(place: Vector3) -> void:
 	buffer.clear()
 	_standing = null
 	_returned_to = Vector3.INF
+	_fast_until = 0.0
 	if _validator != null:
 		start_checking(place)
 
@@ -82,6 +86,17 @@ func grant(metres: float, seconds: float) -> void:
 		_validator.grant(metres, _now() + seconds + LONGEST_TRIP)
 
 
+## The same, for an ability that lasts: nobody knows how many metres it will be.
+func grant_speed(speed: float, seconds: float) -> void:
+	_fast_speed = speed
+	_fast_until = _now() + seconds + LONGEST_TRIP
+
+
+## That ability has ended, maybe before its time: only what is on its way still counts.
+func end_speed() -> void:
+	_fast_until = minf(_fast_until, _now() + LONGEST_TRIP)
+
+
 ## Why the player cannot have moved there, or empty if it can.
 func find_problem(state: MovementState) -> StringName:
 	var place: Vector3 = state.position
@@ -93,6 +108,8 @@ func find_problem(state: MovementState) -> StringName:
 	if _body.probe.is_by_somebody(place):
 		# They can push it.
 		speed = GameConfig.fastest_speed()
+	if _now() < _fast_until:
+		speed = maxf(speed, _fast_speed)
 	if not _validator.accept(place, speed, _now()):
 		return &"too fast"
 	if not _height.accept(place, _now()):

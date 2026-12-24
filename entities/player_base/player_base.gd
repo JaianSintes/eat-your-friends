@@ -39,11 +39,12 @@ var _takeoff: Vector3 = Vector3.ZERO
 var _shape: CapsuleShape3D = CapsuleShape3D.new()
 var _capsule: CapsuleMesh = CapsuleMesh.new()
 
+## What the others see.
+@onready var visual: MeshInstance3D = $Visual
 @onready var sync: MovementSync = $MovementSync
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
 @onready var _collision: CollisionShape3D = $Collision
-@onready var _visual: MeshInstance3D = $Visual
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
 @onready var _flashlight: SpotLight3D = $Head/Flashlight
@@ -58,7 +59,7 @@ func _ready() -> void:
 	captivity.start(self)
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
-	_visual.mesh = _capsule
+	visual.mesh = _capsule
 	_camera.fov = data.fov_horizontal
 	_flashlight.spot_range = data.flashlight_range
 	# The engine measures from the centre to the edge.
@@ -75,7 +76,7 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 	interactor.player_id = id
 	is_local = source != null
 	input = source
-	_visual.visible = not is_local
+	visual.visible = not is_local
 	if is_local:
 		_camera.make_current()
 		_states.start()
@@ -185,7 +186,7 @@ func is_lit() -> bool:
 
 ## Somebody out of the match looks through its eyes: its body would be in the way.
 func set_watched(is_watched: bool) -> void:
-	_visual.visible = not is_watched and not is_local
+	visual.visible = not is_watched and not is_local
 	if is_watched:
 		_camera.make_current()
 
@@ -194,7 +195,7 @@ func set_watched(is_watched: bool) -> void:
 func look_cooked() -> void:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.albedo_color = COOKED_COLOUR
-	_visual.material_override = material
+	visual.material_override = material
 
 
 ## Whether there is room above to stand up.
@@ -249,7 +250,7 @@ func state_at(time: float) -> MovementState:
 ## Another player: puts it where the network says.
 func show_state(state: MovementState) -> void:
 	global_position = state.position
-	_visual.rotation.y = state.look.x
+	visual.rotation.y = state.look.x
 	_head.rotation = Vector3(state.look.y, state.look.x, 0.0)
 	set_crouched(state.is_crouched)
 	set_lit(state.is_lit)
@@ -281,4 +282,4 @@ func _set_height(height: float) -> void:
 	_capsule.radius = data.body_radius
 	_capsule.height = height
 	_collision.position.y = height * 0.5
-	_visual.position.y = height * 0.5
+	visual.position.y = height * 0.5
