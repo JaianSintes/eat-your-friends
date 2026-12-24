@@ -33,6 +33,16 @@ func test_creating_a_lobby_shows_that_it_is_connecting() -> void:
 	await _check_connecting()
 
 
+func test_how_to_play_shows_both_cards_and_comes_back() -> void:
+	var cards: Control = _menu.get_node("%Cards")
+	(_menu.get_node("%HowToPlay") as Button).pressed.emit()
+	assert_bool(cards.visible).is_true()
+	assert_bool((_menu.get_node("%Create") as Button).is_visible_in_tree()).is_false()
+	(cards.get_node("%Back") as Button).pressed.emit()
+	assert_bool(cards.visible).is_false()
+	assert_bool((_menu.get_node("%Create") as Button).is_visible_in_tree()).is_true()
+
+
 func _check_connecting() -> void:
 	await get_tree().process_frame
 	assert_str((_menu.get_node("%Message") as Label).text).is_equal("UI_MENU_CONNECTING")
