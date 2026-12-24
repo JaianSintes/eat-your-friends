@@ -18,7 +18,7 @@ func _ready() -> void:
 func complete() -> void:
 	super()
 	_installed.show()
-	_light_up(_light, LIT)
+	Lamp.light_up(_light, LIT)
 
 
 func _has_fuse(player_id: int) -> bool:

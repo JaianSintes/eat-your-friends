@@ -47,11 +47,3 @@ func _advance(progress: float) -> void:
 
 func _fail() -> void:
 	failed.emit()
-
-
-func _light_up(light: MeshInstance3D, color: Color) -> void:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.emission_enabled = true
-	material.emission = color
-	light.material_override = material

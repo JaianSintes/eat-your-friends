@@ -209,11 +209,22 @@ En `gameplay/tasks/` (`B6-D27`):
 - **Orden de los avisos:** si aplicar un aviso puede provocar otro, el anfitrión se lo aplica el último, después de mandarlo a los demás. Así, el uso llega siempre antes que la tarea completada.
 - **Los dos interruptores** (`TwinSwitch`): el anfitrión cuenta `twin_switch_window` entre los dos mensajes que recibe. Si se acaba, avisa con `notify_task_reset`, así que todas las máquinas ven las pulsaciones y el reinicio en el mismo orden. La latencia de cada jugador sí cuenta dentro de la ventana.
 - **El montacargas** son dos objetos de la misma tarea: `LiftLever` y `FreightLift`. La palanca se mantiene sin límite de tiempo. Cada máquina abre su trampilla según quién dice el anfitrión que la mantiene y según los cuerpos que ve, sin mensajes propios. La trampilla cuenta como mueble (capa 2), así que no protege del agarre.
-- **Puertas que se cierran** (`Gate`, hijo del cuerpo sólido): las máquinas no las abren ni las cierran a la vez. Al comprobar un movimiento (§7.4), el anfitrión deja cruzarlas durante 1 s después de cerrarse y, en el montacargas, siempre a quien ya estaba dentro. Quien viene de fuera con la puerta cerrada se corrige como con cualquier pared.
+- **Puertas que se cierran** (`Gate`, hijo del cuerpo sólido, en la trampilla y en la persiana de la salida): las máquinas no las abren ni las cierran a la vez. Al comprobar un movimiento (§7.4), el anfitrión deja cruzarlas durante 1 s después de cerrarse y, en el montacargas, siempre a quien ya estaba dentro. Quien viene de fuera con la puerta cerrada se corrige como con cualquier pared.
 - Un objeto que cae dentro de un área del grupo `no_items` vuelve a su origen, como en cualquier sitio inaccesible.
 - `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
 
-Los servicios de una partida (interacción, capturas, tareas y final) cuelgan de `MatchServices`, que vive con la sesión.
+### 5.7 Salida
+
+En `gameplay/exit/` (`B3-D54`):
+
+- **`ExitRules`** es la regla pura: sin abrir, abierta o cerrada, y el tiempo que queda. Solo la tiene el anfitrión.
+- **`ExitLink`** enciende las luces, abre la puerta con la última tarea y la cierra. Es el único con RPC: `notify_exit_opened`, `notify_exit_closed` y `notify_ingredient_escaped`.
+- **`ExitDoor`** es la puerta del nivel. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias.
+- El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
+- Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
+- La alarma es provisional, hecha por código, hasta los sonidos de M6.
+
+Los servicios de una partida (interacción, capturas, tareas, salida y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ---
 
@@ -361,7 +372,7 @@ Recorrido de un paquete de voz:
 2. Envía el audio comprimido al anfitrión por un canal **no fiable** y propio (`B5-D17`, INICIAL).
 3. El anfitrión decide a quién lo reenvía:
    - De un jugador activo: a los activos en `voice_max_radius` y a los espectadores que sigan a alguno de ellos o al que habla.
-   - De un espectador: **solo a otros espectadores**. El anfitrión sabe quién lo es por la eliminación, no porque lo diga el cliente (`B5-D39`). Cada espectador le dice a quién sigue con `request_follow`, y de quien no lo es se ignora.
+   - De un espectador: **solo a otros espectadores**. El anfitrión sabe quién lo es por la eliminación o la fuga, no porque lo diga el cliente (`B5-D39`). Cada espectador le dice a quién sigue con `request_follow`, y de quien no lo es se ignora.
    - En la sala y en resultados: a todos.
 4. Cada cliente descomprime y reproduce en un emisor 3D sujeto al personaje que habla. La voz de otro espectador se reproduce sin posición.
 
@@ -442,7 +453,7 @@ Registro de errores de Godot activado en `user://logs/`. Los avisos del juego ll
 
 | N.º | Capa | Contenido | Choca con |
 |---|---|---|---|
-| 1 | `world_walls` | Muros, suelos, techos y puertas cerradas | 3, 4 |
+| 1 | `world_walls` | Muros, suelos, techos y puertas cerradas, menos la trampilla de rejas del montacargas (§5.6) | 3, 4 |
 | 2 | `world_props` | Muebles, cajas, encimeras | 3, 4 |
 | 3 | `ingredients` | Cuerpos de los ingredientes | 1, 2, 4 (§7.4) |
 | 4 | `chef` | Cuerpo del chef | 1, 2, 3 (§7.4) |

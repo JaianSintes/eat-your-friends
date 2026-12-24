@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/kitchen/grey_block.gd" id="1"]
 [ext_resource type="Script" path="res://levels/kitchen/level_zone.gd" id="2"]
+[ext_resource type="PackedScene" path="res://gameplay/exit/exit_door.tscn" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="floor"]
 albedo_color = Color(0.5, 0.52, 0.56, 1)
@@ -14,9 +15,6 @@ albedo_color = Color(0.2, 0.35, 0.3, 1)
 
 [sub_resource type="StandardMaterial3D" id="crate"]
 albedo_color = Color(0.7, 0.5, 0.25, 1)
-
-[sub_resource type="StandardMaterial3D" id="door"]
-albedo_color = Color(0.31, 0.65, 0.35, 1)
 
 [sub_resource type="StandardMaterial3D" id="pot"]
 albedo_color = Color(0.75, 0.35, 0.2, 1)
@@ -173,13 +171,8 @@ script = ExtResource("1")
 size = Vector3(45.3, 5, 0.3)
 material = SubResource("wall")
 
-[node name="ExitDoor" type="StaticBody3D" parent="." groups=["exit_door"]]
+[node name="Exit" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.75)
-collision_layer = 1
-collision_mask = 0
-script = ExtResource("1")
-size = Vector3(0.3, 3, 4.5)
-material = SubResource("door")
 
 [node name="ExitDoorTop" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 5.75)
@@ -187,6 +180,38 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.3, 2, 4.5)
+material = SubResource("wall")
+
+[node name="FloorExit" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.075, -0.3, 5.75)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(4.15, 0.3, 4.8)
+material = SubResource("floor")
+
+[node name="WallExitNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 0, 3.35)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(4, 5, 0.3)
+material = SubResource("wall")
+
+[node name="WallExitSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 0, 8.15)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(4, 5, 0.3)
+material = SubResource("wall")
+
+[node name="WallExitEnd" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0, 5.75)
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.3, 5, 5.1)
 material = SubResource("wall")
 
 [node name="WallLiftWest" type="StaticBody3D" parent="."]

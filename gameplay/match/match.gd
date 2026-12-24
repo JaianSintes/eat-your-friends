@@ -21,12 +21,14 @@ func _ready() -> void:
 	EventBus.player_left.connect(_remove_player)
 	NetSession.everybody_loaded.connect(_on_everybody_loaded)
 	EventBus.ingredient_eliminated.connect(_on_out_of_match.unbind(1))
+	EventBus.ingredient_escaped.connect(_on_out_of_match)
 	_spectator.followed.connect(_on_followed)
 	EventBus.match_finished.connect(_on_match_over.unbind(1))
 	EventBus.match_aborted.connect(_on_match_over.unbind(1))
 	TestBell.add_if_debug(self)
 	var find_player: Callable = func(id: int) -> PlayerBase: return _players.get(id)
 	NetSession.tasks.begin(self, find_player)
+	NetSession.services.exit.begin(self, find_player)
 	NetSession.interaction.begin(self, find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	var characters: Dictionary[int, StringName] = NetSession.cast()
@@ -119,6 +121,7 @@ func _on_match_over() -> void:
 	_controller.change_to(MatchController.FINISHED)
 	NetSession.interaction.finish()
 	NetSession.capture.finish()
+	NetSession.services.exit.finish()
 	for player: PlayerBase in _players.values():
 		player.can_move = false
 	_prompt.watch(null)

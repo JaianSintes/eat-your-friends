@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 func complete() -> void:
 	super()
 	_left = INF
-	_light_up(_light, DONE)
+	Lamp.light_up(_light, DONE)
 
 
 func reset() -> void:
@@ -52,7 +52,7 @@ func _on_used(player_id: int) -> void:
 	presser_id = player_id
 	_left = GameConfig.balance.twin_switch_window
 	_button.position = _button_rest + Vector3.FORWARD * TRAVEL
-	_light_up(_light, WAITING)
+	Lamp.light_up(_light, WAITING)
 	for object: TaskObject in others:
 		var other: TwinSwitch = object as TwinSwitch
 		if other != null and other.presser_id != NOBODY:

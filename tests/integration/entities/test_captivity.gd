@@ -200,7 +200,7 @@ func test_the_host_accepts_a_released_one_from_its_new_place() -> void:
 
 func test_an_eliminated_one_is_not_seen() -> void:
 	var prey: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
-	prey.captivity.be_eliminated()
+	prey.captivity.be_out(Captivity.ELIMINATED)
 	assert_bool(prey.visible).is_false()
 	assert_int(prey.collision_layer).is_equal(0)
 

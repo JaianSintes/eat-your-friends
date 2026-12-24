@@ -32,6 +32,12 @@ script = ExtResource("6")
 [node name="Playing" type="Node" parent="MatchController"]
 script = ExtResource("6")
 
+[node name="ExitOpen" type="Node" parent="MatchController"]
+script = ExtResource("6")
+
+[node name="ExitClosed" type="Node" parent="MatchController"]
+script = ExtResource("6")
+
 [node name="Finished" type="Node" parent="MatchController"]
 script = ExtResource("6")
 
