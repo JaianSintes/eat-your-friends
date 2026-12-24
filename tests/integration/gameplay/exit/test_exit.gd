@@ -175,6 +175,21 @@ func test_a_message_out_of_the_match_changes_nothing() -> void:
 	assert_array(_heard).is_empty()
 
 
+func test_only_an_ingredient_of_the_match_can_escape() -> void:
+	var sessions: Array[Node] = await _create_exit(1)
+	var lines: CaptureTestSuite.Lines = CaptureTestSuite.Lines.new()
+	OS.add_logger(lines)
+	for id: int in [999, CHEF]:
+		_exit(sessions[0]).notify_ingredient_escaped(id)
+		assert_str(lines.text).contains("ignored the state of %d" % id)
+	lines.text = ""
+	_capture(sessions[0]).finish()
+	_exit(sessions[0]).notify_ingredient_escaped(999)
+	OS.remove_logger(lines)
+	assert_str(lines.text).is_empty()
+	assert_array(_heard).is_empty()
+
+
 ## The bodies of the real characters, against the real shutter.
 func test_only_the_ingredients_fit_under_the_shutter() -> void:
 	var sessions: Array[Node] = await _create_exit(1)

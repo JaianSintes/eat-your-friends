@@ -48,6 +48,16 @@ func test_what_the_host_ignores_goes_to_the_log() -> void:
 		assert_str(lines.text).contains(reason)
 
 
+func test_only_the_ingredients_have_a_state() -> void:
+	var sessions: Array[Node] = await _create_match(1)
+	var link: CaptureLink = _service(sessions[2])
+	for id: int in [999, _id(sessions[1])]:
+		link.notify_ingredient_grabbed(id, 1)
+		link.notify_ingredient_placed(id, 0, 30.0)
+		link.notify_ingredient_eliminated(id, &"hunger")
+	assert_array(_grabs + _marinades + _eliminations).is_empty()
+
+
 func test_the_host_is_a_chef_like_any_other() -> void:
 	var sessions: Array[Node] = await _create_match(0)
 	_press(sessions[0])

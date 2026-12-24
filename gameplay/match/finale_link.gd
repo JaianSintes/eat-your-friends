@@ -57,8 +57,9 @@ func finish() -> void:
 func notify_last_survivor(player_id: int, duration: float) -> void:
 	if _characters.is_empty():
 		return
+	var is_ingredient: bool = _characters.get(player_id, GameConfig.CHEF) != GameConfig.CHEF
 	# Not a number is never more.
-	if not _characters.has(player_id) or not duration > 0.0:
+	if not is_ingredient or not duration > 0.0:
 		print("[match] ignored the last survivor %d: it is not valid" % player_id)
 		return
 	survivor_started.emit(player_id, duration)
