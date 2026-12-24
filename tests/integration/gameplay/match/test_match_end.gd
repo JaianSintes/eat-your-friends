@@ -116,6 +116,8 @@ func test_results_that_make_no_sense_are_ignored() -> void:
 	assert_array(_results).is_empty()
 	_ending(session).notify_match_finished([1], [MatchOutcome.COOKED])
 	assert_array(_results).is_equal([{1: MatchOutcome.COOKED}])
+	_ending(session).notify_match_aborted(&"banana")
+	assert_array(_interruptions).is_empty()
 
 
 ## Everybody has loaded. `chef_index` is the session of the chef, or -1 for any of them.

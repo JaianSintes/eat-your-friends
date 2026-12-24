@@ -30,6 +30,16 @@ func test_each_action_has_its_key() -> void:
 		)
 
 
+func test_the_spectator_uses_the_mouse() -> void:
+	var buttons: Dictionary[StringName, MouseButton] = {
+		&"spectate_next": MOUSE_BUTTON_LEFT, &"spectate_previous": MOUSE_BUTTON_RIGHT
+	}
+	for action: StringName in buttons:
+		var event: InputEventMouseButton = InputEventMouseButton.new()
+		event.button_index = buttons[action]
+		assert_bool(InputMap.event_is_action(event, action)).is_true()
+
+
 func test_each_action_reaches_the_character() -> void:
 	var wants: Dictionary[StringName, StringName] = {
 		&"jump": &"wants_jump",

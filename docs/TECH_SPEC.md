@@ -338,7 +338,7 @@ Recorrido de un paquete de voz:
 2. Envía el audio comprimido al anfitrión por un canal **no fiable** y propio (`B5-D17`, INICIAL).
 3. El anfitrión decide a quién lo reenvía:
    - De un jugador activo: a los activos en `voice_max_radius` y a los espectadores que sigan a alguno de ellos o al que habla.
-   - De un espectador: **solo a otros espectadores**.
+   - De un espectador: **solo a otros espectadores**. El anfitrión sabe quién lo es por la eliminación, no porque lo diga el cliente (`B5-D39`). Cada espectador le dice a quién sigue con `request_follow`, y de quien no lo es se ignora.
    - En la sala y en resultados: a todos.
 4. Cada cliente descomprime y reproduce en un emisor 3D sujeto al personaje que habla. La voz de otro espectador se reproduce sin posición.
 

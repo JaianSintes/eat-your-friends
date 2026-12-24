@@ -32,6 +32,30 @@ func test_the_host_passes_a_voice_on_only_to_who_is_near() -> void:
 	)
 
 
+## The client says that it is still in play, and that it follows whoever it wants.
+func test_who_is_out_is_only_heard_by_the_others_that_are_out() -> void:
+	var sessions: Array[Node] = await _create_sessions(4)
+	var places: Dictionary[int, Vector3] = {
+		_id(sessions[0]): Vector3.ZERO, _id(sessions[1]): Vector3.RIGHT
+	}
+	_voice(sessions[0]).places = func() -> Dictionary[int, Vector3]: return places
+	for session: Node in [sessions[2], sessions[3]]:
+		_voice(sessions[0]).add_spectator(_id(session))
+	_listen(sessions)
+	_voice(sessions[2]).send([1])
+	assert_bool(await _until(func() -> bool: return not _heard.is_empty())).is_true()
+	# Only one of them follows somebody who hears the next voice.
+	_voice(sessions[3]).follow(_id(sessions[1]))
+	# This one is in play: it cannot choose who it hears.
+	_voice(sessions[1]).follow(_id(sessions[0]))
+	await _until(func() -> bool: return _following(sessions[0], sessions[3]) != 0)
+	_voice(sessions[0]).send([2])
+	assert_bool(await _until(func() -> bool: return _heard.size() == 3)).is_true()
+	_heard.sort()
+	assert_array(_heard).is_equal([Vector2i(1, 2), Vector2i(3, 1), Vector2i(3, 2)])
+	assert_bool(_voice(sessions[0]).is_spectator(_id(sessions[1]))).is_false()
+
+
 func test_the_host_also_speaks() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
 	_listen(sessions)
@@ -88,6 +112,12 @@ func _listen(sessions: Array[Node]) -> void:
 
 func _voice(session: Node) -> VoiceLink:
 	return session.get("voice")
+
+
+## Who that player follows, as the host knows it.
+func _following(host: Node, session: Node) -> int:
+	var known: Dictionary[int, int] = _voice(host).get("_following")
+	return known[_id(session)]
 
 
 func _id(session: Node) -> int:

@@ -4,7 +4,6 @@ extends Control
 
 const WINNER_COLOR: Color = Color(0.45, 0.9, 0.45)
 const OUTCOME_KEY: String = "UI_OUTCOME_%s"
-const CHARACTER_KEY: String = "CHARACTER_%s"
 
 var _remaining: float = 0.0
 
@@ -31,14 +30,12 @@ func _process(delta: float) -> void:
 
 
 func _show_outcomes(outcomes: Dictionary[int, StringName]) -> void:
-	var player_ids: Array[int] = outcomes.keys()
-	for index: int in player_ids.size():
-		var outcome: StringName = outcomes[player_ids[index]]
-		var character: StringName = NetSession.ending.characters.get(player_ids[index], &"")
+	for player_id: int in outcomes:
+		var outcome: StringName = outcomes[player_id]
 		var has_won: bool = outcome in MatchOutcome.VICTORIES
 		var cells: Array[String] = [
-			_describe(player_ids[index], index),
-			tr(CHARACTER_KEY % String(character).to_upper()),
+			_describe(player_id),
+			PlayerLabel.character(player_id),
 			tr(OUTCOME_KEY % String(outcome).to_upper()),
 			tr("UI_RESULTS_WINS") if has_won else "",
 		]
@@ -55,15 +52,13 @@ func _open(title: String, reason: String) -> void:
 	_title.text = title
 	_reason.text = reason
 	_reason.visible = not reason.is_empty()
-	_remaining = GameConfig.balance.results_duration
+	_remaining = NetSession.ending.results_duration
 	set_process(true)
 	show()
 
 
-func _describe(player_id: int, index: int) -> String:
-	var text: String = NetSession.ending.names.get(player_id, "")
-	if text.is_empty():
-		text = tr("UI_LOBBY_PLAYER") % (index + 1)
+func _describe(player_id: int) -> String:
+	var text: String = PlayerLabel.describe(player_id)
 	return tr("UI_LOBBY_YOU") % text if player_id == multiplayer.get_unique_id() else text
 
 

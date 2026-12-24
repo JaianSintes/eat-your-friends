@@ -95,6 +95,21 @@ func test_the_key_sends_the_voice() -> void:
 	assert_int(NetSession.voice.get("_sent")).is_greater(sent)
 
 
+## In the match, from outside of it: its body is not there any more.
+func test_who_is_out_of_the_match_sounds_without_a_place() -> void:
+	var heads: Array[Node3D] = [auto_free(Node3D.new()), auto_free(Node3D.new())]
+	for index: int in 2:
+		add_child(heads[index])
+		_chat.place(SPEAKER + index, heads[index])
+	_chat.add_spectator(SPEAKER)
+	NetSession.voice.received.emit(SPEAKER, _tone(0.05))
+	assert_int(_speakers(heads[0]).size()).is_equal(0)
+	assert_int(_speakers(_chat).size()).is_equal(1)
+	assert_dict(_chat.find_places()).contains_keys([SPEAKER + 1])
+	assert_dict(_chat.find_places()).has_size(1)
+	_chat.remove(SPEAKER)
+
+
 ## The results: the match no longer decides who hears whom.
 func test_without_places_everybody_is_heard_as_in_the_lobby() -> void:
 	var head: Node3D = auto_free(Node3D.new())

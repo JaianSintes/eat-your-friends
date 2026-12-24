@@ -54,8 +54,11 @@ func test_who_leaves_after_its_end_keeps_its_outcome() -> void:
 ## The host had not loaded the match yet, so its rules do not know that player.
 func test_who_left_before_the_rules_existed_is_disconnected() -> void:
 	_rules = CaptureRules.new(90.0, {1: 2})
+	_rules.escape(1)
 	var outcomes: Dictionary[int, StringName] = MatchOutcome.find_all(CHARACTERS, _rules)
 	assert_str(outcomes[5]).is_equal(MatchOutcome.DISCONNECTED)
+	# It counts as eliminated, also for the chef.
+	assert_str(outcomes[2]).is_equal(MatchOutcome.BANQUET)
 
 
 func test_the_victories_are_the_ones_of_the_document() -> void:
