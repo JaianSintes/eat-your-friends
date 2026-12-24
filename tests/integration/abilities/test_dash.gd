@@ -101,6 +101,7 @@ func test_who_is_stopped_while_it_lets_the_key_go_stands_up() -> void:
 	var body: PlayerBase = _body(sessions, 0)
 	var keys: PlayerIntent = (body.input as FixedInput).keys
 	keys.wants_crouch = true
+	await _wait(1)
 	_use(sessions[0])
 	var speed: float = _dash.distance / _dash.duration
 	var step: Vector3 = Vector3.FORWARD * speed / Engine.physics_ticks_per_second
