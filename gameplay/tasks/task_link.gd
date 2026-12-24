@@ -8,6 +8,8 @@ extends Node
 
 ## What is put in each drawn place.
 const SCENES: Dictionary[StringName, PackedScene] = {
+	TaskDraw.FUSE_ITEM: preload("res://gameplay/tasks/fuse/fuse.tscn"),
+	TaskDraw.FUSE_PANEL: preload("res://gameplay/tasks/fuse/fuse_panel.tscn"),
 	TaskDraw.GRATE: preload("res://gameplay/tasks/grate/grate.tscn"),
 }
 
@@ -28,7 +30,7 @@ func prepare(random_seed: int) -> void:
 
 
 ## The level is ready. It has to be called before InteractionLink begins.
-func begin(level: Node) -> void:
+func begin(level: Node, find_player: Callable) -> void:
 	finish()
 	board = TaskBoard.new()
 	var places: Dictionary[StringName, Array] = {}
@@ -42,7 +44,13 @@ func begin(level: Node) -> void:
 		for index: int in drawn[group]:
 			var object: TaskObject = SCENES[group].instantiate()
 			var place: Marker3D = places[group][index]
+			object.find_player = find_player
 			_add(object, level, place)
+	for object: TaskObject in _objects:
+		object.others = _objects.filter(
+			func(other: TaskObject) -> bool: return other.task == object.task and other != object
+		)
+		object.start()
 
 
 ## The objects go away with their level.
@@ -51,6 +59,8 @@ func finish() -> void:
 		if is_instance_valid(object):
 			object.finished.disconnect(_on_finished)
 			object.progressed.disconnect(_on_progressed)
+			if object is Fuse:
+				(object as Fuse).fell.disconnect(_on_fell)
 	_objects.clear()
 
 
@@ -65,12 +75,50 @@ func notify_task_completed(task: StringName, player_ids: PackedInt32Array) -> vo
 	EventBus.task_completed.emit(task, player_ids)
 
 
+## `player_id` is who carried it, or nobody if it goes back to its origin.
+@rpc("authority", "call_local", "reliable")
+func notify_item_dropped(task: StringName, player_id: int, place: Vector3) -> void:
+	var fuse: Fuse = _find_fuse()
+	if fuse == null or fuse.task != task or fuse.is_completed or not place.is_finite():
+		return
+	fuse.put(place)
+	if player_id != Fuse.NOBODY:
+		EventBus.task_item_dropped.emit(task, player_id, place)
+
+
 func _add(object: TaskObject, level: Node, place: Marker3D) -> void:
 	level.add_child(object)
 	object.global_transform = place.global_transform
 	object.finished.connect(_on_finished.bind(object.task))
 	object.progressed.connect(_on_progressed.bind(object.task))
+	if object is Fuse:
+		var fuse: Fuse = object
+		fuse.taken.connect(_on_taken)
+		fuse.fell.connect(_on_fell)
 	_objects.append(object)
+
+
+## The only task with something to carry. Null out of a match.
+func _find_fuse() -> Fuse:
+	for object: TaskObject in _objects:
+		if object is Fuse:
+			return object
+	return null
+
+
+func _on_taken(player_id: int) -> void:
+	var fuse: Fuse = _find_fuse()
+	EventBus.task_item_picked_up.emit(fuse.task, player_id, fuse.global_position)
+
+
+## Every machine sees it, but only the host tells it.
+func _on_fell(player_id: int, place: Vector3) -> void:
+	if not multiplayer.is_server():
+		return
+	print("[tasks] the fuse of %d falls in %s" % [player_id, place])
+	var players: PackedInt32Array = get_players.call()
+	for id: int in players:
+		notify_item_dropped.rpc_id(id, TaskBoard.FUSE, player_id, place)
 
 
 ## Every machine sees it, but only the host tells it.

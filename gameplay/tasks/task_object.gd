@@ -12,6 +12,15 @@ signal progressed(progress: float)
 @export var task: StringName
 
 var is_completed: bool = false
+## Gives the PlayerBase of a player, or null.
+var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
+## The rest of the objects of the same task.
+var others: Array[TaskObject] = []
+
+
+## It is already in its place, and `others` are too.
+func start() -> void:
+	pass
 
 
 ## The host has said that the task is completed, here or in another of its objects.

@@ -87,7 +87,7 @@ func test_every_match_starts_with_nothing_done() -> void:
 	var sessions: Array[Node] = await _create_grate(1)
 	_tasks(sessions[0]).notify_task_completed(GRATE, [1])
 	assert_int(_tasks(sessions[0]).board.count()).is_equal(1)
-	_tasks(sessions[0]).begin(_levels[sessions[0]])
+	_tasks(sessions[0]).begin(_levels[sessions[0]], Callable())
 	assert_int(_tasks(sessions[0]).board.count()).is_equal(0)
 
 

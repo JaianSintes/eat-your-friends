@@ -30,6 +30,8 @@ UI_HUD_INGREDIENTS_LEFT,Ingredients left: %d,Ingredientes en juego: %d
 UI_HUD_SPECTATOR_KEYS,Left click: next · Right click: previous,Clic izquierdo: siguiente · Clic derecho: anterior
 INTERACT_TEST_BELL,Ring the test bell,Tocar el timbre de prueba
 INTERACT_RESCUE,Rescue,Rescatar
+INTERACT_FUSE,Take the fuse,Coger el fusible
+INTERACT_FUSE_PANEL,Put the fuse in,Colocar el fusible
 INTERACT_GRATE,Saw the grate,Serrar la reja
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
 UI_MATCH_WAITING,Waiting for everybody to load…,Esperando a que carguen todos…
