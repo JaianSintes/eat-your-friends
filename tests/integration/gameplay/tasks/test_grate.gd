@@ -59,6 +59,12 @@ func test_a_completed_grate_stays_completed() -> void:
 		assert_int(_tasks(session).board.count()).is_equal(1)
 
 
+func test_it_takes_the_time_of_the_balance() -> void:
+	var sessions: Array[Node] = await _create_match(1, PLACES)
+	var seconds: float = _object(sessions[0], GRATE).hold_time
+	assert_float(seconds).is_equal(GameConfig.balance.grate_total_time)
+
+
 func test_the_bars_show_the_progress() -> void:
 	var sessions: Array[Node] = await _create_grate(2)
 	var object: Interactable = _object(sessions[1], GRATE)
