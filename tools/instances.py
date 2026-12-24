@@ -12,6 +12,9 @@
     python tools/instances.py 5 --latency 150 --jitter 20 --tour
                                            the same, but everybody goes through the six zones of
                                            the kitchen and uses the test bell
+    python tools/instances.py 5 --latency 150 --jitter 20 --match
+                                           the same, with a whole match: captures, a rescue,
+                                           eliminations and the victory of the chef
 
 The logs go to builds/instances/.
 """
@@ -47,6 +50,10 @@ MAX_STARVED_PERCENT = 1.0
 ZONES = ("main_kitchen", "storage", "cold_room", "dining_room", "staff_room", "loading_bay")
 # Seconds. The tour takes a bit more than half of them.
 TOUR_TIME = 60
+# Seconds. The match ends before, and the results stay on the screen until after.
+MATCH_TIME = 40
+MATCH_EVENTS = ("grabbed", "placed", "rescued", "eliminated")
+CHEF_WINS = "banquet"
 
 
 @dataclass(frozen=True)
@@ -61,6 +68,8 @@ class Plan:
     measure: int = 0
     # Through the whole kitchen, instead of in circles.
     tour: bool = False
+    # The keys of a whole match, instead of in circles.
+    whole_match: bool = False
 
 
 @dataclass(frozen=True)
@@ -78,6 +87,13 @@ def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
         probe.bind(("127.0.0.1", 0))
         return int(probe.getsockname()[1])
+
+
+def route_option(index: int, plan: Plan) -> str:
+    if plan.whole_match:
+        return "--local-match"
+    # Half of them go the other way round, so that they meet.
+    return f"--local-tour={'back' if index % 2 else 'forward'}" if plan.tour else "--local-walk"
 
 
 def game_command(index: int, port: int, plan: Plan) -> list[str]:
@@ -98,9 +114,7 @@ def game_command(index: int, port: int, plan: Plan) -> list[str]:
             options.append("--local-no-chef")
     if plan.measure:
         command += ["--max-fps", str(MEASURE_FPS)]
-        # Half of them go the other way round, so that they meet.
-        route = f"--local-tour={'back' if index % 2 else 'forward'}" if plan.tour else "--local-walk"
-        options += [route, f"--local-report={plan.measure}"]
+        options += [route_option(index, plan), f"--local-report={plan.measure}"]
     return [*command, "--", *options]
 
 
@@ -176,6 +190,28 @@ def judge_tour(name: str, output: str) -> list[str]:
     return [f"{name}: did not finish the tour, without {', '.join(missing)}"] if missing else []
 
 
+def match_lines(output: str) -> list[str]:
+    """What an instance has seen of the match, in order."""
+    return re.findall(r"^MATCH_(?:EVENT|RESULT) .+$", output, re.MULTILINE)
+
+
+def judge_match(outputs: dict[str, str]) -> list[str]:
+    """The first one is the host: the others have to see the same."""
+    host, *others = outputs
+    seen = match_lines(outputs[host])
+    problems = [
+        f"{host}: nobody was {event}"
+        for event in MATCH_EVENTS
+        if not any(line.startswith(f"MATCH_EVENT {event} ") for line in seen)
+    ]
+    if not seen or not seen[-1].startswith("MATCH_RESULT ") or CHEF_WINS not in seen[-1]:
+        problems.append(f"{host}: the match did not end with the victory of the chef")
+    for name in others:
+        if match_lines(outputs[name]) != seen:
+            problems.append(f"{name}: has not seen the same match as the host")
+    return problems
+
+
 def measure(instances: list[Instance], seconds: int) -> list[str]:
     # The report ignores the first 2 seconds.
     limit = time.monotonic() + seconds + 10.0
@@ -218,6 +254,8 @@ def open_session(plan: Plan) -> list[str]:
                 output = item.output()
                 problems += split_problems(output, Allowlist())[0]
                 problems += judge_tour(item.name, output) if plan.tour else []
+            if plan.whole_match:
+                problems += judge_match({item.name: item.output() for item in instances})
         elif not plan.headless and not problems:
             print(f"{plan.count} instances in the same session. Close the windows or press Ctrl+C.")
             for item in instances:
@@ -243,8 +281,11 @@ def main() -> int:
     parser.add_argument("--jitter", type=float, default=0.0, help="random extra delay, in ms")
     parser.add_argument("--measure", type=int, default=0, help="walk without windows, in seconds")
     parser.add_argument("--tour", action="store_true", help="go through the kitchen and measure")
+    parser.add_argument("--match", action="store_true", help="play a whole match and measure")
     args = parser.parse_args()
-    seconds = args.measure or (TOUR_TIME if args.tour else 0)
+    if args.match and (args.count != MAX_INSTANCES or args.tour):
+        parser.error(f"--match needs {MAX_INSTANCES} instances, without --tour")
+    seconds = args.measure or (TOUR_TIME if args.tour else MATCH_TIME if args.match else 0)
     common.use_utf8_output()
     common.check_godot_version()
     common.declare_extensions()
@@ -260,6 +301,7 @@ def main() -> int:
         jitter=args.jitter,
         measure=seconds,
         tour=args.tour,
+        whole_match=args.match,
     )
     problems = open_session(plan)
     for problem in problems:

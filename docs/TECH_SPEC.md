@@ -311,6 +311,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
   - Los demás ven al jugador en ese sitio, obedezca o no.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
 - **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Es una partida sin chef (`--local-no-chef`, solo en depuración): la ruta empieza en el comedor. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
+- **Jugar una partida entera:** `python tools/instances.py 5 --latency 150 --jitter 20 --match`. El chef captura a la patata, la zanahoria la rescata, y después caen los cuatro. Falla si falta una captura, un rescate o una eliminación, si no gana el chef, si las cinco instancias no ven lo mismo y en el mismo orden, o por lo mismo que `--measure`. Tarda menos de un minuto. El reparto se sortea, así que el chef unas veces es el anfitrión y otras un cliente. Es otra ruta fija (`levels/dev/match_route.gd`): cada personaje tiene sus pasos y solo espera a lo que avisa el anfitrión, nunca busca a nadie. `test_match_route.gd` avisa si está cortada.
 
 ### 7.5 Desconexiones
 

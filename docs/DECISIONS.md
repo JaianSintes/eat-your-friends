@@ -362,5 +362,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. Lo que falta solo lo pu
 | 2026-12-22 | B5-D06 | Jolt, A CONFIRMAR | Jolt, INICIAL | El salto y las velocidades cumplen el Anexo A del GDD, y 5 instancias se mueven sin correcciones (#18) |
 | 2026-12-23 | B8-D19 | Sin decidir | Los huecos del hook se aceptan como límite conocido | Cuatro rondas de revisión rechazaron cada intento de taparlos (#33) |
 | 2026-12-23 | B5-D36 | El criterio de la #35 no los permitía | Se aceptan como límite conocido | Una comprobación más estricta puede corregir a jugadores honrados con mala conexión (#35) |
+| 2026-12-24 | B2-D25 | Nunca dos hitos por delante | Excepción del autor solo para M3: puede empezar sin cerrar M1 ni M2. La regla sigue igual para los demás | No parar el desarrollo mientras el autor no puede hacer sus comprobaciones (#78) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

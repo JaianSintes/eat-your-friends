@@ -56,6 +56,19 @@ func test_who_is_out_is_only_heard_by_the_others_that_are_out() -> void:
 	assert_bool(_voice(sessions[0]).is_spectator(_id(sessions[1]))).is_false()
 
 
+## In the results nobody is a spectator any more.
+func test_without_places_everybody_hears_who_was_out() -> void:
+	var sessions: Array[Node] = await _create_sessions(3)
+	_voice(sessions[0]).places = func() -> Dictionary[int, Vector3]: return {}
+	_voice(sessions[0]).add_spectator(_id(sessions[2]))
+	_voice(sessions[0]).forget_places()
+	_listen(sessions)
+	_voice(sessions[2]).send([4])
+	assert_bool(await _until(func() -> bool: return _heard.size() == 2)).is_true()
+	_heard.sort()
+	assert_array(_heard).is_equal([Vector2i(0, 4), Vector2i(1, 4)])
+
+
 func test_the_host_also_speaks() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
 	_listen(sessions)
