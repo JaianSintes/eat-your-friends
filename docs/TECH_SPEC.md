@@ -520,8 +520,10 @@ Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes a
 |---|---|---|---|---|---|---|
 | 2026-12-22 | Sala de prueba de M0, 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,01 ms | 1,39 ms | 398 MiB | 349 MiB |
 | 2026-12-23 | Cocina en gris de M1 (v0.2.0), 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,89 ms | 2,54 ms | 547 MiB | 422 MiB |
+| 2026-12-24 | La misma, en M2 (v0.3.0, `69e5c86`) | Autor (RX 9060 XT) | 1,89 ms | 2,49 ms | 449 MiB | 422 MiB |
+| 2026-12-24 | La misma, en M3 (v0.4.0, `6d42a1d`) | Autor (RX 9060 XT) | 1,90 ms | 2,47 ms | 523 MiB | 422 MiB |
 
-El juego exportado ocupa 108 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
+El juego exportado ocupa 109 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
 
 ---
 
