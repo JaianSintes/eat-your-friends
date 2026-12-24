@@ -31,6 +31,8 @@ func test_two_players_press_them_inside_the_window() -> void:
 		assert_bool(_tasks(session).board.is_completed(TASK)).is_true()
 		assert_bool(_switch(session, 0).is_completed and _is_in(session, 0)).is_true()
 		assert_bool(_object(session, &"switch_1").is_available_to(1)).is_false()
+		for index: int in 2:
+			assert_that(_color_of(session, index)).is_equal(TwinSwitch.DONE)
 
 
 func test_if_the_other_one_is_late_everybody_sees_them_go_back() -> void:
@@ -39,6 +41,7 @@ func test_if_the_other_one_is_late_everybody_sees_them_go_back() -> void:
 	await _wait_for_the_host()
 	for session: Node in sessions:
 		assert_bool(_is_in(session, 0)).is_true()
+		assert_that(_color_of(session, 0)).is_equal(TwinSwitch.WAITING)
 		assert_bool(_is_in(session, 1)).is_false()
 	_pass_time([sessions[0]], GameConfig.balance.twin_switch_window + 0.1)
 	await _wait_for_the_host()
@@ -109,6 +112,11 @@ func _pass_time(sessions: Array[Node], seconds: float) -> void:
 
 func _switch(session: Node, index: int) -> TwinSwitch:
 	return _object(session, StringName("switch_%d" % index)).get_parent()
+
+
+func _color_of(session: Node, index: int) -> Color:
+	var light: MeshInstance3D = _switch(session, index).get_node("Light")
+	return (light.material_override as StandardMaterial3D).albedo_color
 
 
 ## What the player sees.
