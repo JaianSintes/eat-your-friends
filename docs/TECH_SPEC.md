@@ -442,7 +442,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 
 ### 8.3 Buses
 
-`Master` → `Music`, `SFX`, `Voice`, `UI`. Un control de volumen por bus. La voz tiene además volumen y silencio por jugador.
+`Master` → `Music`, `SFX`, `Voice`, `UI`. Un control de volumen por bus. La voz tiene además volumen y silencio por jugador. Los guarda `PlayerVolumes` en `VoiceLink`: duran toda la sesión, también entre partidas, y solo los conoce quien los elige. El silencio del micrófono propio (`toggle_mute`) está en el mismo sitio, y mientras dura no se graba ni se envía nada.
 
 ---
 

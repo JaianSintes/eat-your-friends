@@ -292,6 +292,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D17 | Orden del espectador | Empieza por el primer jugador en juego, en el orden de llegada a la sala, y pasa al siguiente si ese deja la partida | INICIAL | GDD §8.5 | Asistente | 2026-12-24 |
 | B7-D18 | Indicador de la habilidad | Abajo a la derecha: la tecla y el nombre o, mientras espera, los segundos que faltan. Provisional hasta M7, y su aviso sonoro hasta M6 | INICIAL | GDD §8.2 | Asistente | 2026-12-24 |
 | B7-D19 | Detalles de la pantalla de sala | Quien es expulsado no puede volver a esa sala, pero sí a otra. Los nombres de más de 20 letras se recortan. El botón de empezar dice cuántos jugadores faltan o quién no está listo. Los controles de Godot se dibujan al doble de tamaño hasta el aspecto final (M7) | INICIAL | GDD §8.4, TECH_SPEC §7.2 | Asistente | 2026-12-24 |
+| B7-D20 | Detalles del menú en partida | El volumen de cada jugador va de 0 a 100 % y no se puede subir más. Los volúmenes y los silencios se olvidan al salir de la sesión, y también los de quien sale y vuelve a entrar. Con el micrófono silenciado, la tecla de hablar tampoco envía nada. Con los resultados en pantalla no hay menú, solo el botón de abandonar, y el anfitrión recibe el mismo aviso. El icono del micrófono se ve tenue mientras espera la tecla de hablar, se dibuja con código hasta M7 y también está en la sala | INICIAL | GDD §8.2, §8.4, TECH_SPEC §8.3 | Asistente | 2026-12-24 |
 
 ## Bloque 8 · Control de versiones
 

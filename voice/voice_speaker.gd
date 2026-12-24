@@ -10,9 +10,13 @@ const LONGEST_WAIT: float = 0.5
 ## Its own filter for far sounds is off with this frequency.
 const NO_FILTER_HZ: float = 20500.0
 
+## What the local player has chosen for this voice.
+var gain_db: float = 0.0
+
 var _playback: AudioStreamGeneratorPlayback
 var _capacity: int = 0
 var _placed: AudioStreamPlayer3D
+var _flat: AudioStreamPlayer
 ## The radii of the match, or null: then it sounds the same everywhere.
 var _balance: BalanceConfig
 var _occlusion: Occlusion = Occlusion.new()
@@ -41,23 +45,24 @@ func _ready() -> void:
 		_placed.play()
 		_playback = _placed.get_stream_playback()
 	else:
-		var flat: AudioStreamPlayer = AudioStreamPlayer.new()
-		flat.stream = stream
-		flat.bus = BUS
-		add_child(flat)
-		flat.play()
-		_playback = flat.get_stream_playback()
+		_flat = AudioStreamPlayer.new()
+		_flat.stream = stream
+		_flat.bus = BUS
+		add_child(_flat)
+		_flat.play()
+		_playback = _flat.get_stream_playback()
 	_capacity = _playback.get_frames_available()
 
 
 func _process(delta: float) -> void:
 	if _placed == null:
+		_flat.volume_db = gain_db
 		return
 	var listener: Camera3D = get_viewport().get_camera_3d()
 	if listener != null:
 		_occlusion.advance(delta, get_world_3d(), global_position, listener.global_position)
 		_bus.set_cutoff(_occlusion.cutoff_hz())
-		_placed.volume_db = volume_from(listener.global_position)
+		_placed.volume_db = volume_from(listener.global_position) + gain_db
 
 
 func volume_from(place: Vector3) -> float:

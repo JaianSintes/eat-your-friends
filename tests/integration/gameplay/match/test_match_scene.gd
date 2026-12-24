@@ -191,6 +191,61 @@ func test_the_end_stops_the_match_and_shows_the_results() -> void:
 	assert_object(NetSession.capture.rules).is_null()
 	# The mouse is free to press the buttons.
 	assert_bool((scene.get_node("%Leave") as Button).visible).is_true()
+	assert_bool(_menu_of(scene).visible).is_false()
+
+
+## The match goes on behind it: only the keys of the player stop, because the mouse is free.
+func test_the_key_opens_and_closes_the_menu() -> void:
+	var scene: MatchScene = _open_match()
+	scene.call("_set_menu_open", false)
+	for is_open: bool in [true, false, true]:
+		var key: InputEventKey = InputEventKey.new()
+		key.physical_keycode = KEY_ESCAPE
+		key.pressed = true
+		get_viewport().push_input(key)
+		assert_bool(_menu_of(scene).visible).is_equal(is_open)
+	assert_bool(get_tree().paused).is_false()
+	(_menu_of(scene).get_node("%Back") as Button).pressed.emit()
+	assert_bool(_menu_of(scene).visible).is_false()
+
+
+## The wheel moves the slider that is under it. It is a button of the mouse for the engine.
+func test_only_a_click_out_of_the_menu_closes_it() -> void:
+	NetSession.voice.volumes = PlayerVolumes.new()
+	var roster: SessionRoster = SessionRoster.new()
+	roster.add(SessionLink.HOST_ID, "Host")
+	roster.add(7, "Guest")
+	var link: SessionLink = NetSession.get("_link")
+	var scene: MatchScene = _open_match()
+	link.set("_roster", roster)
+	scene.call("_set_menu_open", true)
+	link.set("_roster", null)
+	await get_tree().process_frame
+	var slider: HSlider = _menu_of(scene).find_children("*", "HSlider", true, false)[0]
+	var middle: Vector2 = slider.get_global_rect().get_center()
+	_click(MOUSE_BUTTON_WHEEL_DOWN, middle)
+	assert_float(NetSession.voice.volumes.volume_of(7)).is_less(1.0)
+	assert_bool(_menu_of(scene).visible).is_true()
+	_click(MOUSE_BUTTON_WHEEL_DOWN, Vector2.ONE)
+	_click(MOUSE_BUTTON_LEFT, middle)
+	assert_bool(_menu_of(scene).visible).is_true()
+	_click(MOUSE_BUTTON_LEFT, Vector2.ONE)
+	assert_bool(_menu_of(scene).visible).is_false()
+	NetSession.voice.volumes = PlayerVolumes.new()
+
+
+func _click(button: MouseButton, place: Vector2) -> void:
+	for is_pressed: bool in [true, false]:
+		var event: InputEventMouseButton = InputEventMouseButton.new()
+		event.button_index = button
+		event.position = place
+		event.global_position = place
+		event.pressed = is_pressed
+		get_viewport().push_input(event, true)
+
+
+func _menu_of(scene: MatchScene) -> MatchMenu:
+	return scene.get_node("%MatchMenu")
 
 
 func _open_match() -> MatchScene:

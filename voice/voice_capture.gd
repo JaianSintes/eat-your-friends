@@ -24,10 +24,12 @@ func _init(device: VoiceDevice, threshold_db: float) -> void:
 	_threshold_db = threshold_db
 
 
-## Returns the packet to send now, or empty.
-func advance(delta: float, is_push_to_talk: bool, is_key_held: bool) -> PackedByteArray:
+## Returns the packet to send now, or empty. Silenced, it does not even record.
+func advance(
+	delta: float, is_push_to_talk: bool, is_key_held: bool, is_silenced: bool = false
+) -> PackedByteArray:
 	var is_open: bool = not is_push_to_talk and _device.has_microphone()
-	_record(is_open or is_key_held)
+	_record((is_open or is_key_held) and not is_silenced)
 	if _is_recording:
 		_is_tail_wanted = not is_open
 	_since_read += delta
@@ -36,7 +38,11 @@ func advance(delta: float, is_push_to_talk: bool, is_key_held: bool) -> PackedBy
 		return PackedByteArray()
 	var packet: PackedByteArray = _device.read(_since_read)
 	_since_read = 0.0
-	if is_open:
+	if is_silenced:
+		# What was left to read is lost too.
+		_since_loud = INF
+		is_speaking = false
+	elif is_open:
 		if not packet.is_empty() and level_db(_device.decode(packet)) >= _threshold_db:
 			_since_loud = 0.0
 		is_speaking = _since_loud < HOLD
