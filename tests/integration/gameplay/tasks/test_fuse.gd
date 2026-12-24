@@ -183,6 +183,26 @@ func test_between_thin_walls_it_goes_back() -> void:
 	assert_vector(_fuse(sessions[0]).global_position).is_equal_approx(ORIGIN, Vector3.ONE * 0.01)
 
 
+## The shelf leaves no room on top, and all its sides are inside a place that is closed.
+func test_a_side_in_a_closed_place_does_not_count() -> void:
+	var sessions: Array[Node] = await _create_fuse(1)
+	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
+	var shelf: GreyBlock = auto_free(GreyBlock.new())
+	shelf.size = Vector3(0.1, 0.1, 0.1)
+	shelf.position = place + Vector3.UP * 0.5
+	add_child(shelf)
+	await _wait_for_the_host()
+	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+	assert_vector(_fuse(sessions[0]).global_position).is_equal_approx(place, Vector3.ONE * 0.01)
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		_close(place + side * 0.7)
+	await _wait_for_the_host()
+	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
+	_wait_on(_fuse(sessions[0]), GameConfig.balance.item_respawn_delay + 0.1)
+	assert_vector(_fuse(sessions[0]).global_position).is_equal_approx(ORIGIN, Vector3.ONE * 0.01)
+
+
 func test_out_of_the_match_nobody_listens_to_it() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	var fuse: Fuse = _fuse(sessions[0])
@@ -222,6 +242,18 @@ func _create_fuse(count: int) -> Array[Node]:
 	for session: Node in sessions:
 		_object(session, PANEL).hold_time = HOLD
 	return sessions
+
+
+## A cube around that place where the objects cannot stay.
+func _close(place: Vector3) -> void:
+	var area: Area3D = auto_free(Area3D.new())
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = BoxShape3D.new()
+	area.add_child(collision)
+	area.collision_layer = CollisionLayers.TRIGGERS
+	area.add_to_group(Fuse.FORBIDDEN)
+	area.position = place
+	add_child(area)
 
 
 func _take(sessions: Array[Node], index: int) -> void:

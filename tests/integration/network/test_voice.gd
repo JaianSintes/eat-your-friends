@@ -56,6 +56,20 @@ func test_who_is_out_is_only_heard_by_the_others_that_are_out() -> void:
 	assert_bool(_voice(sessions[0]).is_spectator(_id(sessions[1]))).is_false()
 
 
+## Somebody can ask just when the match ends: that is not worth a line in the log.
+func test_who_follows_somebody_after_the_end_is_ignored_in_silence() -> void:
+	var sessions: Array[Node] = await _create_sessions(2)
+	var lines: CaptureTestSuite.Lines = CaptureTestSuite.Lines.new()
+	OS.add_logger(lines)
+	_voice(sessions[0]).follow(SessionLink.HOST_ID)
+	assert_str(lines.text).not_contains("[voice]")
+	_voice(sessions[0]).places = func() -> Dictionary[int, Vector3]: return {}
+	_voice(sessions[0]).follow(SessionLink.HOST_ID)
+	OS.remove_logger(lines)
+	assert_str(lines.text).contains("[voice] ignored that 1 follows somebody")
+	assert_bool(_voice(sessions[0]).is_spectator(SessionLink.HOST_ID)).is_false()
+
+
 ## In the results nobody is a spectator any more.
 func test_without_places_everybody_hears_who_was_out() -> void:
 	var sessions: Array[Node] = await _create_sessions(3)
