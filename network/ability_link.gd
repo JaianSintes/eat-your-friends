@@ -113,7 +113,8 @@ func stop() -> void:
 func push(player_id: int, way: Vector3, speed: float) -> void:
 	print("[ability] %d is pushed" % player_id)
 	var body: PlayerBase = find_player.call(player_id)
-	body.sync.grant(way.length(), GameConfig.abilities[&"dash"].knockdown_duration)
+	var dash: AbilityData = GameConfig.abilities[&"dash"]
+	body.sync.grant(way.length() + dash.tumble_distance, dash.knockdown_duration)
 	var players: PackedInt32Array = get_players.call()
 	for id: int in players:
 		notify_pushed.rpc_id(id, player_id, way, speed)
@@ -185,10 +186,10 @@ func notify_pushed(player_id: int, way: Vector3, speed: float) -> void:
 	# Out of a match, or captured in the meantime.
 	if _abilities.is_empty() or body == null or body.captivity.is_active():
 		return
-	if not way.is_finite() or not is_finite(speed) or speed <= 0.0:
+	if not way.is_finite() or way.is_zero_approx() or not is_finite(speed) or speed <= 0.0:
 		print("[ability] ignored a push: it is not valid")
 		return
-	body.knockdown.fall(way, speed, GameConfig.abilities[&"dash"].knockdown_duration)
+	body.knockdown.fall(way, speed)
 	body.enter_state(&"Pushed")
 	EventBus.ingredient_knocked_down.emit(player_id)
 

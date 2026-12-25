@@ -22,6 +22,7 @@ const FIELDS: Dictionary[StringName, Array] = {
 		&"duration",
 		&"push_distance",
 		&"push_height",
+		&"tumble_distance",
 		&"knockdown_duration",
 		&"cooldown",
 	],
@@ -46,6 +47,7 @@ const FIELDS: Dictionary[StringName, Array] = {
 @export var duration: float
 @export var push_distance: float
 @export var push_height: float
+@export var tumble_distance: float
 @export var knockdown_duration: float
 
 

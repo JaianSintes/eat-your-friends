@@ -24,9 +24,11 @@ func test_who_is_pushed_lies_there_and_cannot_move() -> void:
 			var body: PlayerBase = _bodies[session][id]
 			assert_bool(body.visual.is_lying()).is_true()
 			assert_bool(body.is_crouched).is_true()
-		assert_vector(pushed.global_position).is_equal_approx(
-			AHEAD + Vector3.FORWARD * _dash.push_distance, Vector3.ONE * 0.01
-		)
+		# It has been pushed all the way, and it still rolls.
+		var gone: float = AHEAD.z - pushed.global_position.z
+		assert_float(gone).is_greater(_dash.push_distance)
+		assert_float(gone).is_less(_dash.push_distance + _dash.tumble_distance - 0.05)
+		assert_float(pushed.global_position.x).is_equal_approx(0.0, 0.01)
 		assert_bool(pushed.interactor.is_active).is_false()
 		assert_bool(await _until(func() -> bool: return pushed.global_position.x > 0.1)).is_true()
 		var seconds: float = (
