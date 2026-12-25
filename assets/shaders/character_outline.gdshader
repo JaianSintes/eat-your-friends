@@ -9,10 +9,15 @@ uniform float width_per_metre : hint_range(0.0, 0.02) = 0.004;
 uniform float max_width : hint_range(0.0, 0.1) = 0.025;
 // The alpha of the vertex colour is how much outline a part has: the eyes, less than the body.
 
+#include "res://assets/shaders/own_shadow.gdshaderinc"
+
 void vertex() {
 	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	NORMAL = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 	VERTEX += NORMAL * min(max_width, length(VERTEX) * width_per_metre) * COLOR.a;
+	if (IN_SHADOW_PASS) {
+		VERTEX = skip_own_shadow(VERTEX, PROJECTION_MATRIX, INV_VIEW_MATRIX, MODEL_MATRIX[3].y);
+	}
 }
 
 void fragment() {
