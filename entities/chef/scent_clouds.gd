@@ -94,13 +94,9 @@ func _add_clouds(trail: PackedVector3Array) -> void:
 
 
 ## Where it has stood still there are many clouds in the same place, and each one is weaker. The
-## first place of a trail, or after a cut, comes from nowhere: what counts is where it goes on.
+## first place of a trail, or after a cut, is not one of them: it has got there by moving.
 func _share_at(trail: PackedVector3Array, index: int, spacing: float) -> float:
-	if _is_out(trail, index - 1):
-		if _is_out(trail, index + 1):
-			return 1.0
-		spacing = trail[index].distance_to(trail[index + 1])
-	return clampf(spacing / SPACING, 0.2, 1.0)
+	return 1.0 if _is_out(trail, index - 1) else clampf(spacing / SPACING, 0.2, 1.0)
 
 
 ## The other one if the trail does not go on there.

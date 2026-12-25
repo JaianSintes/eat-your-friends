@@ -67,15 +67,21 @@ func test_the_newest_part_is_the_strongest_just_after_a_cut() -> void:
 	assert_float(_clouds.strengths[-1]).is_greater(before_it[-1])
 
 
-## Many clouds in the same place, each one weak, also from the first one.
-func test_standing_still_after_a_cut_is_not_stronger() -> void:
-	var trail: PackedVector3Array = _walk(3)
-	trail.append(ScentTrail.GAP)
-	for _step: int in 4:
-		trail.append(Vector3(4.0, 0.0, 4.0))
-	_show([trail])
-	for strength: float in _clouds.strengths.slice(-4):
-		assert_float(strength).is_less(ScentClouds.STRONGEST * 0.3)
+## It comes back and stops: where it has got to is the strongest, and what it adds there standing
+## still is weak.
+func test_standing_still_after_a_cut_is_still_the_strongest_part() -> void:
+	for still: int in range(2, 6):
+		var trail: PackedVector3Array = _walk(10)
+		trail.append(ScentTrail.GAP)
+		for _step: int in still:
+			trail.append(Vector3(4.0, 0.0, 18.0))
+		_show([trail])
+		var arrival: int = _clouds.strengths.size() - still
+		var before_it: PackedFloat64Array = _clouds.strengths.slice(0, arrival)
+		before_it.sort()
+		assert_float(_clouds.strengths[arrival]).is_greater(before_it[-1])
+		for strength: float in _clouds.strengths.slice(arrival + 1):
+			assert_float(strength).is_less(ScentClouds.STRONGEST * 0.3)
 
 
 func test_they_stay_in_the_level_and_then_vanish() -> void:
