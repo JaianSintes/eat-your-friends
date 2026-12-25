@@ -28,6 +28,9 @@ static func add_if_requested(scene: Node, players: Dictionary[int, PlayerBase]) 
 			report._players = players
 			# After the players, so that it sees where they are in this frame.
 			scene.add_child(report)
+			if LobbyRoute.find_rounds() > 0:
+				# Another match comes after it: the time of the command line is the longest one.
+				EventBus.match_finished.connect(report._finish.unbind(1), CONNECT_ONE_SHOT)
 
 
 func _process(delta: float) -> void:

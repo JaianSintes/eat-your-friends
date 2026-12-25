@@ -20,6 +20,9 @@
                                            escape
     python tools/instances.py 5 --latency 150 --jitter 20 --abilities
                                            the same as --match, and everybody uses its ability
+    python tools/instances.py 5 --latency 150 --jitter 20 --rounds 2
+                                           the same as --match, twice in a row in the same session:
+                                           everybody chooses its character in the lobby
 
 The logs go to builds/instances/.
 """
@@ -85,6 +88,9 @@ ABILITIES_EVENTS = (
     "used vision",
     *MATCH_EVENTS,
 )
+# Seconds for each match, with what they do in the lobby.
+ROUND_TIME = 45
+MOST_ROUNDS = 5
 # The four ingredients are in front of the chef, one of them in disguise.
 SMELT = 4
 
@@ -107,6 +113,8 @@ class Plan:
     tasks: bool = False
     # The whole match, where everybody uses its ability too.
     abilities: bool = False
+    # That number of whole matches, choosing the characters in the lobby. 0 does not.
+    rounds: int = 0
 
 
 @dataclass(frozen=True)
@@ -127,7 +135,7 @@ def free_port() -> int:
 
 
 def route_option(index: int, plan: Plan) -> str:
-    if plan.whole_match:
+    if plan.whole_match or plan.rounds:
         return "--local-match"
     if plan.tasks:
         return "--local-tasks"
@@ -148,7 +156,9 @@ def game_command(index: int, port: int, plan: Plan) -> list[str]:
         command += ["--windowed", "--resolution", f"{width}x{height}", "--position", position]
     role = "host" if index == 0 else "join"
     options = ["--no-steam", f"--local={role}", f"--local-port={port}"]
-    if plan.starts and index == 0:
+    if plan.rounds:
+        options.append(f"--local-rounds={plan.rounds}")
+    elif plan.starts and index == 0:
         options.append(f"--local-start={plan.count}")
         if plan.tour:
             # Its route starts where the ingredients appear, and goes through their gaps.
@@ -262,6 +272,45 @@ def judge_match(
     return problems
 
 
+def split_rounds(output: str) -> list[str]:
+    """What an instance has printed in each match, from the moment when it starts."""
+    return re.split(r"^(?=ROUND \d+ )", output, flags=re.MULTILINE)[1:]
+
+
+def judge_rounds(outputs: dict[str, str], rounds: int) -> list[str]:
+    """Each match is a whole one, and everybody is what it has chosen."""
+    played = {name: split_rounds(output) for name, output in outputs.items()}
+    problems = [
+        f"{name}: has played {len(matches)} matches, {rounds} expected"
+        for name, matches in played.items()
+        if len(matches) != rounds
+    ]
+    if problems:
+        return problems
+    for index in range(rounds):
+        seen = {name: matches[index] for name, matches in played.items()}
+        found = judge_match(seen)
+        for name, output in seen.items():
+            chosen = re.match(r"ROUND \d+ wanted (\w+) got (\w*)", output)
+            if not chosen or chosen.group(1) != chosen.group(2):
+                found.append(f"{name}: is not what it had chosen")
+            found += judge_report(name, parse_report(output))
+        problems += [f"match {index + 1}: {problem}" for problem in found]
+    return problems
+
+
+def play_rounds(instances: list[Instance], rounds: int) -> list[str]:
+    limit = time.monotonic() + rounds * ROUND_TIME
+    while time.monotonic() < limit:
+        outputs = [item.output() for item in instances]
+        if all(len(re.findall(r"^MOVE_RESULT ", text, re.MULTILINE)) == rounds for text in outputs):
+            break
+        if any(item.process.poll() is not None for item in instances):
+            break
+        time.sleep(0.2)
+    return judge_rounds({item.name: item.output() for item in instances}, rounds)
+
+
 def judge_abilities(outputs: dict[str, str]) -> list[str]:
     """What only some of them know: whom the dash pushes, and whom the chef finds."""
     host = next(iter(outputs))
@@ -269,11 +318,11 @@ def judge_abilities(outputs: dict[str, str]) -> list[str]:
     if not re.search(r"^\[ability\] \d+ is pushed$", outputs[host], re.MULTILINE):
         problems.append(f"{host}: the dash has pushed nobody")
     found = [
-        int(count)
+        line
         for output in outputs.values()
-        for count in re.findall(r"^SMELL_FOUND (\d+)$", output, re.MULTILINE)
+        for line in re.findall(r"^SMELL_FOUND (\w+ \d+)$", output, re.MULTILINE)
     ]
-    if found != [SMELT]:
+    if found != [f"chef {SMELT}"]:
         problems.append(f"the smell has found {found}: only the chef had to find {SMELT}")
     return judge_match(outputs, ABILITIES_EVENTS) + problems
 
@@ -315,7 +364,10 @@ def open_session(plan: Plan) -> list[str]:
             for problem in find_problems(item.name, item.output(), plan.count, scene)
         ]
         if plan.measure and not problems:
-            problems = measure(instances, plan.measure)
+            if plan.rounds:
+                problems = play_rounds(instances, plan.rounds)
+            else:
+                problems = measure(instances, plan.measure)
             for item in instances:
                 output = item.output()
                 problems += engine_problems(item.name, output)
@@ -357,13 +409,17 @@ def main() -> int:
     parser.add_argument("--tasks", action="store_true", help="do the tasks, escape and measure")
     abilities_help = "play a whole match with the abilities and measure"
     parser.add_argument("--abilities", action="store_true", help=abilities_help)
+    rounds_help = "choose in the lobby and play that number of whole matches in a row"
+    parser.add_argument("--rounds", type=int, choices=range(1, MOST_ROUNDS + 1), help=rounds_help)
     args = parser.parse_args()
-    if args.tour + args.match + args.tasks + args.abilities > 1:
-        parser.error("--tour, --match, --tasks and --abilities do not go together")
-    if (args.match or args.tasks or args.abilities) and args.count != MAX_INSTANCES:
-        parser.error(f"--match, --tasks and --abilities need {MAX_INSTANCES} instances")
+    if args.tour + args.match + args.tasks + args.abilities + bool(args.rounds) > 1:
+        parser.error("--tour, --match, --tasks, --abilities and --rounds do not go together")
+    needs_all = args.match or args.tasks or args.abilities or args.rounds
+    if needs_all and args.count != MAX_INSTANCES:
+        parser.error(f"that route needs {MAX_INSTANCES} instances")
     route_time = (args.tour and TOUR_TIME) or (args.match and MATCH_TIME)
     route_time = route_time or (args.tasks and TASKS_TIME) or (args.abilities and ABILITIES_TIME)
+    route_time = route_time or (args.rounds and ROUND_TIME) or 0
     if 0 < args.measure < route_time:
         parser.error(f"that route needs {route_time} seconds: leave --measure out, or give it more")
     seconds = args.measure or route_time
@@ -385,6 +441,7 @@ def main() -> int:
         whole_match=args.match,
         tasks=args.tasks,
         abilities=args.abilities,
+        rounds=args.rounds or 0,
     )
     problems = open_session(plan)
     for problem in problems:

@@ -144,7 +144,8 @@ class Instances(unittest.TestCase):
         seen = "[ability] 7 is pushed\n"
         seen += "".join(f"MATCH_EVENT {event} 7\n" for event in events)
         seen += 'MATCH_RESULT {"1":"banquet","7":"cooked"}\n'
-        chef = seen + "SMELL_FOUND 4\n"
+        chef = seen + "SMELL_FOUND chef 4\n"
+        wrong = seen + "SMELL_FOUND potato 4\n"
         self.assertEqual(instances.judge_abilities({"host": seen, "client1": chef}), [])
         for event in events:
             worse = chef.replace(f"MATCH_EVENT {event} 7\n", "")
@@ -154,11 +155,39 @@ class Instances(unittest.TestCase):
             instances.judge_abilities({"host": chef.replace("is pushed", "")}),
             ["host: the dash has pushed nobody"],
         )
-        # Nobody, too few, and somebody who is not the chef too.
-        for host, client in ((seen, seen), (seen, seen + "SMELL_FOUND 3\n"), (chef, chef)):
+        # Nobody, too few, somebody who is not the chef, and more than one.
+        for host, client in ((seen, seen), (seen, seen + "SMELL_FOUND chef 3\n"), (seen, wrong), (chef, chef)):
             problems = instances.judge_abilities({"host": host, "client1": client})
             self.assertEqual(len(problems), 1)
             self.assertIn("the smell has found", problems[0])
+
+    def test_the_matches_in_a_row_start_from_the_lobby(self) -> None:
+        plan = instances.Plan(5, measure=9, rounds=2)
+        with mock.patch.object(common, "godot", return_value="godot"):
+            for index in range(instances.MAX_INSTANCES):
+                command = instances.game_command(index, 5000, plan)
+                self.assertIn("--local-rounds=2", command)
+                self.assertIn("--local-match", command)
+                self.assertNotIn("--local-start=5", command)
+
+    def test_each_match_in_a_row_is_judged(self) -> None:
+        one = "ROUND 1 wanted steak got steak\n"
+        one += "".join(f"MATCH_EVENT {event} 7 1\n" for event in instances.MATCH_EVENTS)
+        one += 'MATCH_RESULT {"1":"banquet"}\n'
+        one += 'MOVE_RESULT {"starved_percent":0.2,"corrections":0}\n'
+        two = one.replace("ROUND 1", "ROUND 2")
+        self.assertEqual(instances.judge_rounds({"host": "x\n" + one + two}, 2), [])
+        self.assertEqual(
+            instances.judge_rounds({"host": one}, 2), ["host: has played 1 matches, 2 expected"]
+        )
+        for old, new, problem in (
+            ("got steak", "got chef", "host: is not what it had chosen"),
+            ('"corrections":0', '"corrections":2', "host: 2 valid movements were corrected"),
+            ("rescued", "x", "host: nothing was 'rescued'"),
+            ("MOVE_RESULT", "x", "host: did not finish the measurement"),
+        ):
+            worse = {"host": one + two.replace(old, new)}
+            self.assertEqual(instances.judge_rounds(worse, 2), [f"match 2: {problem}"])
 
     def test_a_route_without_enough_time_is_refused(self) -> None:
         for route in ("--tour", "--match", "--tasks", "--abilities"):
