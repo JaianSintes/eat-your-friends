@@ -1,7 +1,8 @@
 class_name ScentClouds
 extends MultiMeshInstance3D
 ## What the chef sees when it smells (GDD §5.3): a trail of soft clouds where the ingredients
-## have been, also behind the furniture. The newest part is stronger. It does not follow them.
+## have been around it, also behind the furniture. The newest part is stronger. It does not
+## follow them.
 
 const SHADER: Shader = preload("res://assets/shaders/scent_cloud.gdshader")
 const COLOR: Color = Color(1.0, 0.28, 0.08)
