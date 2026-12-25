@@ -22,10 +22,11 @@ func test_only_the_chef_sees_who_is_near() -> void:
 		await _finish_smelling(sessions)
 		assert_array(_smelling(sessions)).is_equal([false, false])
 		assert_array(_revealed).is_equal([[_id(sessions[1 - user])]])
-		assert_vector(_silhouettes(sessions, user, user)[0]).is_equal_approx(
-			NEAR + Vector3.UP * 0.6, Vector3(0.05, 0.3, 0.05)
-		)
-		assert_array(_silhouettes(sessions, 1 - user, user)).is_empty()
+		var clouds: Array[Vector3] = _clouds(sessions, user, user)
+		assert_array(clouds).is_not_empty()
+		for place: Vector3 in clouds:
+			assert_float(place.distance_to(NEAR)).is_less(2.0)
+		assert_array(_clouds(sessions, 1 - user, user)).is_empty()
 		assert_str(_state_of(sessions, user)).is_equal("Idle")
 		assert_int(_corrections(sessions)).is_equal(0)
 		await _close(sessions)
@@ -41,17 +42,31 @@ func test_it_takes_two_seconds() -> void:
 	assert_array(_revealed).has_size(1)
 
 
-func test_the_silhouettes_last_their_time() -> void:
+func test_the_trails_last_their_time() -> void:
 	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
 	_smell(sessions, 1)
 	await _wait(SOON)
 	await _finish_smelling(sessions)
 	var chef: Chef = _body(sessions, 1)
 	# The frames of the test count too.
-	chef.silhouettes._process(GameConfig.balance.smell_reveal_duration - 1.0)
-	assert_array(_silhouettes(sessions, 1, 1)).has_size(1)
-	chef.silhouettes._process(1.0)
-	assert_array(_silhouettes(sessions, 1, 1)).is_empty()
+	chef.scents._process(GameConfig.balance.smell_reveal_duration - 1.0)
+	assert_array(_clouds(sessions, 1, 1)).is_not_empty()
+	chef.scents._process(1.0)
+	assert_array(_clouds(sessions, 1, 1)).is_empty()
+
+
+## Who runs away when it hears it is not where the trail ends.
+func test_the_trail_does_not_say_where_it_is_now() -> void:
+	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
+	await _wait(LATER)
+	_smell(sessions, 1)
+	await _wait(6)
+	_keys(sessions, 0).direction = Vector2.UP
+	assert_bool(await _until(func() -> bool: return not _revealed.is_empty())).is_true()
+	await _wait(SOON)
+	assert_float(_place(sessions, 0).distance_to(NEAR)).is_greater(4.0)
+	for place: Vector3 in _clouds(sessions, 1, 1):
+		assert_float(place.distance_to(NEAR)).is_less(3.0)
 
 
 func test_moving_cancels_it_and_costs_nothing() -> void:
@@ -171,9 +186,14 @@ func test_it_finds_who_marinates_and_not_who_is_out() -> void:
 func test_wrong_positions_are_ignored() -> void:
 	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
 	var link: SmellLink = _services(sessions[1]).smell
-	link.notify_smell_revealed([1], [])
-	link.notify_smell_revealed([1], [Vector3(NAN, 0.0, 0.0)])
-	link.notify_smell_revealed([1, 2, 3], [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+	var too_long: PackedVector3Array = []
+	too_long.resize(ScentTrail.capacity() + 1)
+	link.notify_smell_revealed([1], [], [])
+	link.notify_smell_revealed([1], [2], [Vector3.ZERO])
+	link.notify_smell_revealed([1], [-1], [])
+	link.notify_smell_revealed([1], [1], [Vector3(NAN, 0.0, 0.0)])
+	link.notify_smell_revealed([1], [too_long.size()], too_long)
+	link.notify_smell_revealed([1, 2, 3], [1, 1, 1], [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
 	assert_array(_revealed).is_empty()
 	assert_float(link.cooldown_left).is_equal(0.0)
 
@@ -182,10 +202,10 @@ func _keys(sessions: Array[Node], user: int) -> PlayerIntent:
 	return (_body(sessions, user).input as FixedInput).keys
 
 
-## Where that machine shows the silhouettes of that chef.
-func _silhouettes(sessions: Array[Node], machine: int, chef: int) -> Array[Vector3]:
-	var places: Array[Vector3] = []
+## Where that machine shows the clouds of that chef.
+func _clouds(sessions: Array[Node], machine: int, chef: int) -> Array[Vector3]:
 	var body: Chef = _bodies[sessions[machine]][_id(sessions[chef])]
-	for shape: Node3D in body.silhouettes.get_children():
-		places.append(shape.global_position)
+	var places: Array[Vector3] = []
+	if body.scents.visible:
+		places.assign(body.scents.places)
 	return places
