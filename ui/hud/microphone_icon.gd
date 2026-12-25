@@ -29,10 +29,6 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-func watch(voice: VoiceChat) -> void:
-	_voice = voice
-
-
 ## In parts of its own size, so that it can have any.
 func _draw() -> void:
 	var color: Color = COLORS[look]
@@ -45,6 +41,10 @@ func _draw() -> void:
 	draw_line(_at(0.3, 0.9), _at(0.7, 0.9), color, line)
 	if look == Look.SILENCED:
 		draw_line(_at(0.15, 0.1), _at(0.85, 0.9), color, line)
+
+
+func watch(voice: VoiceChat) -> void:
+	_voice = voice
 
 
 func _at(x: float, y: float) -> Vector2:
