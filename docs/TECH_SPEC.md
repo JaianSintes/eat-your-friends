@@ -471,7 +471,6 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `flashlight` | F | Ingrediente |
 | `push_to_talk` | V | Ambos |
 | `toggle_mute` | M | Ambos |
-| `task_panel` | Tab (mantener) | Ambos |
 | `close_card` | Intro | Ambos |
 | `menu` | Esc | Ambos |
 | `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |

@@ -132,7 +132,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D36 | Señal de hambre | Rugido de tripas global y más vapor en el chef | INICIAL | GDD §5.4 | Asistente | 2026-12-22 |
 | B3-D37 | Alcance del Olfato | Atraviesa muebles, no muros, hasta la fase 3. Desde entonces, 6 m tras un muro, también su sonido | INICIAL | GDD §5.3 | Asistente | 2026-12-22 |
 | B3-D38 | Objeto caído | Cae al perderlo; vuelve a su origen a los 5 s si es inaccesible | INICIAL | GDD §7.1 | Asistente | 2026-12-22 |
-| B3-D39 | Información de tareas | El chef ve la zona de cada tarea; los ingredientes, solo qué hacer | INICIAL | GDD §5.5 | Asistente | 2026-12-22 |
+| B3-D39 | Información de tareas | Nadie tiene una lista de las tareas, tampoco el chef: cada uno explora y descubre qué hacer | CERRADA | GDD §5.5 | Autor | 2026-12-25 |
 | B3-D40 | Choque entre ingredientes | No chocan entre sí | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D41 | Detalles de habilidades | Disfraz con 1-4, velocidades de Rodar y empuje de Embestida | INICIAL | GDD §4.3, An. A | Asistente | 2026-12-22 |
 | B3-D42 | Pasos del chef | 12 m de pie, 2 m agachado | INICIAL | GDD §9 | Asistente | 2026-12-22 |
@@ -293,7 +293,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D18 | Indicador de la habilidad | Abajo a la derecha: la tecla y el nombre o, mientras espera, los segundos que faltan. Provisional hasta M7, y su aviso sonoro hasta M6 | INICIAL | GDD §8.2 | Asistente | 2026-12-24 |
 | B7-D19 | Detalles de la pantalla de sala | Quien es expulsado no puede volver a esa sala, pero sí a otra. Los nombres de más de 16 letras se recortan. El botón de empezar dice cuántos jugadores faltan o quién no está listo. Los controles de Godot se dibujan al doble de tamaño hasta el aspecto final (M7) | INICIAL | GDD §8.4, TECH_SPEC §7.2 | Asistente | 2026-12-24 |
 | B7-D20 | Detalles del menú en partida | El volumen de cada jugador va de 0 a 100 % y no se puede subir más. Los volúmenes y los silencios se olvidan al salir de la sesión, y también los de quien sale y vuelve a entrar. Con el micrófono silenciado, la tecla de hablar tampoco envía nada. Con los resultados en pantalla no hay menú, solo el botón de abandonar, y el anfitrión recibe el mismo aviso. El icono del micrófono se ve tenue mientras espera la tecla de hablar, se dibuja con código hasta M7 y también está en la sala y para los espectadores, que siguen hablando entre ellos | INICIAL | GDD §8.2, §8.4, TECH_SPEC §8.3 | Asistente | 2026-12-24 |
-| B7-D21 | Tarjetas de rol y panel de tareas | La tarjeta no retrasa la partida: cuando han cargado todos, la partida empieza detrás y la tarjeta se cierra con Intro o sola a los 10 s. Ninguna tecla de juego la cierra, para que nadie la pierda sin leerla. El panel dice qué hay que hacer en cada tarea y cuáles necesitan a dos, pero no en cuál de sus sitios posibles está. Quien está fuera de la partida no lo ve | INICIAL | GDD §8.2, §8.3, §8.5, TECH_SPEC §9.2 | Asistente | 2026-12-24 |
+| B7-D21 | Tarjetas de rol | La tarjeta no retrasa la partida: cuando han cargado todos, la partida empieza detrás y la tarjeta se cierra con Intro o sola a los 10 s. Ninguna tecla de juego la cierra, para que nadie la pierda sin leerla. Quien está fuera de la partida no la ve | INICIAL | GDD §8.3, §8.5, TECH_SPEC §9.2 | Asistente | 2026-12-24 |
 
 ## Bloque 8 · Control de versiones
 
@@ -391,5 +391,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-24 | B2-D25, B9-D05 | Un hito no se cierra con comprobaciones pendientes (lo decía la #3), y cada uno tiene su playtest (B9-D05) | Excepción del autor: M0 a M3 se cierran con detalles pendientes, y una partida con la 0.4.0 vale para M2 y M3. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#111) |
 | 2026-12-24 | B2-D28 | Hasta M5 se sortean el chef y los ingredientes, sin preguntar | Se sortea entre lo que han elegido en la sala | Ya se elige en la sala (#127) |
 | 2026-12-24 | B6-D23 | El anfitrión mide la interacción desde el cuerpo que muestra | Desde la última posición recibida | Tras un corte corto lo muestra más atrás y rechazaba usos válidos (#105) |
+| 2026-12-25 | B3-D39, B7-D21 | Panel de tareas con Tab: a los ingredientes les decía qué hacer, y al chef le diría la zona de cada tarea | Se quita, también el del chef | El autor lo probó y no le gustó: cada jugador debe explorar e investigar qué hacer (#147) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
