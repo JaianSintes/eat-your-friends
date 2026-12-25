@@ -240,7 +240,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B5-D40 | Corrección del reloj de los demás | Al cambiar la estimación, el otro jugador se ve como mucho un 10 % más rápido o más lento hasta corregirla. Una diferencia de más de 0,1 s se corrige de golpe | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 | B5-D41 | Cortes breves de conexión | Tras un corte de hasta unos 0,2 s, el otro jugador sigue desde donde se paró, un 10 % más rápido, hasta recuperar el retraso. A cambio, durante ese segundo se le ve hasta 0,1 s más tarde, y un agarre que parecía bueno puede fallar | INICIAL | TECH_SPEC §7.4 | Autor | 2026-12-24 |
 | B5-D42 | `.exe` de las versiones de prueba | La plantilla oficial de Godot sin modificar, igual en todas las versiones, para que Smart App Control la bloquee menos (#136). El de la tienda y su firma se deciden antes de M9 | CERRADA | TECH_SPEC §13 | Autor | 2026-12-25 |
-| B5-D43 | Carga de la partida | En otro hilo, con la sala a la vista hasta que termina. Si la sesión acaba mientras carga, se vuelve al menú en el acto y lo cargado se descarta. El menú y la sala, que son pequeños, se cargan como antes | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-25 |
+| B5-D43 | Carga de la partida | Por piezas, unas pocas en cada fotograma, con la sala a la vista hasta que termina. No en otro hilo: en Godot 4.7.2 una de cada veinte cargas de la partida no terminaba nunca. Si la sesión acaba mientras carga, se vuelve al menú en el acto y lo cargado se descarta. El menú y la sala, que son pequeños, se cargan como antes | INICIAL | TECH_SPEC §7.5 | Asistente | 2026-12-25 |
 
 ## Bloque 6 · Arquitectura
 
