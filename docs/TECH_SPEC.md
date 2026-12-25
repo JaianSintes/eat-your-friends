@@ -260,6 +260,7 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 - **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Sin modelo hay una cápsula (`B4-D27`). El origen está en los pies y mira hacia -Z.
 - **Animaciones.** Cada modelo trae `idle`, `walk` y `sprint`, en bucle. Se elige según lo que avanza en cada fotograma, así que vale igual para quien llega por la red.
 - **Material.** Uno para todos, `character_material.tres`: `character_toon` con el contorno en su siguiente pasada (§11.2). El color va en los vértices, y su alfa es la parte del contorno que lleva cada pieza: los ojos, menos que el cuerpo.
+- **Sombra propia** (`B4-D29`). Un personaje no se da sombra a sí mismo, para que la cabeza no le tape la cara, pero sí al suelo y a las paredes, y recibe la de la cocina. En los mapas de sombras, `own_shadow.gdshaderinc` aleja su cuerpo 0,6 m de la luz, sin bajar del suelo. Límites: a menos de esa distancia de una pared, u otro personaje, la sombra que les da sale cortada o no sale; y tumbado, el cuerpo se aleja menos y aún puede oscurecerse algo la cara. `levels/dev/character_light.tscn` lo enseña con la luz desde seis sitios.
 - **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
 
 ---
