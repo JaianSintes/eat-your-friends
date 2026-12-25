@@ -32,10 +32,10 @@ static func add_if_requested(lobby: Node) -> void:
 
 
 ## The match has ended: the host does not wait for the whole time of the results.
-static func go_on(match_scene: Node) -> void:
+static func go_on(route: Node) -> void:
 	if not NetSession.is_host() or played >= find_rounds():
 		return
-	await match_scene.get_tree().create_timer(REST).timeout
+	await route.get_tree().create_timer(REST).timeout
 	NetSession.ending.return_to_lobby()
 
 
