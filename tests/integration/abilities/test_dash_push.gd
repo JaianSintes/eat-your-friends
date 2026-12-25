@@ -72,15 +72,23 @@ func test_it_pushes_with_few_frames_too() -> void:
 		await _close(sessions)
 
 
+## A gap that it reaches when it would be in the air if it rose, and then also one beside it.
 func test_who_is_pushed_into_a_gap_goes_on_crouched() -> void:
-	_add_gap(-2.9)
-	var sessions: Array[Node] = await _create_pair(&"steak", 0, AHEAD)
-	(_body(sessions, 1).input as FixedInput).keys.wants_crouch = true
-	await _wait(20)
-	_use(sessions[0])
-	await _wait(LATER)
-	assert_float(_place(sessions, 1).z).is_equal_approx(AHEAD.z - _dash.push_distance, 0.01)
-	assert_int(_corrections(sessions)).is_equal(0)
+	for gap: float in [-3.9, -2.9]:
+		_add_gap(gap)
+		for steak: int in 2:
+			var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
+			(_body(sessions, 1 - steak).input as FixedInput).keys.wants_crouch = true
+			await _wait(20)
+			_use(sessions[steak])
+			await _wait(LATER)
+			(
+				assert_float(_place(sessions, 1 - steak).z)
+				. override_failure_message("gap %s, steak %s" % [gap, steak])
+				. is_equal_approx(AHEAD.z - _dash.push_distance, 0.01)
+			)
+			assert_int(_corrections(sessions)).is_equal(0)
+			await _close(sessions)
 
 
 ## The host has finished the match, and a client is still dashing.

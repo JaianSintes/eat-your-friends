@@ -44,15 +44,39 @@ func test_who_is_pushed_lies_there_and_cannot_move() -> void:
 		await _close(sessions)
 
 
+## But who was crouched only slides, also with room above.
 func test_it_flies_a_bit() -> void:
-	var sessions: Array[Node] = await _create_pair(&"steak", 0, AHEAD)
-	var highest: float = 0.0
-	_use(sessions[0])
-	for _step: int in LATER:
-		await get_tree().physics_frame
-		highest = maxf(highest, _place(sessions, 1).y)
-	assert_float(highest).is_equal_approx(_dash.push_height, 0.05)
-	assert_float(_place(sessions, 1).y).is_equal_approx(0.0, 0.01)
+	for is_crouched: bool in [false, true]:
+		for steak: int in 2:
+			var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
+			(_body(sessions, 1 - steak).input as FixedInput).keys.wants_crouch = is_crouched
+			await _wait(20)
+			var highest: float = 0.0
+			_use(sessions[steak])
+			for _step: int in LATER:
+				await get_tree().physics_frame
+				highest = maxf(highest, _place(sessions, 1 - steak).y)
+			var expected: float = 0.0 if is_crouched else _dash.push_height
+			assert_float(highest).is_equal_approx(expected, 0.05)
+			assert_float(_place(sessions, 1 - steak).y).is_equal_approx(0.0, 0.01)
+			await _close(sessions)
+
+
+func test_its_flashlight_goes_off() -> void:
+	for steak: int in 2:
+		var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
+		var id: int = _id(sessions[1 - steak])
+		_body(sessions, 1 - steak).set_lit(true)
+		await _wait(20)
+		for session: Node in sessions:
+			var body: PlayerBase = _bodies[session][id]
+			assert_bool(body.is_lit()).is_true()
+		_use(sessions[steak])
+		await _wait(LATER)
+		for session: Node in sessions:
+			var body: PlayerBase = _bodies[session][id]
+			assert_bool(body.is_lit()).is_false()
+		await _close(sessions)
 
 
 ## Not even a modified client: the host knows it.
