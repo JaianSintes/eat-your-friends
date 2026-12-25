@@ -41,6 +41,7 @@ func start(choice: int) -> bool:
 	if is_own():
 		_highlight.show_on(_shown_for(all[choice]))
 	_left = data.highlight_duration
+	body.visual.do_once(LookMoves.LOOK_FAR)
 	set_process(true)
 	return true
 
