@@ -57,6 +57,27 @@ func test_a_cut_is_not_joined() -> void:
 	assert_float(_clouds.strengths[-1]).is_equal(strongest)
 
 
+## It has just come back: there is only one place after the cut.
+func test_the_newest_part_is_the_strongest_just_after_a_cut() -> void:
+	var trail: PackedVector3Array = _walk(3)
+	trail.append_array([ScentTrail.GAP, Vector3(4.0, 0.0, 4.0)])
+	_show([trail])
+	var before_it: PackedFloat64Array = _clouds.strengths.slice(0, -1)
+	before_it.sort()
+	assert_float(_clouds.strengths[-1]).is_greater(before_it[-1])
+
+
+## Many clouds in the same place, each one weak, also from the first one.
+func test_standing_still_after_a_cut_is_not_stronger() -> void:
+	var trail: PackedVector3Array = _walk(3)
+	trail.append(ScentTrail.GAP)
+	for _step: int in 4:
+		trail.append(Vector3(4.0, 0.0, 4.0))
+	_show([trail])
+	for strength: float in _clouds.strengths.slice(-4):
+		assert_float(strength).is_less(ScentClouds.STRONGEST * 0.3)
+
+
 func test_they_stay_in_the_level_and_then_vanish() -> void:
 	_show([_walk(4), PackedVector3Array()])
 	var place: Vector3 = _clouds.to_global(_clouds.places[0])

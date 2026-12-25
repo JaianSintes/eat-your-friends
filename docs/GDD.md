@@ -237,7 +237,7 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si fall
 
 ### 5.3 Olfato (`Smell`)
 
-- El chef se queda quieto 2 s oliendo. Una inhalación exagerada avisa a la redonda, **hasta el mismo radio que revela** en esa fase (§5.4): quien tiene al chef oliendo a su alcance, lo oye. Si se mueve antes, se cancela sin gastar enfriamiento.
+- El chef se queda quieto 2 s oliendo. Una inhalación exagerada avisa a la redonda, **hasta el mismo radio que revela** en esa fase (§5.4): lo oye quien está dentro del alcance del olfato del chef. Si se mueve antes, se cancela sin gastar enfriamiento.
 - Al terminar, ve durante 3 s **los rastros que hay en el radio** (`B3-D63`): por dónde han pasado los ingredientes en los últimos 15 s, aunque ya estén lejos, con la parte más nueva más intensa. Es difuminado y algo curvo, nunca una línea. Se corta donde acaba el radio o empieza un muro, y nunca va más allá de donde estaban cuando el chef empezó a oler: dice hacia dónde fueron, no dónde están.
 - Si no hay ningún rastro en el radio, un texto se lo dice.
 - **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para seguir a quien ha salido de la sala y para encontrar a quien se esconde en ella, que es justo a quien no puede ver.

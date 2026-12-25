@@ -212,6 +212,7 @@ func test_wrong_positions_are_ignored() -> void:
 	link.notify_smell_revealed([1], [2], [Vector3.ZERO])
 	link.notify_smell_revealed([1], [-1], [])
 	link.notify_smell_revealed([1], [1], [Vector3(NAN, 0.0, 0.0)])
+	link.notify_smell_revealed([1], [1], [Vector3(INF, 0.0, 0.0)])
 	link.notify_smell_revealed([1], [too_long.size()], too_long)
 	link.notify_smell_revealed([1, 2, 3], [1, 1, 1], [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
 	assert_array(_revealed).is_empty()

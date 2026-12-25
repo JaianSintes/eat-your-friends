@@ -82,6 +82,7 @@ func _add_clouds(trail: PackedVector3Array) -> void:
 		var count: int = 1 if length > LONGEST_STEP else maxi(ceili(length / SPACING), 1)
 		var before: Vector3 = _place_at(trail, index - 2, from)
 		var after: Vector3 = _place_at(trail, index + 1, to)
+		var share: float = _share_at(trail, index, length / count)
 		for part: int in range(1, count + 1):
 			var weight: float = float(part) / count
 			var place: Vector3 = from.cubic_interpolate(to, before, after, weight)
@@ -89,15 +90,26 @@ func _add_clouds(trail: PackedVector3Array) -> void:
 			var away: Vector3 = Vector3(cos(turn), 0.4 * sin(turn * 2.0), sin(turn)) * SCATTER
 			places.append(place + away + Vector3.UP * HEIGHT)
 			var age: float = (index + weight) / trail.size()
-			# Where it has stood still there are many in the same place.
-			var share: float = clampf(length / count / SPACING, 0.2, 1.0)
 			strengths.append(lerpf(WEAKEST, STRONGEST, minf(age, 1.0)) * share)
+
+
+## Where it has stood still there are many clouds in the same place, and each one is weaker. The
+## first place of a trail, or after a cut, comes from nowhere: what counts is where it goes on.
+func _share_at(trail: PackedVector3Array, index: int, spacing: float) -> float:
+	if _is_out(trail, index - 1):
+		if _is_out(trail, index + 1):
+			return 1.0
+		spacing = trail[index].distance_to(trail[index + 1])
+	return clampf(spacing / SPACING, 0.2, 1.0)
 
 
 ## The other one if the trail does not go on there.
 func _place_at(trail: PackedVector3Array, index: int, other: Vector3) -> Vector3:
-	var is_out: bool = index < 0 or index >= trail.size() or trail[index] == ScentTrail.GAP
-	return other if is_out else trail[index]
+	return other if _is_out(trail, index) else trail[index]
+
+
+func _is_out(trail: PackedVector3Array, index: int) -> bool:
+	return index < 0 or index >= trail.size() or trail[index] == ScentTrail.GAP
 
 
 ## Always the same for each cloud: they do not change while they are seen.

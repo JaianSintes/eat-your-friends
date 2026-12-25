@@ -407,6 +407,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor quiere que la cámara haga lo que ve quien rueda. Si gira, falta comprobar que no maree (#150, #151) |
 | 2026-12-25 | B9-D05 | Una partida con amigos por hito; la única excepción era la de M2 y M3 | Excepción del autor: la partida del 2026-12-25 vale para M4 y M5. La regla sigue igual para los demás | Lo aprobó el autor tras jugarla. Lo que cambió después lo prueba él con la 0.6.0, y con amigos en la partida de M6 (#165) |
 | 2026-12-25 | B3-D60, B3-D63 | El Olfato buscaba a quien estaba en el radio en ese momento, y enseñaba su rastro entero | Enseña la parte de cualquier rastro que está en el radio | El autor lo probó: solo salía mirando a un ingrediente, y ahí no tiene sentido (#168) |
+| 2026-12-25 | B3-D63 | Un rastro que salía del radio y volvía se dibujaba seguido, aunque fuera a través de un muro | Queda cortado ahí | Señalaba sitios a los que no llega el olfato (#174) |
 | 2026-12-25 | B3-D61 | El derribado resbalaba hasta 3,5 m en total y se quedaba tirado | Tras los 3,5 m sigue rodando en la misma dirección, poco a poco, hasta que se levanta | El autor lo probó y faltaba la inercia (#169) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
