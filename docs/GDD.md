@@ -210,7 +210,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento.
 
-**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. Empuja 2 m a los ingredientes que atraviesa. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
+**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando, resbalan por el suelo hasta 3,5 m y se quedan tirados. Durante 1,5 s no pueden hacer nada, sueltan el fusible y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
 
 ---
 
@@ -653,5 +653,7 @@ La velocidad de pie viene de `chef_speed_by_phase`. La gravedad y el control en 
 | Visión | `cooldown` | 15 | s |
 | Embestida | `distance` | 4 | m |
 | Embestida | `duration` | 0,3 | s |
-| Embestida | `push_distance` | 2 | m |
+| Embestida | `push_distance` | 3,5 | m |
+| Embestida | `push_height` | 0,4 | m |
+| Embestida | `knockdown_duration` | 1,5 | s |
 | Embestida | `cooldown` | 8 | s |
