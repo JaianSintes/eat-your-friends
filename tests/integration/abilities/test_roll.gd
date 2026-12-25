@@ -132,6 +132,12 @@ func test_a_push_ends_it() -> void:
 	_services(sessions[0]).abilities.push(_id(sessions[1]), Vector3.RIGHT, 5.0)
 	await _wait(LATER)
 	assert_array(_ended).has_size(2)
+	# The end of the Roll does not raise it.
+	for session: Node in sessions:
+		assert_bool(_lies_down(session, _id(sessions[1]))).is_true()
+	await _wait(UP_AGAIN)
+	for session: Node in sessions:
+		assert_bool(_lies_down(session, _id(sessions[1]))).is_false()
 	assert_str(_state_of(sessions, 1)).is_equal(&"Idle")
 
 

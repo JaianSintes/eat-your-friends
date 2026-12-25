@@ -79,6 +79,7 @@ func _process(_delta: float) -> void:
 func _enter(state: StringName) -> void:
 	set_process(false)
 	_state = state
+	_body.knockdown.stop()
 	# It moves in every frame, not in the physics steps.
 	_body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_body.collision_layer = 0

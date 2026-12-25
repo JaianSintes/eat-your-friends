@@ -1,17 +1,14 @@
 class_name TestRoleCard
 extends GdUnitTestSuite
-## What explains the game: the cards of the roles and the panel of the tasks.
+## What explains the game: the cards of the roles.
 
 const CARD: PackedScene = preload("res://ui/menus/role_card.tscn")
 const CARDS: PackedScene = preload("res://ui/menus/how_to_play.tscn")
 const SCREEN: PackedScene = preload("res://ui/hud/role_screen.tscn")
-const PANEL: PackedScene = preload("res://ui/hud/task_panel.tscn")
 
 
 func after_test() -> void:
 	TranslationServer.set_locale("en")
-	Input.action_release(TaskPanel.ACTION)
-	NetSession.tasks.board = TaskBoard.new()
 
 
 func test_each_character_sees_its_role_and_its_ability() -> void:
@@ -90,19 +87,6 @@ func test_the_card_waits_for_everybody_and_for_who_reads() -> void:
 	assert_bool(screen.visible).is_false()
 
 
-func test_the_panel_of_the_tasks_takes_its_place() -> void:
-	var screen: RoleScreen = auto_free(SCREEN.instantiate())
-	add_child(screen)
-	var card: RoleCard = screen.get_node("%Card")
-	for is_held: bool in [true, false]:
-		if is_held:
-			Input.action_press(TaskPanel.ACTION)
-		else:
-			Input.action_release(TaskPanel.ACTION)
-		screen._process(0.0)
-		assert_bool(card.is_visible_in_tree()).is_equal(not is_held)
-
-
 func test_the_card_goes_away_when_there_has_been_time_to_read_it() -> void:
 	var screen: RoleScreen = auto_free(SCREEN.instantiate())
 	add_child(screen)
@@ -111,36 +95,6 @@ func test_the_card_goes_away_when_there_has_been_time_to_read_it() -> void:
 	assert_bool(screen.visible).is_true()
 	screen._process(RoleScreen.READ_SECONDS * 0.2)
 	assert_bool(screen.visible).is_false()
-
-
-func test_the_panel_shows_the_tasks_while_its_key_is_held() -> void:
-	NetSession.tasks.board = TaskBoard.new()
-	NetSession.tasks.board.complete(TaskBoard.GRATE)
-	var panel: TaskPanel = auto_free(PANEL.instantiate())
-	add_child(panel)
-	panel._process(0.0)
-	assert_bool(panel.visible).is_false()
-	Input.action_press(TaskPanel.ACTION)
-	panel._process(0.0)
-	assert_bool(panel.visible).is_true()
-	assert_array(_done(panel)).is_equal([false, true, false, false])
-	# Somebody completes another one with the panel open.
-	NetSession.tasks.board.complete(TaskBoard.FUSE)
-	NetSession.tasks.completed.emit(TaskBoard.FUSE, 2)
-	assert_array(_done(panel)).is_equal([true, true, false, false])
-	Input.action_release(TaskPanel.ACTION)
-	panel._process(0.0)
-	assert_bool(panel.visible).is_false()
-
-
-## In the order of TaskBoard.ALL.
-func _done(panel: TaskPanel) -> Array[bool]:
-	var done: Array[bool] = []
-	var cells: Array[Node] = panel.get_node("%Rows").get_children()
-	for index: int in TaskBoard.ALL.size():
-		var label: Label = cells[index * 2 + 1]
-		done.append(label.text == "UI_HUD_TASK_DONE")
-	return done
 
 
 func _press(key: Key) -> InputEventKey:

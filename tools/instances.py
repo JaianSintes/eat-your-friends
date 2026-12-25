@@ -277,6 +277,10 @@ def split_rounds(output: str) -> list[str]:
     return re.split(r"^(?=ROUND \d+ )", output, flags=re.MULTILINE)[1:]
 
 
+def print_values(name: str, report: dict[str, float]) -> None:
+    print(f"{name:<8} {'  '.join(f'{field} {value:.1f}' for field, value in report.items())}")
+
+
 def judge_rounds(outputs: dict[str, str], rounds: int) -> list[str]:
     """Each match is a whole one, and everybody is what it has chosen."""
     played = {name: split_rounds(output) for name, output in outputs.items()}
@@ -308,7 +312,11 @@ def play_rounds(instances: list[Instance], rounds: int) -> list[str]:
         if any(item.process.poll() is not None for item in instances):
             break
         time.sleep(0.2)
-    return judge_rounds({item.name: item.output() for item in instances}, rounds)
+    outputs = {item.name: item.output() for item in instances}
+    for name, output in outputs.items():
+        for index, match in enumerate(split_rounds(output), 1):
+            print_values(f"{name} {index}", parse_report(match))
+    return judge_rounds(outputs, rounds)
 
 
 def judge_abilities(outputs: dict[str, str]) -> list[str]:
@@ -335,8 +343,7 @@ def measure(instances: list[Instance], seconds: int) -> list[str]:
     problems = []
     for item in instances:
         report = parse_report(item.output())
-        values = "  ".join(f"{name} {value:.1f}" for name, value in report.items())
-        print(f"{item.name:<8} {values}")
+        print_values(item.name, report)
         problems += judge_report(item.name, report)
     return problems
 

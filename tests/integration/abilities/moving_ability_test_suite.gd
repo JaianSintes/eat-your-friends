@@ -7,6 +7,8 @@ const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn
 const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 ## Physics steps until everybody has seen everything.
 const LATER: int = 50
+## Physics steps until who has been knocked down is up again, for everybody.
+const UP_AGAIN: int = 120
 
 ## Of each machine, by player.
 var _bodies: Dictionary[Node, Dictionary] = {}

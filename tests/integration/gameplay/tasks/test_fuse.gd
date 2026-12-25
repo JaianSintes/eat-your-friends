@@ -101,6 +101,7 @@ func test_it_falls_for_any_reason() -> void:
 	var reasons: Array[Callable] = [
 		func(id: int) -> void: EventBus.ingredient_eliminated.emit(id, CaptureRules.MARINATED),
 		EventBus.ingredient_escaped.emit,
+		EventBus.ingredient_knocked_down.emit,
 		EventBus.player_left.emit,
 	]
 	for lose: Callable in reasons:

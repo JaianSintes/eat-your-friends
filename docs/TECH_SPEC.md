@@ -244,10 +244,10 @@ En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
 - **`Ability`** es la base de cada una: un nodo hijo del jugador, en todas las máquinas. `choose` decide en el anfitrión y `start` lo aplica en todas. El número que viaja entre ambos solo lo entiende cada habilidad.
 - **`Cooldowns`** cuenta la espera de cada jugador en todas las máquinas. La del anfitrión decide; las demás solo se enseñan.
 - **La Visión** (`Vision`) manda el índice de su objetivo en una lista que tiene el mismo orden en todas las máquinas. Solo la Zanahoria pinta el contorno, con `Highlight`: una pasada marca en el *stencil* dónde está el objeto entero y otra pinta el borde fuera de esa marca. El bit 1 del *stencil* queda reservado para ella.
-- **La Embestida** (`Dash`) la mueve la máquina de quien embiste, en el estado `UsingAbility`, y los demás la ven con su movimiento. El anfitrión la reconoce porque va más rápido de lo que nadie corre, y empuja a quien atraviesa donde él lo muestra. Deja de mirar si atrapan al Filete: el salto a los brazos del chef es igual de rápido. El empujado recibe `notify_pushed` y mueve su propio cuerpo, en el estado `Pushed`. En los dos estados, quien va agachado sigue así mientras mantenga la tecla o no quepa de pie: si no, se atascaría en los huecos.
+- **La Embestida** (`Dash`) la mueve la máquina de quien embiste, en el estado `UsingAbility`, y los demás la ven con su movimiento. El anfitrión la reconoce porque va más rápido de lo que nadie corre, y empuja a quien atraviesa donde él lo muestra. Deja de mirar si atrapan al Filete: el salto a los brazos del chef es igual de rápido. Todos reciben `notify_pushed`, y `Knockdown` cuenta en cada máquina el tiempo que el derribado pasa en el suelo. Solo la suya mueve el cuerpo, en el estado `Pushed`, siempre agachado: `FallRules` reparte el empujón y lo que rueda después en el tiempo que pasa en el suelo, frenando sin saltos. Mientras tanto, el anfitrión rechaza su habilidad y los objetos que use. Quien embiste agachado sigue así mientras mantenga la tecla o no quepa de pie: si no, se atascaría en los huecos.
 - **Rodar** (`Roll`) la mueve también la máquina de quien rueda, con la regla pura `RollRules`. Al chocar, o si algo le saca de `UsingAbility`, lo dice con `request_ability_end`, y el anfitrión lo cuenta a todos con `notify_ability_ended`. Si ese aviso no llegara, acaba en cada máquina al pasar su tiempo.
 - **El Camuflaje** (`Camouflage`) no tiene duración: `lasts` dice que la misma tecla lo quita y que la espera empieza entonces. El disfraz elegido viaja en `request_ability`. Solo cambia lo que se ve: el cuerpo, la voz y el agarre siguen igual. El fusible que lleve tampoco se ve mientras tanto. La máquina de la Seta dice cuándo se mueve, y el anfitrión lo quita de todas formas a quien se aleja más de 0,5 m de donde se plantó. Lo mide desde 1 s después de empezar, porque antes pueden estar llegando sus últimos pasos: en ese segundo, un cliente modificado puede andar disfrazado (límite conocido).
-- **El Olfato** es del chef y tiene su propio nodo de red, `SmellLink`. El anfitrión cuenta los 2 s, y al terminar manda `notify_smell_revealed`, con las posiciones, **solo al chef**. A los demás solo les llega que empieza y que acaba. `Smell` es su componente en el cuerpo del chef, en el estado `Smelling`, y hace sonar la inhalación.
+- **El Olfato** es del chef y tiene su propio nodo de red, `SmellLink`. El anfitrión cuenta los 2 s, y al terminar manda `notify_smell_revealed`, con los rastros, **solo al chef**. El anfitrión guarda el paso de cada ingrediente (`ScentTrail`) y lo envía ya desviado, así que el chef no recibe el camino exacto. Límite conocido: eso vale para un juego sin modificar. El movimiento de todos llega a todas las máquinas (§7.4), así que un cliente modificado ya sabe dónde está cada uno. El chef lo dibuja con `ScentClouds`. A los demás solo les llega que empieza y que acaba. `Smell` es su componente en el cuerpo del chef, en el estado `Smelling`, y hace sonar la inhalación.
 - **Hasta dónde llega** lo dice `SmellReach`, igual para lo que revela y para lo que se oye: de la cabeza del chef a la del ingrediente, o a la cámara de quien escucha. El filtro de los sonidos tras un muro (§8.2) llegará en M6, con los demás efectos.
 - **Quedarse quieto** (`Stillness`) es común al Olfato y al Camuflaje. La máquina de cada uno lo sabe por sus teclas. El anfitrión lo comprueba por su posición, pero solo desde 1 s después de empezar: antes pueden estar llegando sus últimos pasos.
 
@@ -259,7 +259,9 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 
 - **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Sin modelo hay una cápsula (`B4-D27`). El origen está en los pies y mira hacia -Z.
 - **Animaciones.** Cada modelo trae `idle`, `walk` y `sprint`, en bucle. Se elige según lo que avanza en cada fotograma, así que vale igual para quien llega por la red.
+- **Tumbado.** Quien rueda o ha sido derribado va atravesado en su camino y gira lo mismo que avanza, mire donde mire su jugador. Cada máquina lo calcula con lo que ve avanzar. Provisional, hasta las animaciones y el cuerpo inerte de M6 (#157).
 - **Material.** Uno para todos, `character_material.tres`: `character_toon` con el contorno en su siguiente pasada (§11.2). El color va en los vértices, y su alfa es la parte del contorno que lleva cada pieza: los ojos, menos que el cuerpo.
+- **Sombra propia** (`B4-D29`). Un personaje no se da sombra a sí mismo, para que la cabeza no le tape la cara, pero sí al suelo y a las paredes, y recibe la de la cocina. En los mapas de sombras, `own_shadow.gdshaderinc` aleja su cuerpo 0,6 m de la luz, sin bajar del suelo. Límites: a menos de esa distancia de una pared, u otro personaje, la sombra que les da sale cortada o no sale; y tumbado, el cuerpo se aleja menos y aún puede oscurecerse algo la cara. `levels/dev/character_light.tscn` lo enseña con la luz desde seis sitios.
 - **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
 
 ---
@@ -279,6 +281,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `ingredient_rescued` | ingrediente, rescatador |
 | `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (nadie lo rescató), `nobody_free` (no queda nadie libre) o `disconnected` |
 | `ingredient_escaped` | ingrediente |
+| `ingredient_knocked_down` | ingrediente |
 | `task_progressed` | tarea, progreso de 0 a 1 |
 | `task_completed` | tarea, jugador o jugadores |
 | `task_item_picked_up` / `task_item_dropped` | tarea, jugador, posición |
@@ -356,7 +359,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 
 **La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
-Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más. Rodar no sabe cuántos metros serán: mientras dura, el anfitrión sube el límite a su `max_speed`, y lo quita 1 s después de que termine, también si termina antes de tiempo. Límite conocido: durante esos segundos, un cliente modificado puede ir a esa velocidad también en llano.
+Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad o, para quien es empujado, el derribo. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más. Rodar no sabe cuántos metros serán: mientras dura, el anfitrión sube el límite a su `max_speed`, y lo quita 1 s después de que termine, también si termina antes de tiempo. Límite conocido: durante esos segundos, un cliente modificado puede ir a esa velocidad también en llano.
 
 - **Los RPC del movimiento están en `MovementLink`**, un nodo de la sesión, y no en la escena del jugador (`B5-D31`). Así un mensaje que llega antes de cargar la partida, o después de salir, se ignora sin errores.
 - **La linterna viaja con el movimiento**, encendida o apagada en cada mensaje (`B5-D35`). Si se pierde uno, el siguiente lo corrige.
@@ -400,7 +403,7 @@ Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disco
 
 Los resultados son `escaped`, `survived`, `cooked` y `disconnected` para los ingredientes, y `banquet` o `hungry` para el chef.
 
-**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. Si cargar bloquea el juego más de `disconnect_timeout`, ese jugador se considera desconectado antes (#52).
+**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. La partida se carga por piezas, unas pocas en cada fotograma (`GradualScene`, `B5-D43`): entre una y otra se envían las señales de vida, así que un PC lento dispone de todo ese plazo. Solo una pieza que tarde ella sola más de `disconnect_timeout` lo cortaría.
 
 ---
 
@@ -471,7 +474,6 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `flashlight` | F | Ingrediente |
 | `push_to_talk` | V | Ambos |
 | `toggle_mute` | M | Ambos |
-| `task_panel` | Tab (mantener) | Ambos |
 | `close_card` | Intro | Ambos |
 | `menu` | Esc | Ambos |
 | `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |
@@ -481,7 +483,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 ### 9.3 Localización
 
 - `data/localization/translations.csv`, con las columnas `keys`, `en`, `es`. Inglés como idioma base.
-- Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `TASK_FUSE_NAME`.
+- Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `INTERACT_FUSE`.
 - Idioma inicial: español si Steam o el sistema están en español; si no, inglés.
 - `GameConfig` carga las traducciones al arrancar. No van en los ajustes del proyecto: se generan al importar, y un clon limpio empezaría con errores.
 
@@ -556,8 +558,12 @@ Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes a
 | 2026-12-23 | Cocina en gris de M1 (v0.2.0), 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,89 ms | 2,54 ms | 547 MiB | 422 MiB |
 | 2026-12-24 | La misma, en M2 (v0.3.0, `69e5c86`) | Autor (RX 9060 XT) | 1,89 ms | 2,49 ms | 449 MiB | 422 MiB |
 | 2026-12-24 | La misma, en M3 (v0.4.0, `6d42a1d`) | Autor (RX 9060 XT) | 1,90 ms | 2,47 ms | 523 MiB | 422 MiB |
+| 2026-12-25 | La misma, en M4 (v0.5.0, `d651a9c`) | Autor (RX 9060 XT) | 1,93 ms | 2,57 ms | 545 MiB | 402 MiB |
+| 2026-12-25 | La misma, en M5 (v0.6.0, `6ef3e3a`) | Autor (RX 9060 XT) | 1,94 ms | 2,52 ms | 728 MiB | 402 MiB |
 
-El juego exportado ocupa 109 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
+Las de M4 y M5 se hicieron con otras cuatro ventanas del juego abiertas, no con el PC libre: son una cota, y sin ellas no deberían salir peor. La RAM es el máximo de toda la medición: los 728 MiB de M5 fueron un pico que no se repitió, y en pasadas de 15 s las dos versiones se quedaron en 462-464 MiB.
+
+El juego exportado ocupa 110 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
 
 ---
 
@@ -582,7 +588,7 @@ Además, al terminar M0 deben funcionar: transporte local con 5 instancias, CI c
 
 - Exportación para Windows de 64 bits, con versión SemVer 0.x por hito y etiqueta en git.
 - `python tools/export.py` exporta, comprueba que no haya nada cifrado y que el tamaño cumpla §11.1, y abre el juego para ver que arranca sin errores. Solo entonces sustituye a la exportación anterior: si algo falla, la anterior no cambia. La versión sale de `config/version`, en `project.godot`. Necesita las plantillas de exportación de esa versión de Godot. No se ejecuta en la CI.
-- El `.exe` de las versiones de prueba es la plantilla oficial de Godot **sin modificar** (`application/modify_resources=false`), así que es el mismo archivo en todas, y el juego va en el `.pck`. Smart App Control bloquea en Windows lo que no está firmado ni conoce, y un `.exe` con el nombre y la versión dentro es nuevo cada vez. Reduce los bloqueos, pero no los descarta. A cambio, sus propiedades no llevan el nombre del juego. Antes de M9 se decide cómo son el `.exe` de la tienda y su firma.
+- El `.exe` de las versiones de prueba es la plantilla oficial de Godot **sin modificar** (`application/modify_resources=false`), así que es el mismo archivo mientras no cambie la versión de Godot, y el juego va en el `.pck`. Smart App Control bloquea en Windows lo que no está firmado ni conoce, y un `.exe` con el nombre y la versión dentro es nuevo cada vez. Es la causa probable de los bloqueos, no una comprobada, y pueden repetirse. A cambio, sus propiedades no llevan el nombre del juego. Antes de M9 se decide cómo son el `.exe` de la tienda y su firma.
 - Un juego exportado no acepta una escena por la línea de comandos: abre siempre el menú. Con `-- --measure=<segundos>` pasa a la sala de rendimiento (`B5-D28`).
 - Hasta M9 se usa el **AppID 480**. El archivo `steam_appid.txt` acompaña solo a las compilaciones de desarrollo y playtest, nunca a la de la tienda.
 - La subida a Steam es manual.

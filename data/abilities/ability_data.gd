@@ -16,7 +16,16 @@ const FIELDS: Dictionary[StringName, Array] = {
 		&"steering_factor",
 	],
 	&"vision": [&"radius", &"highlight_duration", &"cooldown"],
-	&"dash": [&"distance", &"duration", &"push_distance", &"cooldown"],
+	&"dash":
+	[
+		&"distance",
+		&"duration",
+		&"push_distance",
+		&"push_height",
+		&"tumble_distance",
+		&"knockdown_duration",
+		&"cooldown",
+	],
 }
 
 @export var cooldown: float
@@ -37,6 +46,9 @@ const FIELDS: Dictionary[StringName, Array] = {
 @export var distance: float
 @export var duration: float
 @export var push_distance: float
+@export var push_height: float
+@export var tumble_distance: float
+@export var knockdown_duration: float
 
 
 ## Fields without a valid value for that ability. Empty when everything is right.

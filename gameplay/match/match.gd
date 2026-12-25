@@ -15,7 +15,6 @@ var _players: Dictionary[int, PlayerBase] = {}
 ## Only with the results, that are over the menu.
 @onready var _leave: Button = %Leave
 @onready var _role: RoleScreen = %RoleScreen
-@onready var _task_panel: TaskPanel = %TaskPanel
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
 @onready var _countdowns: Countdowns = %Countdowns
 @onready var _ability_label: AbilityLabel = %AbilityLabel
@@ -151,7 +150,6 @@ func _on_out_of_match(player_id: int) -> void:
 	if player_id == multiplayer.get_unique_id():
 		_spectator.start()
 		_role.stop()
-		_task_panel.stop()
 	_show_followed()
 
 
@@ -183,7 +181,6 @@ func _on_match_over() -> void:
 	_spectator.stop()
 	_spectator_label.hide()
 	_role.stop()
-	_task_panel.stop()
 	_voice.stop_placing()
 	_menu.hide()
 	_leave.show()

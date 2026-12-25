@@ -63,13 +63,11 @@ func test_each_text_has_its_three_columns() -> void:
 			assert_int(row.size()).override_failure_message(row[0]).is_equal(3)
 
 
-func test_every_ability_and_task_has_its_texts() -> void:
+func test_every_ability_has_its_texts() -> void:
 	var needed: Array[String] = []
 	for ability: StringName in GameConfig.ABILITIES.values() + [RoleCard.SMELL]:
 		var key: String = "ABILITY_%s" % String(ability).to_upper()
 		needed.append_array([key, "%s_TEXT" % key])
-	for task: StringName in TaskBoard.ALL:
-		needed.append("TASK_%s" % String(task).to_upper())
 	assert_array(_keys()).contains(needed)
 
 
