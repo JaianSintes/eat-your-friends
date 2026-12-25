@@ -47,7 +47,7 @@ func test_without_a_tour_all_of_them_count() -> void:
 
 ## The end of the match can come after the longest time: tools/instances.py counts the results.
 func test_it_finishes_only_once() -> void:
-	_report.set_process(true)
+	add_child(_report)
 	_report._finish()
 	assert_bool(_report.is_processing()).is_false()
 	# Only somebody who finishes puts them in order.
