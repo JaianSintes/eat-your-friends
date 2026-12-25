@@ -30,12 +30,15 @@ func add(place: Vector3, now: float) -> void:
 		_places.remove_at(0)
 
 
-## From the oldest place to the newest one before `until`. `side` is an angle, by chance.
-func blurred(now: float, until: float, side: float) -> PackedVector3Array:
+## The places that `reaches` accepts, from the oldest one to the newest one before `until`.
+## `side` is an angle, by chance.
+func blurred(now: float, until: float, side: float, reaches: Callable) -> PackedVector3Array:
 	var trail: PackedVector3Array = []
 	for index: int in _times.size():
 		var time: float = _times[index]
 		if time < now - GameConfig.balance.smell_trail_duration or time > until:
+			continue
+		if not reaches.call(_places[index]):
 			continue
 		var angle: float = side + SWING * sin(TAU * time / SWING_TIME)
 		var away: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, angle)
