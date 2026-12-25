@@ -86,8 +86,9 @@ func test_it_goes_through_a_gap() -> void:
 		assert_float(body.global_position.y).is_equal_approx(0.0, 0.01)
 		assert_bool(body.is_crouched).is_false()
 		# Standing up does not lift the body that rolls.
-		var shown: Node3D = body.visual.meshes()[0]
-		assert_float(shown.position.y).is_equal_approx(body.data.body_radius, 0.001)
+		var model: Node3D = body.visual.get_child(0)
+		var middle: Vector3 = model.transform * (Vector3.UP * body.data.body_height * 0.5)
+		assert_float(middle.y).is_equal_approx(body.data.body_radius, 0.001)
 		assert_int(_corrections(sessions)).is_equal(0)
 		await _close(sessions)
 

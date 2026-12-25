@@ -4,6 +4,9 @@ extends GdUnitTestSuite
 
 const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
 const POTATO: CharacterData = preload("res://data/characters/potato.tres")
+const CARROT: CharacterData = preload("res://data/characters/carrot.tres")
+## The ones that have a model.
+const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO]
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const MOST_TRIANGLES: int = 20000
 const LARGEST_TEXTURE: int = 2048
@@ -11,7 +14,7 @@ const FRAME: float = 1.0 / 60.0
 
 
 func test_the_models_keep_the_budget() -> void:
-	for scene: PackedScene in [MUSHROOM.model, MUSHROOM.cooked_model]:
+	for scene: PackedScene in _models():
 		var model: Node3D = auto_free(scene.instantiate())
 		var triangles: int = 0
 		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -29,7 +32,7 @@ func test_the_models_keep_the_budget() -> void:
 
 ## The names that the game plays, and all of them again and again.
 func test_the_models_have_their_animations() -> void:
-	for scene: PackedScene in [MUSHROOM.model, MUSHROOM.cooked_model]:
+	for scene: PackedScene in _models():
 		var model: Node3D = auto_free(scene.instantiate())
 		var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
 		for id: StringName in [CharacterLook.IDLE, CharacterLook.WALK, CharacterLook.SPRINT]:
@@ -38,14 +41,15 @@ func test_the_models_have_their_animations() -> void:
 
 
 func test_everything_has_the_outline() -> void:
-	var look: CharacterLook = _create(MUSHROOM)
-	for is_cooked: bool in [false, true]:
-		if is_cooked:
-			look.set_cooked()
-		assert_array(look.meshes()).is_not_empty()
-		for mesh: MeshInstance3D in look.meshes():
-			var outline: ShaderMaterial = mesh.material_override.next_pass
-			assert_str(outline.shader.resource_path).ends_with("character_outline.gdshader")
+	for data: CharacterData in MODELLED:
+		var look: CharacterLook = _create(data)
+		for is_cooked: bool in [false, true]:
+			if is_cooked:
+				look.set_cooked()
+			assert_array(look.meshes()).is_not_empty()
+			for mesh: MeshInstance3D in look.meshes():
+				var outline: ShaderMaterial = mesh.material_override.next_pass
+				assert_str(outline.shader.resource_path).ends_with("character_outline.gdshader")
 
 
 ## The cap of the mushroom does not darken its own face: the body and its outline move away in the
@@ -83,24 +87,26 @@ func test_a_jump_to_another_place_is_not_a_run() -> void:
 
 ## It gets smaller and golden, and its body in the game is the same.
 func test_the_cooked_one_is_smaller_and_collides_the_same() -> void:
-	var player: PlayerBase = auto_free(PLAYER.instantiate())
-	player.data = MUSHROOM
-	add_child(player)
-	var shape: CapsuleShape3D = (player.get_node("Collision") as CollisionShape3D).shape
-	var collision: Vector2 = Vector2(shape.radius, shape.height)
-	var raw: float = _height_of(player.visual)
-	player.visual.set_cooked()
-	assert_float(_height_of(player.visual)).is_between(raw * 0.6, raw * 0.95)
-	assert_vector(Vector2(shape.radius, shape.height)).is_equal(collision)
+	for data: CharacterData in MODELLED:
+		var player: PlayerBase = auto_free(PLAYER.instantiate())
+		player.data = data
+		add_child(player)
+		var shape: CapsuleShape3D = (player.get_node("Collision") as CollisionShape3D).shape
+		var collision: Vector2 = Vector2(shape.radius, shape.height)
+		var raw: float = _height_of(player.visual)
+		player.visual.set_cooked()
+		assert_float(_height_of(player.visual)).is_between(raw * 0.6, raw * 0.95)
+		assert_vector(Vector2(shape.radius, shape.height)).is_equal(collision)
 
 
 func test_it_is_as_high_as_its_body() -> void:
-	var look: CharacterLook = _create(MUSHROOM)
-	var height: float = MUSHROOM.body_height
-	assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
-	look.set_height(MUSHROOM.body_height_crouched)
-	height = MUSHROOM.body_height_crouched
-	assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
+	for data: CharacterData in MODELLED:
+		var look: CharacterLook = _create(data)
+		var height: float = data.body_height
+		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
+		look.set_height(data.body_height_crouched)
+		height = data.body_height_crouched
+		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
 
 
 ## Who is hidden is still hidden when its look changes.
@@ -115,11 +121,11 @@ func test_a_hidden_one_stays_hidden() -> void:
 
 ## The others have a capsule until M6. It stands on its feet and lies on its side.
 func test_without_a_model_it_is_a_capsule() -> void:
-	var look: CharacterLook = _create(POTATO)
+	var look: CharacterLook = _create(CARROT)
 	var capsule: MeshInstance3D = look.meshes()[0]
-	assert_float(capsule.position.y).is_equal_approx(POTATO.body_height * 0.5, 0.001)
+	assert_float(capsule.position.y).is_equal_approx(CARROT.body_height * 0.5, 0.001)
 	look.set_lying(true)
-	assert_float(capsule.position.y).is_equal_approx(POTATO.body_radius, 0.001)
+	assert_float(capsule.position.y).is_equal_approx(CARROT.body_radius, 0.001)
 	look.set_lying(false)
 	look.set_cooked()
 	var material: StandardMaterial3D = capsule.material_override
@@ -128,7 +134,7 @@ func test_without_a_model_it_is_a_capsule() -> void:
 
 ## Lying, it is across its way, whatever its player looks at, and it turns as a wheel would.
 func test_it_rolls_as_much_as_it_goes() -> void:
-	for data: CharacterData in [MUSHROOM, POTATO]:
+	for data: CharacterData in [MUSHROOM, POTATO, CARROT]:
 		var look: CharacterLook = _create(data)
 		var model: Node3D = look.get_child(0)
 		look.set_lying(true)
@@ -163,6 +169,13 @@ func _middle_of(look: CharacterLook) -> Vector3:
 	var model: Node3D = look.get_child(0)
 	var from_origin: float = 0.0 if model is MeshInstance3D else look.get("_data").body_height * 0.5
 	return model.global_position + model.global_basis.y.normalized() * from_origin - look.position
+
+
+func _models() -> Array[PackedScene]:
+	var scenes: Array[PackedScene] = []
+	for data: CharacterData in MODELLED:
+		scenes.append_array([data.model, data.cooked_model])
+	return scenes
 
 
 func _create(data: CharacterData) -> CharacterLook:
