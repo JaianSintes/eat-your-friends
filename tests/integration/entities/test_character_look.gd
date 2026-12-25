@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
 const POTATO: CharacterData = preload("res://data/characters/potato.tres")
+const CHEF: CharacterData = preload("res://data/characters/chef.tres")
 const CARROT: CharacterData = preload("res://data/characters/carrot.tres")
 ## The ones that have a model.
 const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO]
@@ -69,6 +70,29 @@ func test_it_moves_as_fast_as_it_goes() -> void:
 	assert_str(_animation_at(look, MUSHROOM.walk_speed)).is_equal(CharacterLook.WALK)
 	assert_str(_animation_at(look, MUSHROOM.sprint_speed)).is_equal(CharacterLook.SPRINT)
 	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
+
+
+## Each call would blend it with itself, in every frame.
+func test_the_same_animation_is_not_asked_for_again() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	var player: AnimationPlayer = look.find_children("*", "AnimationPlayer", true, false)[0]
+	_animation_at(look, MUSHROOM.walk_speed)
+	player.advance(0.2)
+	var place: float = player.current_animation_position
+	look.play(CharacterLook.WALK, 0.5)
+	assert_float(player.current_animation_position).is_equal(place)
+	player.advance(0.2)
+	assert_float(player.current_animation_position).is_equal_approx(place + 0.1, 0.001)
+
+
+## It has no speed in its data: it changes with its hunger. Any model does, to see it.
+func test_the_chef_walks_and_never_sprints() -> void:
+	var data: CharacterData = CHEF.duplicate()
+	data.model = MUSHROOM.model
+	var look: CharacterLook = _create(data)
+	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
+	for speed: float in GameConfig.balance.chef_speed_by_phase:
+		assert_str(_animation_at(look, speed)).is_equal(CharacterLook.WALK)
 
 
 ## To fall, or to go up in the hands of the chef, is not to walk.
