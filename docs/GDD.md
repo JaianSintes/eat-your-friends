@@ -201,7 +201,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 **Patata — Rodar (`Roll`).** Se tira de costado y rueda como máximo 2 s o hasta chocar.
 - La dirección se fija al activarla: la del movimiento o, si está quieta, hacia delante.
 - En llano rueda despacio y sirve de poco. En pendientes de 5° o más acelera, pero casi no se controla.
-- La cámara **no gira** con el cuerpo, para no marear. Cuando tenga su animación, en M6, seguirá la vista de quien rueda (`B3-D65`).
+- La cámara **da vueltas con el cuerpo** (`B3-D65`), como mucho una por segundo, y al terminar se endereza. Hacia dónde mira el jugador no cambia. Un ajuste de M7 permitirá quitarlo a quien se maree.
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
@@ -405,7 +405,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Menú principal | Crear sala, unirse, cómo se juega, ajustes, créditos, salir |
 | Sala (`Lobby`) | Lista de jugadores, casilla «Quiero ser chef», los 4 ingredientes con su habilidad (los ya elegidos aparecen bloqueados), botón Listo e invitar. El anfitrión puede empezar con 4 o 5 listos y expulsar jugadores. La voz de la sala es global, sin proximidad |
 | Resultados | Una fila por jugador: *Escapó*, *Sobrevivió*, *Cocinado* o *Desconectado*, y si ganó. Chef: *¡Menudo banquete!* si gana o *Se quedó con hambre* si no. Cada fila dice también el personaje. Si se va el chef, no hay filas: solo el motivo (`B7-D16`). Vuelve a la sala a los 20 s o cuando lo decide el anfitrión |
-| Ajustes | Volumen de los 5 buses, dispositivo y modo de micrófono, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
+| Ajustes | Volumen de los 5 buses, dispositivo y modo de micrófono, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), que la cámara gire al rodar, agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
 | Menú en partida | Volver, ajustes, volumen y silencio por jugador, abandonar |
 
 ### 8.5 Espectador

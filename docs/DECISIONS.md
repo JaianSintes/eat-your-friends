@@ -158,7 +158,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D62 | Detalles del derribo | Sale a la velocidad de la Embestida y frena sin saltos: tras los 3,5 m rueda 1,5 m más (`tumble_distance`) y se para justo al levantarse. El cuerpo va atravesado en su camino y gira lo que avanza, también al Rodar, y no con la vista de su jugador. Sube 0,4 m, salvo si ya iba agachado. En el suelo ocupa lo mismo que agachado, puede mirar y hablar, y se le apaga la linterna | INICIAL | GDD §4.3, An. A | Asistente | 2026-12-25 |
 | B3-D63 | Detalles del rastro | Acaba donde estaba cada uno cuando el chef empezó a oler. Va desviado 1 m hacia un lado al azar, que gira poco a poco. Se ve a través de muebles y muros, y con quien lleva rato quieto queda una mancha cerca de su sitio. Está entero aunque una parte quede fuera del radio | INICIAL | GDD §5.3, An. A | Asistente | 2026-12-25 |
 | B3-D64 | Utilidad de la Visión | Se mantiene como está, aunque ahora parezca floja: mejora con el número de objetivos que haya en el mapa | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
-| B3-D65 | Cámara de Rodar | Cuando Rodar tenga su animación, en M6, la cámara sigue la vista de quien rueda (#151). Hasta entonces no gira | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
+| B3-D65 | Cámara de Rodar | La cámara sigue la vista de quien rueda (#151). Los detalles, en B3-D66 | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
+| B3-D66 | Detalles de la cámara al rodar | Gira lo mismo que el cuerpo, pero como mucho una vuelta por segundo: rodando rápido serían más de cinco y no se vería nada. Se endereza por el camino más corto, en un cuarto de segundo. Solo gira la cámara, y con ella de qué lado llegan los sonidos: la linterna, su voz y hacia dónde mira el jugador no cambian. A quien derriban no le gira. Se podrá quitar en los ajustes de M7 (`does_view_roll`) | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 
 ## Bloque 4 · Arte, audio y assets
 

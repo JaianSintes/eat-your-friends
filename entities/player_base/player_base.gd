@@ -31,6 +31,7 @@ var probe: BodyProbe
 var solid_characters: int = CollisionLayers.CHEF
 
 var _jump: JumpWindow
+var _view: RollingView = RollingView.new()
 var _takeoff: Vector3 = Vector3.ZERO
 var _shape: CapsuleShape3D = CapsuleShape3D.new()
 
@@ -93,6 +94,8 @@ func _process(delta: float) -> void:
 		# The camera turns at once with the mouse, not in the next physics step. The head is not
 		# interpolated for this reason; its place still is, because it is the one of the body.
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
+		_view.advance(delta, is_rolling(), velocity, data.body_radius)
+		_camera.basis = _view.turn_in(_head.basis)
 
 
 func _physics_process(delta: float) -> void:
@@ -216,6 +219,11 @@ func top_speed() -> float:
 ## Tasks and rescues are for the ingredients (TECH_SPEC §9.2).
 func can_use_objects() -> bool:
 	return not is_disguised
+
+
+## With its ability, and not because somebody has knocked it down.
+func is_rolling() -> bool:
+	return ability is Roll and ability.is_active
 
 
 ## Where this player speaks and hears from.
