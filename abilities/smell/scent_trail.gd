@@ -2,7 +2,8 @@ class_name ScentTrail
 extends RefCounted
 ## Where an ingredient has been in the last seconds, for the Smell of the chef (GDD §5.3). Only
 ## the host has it. What the chef receives is never the exact way: it is always moved to one
-## side, and that side turns little by little, so that it is curved.
+## side, and that side turns little by little, so that it is curved. A modified client could still
+## work out the place of who has not moved.
 
 ## Seconds between two places.
 const STEP: float = 0.5
