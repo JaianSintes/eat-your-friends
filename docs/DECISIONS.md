@@ -32,8 +32,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 |---|---|
 | B5-D04 | GodotSteam 4.24 con Godot 4.7.2. Si falla, 4.23.2, sin preguntar. La 4.24 carga en Windows y en la CI (#15). Steam se inicia en el PC del autor, y el juego también abre sin Steam (#17) |
 | B4-D14 | Técnica del contorno. La malla invertida cumple en rendimiento (#20), y el aspecto le parece bien al autor (#3) |
-| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21). En la cocina en gris, 1,89 ms en M1 y M2 y 1,90 ms en M3 (#48, #110) |
-| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21). En la cocina en gris, también: 547, 422 y 108 MiB en M1 (#48), 523, 422 y 109 MiB en M3 (#110), y 728, 402 y 110 MiB en M5 (#130) |
+| B5-D05, B5-D08 | Forward+ a 120 FPS. Si no cumple, `decision-change`. En la sala de prueba cumple: 1,01 ms (#21). En la cocina en gris, 1,89 ms en M1 y M2, 1,90 ms en M3, 1,93 ms en M4 y 1,94 ms en M5 (#48, #110, #167) |
+| B5-D10, B5-D23 | Presupuesto de memoria y límite de 5 ms en el PC del autor. En la sala de prueba cumple: 398 MiB de RAM, 349 MiB de VRAM y 108 MiB instalado (#21). En la cocina en gris, también: 547, 422 y 108 MiB en M1 (#48), 523, 422 y 109 MiB en M3 (#110), y 728 (un pico que no se repitió), 402 y 110 MiB en M5 (#130) |
 | B5-D29 | Sala de Steam. Con una cuenta se crea con sus datos (#17). Entran otras cuentas desde otros PC, con el código y con una invitación (#3) |
 | B5-D18 | Sincronización del movimiento. Con 5 instancias y 150 ms de latencia, ningún fotograma se quedó sin datos y no hubo correcciones (#18). El autor ve fluido al otro jugador por Steam (#3) |
 | B5-D16, B5-D17 | Voz. Sigue los radios del Anexo A: a 3 m suena entera, a 10 m a −15 dB y a más de 15 m no llega. Cuesta unos 50 µs por paquete de 50 ms (#19). Por Steam, con micrófonos reales, al autor le parece bien (#3) |
@@ -335,7 +335,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B9-D02 | Cobertura | Reglas y datos, automáticas; lo sensorial, a mano | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-18 |
 | B9-D03 | Pruebas de red | Transporte local; Steam real en hitos | CERRADA | TECH_SPEC §7.1 | Autor | 2026-12-18 |
 | B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07** | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-18 |
-| B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22). **Excepción del autor solo para M2 y M3** (#111): una partida con la 0.4.0 vale para los dos | CERRADA | GDD §12 | Autor | 2026-12-18 |
+| B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22). **Excepciones del autor, solo para estos hitos:** una partida con la 0.4.0 vale para M2 y M3 (#111), y la del 2026-12-25, para M4 y M5 (#165) | CERRADA | GDD §12 | Autor | 2026-12-18 |
 | B9-D06 | Rendimiento | Escena de referencia en cada hito | CERRADA | TECH_SPEC §11.3 | Autor | 2026-12-18 |
 | B9-D07 | Séptima comprobación | Todo asset nuevo, con ficha y en CREDITS.md | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-22 |
 | B9-D08 | Formato de criterios | GIVEN / WHEN / THEN con valores medibles | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
@@ -404,5 +404,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D14, B3-D60 | El Olfato mostraba la silueta de cada ingrediente en su sitio | Muestra su rastro de los últimos 15 s, difuminado y curvo | El autor lo probó y daba la posición exacta (#152) |
 | 2026-12-25 | B4-D28 | A CONFIRMAR | CERRADA | El autor aprueba el estilo de la Seta para los demás (#150) |
 | 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor quiere que la cámara haga lo que ve quien rueda. Si gira, falta comprobar que no maree (#150, #151) |
+| 2026-12-25 | B9-D05 | Una partida con amigos por hito; la única excepción era la de M2 y M3 | Excepción del autor: la partida del 2026-12-25 vale para M4 y M5. La regla sigue igual para los demás | Lo aprobó el autor tras jugarla. Lo que cambió después lo prueba él con la 0.6.0, y con amigos en la partida de M6 (#165) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
