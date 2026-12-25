@@ -8,10 +8,12 @@ extends Node3D
 
 const MEASURE: String = "--measure="
 const NO_OUTLINE: String = "--no-outline"
-const COLORS: Array[Color] = [
-	Color("#FFFFFF"), Color("#C9923E"), Color("#F0852D"), Color("#F29BA8")
-]
-const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
+## Of the stand-ins.
+const COLORS: Dictionary[StringName, Color] = {
+	&"chef": Color("#FFFFFF"),
+	&"carrot": Color("#F0852D"),
+	&"steak": Color("#F29BA8"),
+}
 ## Shaders and shadows are prepared in the first frames: they are not part of the game.
 const WARM_UP: float = 3.0
 ## A lap takes less than the 60 seconds of a measurement.
@@ -43,14 +45,11 @@ func _ready() -> void:
 		if argument.begins_with(MEASURE):
 			_duration = argument.trim_prefix(MEASURE).to_float()
 	var has_outline: bool = not arguments.has(NO_OUTLINE)
-	_add_mushroom(has_outline)
-	for color: Color in COLORS:
-		var character: PerfCharacter = PerfCharacter.new()
-		character.tint = color
-		character.has_outline = has_outline
-		add_child(character)
-		_characters.append(character)
-		_triangles += character.triangle_count
+	for id: StringName in GameConfig.CHARACTERS:
+		if GameConfig.characters[id].model != null:
+			_add_model(GameConfig.characters[id], has_outline)
+		else:
+			_add_stand_in(COLORS[id], has_outline)
 	# The same corners as the tour of the instances, as a closed route.
 	for corner: Vector2 in TourInput.CORNERS + PackedVector2Array([TourInput.CORNERS[0]]):
 		_route.add_point(Vector3(corner.x, 0.0, corner.y))
@@ -80,10 +79,19 @@ static func is_requested(arguments: PackedStringArray) -> bool:
 	return false
 
 
-func _add_mushroom(has_outline: bool) -> void:
+func _add_stand_in(color: Color, has_outline: bool) -> void:
+	var character: PerfCharacter = PerfCharacter.new()
+	character.tint = color
+	character.has_outline = has_outline
+	add_child(character)
+	_characters.append(character)
+	_triangles += character.triangle_count
+
+
+func _add_model(data: CharacterData, has_outline: bool) -> void:
 	var look: CharacterLook = CharacterLook.new()
 	add_child(look)
-	look.start(MUSHROOM)
+	look.start(data)
 	_characters.append(look)
 	for instance: MeshInstance3D in look.meshes():
 		if not has_outline:
