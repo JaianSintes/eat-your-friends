@@ -41,6 +41,22 @@ func test_a_jump_leaves_nothing_on_its_way() -> void:
 	assert_int(_clouds.places.size()).is_equal(2)
 
 
+## It went behind a wall and came back: nothing is drawn through the wall, and what it has done
+## afterwards is still the strongest.
+func test_a_cut_is_not_joined() -> void:
+	var trail: PackedVector3Array = _walk(3)
+	trail.append(ScentTrail.GAP)
+	trail.append_array([Vector3(4.0, 0.0, 4.0), Vector3(6.0, 0.0, 4.0)])
+	_show([trail])
+	var strongest: float = 0.0
+	for index: int in _clouds.places.size():
+		var place: Vector3 = _clouds.places[index]
+		assert_bool(place.is_finite()).is_true()
+		assert_bool(place.x > 0.8 and place.x < 3.2).is_false()
+		strongest = maxf(strongest, _clouds.strengths[index])
+	assert_float(_clouds.strengths[-1]).is_equal(strongest)
+
+
 func test_they_stay_in_the_level_and_then_vanish() -> void:
 	_show([_walk(4), PackedVector3Array()])
 	var place: Vector3 = _clouds.to_global(_clouds.places[0])

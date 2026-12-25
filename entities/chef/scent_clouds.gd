@@ -74,12 +74,14 @@ func show_trails(trails: Array[PackedVector3Array], seconds: float) -> void:
 ## Along a smooth curve: between two places there is no corner.
 func _add_clouds(trail: PackedVector3Array) -> void:
 	for index: int in trail.size():
-		var from: Vector3 = trail[maxi(index - 1, 0)]
+		if trail[index] == ScentTrail.GAP:
+			continue
 		var to: Vector3 = trail[index]
+		var from: Vector3 = _place_at(trail, index - 1, to)
 		var length: float = from.distance_to(to)
 		var count: int = 1 if length > LONGEST_STEP else maxi(ceili(length / SPACING), 1)
-		var before: Vector3 = trail[maxi(index - 2, 0)]
-		var after: Vector3 = trail[mini(index + 1, trail.size() - 1)]
+		var before: Vector3 = _place_at(trail, index - 2, from)
+		var after: Vector3 = _place_at(trail, index + 1, to)
 		for part: int in range(1, count + 1):
 			var weight: float = float(part) / count
 			var place: Vector3 = from.cubic_interpolate(to, before, after, weight)
@@ -90,6 +92,12 @@ func _add_clouds(trail: PackedVector3Array) -> void:
 			# Where it has stood still there are many in the same place.
 			var share: float = clampf(length / count / SPACING, 0.2, 1.0)
 			strengths.append(lerpf(WEAKEST, STRONGEST, minf(age, 1.0)) * share)
+
+
+## The other one if the trail does not go on there.
+func _place_at(trail: PackedVector3Array, index: int, other: Vector3) -> Vector3:
+	var is_out: bool = index < 0 or index >= trail.size() or trail[index] == ScentTrail.GAP
+	return other if is_out else trail[index]
 
 
 ## Always the same for each cloud: they do not change while they are seen.
