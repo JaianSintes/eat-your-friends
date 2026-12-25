@@ -396,6 +396,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-24 | B2-D28 | Hasta M5 se sortean el chef y los ingredientes, sin preguntar | Se sortea entre lo que han elegido en la sala | Ya se elige en la sala (#127) |
 | 2026-12-24 | B6-D23 | El anfitrión mide la interacción desde el cuerpo que muestra | Desde la última posición recibida | Tras un corte corto lo muestra más atrás y rechazaba usos válidos (#105) |
 | 2026-12-25 | B4-D28 | A CONFIRMAR | CERRADA | El autor aprueba el estilo de la Seta para los demás (#150) |
-| 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor lo probó y no marea (#150) |
+| 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor quiere que la cámara haga lo que ve quien rueda. Si gira, falta comprobar que no maree (#150, #151) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
