@@ -256,7 +256,7 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 
 ### 5.5 Qué sabe el chef
 
-Conoce el mapa y las tareas. Su panel de tareas indica **en qué zona está cada tarea pendiente**, sin marcadores en el mundo. El panel de los ingredientes dice qué hay que hacer, pero **no dónde** (`B3-D39`): lo buscan, se lo cuentan por voz o lo encuentra la Zanahoria.
+Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas ni marcadores en el mundo**, tampoco el chef (`B3-D39`). Él vigila y escucha. Los ingredientes exploran, se lo cuentan por voz o usan la Visión de la Zanahoria.
 
 ---
 
@@ -379,7 +379,6 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 
 Minimalista. Muestra solo:
 
-- Panel de tareas, mientras se mantiene su tecla.
 - Enfriamiento de la habilidad o del olfato.
 - Indicador de interacción con su progreso.
 - Resistencia, solo mientras no esté llena.

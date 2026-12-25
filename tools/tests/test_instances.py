@@ -190,9 +190,10 @@ class Instances(unittest.TestCase):
             self.assertEqual(instances.judge_rounds(worse, 2), [f"match 2: {problem}"])
 
     def test_a_route_without_enough_time_is_refused(self) -> None:
-        for route in ("--tour", "--match", "--tasks", "--abilities"):
+        routes = (["--tour"], ["--match"], ["--tasks"], ["--abilities"], ["--rounds", "2"])
+        for route in routes:
             message = io.StringIO()
-            arguments = ["instances.py", "5", route, "--measure", "10"]
+            arguments = ["instances.py", "5", *route, "--measure", "10"]
             with mock.patch.object(sys, "argv", arguments), contextlib.redirect_stderr(message):
                 self.assertRaises(SystemExit, instances.main)
             self.assertIn("that route needs", message.getvalue())

@@ -33,6 +33,9 @@ class Export(unittest.TestCase):
 
     def test_only_64_bits(self) -> None:
         self.assertEqual(len(export.check_preset(PRESET.replace("x86_64", "x86_32"))), 1)
+        for change in ("application/modify_resources=true", ""):
+            text = PRESET.replace("application/modify_resources=false", change)
+            self.assertEqual(len(export.check_preset(text)), 1, change)
 
 
 class CheckStart(unittest.TestCase):

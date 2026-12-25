@@ -358,7 +358,7 @@ Valores INICIALES, se miden en M0 (`B5-D18`):
 
 **La máxima permitida no es fija** (`B5-D18`). El anfitrión parte de la velocidad del personaje según su postura (y, de pie, la del chef según la fase de hambre) y añade lo que él mismo ha autorizado en ese segundo: el recorrido de la habilidad activa (Embestida, Rodar) y los empujones recibidos. Así no se corrige una jugada legal.
 
-Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más. Rodar no sabe cuántos metros serán: mientras dura, el anfitrión sube el límite a su `max_speed`, y lo quita 1 s después de que termine, también si termina antes de tiempo. Límite conocido: durante esos segundos, un cliente modificado puede ir a esa velocidad también en llano.
+Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del límite, una sola vez, y caducan 1 s después de lo que dura la habilidad o, para quien es empujado, el derribo. Quien los pide y no embiste no corre más que el resto: en total, gana esos metros y nada más. Rodar no sabe cuántos metros serán: mientras dura, el anfitrión sube el límite a su `max_speed`, y lo quita 1 s después de que termine, también si termina antes de tiempo. Límite conocido: durante esos segundos, un cliente modificado puede ir a esa velocidad también en llano.
 
 - **Los RPC del movimiento están en `MovementLink`**, un nodo de la sesión, y no en la escena del jugador (`B5-D31`). Así un mensaje que llega antes de cargar la partida, o después de salir, se ignora sin errores.
 - **La linterna viaja con el movimiento**, encendida o apagada en cada mensaje (`B5-D35`). Si se pierde uno, el siguiente lo corrige.
@@ -473,7 +473,6 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `flashlight` | F | Ingrediente |
 | `push_to_talk` | V | Ambos |
 | `toggle_mute` | M | Ambos |
-| `task_panel` | Tab (mantener) | Ambos |
 | `close_card` | Intro | Ambos |
 | `menu` | Esc | Ambos |
 | `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |
@@ -584,7 +583,7 @@ Además, al terminar M0 deben funcionar: transporte local con 5 instancias, CI c
 
 - Exportación para Windows de 64 bits, con versión SemVer 0.x por hito y etiqueta en git.
 - `python tools/export.py` exporta, comprueba que no haya nada cifrado y que el tamaño cumpla §11.1, y abre el juego para ver que arranca sin errores. Solo entonces sustituye a la exportación anterior: si algo falla, la anterior no cambia. La versión sale de `config/version`, en `project.godot`. Necesita las plantillas de exportación de esa versión de Godot. No se ejecuta en la CI.
-- El `.exe` de las versiones de prueba es la plantilla oficial de Godot **sin modificar** (`application/modify_resources=false`), así que es el mismo archivo en todas, y el juego va en el `.pck`. Smart App Control bloquea en Windows lo que no está firmado ni conoce, y un `.exe` con el nombre y la versión dentro es nuevo cada vez. Reduce los bloqueos, pero no los descarta. A cambio, sus propiedades no llevan el nombre del juego. Antes de M9 se decide cómo son el `.exe` de la tienda y su firma.
+- El `.exe` de las versiones de prueba es la plantilla oficial de Godot **sin modificar** (`application/modify_resources=false`), así que es el mismo archivo mientras no cambie la versión de Godot, y el juego va en el `.pck`. Smart App Control bloquea en Windows lo que no está firmado ni conoce, y un `.exe` con el nombre y la versión dentro es nuevo cada vez. Es la causa probable de los bloqueos, no una comprobada, y pueden repetirse. A cambio, sus propiedades no llevan el nombre del juego. Antes de M9 se decide cómo son el `.exe` de la tienda y su firma.
 - Un juego exportado no acepta una escena por la línea de comandos: abre siempre el menú. Con `-- --measure=<segundos>` pasa a la sala de rendimiento (`B5-D28`).
 - Hasta M9 se usa el **AppID 480**. El archivo `steam_appid.txt` acompaña solo a las compilaciones de desarrollo y playtest, nunca a la de la tienda.
 - La subida a Steam es manual.

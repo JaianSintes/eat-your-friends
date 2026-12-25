@@ -49,7 +49,8 @@ def read_app_id(service: str) -> str:
 
 
 def check_preset(text: str) -> list[str]:
-    """Nothing can be encrypted: the CC-BY licences do not allow it (B4-D22)."""
+    """Nothing can be encrypted: the CC-BY licences do not allow it (B4-D22). And the .exe is the
+    one of Godot, without changes (B5-D42)."""
     preset = configparser.ConfigParser(strict=False, interpolation=None)
     preset.read_string(text)
     problems = []
@@ -60,6 +61,9 @@ def check_preset(text: str) -> list[str]:
     architecture = preset.get("preset.0.options", "binary_format/architecture", fallback="")
     if architecture != '"x86_64"':
         problems.append("export_presets.cfg: the architecture must be x86_64")
+    modifies = preset.get("preset.0.options", "application/modify_resources", fallback="true")
+    if modifies != "false":
+        problems.append("export_presets.cfg: application/modify_resources must be false")
     return problems
 
 

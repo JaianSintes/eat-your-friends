@@ -62,6 +62,22 @@ func test_it_flies_a_bit() -> void:
 			await _close(sessions)
 
 
+## The fuse falls with this event: `test_fuse.gd` has the rest.
+func test_every_machine_says_that_it_is_knocked_down() -> void:
+	var fallen: Array[int] = []
+	var note: Callable = func(id: int) -> void: fallen.append(id)
+	EventBus.ingredient_knocked_down.connect(note)
+	for steak: int in 2:
+		var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
+		var id: int = _id(sessions[1 - steak])
+		_use(sessions[steak])
+		await _wait(LATER)
+		assert_array(fallen).is_equal([id, id])
+		fallen.clear()
+		await _close(sessions)
+	EventBus.ingredient_knocked_down.disconnect(note)
+
+
 func test_its_flashlight_goes_off() -> void:
 	for steak: int in 2:
 		var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)

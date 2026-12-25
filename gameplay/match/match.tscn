@@ -24,7 +24,6 @@
 [ext_resource type="PackedScene" path="res://ui/menus/match_menu.tscn" id="13"]
 [ext_resource type="Script" path="res://ui/hud/microphone_icon.gd" id="14"]
 [ext_resource type="PackedScene" path="res://ui/hud/role_screen.tscn" id="15"]
-[ext_resource type="PackedScene" path="res://ui/hud/task_panel.tscn" id="16"]
 
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
@@ -99,9 +98,6 @@ offset_bottom = -32.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("14")
-
-[node name="TaskPanel" parent="Interface" instance=ExtResource("16")]
-unique_name_in_owner = true
 
 [node name="RoleScreen" parent="Interface" instance=ExtResource("15")]
 unique_name_in_owner = true
