@@ -155,6 +155,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D59 | Detalles del Camuflaje | Las teclas de andar que ya estaban pulsadas al activarlo no lo quitan: hay que soltarlas y volver a pulsar. Saltar lo quita siempre. Agacharse o mirar tampoco. Disfrazada no usa objetos ni linterna. Si lleva el fusible, tampoco se ve mientras dura. Un empujón o una captura lo quitan. En el aire suena el aviso y no cuesta nada. Cambiar de disfraz con él puesto cuenta para el siguiente. Los disfraces son iguales a los objetos parecidos de la cocina, provisionales hasta M6 | INICIAL | GDD §4.3 | Asistente | 2026-12-24 |
 | B3-D60 | Detalles del Olfato | Revela también a quien está macerando, si está en el radio. El radio y la espera son los de la fase en la que termina, y la espera empieza entonces, también si no encuentra a nadie. En el aire no se puede oler. Las teclas de andar que ya estaban pulsadas no lo cancelan, y saltar sí, como en el Camuflaje. Agarrar a alguien lo cancela sin gastar nada. El rastro se queda quieto, sin seguirlos | INICIAL | GDD §5.3 | Asistente | 2026-12-24 |
 | B3-D63 | Detalles del rastro | Acaba donde estaba cada uno cuando el chef empezó a oler. Va desviado 1 m hacia un lado al azar, que gira poco a poco. Se ve a través de muebles y muros, y con quien lleva rato quieto queda una mancha cerca de su sitio. Está entero aunque una parte quede fuera del radio | INICIAL | GDD §5.3, An. A | Asistente | 2026-12-25 |
+| B3-D64 | Utilidad de la Visión | Se mantiene como está, aunque ahora parezca floja: mejora con el número de objetivos que haya en el mapa | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
+| B3-D65 | Cámara de Rodar | Cuando Rodar tenga su animación, en M6, la cámara sigue la vista de quien rueda (#151). Hasta entonces no gira | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -187,7 +189,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D25 | Luz provisional del nivel | Ambiente mínimo en todo el nivel y lámparas en cada zona menos el almacén, hasta la luz precalculada de M6 | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-23 |
 | B4-D26 | Aspecto de la Seta | El autor aprueba la Seta, cruda y cocinada, y le pide un cambio menor: los ojos parecían bizcos. Ahora las dos pupilas miran al frente | CERRADA | GDD §10.3 | Autor | 2026-12-24 |
 | B4-D27 | Detalles del aspecto en el juego | La animación sale de la velocidad a la que se ve moverse al personaje, no de un mensaje de red. Hasta M6, agachado se aplasta y tumbado se gira entero, sin animación propia, y los que no tienen modelo siguen siendo cápsulas | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
-| B4-D28 | Forma de hacer los demás personajes | Igual que la Seta: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | A CONFIRMAR | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
+| B4-D28 | Forma de hacer los demás personajes | Con el estilo de la Seta, ojos incluidos: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | CERRADA | TECH_SPEC §5.11 | Autor | 2026-12-25 |
+| B4-D29 | Sombra propia de los personajes | Un personaje no se da sombra a sí mismo, pero sí al suelo y a las paredes. Lo pidió el autor (#149); la forma de hacerlo, en los shaders, es del asistente | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
 
 ## Bloque 5 · Técnica
 
@@ -234,6 +237,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B5-D39 | Voz de los espectadores en red | El anfitrión decide quién es espectador. Cada uno envía a quién sigue, y así recibe lo que oye ese jugador | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-24 |
 | B5-D40 | Corrección del reloj de los demás | Al cambiar la estimación, el otro jugador se ve como mucho un 10 % más rápido o más lento hasta corregirla. Una diferencia de más de 0,1 s se corrige de golpe | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 | B5-D41 | Cortes breves de conexión | Tras un corte de hasta unos 0,2 s, el otro jugador sigue desde donde se paró, un 10 % más rápido, hasta recuperar el retraso. A cambio, durante ese segundo se le ve hasta 0,1 s más tarde, y un agarre que parecía bueno puede fallar | INICIAL | TECH_SPEC §7.4 | Autor | 2026-12-24 |
+| B5-D42 | `.exe` de las versiones de prueba | La plantilla oficial de Godot sin modificar, igual en todas las versiones, para que Smart App Control la bloquee menos (#136). El de la tienda y su firma se deciden antes de M9 | CERRADA | TECH_SPEC §13 | Autor | 2026-12-25 |
 
 ## Bloque 6 · Arquitectura
 
@@ -292,8 +296,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D16 | Detalles de los resultados | Cada fila dice el jugador, su personaje, cómo acabó y si gana, con los ganadores en verde. Si se va el chef, solo se dice el motivo | INICIAL | GDD §8.4 | Asistente | 2026-12-24 |
 | B7-D17 | Orden del espectador | Empieza por el primer jugador en juego, en el orden de llegada a la sala, y pasa al siguiente si ese deja la partida | INICIAL | GDD §8.5 | Asistente | 2026-12-24 |
 | B7-D18 | Indicador de la habilidad | Abajo a la derecha: la tecla y el nombre o, mientras espera, los segundos que faltan. Provisional hasta M7, y su aviso sonoro hasta M6 | INICIAL | GDD §8.2 | Asistente | 2026-12-24 |
-| B7-D19 | Detalles de la pantalla de sala | Quien es expulsado no puede volver a esa sala, pero sí a otra. Los nombres de más de 20 letras se recortan. El botón de empezar dice cuántos jugadores faltan o quién no está listo. Los controles de Godot se dibujan al doble de tamaño hasta el aspecto final (M7) | INICIAL | GDD §8.4, TECH_SPEC §7.2 | Asistente | 2026-12-24 |
-| B7-D20 | Detalles del menú en partida | El volumen de cada jugador va de 0 a 100 % y no se puede subir más. Los volúmenes y los silencios se olvidan al salir de la sesión, y también los de quien sale y vuelve a entrar. Con el micrófono silenciado, la tecla de hablar tampoco envía nada. Con los resultados en pantalla no hay menú, solo el botón de abandonar, y el anfitrión recibe el mismo aviso. El icono del micrófono se ve tenue mientras espera la tecla de hablar, se dibuja con código hasta M7 y también está en la sala | INICIAL | GDD §8.2, §8.4, TECH_SPEC §8.3 | Asistente | 2026-12-24 |
+| B7-D19 | Detalles de la pantalla de sala | Quien es expulsado no puede volver a esa sala, pero sí a otra. Los nombres de más de 16 letras se recortan. El botón de empezar dice cuántos jugadores faltan o quién no está listo. Los controles de Godot se dibujan al doble de tamaño hasta el aspecto final (M7) | INICIAL | GDD §8.4, TECH_SPEC §7.2 | Asistente | 2026-12-24 |
+| B7-D20 | Detalles del menú en partida | El volumen de cada jugador va de 0 a 100 % y no se puede subir más. Los volúmenes y los silencios se olvidan al salir de la sesión, y también los de quien sale y vuelve a entrar. Con el micrófono silenciado, la tecla de hablar tampoco envía nada. Con los resultados en pantalla no hay menú, solo el botón de abandonar, y el anfitrión recibe el mismo aviso. El icono del micrófono se ve tenue mientras espera la tecla de hablar, se dibuja con código hasta M7 y también está en la sala y para los espectadores, que siguen hablando entre ellos | INICIAL | GDD §8.2, §8.4, TECH_SPEC §8.3 | Asistente | 2026-12-24 |
 | B7-D21 | Tarjetas de rol y panel de tareas | La tarjeta no retrasa la partida: cuando han cargado todos, la partida empieza detrás y la tarjeta se cierra con Intro o sola a los 10 s. Ninguna tecla de juego la cierra, para que nadie la pierda sin leerla. El panel dice qué hay que hacer en cada tarea y cuáles necesitan a dos, pero no en cuál de sus sitios posibles está. Quien está fuera de la partida no lo ve | INICIAL | GDD §8.2, §8.3, §8.5, TECH_SPEC §9.2 | Asistente | 2026-12-24 |
 
 ## Bloque 8 · Control de versiones
@@ -393,5 +397,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-24 | B2-D28 | Hasta M5 se sortean el chef y los ingredientes, sin preguntar | Se sortea entre lo que han elegido en la sala | Ya se elige en la sala (#127) |
 | 2026-12-24 | B6-D23 | El anfitrión mide la interacción desde el cuerpo que muestra | Desde la última posición recibida | Tras un corte corto lo muestra más atrás y rechazaba usos válidos (#105) |
 | 2026-12-25 | B3-D14, B3-D60 | El Olfato mostraba la silueta de cada ingrediente en su sitio | Muestra su rastro de los últimos 15 s, difuminado y curvo | El autor lo probó y daba la posición exacta (#152) |
+| 2026-12-25 | B4-D28 | A CONFIRMAR | CERRADA | El autor aprueba el estilo de la Seta para los demás (#150) |
+| 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor lo probó y no marea (#150) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

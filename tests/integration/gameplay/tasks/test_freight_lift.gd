@@ -215,5 +215,6 @@ func _hatches(sessions: Array[Node]) -> Array[bool]:
 		var lift: FreightLift = _object(session, MECHANISM).get_parent()
 		var hatch: StaticBody3D = lift.get_node("Hatch")
 		assert_bool(hatch.collision_layer == 0).is_equal(lift.is_open)
+		assert_bool(Gate.of(hatch).is_open).is_equal(lift.is_open)
 		open.append(lift.is_open)
 	return open

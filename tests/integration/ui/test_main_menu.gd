@@ -43,6 +43,17 @@ func test_how_to_play_shows_both_cards_and_comes_back() -> void:
 	assert_bool((_menu.get_node("%Create") as Button).is_visible_in_tree()).is_true()
 
 
+func test_the_key_of_the_menu_closes_how_to_play() -> void:
+	var cards: HowToPlay = _menu.get_node("%Cards")
+	(_menu.get_node("%HowToPlay") as Button).pressed.emit()
+	var key: InputEventKey = InputEventKey.new()
+	key.physical_keycode = KEY_ESCAPE
+	key.pressed = true
+	get_viewport().push_input(key)
+	assert_bool(cards.visible).is_false()
+	assert_bool((_menu.get_node("%Create") as Button).is_visible_in_tree()).is_true()
+
+
 func _check_connecting() -> void:
 	await get_tree().process_frame
 	assert_str((_menu.get_node("%Message") as Label).text).is_equal("UI_MENU_CONNECTING")

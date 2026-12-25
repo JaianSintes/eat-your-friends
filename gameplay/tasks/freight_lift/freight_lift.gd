@@ -45,7 +45,9 @@ func _physics_process(_delta: float) -> void:
 		or (is_open and _doorway.has_overlapping_bodies())
 	)
 	_hatch.collision_layer = 0 if is_open else CollisionLayers.WORLD_PROPS
-	if was_open and not is_open:
+	if is_open and not was_open:
+		_gate.open()
+	elif was_open and not is_open:
 		_gate.close()
 
 

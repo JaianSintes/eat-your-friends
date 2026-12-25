@@ -76,6 +76,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | Jugar una partida entera de capturas y rescate con 5 instancias, sin ventanas (menos de 1 min) | `python tools/instances.py 5 --latency 150 --jitter 20 --match` |
 | Hacer las 4 tareas y escapar con 5 instancias, sin ventanas (1 min) | `python tools/instances.py 5 --latency 150 --jitter 20 --tasks` |
 | Jugar la misma partida que `--match` usando las 4 habilidades y el Olfato, sin ventanas (menos de 1 min) | `python tools/instances.py 5 --latency 150 --jitter 20 --abilities` |
+| Elegir en la sala y jugar 2 partidas seguidas con 5 instancias, sin ventanas (1 min) | `python tools/instances.py 5 --latency 150 --jitter 20 --rounds 2` |
 | Exportar para Windows a `builds/windows/` y comprobar que arranca (`--debug` para depuración) | `python tools/export.py` |
 
 - **Skills:** `work-session` para una sesión larga sin supervisión, `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.
