@@ -60,6 +60,34 @@ func test_furniture_does_not_stop_it_and_walls_do_until_the_last_phase() -> void
 		wall.free()
 
 
+## Who passed by the chef and is far now: the trail says where it went, but not where it is.
+func test_who_has_gone_away_leaves_its_trail() -> void:
+	for wall_at: float in [0.0, 5.0]:
+		_revealed.clear()
+		var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
+		if wall_at > 0.0:
+			_add_wall(Vector3.RIGHT * wall_at)
+			await _wait(2)
+		var link: SmellLink = _services(sessions[0]).smell
+		var trail: ScentTrail = ScentTrail.new()
+		var now: float = link.get("_now")
+		for step: int in 12:
+			trail.add(Vector3.RIGHT * (2.0 + step * 2.0), now + step * ScentTrail.STEP)
+		link.set("_now", now + 12.0 * ScentTrail.STEP + GameConfig.balance.smell_channel_time)
+		link.get("_trails")[_id(sessions[0])] = trail
+		_body(sessions, 0).teleport(Vector3.RIGHT * 24.0)
+		link._reveal()
+		await _wait(SOON)
+		assert_array(_revealed).is_equal([[_id(sessions[0])]])
+		var farthest: float = 0.0
+		for place: Vector3 in (_body(sessions, 1) as Chef).scents.places:
+			farthest = maxf(farthest, place.x)
+		# The clouds are out of the way, and the way is not the exact one.
+		var expected: float = 4.0 if wall_at > 0.0 else 8.0
+		assert_float(farthest).is_between(expected - 1.5, expected + 2.5)
+		await _close(sessions)
+
+
 func test_a_disguise_does_not_hide_it() -> void:
 	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
 	_use(sessions[0])
