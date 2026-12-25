@@ -48,6 +48,16 @@ func test_everything_has_the_outline() -> void:
 			assert_str(outline.shader.resource_path).ends_with("character_outline.gdshader")
 
 
+## The cap of the mushroom does not darken its own face: the body and its outline move away in the
+## shadow maps.
+func test_no_character_gives_a_shadow_to_itself() -> void:
+	const SKIPS: String = "if (IN_SHADOW_PASS) {\n\t\tVERTEX = skip_own_shadow("
+	var material: ShaderMaterial = load("res://entities/player_base/character_material.tres")
+	while material != null:
+		assert_str(material.shader.code).contains(SKIPS)
+		material = material.next_pass as ShaderMaterial
+
+
 func test_it_moves_as_fast_as_it_goes() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
 	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
