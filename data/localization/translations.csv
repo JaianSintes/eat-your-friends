@@ -88,7 +88,7 @@ TASK_GRATE,The rusty grate: saw it,La reja oxidada: sérrala
 TASK_FREIGHT_LIFT,"The freight lift: between two","El montacargas: entre dos"
 TASK_TWIN_SWITCHES,"The two switches: between two, at the same time","Los dos interruptores: entre dos, a la vez"
 ABILITY_CAMOUFLAGE_TEXT,"you become an object. Choose it with %s to %s, and do not move.","te conviertes en un objeto. Elígelo con %s a %s y no te muevas."
-ABILITY_DASH_TEXT,"a fast leap forward, that pushes the other ingredients.","un salto rápido hacia delante, que empuja a los demás ingredientes."
+ABILITY_DASH_TEXT,"a fast leap forward, that knocks the other ingredients down.","un salto rápido hacia delante, que derriba a los demás ingredientes."
 ABILITY_ROLL_TEXT,"you roll for a moment, or until you hit something. Downhill it is very fast.","ruedas un momento o hasta chocar. Cuesta abajo vas muy deprisa."
 ABILITY_SMELL_TEXT,"stay still for a moment and see where those nearby have been.","quédate quieto un momento y verás por dónde han pasado los de cerca."
 ABILITY_VISION_TEXT,"it shows you through the walls where to go.","te enseña a través de las paredes adónde ir."

@@ -25,6 +25,7 @@ func test_it_pushes_who_it_goes_through_and_nobody_is_corrected() -> void:
 			AHEAD.z - _dash.push_distance, 0.01
 		)
 		assert_float(_place(sessions, 1 - steak).x).is_equal_approx(0.0, 0.01)
+		await _wait(UP_AGAIN)
 		assert_int(_corrections(sessions)).is_equal(0)
 		assert_str(_state_of(sessions, 1 - steak)).is_equal(&"Idle")
 		await _close(sessions)
@@ -71,15 +72,23 @@ func test_it_pushes_with_few_frames_too() -> void:
 		await _close(sessions)
 
 
+## A gap that it reaches when it would be in the air if it rose, and then also one beside it.
 func test_who_is_pushed_into_a_gap_goes_on_crouched() -> void:
-	_add_gap(-2.9)
-	var sessions: Array[Node] = await _create_pair(&"steak", 0, AHEAD)
-	(_body(sessions, 1).input as FixedInput).keys.wants_crouch = true
-	await _wait(20)
-	_use(sessions[0])
-	await _wait(LATER)
-	assert_float(_place(sessions, 1).z).is_equal_approx(AHEAD.z - _dash.push_distance, 0.01)
-	assert_int(_corrections(sessions)).is_equal(0)
+	for gap: float in [-3.9, -2.9]:
+		_add_gap(gap)
+		for steak: int in 2:
+			var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
+			(_body(sessions, 1 - steak).input as FixedInput).keys.wants_crouch = true
+			await _wait(20)
+			_use(sessions[steak])
+			await _wait(LATER)
+			(
+				assert_float(_place(sessions, 1 - steak).z)
+				. override_failure_message("gap %s, steak %s" % [gap, steak])
+				. is_equal_approx(AHEAD.z - _dash.push_distance, 0.01)
+			)
+			assert_int(_corrections(sessions)).is_equal(0)
+			await _close(sessions)
 
 
 ## The host has finished the match, and a client is still dashing.
@@ -105,7 +114,7 @@ func test_who_goes_crouched_is_not_corrected_either() -> void:
 	_body(sessions, 0).teleport(_place(sessions, 1) + Vector3.BACK)
 	var start: float = _place(sessions, 1).z
 	_use(sessions[0])
-	await _wait(LATER)
+	await _wait(LATER + UP_AGAIN)
 	assert_float(_place(sessions, 1).z).is_less(start - _dash.push_distance - 0.5)
 	assert_int(_corrections(sessions)).is_equal(0)
 
@@ -221,11 +230,13 @@ func test_a_grab_after_the_dash_pushes_nobody() -> void:
 func test_wrong_pushes_change_nothing() -> void:
 	var sessions: Array[Node] = await _create_pair(&"steak", 1, AHEAD)
 	var link: AbilityLink = _services(sessions[0]).abilities
-	link.notify_pushed(Vector3(NAN, 0.0, 0.0), 5.0)
+	var id: int = _id(sessions[0])
+	link.notify_pushed(id, Vector3(NAN, 0.0, 0.0), 5.0)
+	link.notify_pushed(12345, Vector3.RIGHT, 5.0)
 	for speed: float in [0.0, -1.0, NAN, INF]:
-		link.notify_pushed(Vector3.RIGHT, speed)
+		link.notify_pushed(id, Vector3.RIGHT, speed)
 	link.finish()
-	link.notify_pushed(Vector3.RIGHT, 5.0)
+	link.notify_pushed(id, Vector3.RIGHT, 5.0)
 	await _wait(5)
 	assert_vector(_place(sessions, 0)).is_equal_approx(AHEAD, Vector3.ONE * 0.01)
 
@@ -238,7 +249,12 @@ func test_who_is_pushed_in_the_air_stands_up() -> void:
 		(pushed.input as FixedInput).keys.wants_jump = true
 		(pushed.input as FixedInput).keys.wants_crouch = true
 		_use(sessions[steak])
-		assert_bool(await _until(func() -> bool: return pushed.is_crouched)).is_true()
-		await _assert_it_lands_standing(pushed)
+		assert_bool(await _until(func() -> bool: return pushed.knockdown.is_active())).is_true()
+		(pushed.input as FixedInput).keys = PlayerIntent.new()
+		await _wait(LATER)
+		assert_float(pushed.global_position.y).is_equal_approx(0.0, 0.01)
+		await _wait(UP_AGAIN)
+		assert_bool(pushed.is_crouched).is_false()
+		assert_str(_state_of(sessions, 1 - steak)).is_equal(&"Idle")
 		assert_int(_corrections(sessions)).is_equal(0)
 		await _close(sessions)

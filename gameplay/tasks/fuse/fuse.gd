@@ -44,6 +44,7 @@ func _ready() -> void:
 	EventBus.ingredient_grabbed.connect(_on_lost.unbind(1))
 	EventBus.ingredient_eliminated.connect(_on_lost.unbind(1))
 	EventBus.ingredient_escaped.connect(_on_lost)
+	EventBus.ingredient_knocked_down.connect(_on_lost)
 	EventBus.player_left.connect(_on_lost)
 
 

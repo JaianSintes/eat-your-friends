@@ -36,7 +36,8 @@ func start(_choice: int) -> bool:
 
 func finish() -> void:
 	set_physics_process(false)
-	body.visual.set_lying(false)
+	# A Dash can be what ends it.
+	body.visual.set_lying(body.knockdown.is_active())
 	if is_active and link.multiplayer.is_server():
 		body.sync.end_speed()
 	super()

@@ -7,6 +7,7 @@ const NOT_PLAYING: StringName = &"not_playing"
 const NOT_AN_INGREDIENT: StringName = &"not_an_ingredient"
 const CAPTURED: StringName = &"captured"
 const DISGUISED: StringName = &"disguised"
+const KNOCKED_DOWN: StringName = &"knocked_down"
 const UNKNOWN_OBJECT: StringName = &"unknown_object"
 const NOT_AVAILABLE: StringName = &"not_available"
 const NOT_ON_IT: StringName = &"not_on_it"
@@ -78,6 +79,8 @@ static func _find_problem_of(player: PlayerBase) -> StringName:
 		return DISGUISED
 	if not player.can_use_objects():
 		return NOT_AN_INGREDIENT
+	if player.knockdown.is_active():
+		return KNOCKED_DOWN
 	return CAPTURED if player.captivity.is_active() else &""
 
 

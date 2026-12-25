@@ -72,6 +72,23 @@ func test_the_trail_does_not_say_where_it_is_now() -> void:
 		assert_float(place.distance_to(NEAR)).is_less(3.0)
 
 
+## By chance: with the same side always, the chef would learn to correct it.
+func test_each_time_the_trail_goes_to_another_side() -> void:
+	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
+	var link: SmellLink = _services(sessions[0]).smell
+	var firsts: Array[Vector3] = []
+	await _wait(LATER)
+	for _time: int in 3:
+		link.set("_now", GameConfig.balance.smell_channel_time + 0.5)
+		link._reveal()
+		await _wait(SOON)
+		firsts.append(_clouds(sessions, 1, 1)[0])
+	(
+		assert_bool(firsts[0].is_equal_approx(firsts[1]) and firsts[1].is_equal_approx(firsts[2]))
+		. is_false()
+	)
+
+
 func test_moving_cancels_it_and_costs_nothing() -> void:
 	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
 	_smell(sessions, 1)

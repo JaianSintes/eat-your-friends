@@ -13,6 +13,7 @@ const NOT_PLAYING: StringName = &"not_playing"
 const NO_ABILITY: StringName = &"no_ability"
 const WAITING: StringName = &"waiting"
 const IN_USE: StringName = &"in_use"
+const KNOCKED_DOWN: StringName = &"knocked_down"
 
 const SCRIPTS: Dictionary[StringName, GDScript] = {
 	&"camouflage": preload("res://abilities/camouflage/camouflage.gd"),
@@ -108,13 +109,14 @@ func stop() -> void:
 	request_ability_end.rpc_id(SessionLink.HOST_ID)
 
 
-## Only on the host: something moves that player, whatever its keys say. The others see it with
-## its movement.
+## Only on the host: a Dash knocks that player down, and everybody sees it.
 func push(player_id: int, way: Vector3, speed: float) -> void:
 	print("[ability] %d is pushed" % player_id)
 	var body: PlayerBase = find_player.call(player_id)
-	body.sync.grant(way.length(), way.length() / speed)
-	notify_pushed.rpc_id(player_id, way, speed)
+	body.sync.grant(way.length(), GameConfig.abilities[&"dash"].knockdown_duration)
+	var players: PackedInt32Array = get_players.call()
+	for id: int in players:
+		notify_pushed.rpc_id(id, player_id, way, speed)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -177,19 +179,18 @@ func notify_ability_failed() -> void:
 		failed.emit()
 
 
-## Only for who is pushed.
 @rpc("authority", "call_local", "reliable")
-func notify_pushed(way: Vector3, speed: float) -> void:
-	var body: PlayerBase = find_player.call(multiplayer.get_unique_id())
+func notify_pushed(player_id: int, way: Vector3, speed: float) -> void:
+	var body: PlayerBase = find_player.call(player_id)
 	# Out of a match, or captured in the meantime.
 	if _abilities.is_empty() or body == null or body.captivity.is_active():
 		return
 	if not way.is_finite() or not is_finite(speed) or speed <= 0.0:
 		print("[ability] ignored a push: it is not valid")
 		return
-	body.push = way
-	body.push_speed = speed
+	body.knockdown.fall(way, speed, GameConfig.abilities[&"dash"].knockdown_duration)
 	body.enter_state(&"Pushed")
+	EventBus.ingredient_knocked_down.emit(player_id)
 
 
 ## Why that player cannot use it now, or empty.
@@ -201,6 +202,8 @@ func _find_rejection(player_id: int) -> StringName:
 	# Nobody plays until everybody has loaded.
 	if not _abilities[player_id].body.can_move:
 		return NOT_PLAYING
+	if _abilities[player_id].body.knockdown.is_active():
+		return KNOCKED_DOWN
 	if _abilities[player_id].is_active and _abilities[player_id].lasts():
 		return IN_USE
 	return WAITING if cooldowns.left_of(player_id) > 0.0 else &""
