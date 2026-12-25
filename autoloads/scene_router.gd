@@ -9,6 +9,9 @@ const PERFORMANCE: String = "res://levels/dev/perf_reference.tscn"
 
 ## Why the last session ended, until the menu shows it. Empty if there is nothing to say.
 var _pending_reason: StringName = &""
+## The match is big: if loading it stopped the game, the others would think that this player has
+## left (TECH_SPEC §7.5).
+var _match_load: GradualScene = GradualScene.new()
 
 
 func _ready() -> void:
@@ -18,6 +21,14 @@ func _ready() -> void:
 	NetSession.session_ended.connect(_on_session_ended)
 	# The first scene does not exist yet.
 	_launch.call_deferred()
+
+
+func _process(_delta: float) -> void:
+	match _match_load.advance():
+		GradualScene.Status.READY:
+			_report(MATCH, get_tree().change_scene_to_packed(_match_load.scene))
+		GradualScene.Status.FAILED:
+			_report(MATCH, ERR_CANT_OPEN)
 
 
 ## The reason is given only once.
@@ -56,7 +67,15 @@ func _go_to(path: String) -> void:
 
 
 func _change(path: String) -> void:
-	var error: Error = get_tree().change_scene_to_file(path)
+	if path != MATCH:
+		# The session can end while the match loads.
+		_match_load.cancel()
+		_report(path, get_tree().change_scene_to_file(path))
+		return
+	_match_load.start(MATCH)
+
+
+func _report(path: String, error: Error) -> void:
 	if error != OK:
 		push_error("[scene] %s did not open: %s" % [path, error_string(error)])
 		return
