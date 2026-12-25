@@ -5,6 +5,21 @@ extends Node
 const MENU: String = "res://ui/menus/main_menu.tscn"
 const LOBBY: String = "res://ui/lobby/lobby.tscn"
 const MATCH: String = "res://gameplay/match/match.tscn"
+## What the scripts of the match preload, and the scripts that take longest. Without this, all
+## of it would load in one go, with the script of the match.
+const HIDDEN_IN_THE_MATCH: Array[String] = [
+	"res://entities/player_base/player_base.tscn",
+	"res://entities/chef/chef.tscn",
+	"res://abilities/camouflage/disguises.tscn",
+	"res://gameplay/tasks/fuse/fuse.tscn",
+	"res://gameplay/tasks/fuse/fuse_panel.tscn",
+	"res://gameplay/tasks/grate/grate.tscn",
+	"res://gameplay/tasks/freight_lift/lift_lever.tscn",
+	"res://gameplay/tasks/freight_lift/freight_lift.tscn",
+	"res://gameplay/tasks/twin_switches/twin_switch.tscn",
+	"res://levels/dev/movement_report.gd",
+	"res://levels/dev/route_input.gd",
+]
 const PERFORMANCE: String = "res://levels/dev/perf_reference.tscn"
 
 ## Why the last session ended, until the menu shows it. Empty if there is nothing to say.
@@ -72,7 +87,7 @@ func _change(path: String) -> void:
 		_match_load.cancel()
 		_report(path, get_tree().change_scene_to_file(path))
 		return
-	_match_load.start(MATCH)
+	_match_load.start(MATCH, HIDDEN_IN_THE_MATCH)
 
 
 func _report(path: String, error: Error) -> void:

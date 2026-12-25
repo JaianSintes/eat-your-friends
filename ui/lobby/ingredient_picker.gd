@@ -5,6 +5,9 @@ extends VBoxContainer
 
 signal chosen(ingredient: StringName)
 
+## When it is false, nothing can be chosen.
+var is_open: bool = true
+
 var _buttons: Dictionary[StringName, Button] = {}
 
 
@@ -38,7 +41,7 @@ func show_choices(choices: LobbyChoices, find_name: Callable) -> void:
 		button.text = tr("UI_LOBBY_INGREDIENT_TAKEN" if is_taken else "UI_LOBBY_INGREDIENT") % texts
 		if owner_id == own_id:
 			button.text = tr("UI_LOBBY_YOU") % button.text
-		button.disabled = is_taken
+		button.disabled = is_taken or not is_open
 		button.set_pressed_no_signal(owner_id == own_id)
 
 
