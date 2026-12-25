@@ -126,6 +126,45 @@ func test_without_a_model_it_is_a_capsule() -> void:
 	assert_object(material.albedo_color).is_equal(CharacterLook.COOKED_COLOUR)
 
 
+## Lying, it is across its way, whatever its player looks at, and it turns as a wheel would.
+func test_it_rolls_as_much_as_it_goes() -> void:
+	for data: CharacterData in [MUSHROOM, POTATO]:
+		var look: CharacterLook = _create(data)
+		var model: Node3D = look.get_child(0)
+		look.set_lying(true)
+		assert_float(absf(model.global_basis.y.normalized().x)).is_equal_approx(1.0, 0.001)
+		var way: Vector3 = Vector3.RIGHT
+		var quarter: float = data.body_radius * PI * 0.5
+		var front: Vector3 = Vector3.ZERO
+		for part: int in 10:
+			look.position += way * quarter / 10.0
+			look.rotation.y += 0.2
+			look._process(FRAME)
+			if part == 0:
+				front = model.global_basis.z.normalized()
+			assert_float(model.global_basis.y.normalized().dot(way)).is_equal_approx(0.0, 0.001)
+		# In nine tenths of a quarter, what looked up has gone forward.
+		var turned: float = front.signed_angle_to(
+			model.global_basis.z.normalized(), way.cross(Vector3.DOWN)
+		)
+		assert_float(turned).is_equal_approx(PI * 0.45, 0.01)
+		assert_float(_middle_of(look).y).is_equal_approx(data.body_radius, 0.001)
+		# Taken to another place, it does not turn.
+		var last: Vector3 = model.global_basis.z
+		look.position += Vector3.BACK * 20.0
+		look._process(FRAME)
+		assert_vector(model.global_basis.z).is_equal_approx(last, Vector3.ONE * 0.001)
+		look.set_lying(false)
+		assert_vector(model.basis.y.normalized()).is_equal_approx(Vector3.UP, Vector3.ONE * 0.001)
+
+
+## Of the body, that is where it turns.
+func _middle_of(look: CharacterLook) -> Vector3:
+	var model: Node3D = look.get_child(0)
+	var from_origin: float = 0.0 if model is MeshInstance3D else look.get("_data").body_height * 0.5
+	return model.global_position + model.global_basis.y.normalized() * from_origin - look.position
+
+
 func _create(data: CharacterData) -> CharacterLook:
 	var look: CharacterLook = auto_free(CharacterLook.new())
 	add_child(look)

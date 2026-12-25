@@ -15,6 +15,10 @@ const SLOWEST: float = 0.3
 const BLEND: float = 0.15
 ## Seconds that it takes to believe a change of speed: the network moves the others in jerks.
 const STEADY: float = 0.08
+## Metres in one frame. More than this is not to roll: it has been put in another place.
+const LONGEST_ROLL: float = 1.5
+## Metres in one frame. With less, where it goes is not clear.
+const SHORTEST_ROLL: float = 0.001
 
 var _data: CharacterData
 var _model: Node3D
@@ -23,6 +27,9 @@ var _animations: AnimationPlayer
 var _origin_to_middle: float = 0.0
 var _height: float = 0.0
 var _is_lying: bool = false
+## Lying: where it goes, as an angle of the level, and how much it has turned.
+var _heading: float = 0.0
+var _turn: float = 0.0
 var _is_cooked: bool = false
 var _speed: float = 0.0
 var _last_place: Vector3 = Vector3.ZERO
@@ -40,8 +47,12 @@ func set_height(height: float) -> void:
 	_place()
 
 
-## On its side, for the Roll and for who has been knocked down. Provisional, until M6.
+## On its side, for the Roll and for who has been knocked down: across its way, and it turns as
+## much as it advances. Provisional, until M6.
 func set_lying(value: bool) -> void:
+	if value and not _is_lying:
+		_heading = global_rotation.y
+		_turn = 0.0
 	_is_lying = value
 	_place()
 
@@ -99,6 +110,8 @@ func animation() -> StringName:
 func _process(delta: float) -> void:
 	var step: Vector3 = global_position - _last_place
 	_last_place = global_position
+	if _is_lying:
+		_roll(step)
 	if _animations == null or not is_visible_in_tree() or is_zero_approx(delta):
 		return
 	step.y = 0.0
@@ -106,6 +119,16 @@ func _process(delta: float) -> void:
 	var speed: float = minf(step.length() / delta, _data.sprint_speed)
 	_speed = lerpf(_speed, speed, 1.0 - exp(-delta / STEADY))
 	_animate()
+
+
+## The body looks where its player looks, but it rolls where it goes.
+func _roll(step: Vector3) -> void:
+	step.y = 0.0
+	var metres: float = step.length()
+	if metres > SHORTEST_ROLL and metres < LONGEST_ROLL:
+		_heading = atan2(-step.x, -step.z)
+		_turn += metres / _data.body_radius
+	_place()
 
 
 func _animate() -> void:
@@ -148,14 +171,16 @@ func _create_capsule() -> MeshInstance3D:
 func _place() -> void:
 	# Lying, it is as long as it was tall.
 	var length: float = _data.body_height if _is_lying else _height
+	var stretch: float = 1.0
 	if _model is MeshInstance3D:
 		((_model as MeshInstance3D).mesh as CapsuleMesh).height = length
 	else:
-		_model.scale.y = length / _data.body_height
+		stretch = length / _data.body_height
 	var to_middle: float = length * _origin_to_middle
-	_model.rotation.z = PI * 0.5 if _is_lying else 0.0
-	_model.position = (
-		Vector3(to_middle, _data.body_radius, 0.0)
-		if _is_lying
-		else Vector3.UP * (length * 0.5 - to_middle)
-	)
+	var posture: Basis = Basis.IDENTITY
+	if _is_lying:
+		posture = Basis(Vector3.UP, _heading - global_rotation.y)
+		posture *= Basis(Vector3.RIGHT, -_turn) * Basis(Vector3.BACK, PI * 0.5)
+	var middle: float = _data.body_radius if _is_lying else length * 0.5
+	_model.position = Vector3.UP * middle - posture * Vector3.UP * to_middle
+	_model.basis = posture * Basis.from_scale(Vector3(1.0, stretch, 1.0))

@@ -7,6 +7,8 @@ const ASIDE: Vector3 = Vector3(5.0, 0.0, 5.0)
 const RIGHT: float = -PI * 0.5
 
 var _dash: AbilityData = GameConfig.abilities[&"dash"]
+## Metres of the push and of what it rolls after it.
+var _all: float = _dash.push_distance + _dash.tumble_distance
 
 
 func after_test() -> void:
@@ -19,13 +21,10 @@ func test_it_pushes_who_it_goes_through_and_nobody_is_corrected() -> void:
 	for steak: int in 2:
 		var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
 		_use(sessions[steak])
-		await _wait(LATER)
-		assert_float(_place(sessions, steak).z).is_equal_approx(-_dash.distance, 0.01)
-		assert_float(_place(sessions, 1 - steak).z).is_equal_approx(
-			AHEAD.z - _dash.push_distance, 0.01
-		)
-		assert_float(_place(sessions, 1 - steak).x).is_equal_approx(0.0, 0.01)
 		await _wait(UP_AGAIN)
+		assert_float(_place(sessions, steak).z).is_equal_approx(-_dash.distance, 0.01)
+		assert_float(_place(sessions, 1 - steak).z).is_equal_approx(AHEAD.z - _all, 0.01)
+		assert_float(_place(sessions, 1 - steak).x).is_equal_approx(0.0, 0.01)
 		assert_int(_corrections(sessions)).is_equal(0)
 		assert_str(_state_of(sessions, 1 - steak)).is_equal(&"Idle")
 		await _close(sessions)
@@ -65,10 +64,8 @@ func test_it_pushes_with_few_frames_too() -> void:
 		Engine.max_fps = 30
 		var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
 		_use(sessions[steak])
-		await _wait(LATER)
-		assert_float(_place(sessions, 1 - steak).z).is_equal_approx(
-			AHEAD.z - _dash.push_distance, 0.01
-		)
+		await _wait(UP_AGAIN)
+		assert_float(_place(sessions, 1 - steak).z).is_equal_approx(AHEAD.z - _all, 0.01)
 		await _close(sessions)
 
 
@@ -81,11 +78,11 @@ func test_who_is_pushed_into_a_gap_goes_on_crouched() -> void:
 			(_body(sessions, 1 - steak).input as FixedInput).keys.wants_crouch = true
 			await _wait(20)
 			_use(sessions[steak])
-			await _wait(LATER)
+			await _wait(UP_AGAIN)
 			(
 				assert_float(_place(sessions, 1 - steak).z)
 				. override_failure_message("gap %s, steak %s" % [gap, steak])
-				. is_equal_approx(AHEAD.z - _dash.push_distance, 0.01)
+				. is_equal_approx(AHEAD.z - _all, 0.01)
 			)
 			assert_int(_corrections(sessions)).is_equal(0)
 			await _close(sessions)
@@ -115,7 +112,7 @@ func test_who_goes_crouched_is_not_corrected_either() -> void:
 	var start: float = _place(sessions, 1).z
 	_use(sessions[0])
 	await _wait(LATER + UP_AGAIN)
-	assert_float(_place(sessions, 1).z).is_less(start - _dash.push_distance - 0.5)
+	assert_float(_place(sessions, 1).z).is_less(start - _all - 0.5)
 	assert_int(_corrections(sessions)).is_equal(0)
 
 
@@ -233,6 +230,7 @@ func test_wrong_pushes_change_nothing() -> void:
 	var id: int = _id(sessions[0])
 	link.notify_pushed(id, Vector3(NAN, 0.0, 0.0), 5.0)
 	link.notify_pushed(12345, Vector3.RIGHT, 5.0)
+	link.notify_pushed(id, Vector3.ZERO, 5.0)
 	for speed: float in [0.0, -1.0, NAN, INF]:
 		link.notify_pushed(id, Vector3.RIGHT, speed)
 	link.finish()

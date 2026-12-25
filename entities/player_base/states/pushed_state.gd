@@ -1,7 +1,7 @@
 class_name PushedState
 extends PlayerState
-## A Dash has knocked this player down: it goes where it was pushed and lies there, low, until
-## it gets up.
+## A Dash has knocked this player down: it goes where it was pushed and rolls on, low, until it
+## gets up.
 
 
 func enter() -> void:
