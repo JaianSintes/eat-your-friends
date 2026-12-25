@@ -482,7 +482,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 ### 9.3 Localización
 
 - `data/localization/translations.csv`, con las columnas `keys`, `en`, `es`. Inglés como idioma base.
-- Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `TASK_FUSE_NAME`.
+- Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `INTERACT_FUSE`.
 - Idioma inicial: español si Steam o el sistema están en español; si no, inglés.
 - `GameConfig` carga las traducciones al arrancar. No van en los ajustes del proyecto: se generan al importar, y un clon limpio empezaría con errores.
 
