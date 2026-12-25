@@ -4,30 +4,6 @@ extends GdUnitTestSuite
 const LOBBY: PackedScene = preload("res://ui/lobby/lobby.tscn")
 const GUEST: int = 7
 
-
-## A connection of a client that carries nothing.
-class GuestPeer:
-	extends MultiplayerPeerExtension
-
-	func _get_unique_id() -> int:
-		return GUEST
-
-	func _get_connection_status() -> ConnectionStatus:
-		return CONNECTION_CONNECTED
-
-	func _is_server() -> bool:
-		return false
-
-	func _get_available_packet_count() -> int:
-		return 0
-
-	func _poll() -> void:
-		pass
-
-	func _close() -> void:
-		pass
-
-
 var _link: SessionLink
 var _lobby: LobbyScreen
 var _roster: SessionRoster
@@ -159,6 +135,43 @@ func test_who_is_not_the_host_says_that_it_is_ready() -> void:
 	assert_array(asked).is_equal([true])
 
 
+## A click that has begun on the button of somebody cannot end on the one of another.
+func test_each_player_keeps_its_row() -> void:
+	_roster.add(8, "Second")
+	_show_chef(false)
+	var second: Button = _lobby.get_node("%Players").get_child(14)
+	_show_chef(true)
+	assert_object(_lobby.get_node("%Players").get_child(14)).is_same(second)
+	_roster.remove(GUEST)
+	EventBus.player_left.emit(GUEST)
+	assert_int(second.get_index()).is_equal(9)
+	assert_str(_row(1)[0]).is_equal("Second")
+
+
+## The rows and the hint of the host, that is the one with the longest texts.
+func test_nothing_is_cut_with_long_names() -> void:
+	const LONG: String = "Somebody with a very long name"
+	for player_id: int in [SessionLink.HOST_ID, GUEST]:
+		_roster.remove(player_id)
+	for player_id: int in [SessionLink.HOST_ID, GUEST, 8, 9, 10]:
+		_roster.add(player_id, LONG)
+	for locale: String in ["en", "es"]:
+		TranslationServer.set_locale(locale)
+		_show_chef(true)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var labels: Array[Node] = _lobby.get_node("%Players").find_children(
+			"*", "Label", true, false
+		)
+		assert_array(labels).has_size(20)
+		for label: Label in labels:
+			assert_float(_width_of(label)).is_less_equal(label.size.x)
+		var hint: Label = _lobby.get_node("%Hint")
+		assert_int(hint.get_visible_line_count()).is_equal(hint.get_line_count())
+		assert_float(_width_of(hint)).is_less(hint.size.x * hint.get_line_count())
+	TranslationServer.set_locale("en")
+
+
 ## With five players of long names, at the size of the design: the window only scales it.
 func test_a_full_lobby_fits_in_both_languages() -> void:
 	for index: int in [8, 9, 10]:
@@ -181,12 +194,12 @@ func test_a_long_name_does_not_hide_the_rest() -> void:
 	_roster.remove(GUEST)
 	_roster.add(GUEST, "Somebody with a very long name")
 	_show_chef(false)
-	assert_str(_row(1)[0]).is_equal("Somebody with a very…")
+	assert_str(_row(1)[0]).is_equal("Somebody with a…")
 
 
 ## The same screen for somebody that is not the host.
 func _be_the_guest() -> void:
-	multiplayer.multiplayer_peer = GuestPeer.new()
+	multiplayer.multiplayer_peer = GuestPeer.new(GUEST)
 	_lobby.free()
 	_lobby = auto_free(LOBBY.instantiate())
 	add_child(_lobby)
@@ -242,6 +255,13 @@ func _row(index: int) -> Array[String]:
 	return texts
 
 
+func _width_of(label: Label) -> float:
+	var font: Font = label.get_theme_font("font")
+	var font_size: int = label.get_theme_font_size("font_size")
+	return font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
 func _color_of(player_id: int) -> Color:
-	var names: Dictionary[int, Label] = _lobby.get_node("%Players").get("_names")
-	return names[player_id].modulate
+	var rows: Dictionary[int, Array] = _lobby.get_node("%Players").get("_rows")
+	var label: Label = rows[player_id][0]
+	return label.modulate

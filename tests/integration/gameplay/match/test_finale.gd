@@ -145,6 +145,8 @@ func _step(sessions: Array[Node], seconds: float) -> void:
 	_services(sessions[0]).finale._physics_process(seconds)
 	for _index: int in 6:
 		await get_tree().physics_frame
+		# After a slow frame several steps go together, and no message is read between them.
+		await get_tree().process_frame
 
 
 func _services(session: Node) -> MatchServices:

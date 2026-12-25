@@ -63,6 +63,9 @@ func starved_percent() -> float:
 
 
 func _finish() -> void:
+	# The end of the match can come after the longest time.
+	if not is_processing():
+		return
 	set_process(false)
 	_speeds.sort()
 	var corrections: int = 0

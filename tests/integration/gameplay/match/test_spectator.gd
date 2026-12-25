@@ -120,6 +120,50 @@ func test_who_is_out_has_no_place_for_its_voice() -> void:
 	assert_int(following[ME]).is_equal(7)
 
 
+## A wall between them muffles the voice for who watches, not for its own body.
+func test_it_hears_the_walls_of_the_followed_one() -> void:
+	_eliminate(ME)
+	const HEIGHT: float = 100.0
+	const PLACES: Dictionary[int, float] = {5: 0.0, CHEF: 4.0, 7: 7.0}
+	for player_id: int in PLACES:
+		var player: PlayerBase = _scene.get_node(str(player_id))
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		player.global_position = Vector3(PLACES[player_id], HEIGHT, 0.0)
+	_add_wall(Vector3(2.0, HEIGHT, 0.0))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var chef: PlayerBase = _scene.get_node(str(CHEF))
+	var speaker: VoiceSpeaker = auto_free(VoiceSpeaker.create(GameConfig.balance))
+	add_child(speaker)
+	speaker.global_position = chef.head().global_position
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(_is_muffled(speaker)).is_true()
+	_spectator.follow_next(1)
+	assert_int(_seen_from()).is_equal(7)
+	var start: int = Time.get_ticks_msec()
+	while _is_muffled(speaker) and Time.get_ticks_msec() < start + 1000:
+		await get_tree().process_frame
+	assert_bool(_is_muffled(speaker)).is_false()
+
+
+func _is_muffled(speaker: VoiceSpeaker) -> bool:
+	var occlusion: Occlusion = speaker.get("_occlusion")
+	return occlusion.cutoff_hz() < VoiceSpeaker.NO_FILTER_HZ
+
+
+func _add_wall(place: Vector3) -> void:
+	var shape: BoxShape3D = BoxShape3D.new()
+	shape.size = Vector3(0.2, 10.0, 10.0)
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = shape
+	var wall: StaticBody3D = auto_free(StaticBody3D.new())
+	wall.collision_layer = CollisionLayers.WORLD_WALLS
+	wall.add_child(collision)
+	wall.position = place
+	add_child(wall)
+
+
 func _click(button: MouseButton) -> void:
 	var event: InputEventMouseButton = InputEventMouseButton.new()
 	event.button_index = button
