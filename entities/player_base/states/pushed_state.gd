@@ -5,8 +5,10 @@ extends PlayerState
 
 
 func enter() -> void:
-	# Who is already low may be in a gap: it only slides.
-	if player.is_on_floor() and not player.is_crouched:
+	# Who is already low may be in a gap, or about to enter one: it only slides. With room above,
+	# the state Crouch has just left it standing, so its key counts too.
+	var is_low: bool = player.is_crouched or player.intent.wants_crouch
+	if player.is_on_floor() and not is_low:
 		var height: float = GameConfig.abilities[&"dash"].push_height
 		player.velocity.y = Motion.jump_speed(height, player.data.gravity)
 	player.set_crouched(true)
