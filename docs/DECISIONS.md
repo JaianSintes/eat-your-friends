@@ -233,6 +233,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B5-D39 | Voz de los espectadores en red | El anfitrión decide quién es espectador. Cada uno envía a quién sigue, y así recibe lo que oye ese jugador | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-24 |
 | B5-D40 | Corrección del reloj de los demás | Al cambiar la estimación, el otro jugador se ve como mucho un 10 % más rápido o más lento hasta corregirla. Una diferencia de más de 0,1 s se corrige de golpe | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 | B5-D41 | Cortes breves de conexión | Tras un corte de hasta unos 0,2 s, el otro jugador sigue desde donde se paró, un 10 % más rápido, hasta recuperar el retraso. A cambio, durante ese segundo se le ve hasta 0,1 s más tarde, y un agarre que parecía bueno puede fallar | INICIAL | TECH_SPEC §7.4 | Autor | 2026-12-24 |
+| B5-D42 | `.exe` de las versiones de prueba | La plantilla oficial de Godot sin modificar, igual en todas las versiones, para que Smart App Control la bloquee menos (#136). El de la tienda y su firma se deciden antes de M9 | CERRADA | TECH_SPEC §13 | Autor | 2026-12-25 |
 
 ## Bloque 6 · Arquitectura
 
