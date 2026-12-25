@@ -201,14 +201,14 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 **Patata — Rodar (`Roll`).** Se tira de costado y rueda como máximo 2 s o hasta chocar.
 - La dirección se fija al activarla: la del movimiento o, si está quieta, hacia delante.
 - En llano rueda despacio y sirve de poco. En pendientes de 5° o más acelera, pero casi no se controla.
-- La cámara **no gira** con el cuerpo, para no marear.
+- La cámara **no gira** con el cuerpo, para no marear. Cuando tenga su animación, en M6, seguirá la vista de quien rueda (`B3-D65`).
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
 2. Ingrediente macerando.
 3. La salida, si está abierta.
 
-Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento.
+Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
 
 **Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. Empuja 2 m a los ingredientes que atraviesa. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
 

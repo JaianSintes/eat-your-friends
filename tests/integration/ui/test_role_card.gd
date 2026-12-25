@@ -90,6 +90,19 @@ func test_the_card_waits_for_everybody_and_for_who_reads() -> void:
 	assert_bool(screen.visible).is_false()
 
 
+func test_the_panel_of_the_tasks_takes_its_place() -> void:
+	var screen: RoleScreen = auto_free(SCREEN.instantiate())
+	add_child(screen)
+	var card: RoleCard = screen.get_node("%Card")
+	for is_held: bool in [true, false]:
+		if is_held:
+			Input.action_press(TaskPanel.ACTION)
+		else:
+			Input.action_release(TaskPanel.ACTION)
+		screen._process(0.0)
+		assert_bool(card.is_visible_in_tree()).is_equal(not is_held)
+
+
 func test_the_card_goes_away_when_there_has_been_time_to_read_it() -> void:
 	var screen: RoleScreen = auto_free(SCREEN.instantiate())
 	add_child(screen)

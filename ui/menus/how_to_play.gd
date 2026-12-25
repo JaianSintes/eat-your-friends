@@ -13,6 +13,11 @@ func _ready() -> void:
 	_back.pressed.connect(closed.emit)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed("menu"):
+		closed.emit()
+
+
 func open() -> void:
 	_ingredients.show_ingredients()
 	_chef.show_chef()

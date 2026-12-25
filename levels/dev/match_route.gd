@@ -183,6 +183,7 @@ func _on_eliminated(player_id: int, reason: StringName) -> void:
 
 func _on_match_finished(outcomes: Dictionary[int, StringName]) -> void:
 	print("MATCH_RESULT %s" % JSON.stringify(outcomes))
+	LobbyRoute.go_on(self)
 
 
 func _note(event: String, details: Array) -> void:
