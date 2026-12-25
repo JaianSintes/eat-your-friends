@@ -138,7 +138,7 @@ unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 50)
 horizontal_alignment = 1
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="Message" type="Label" parent="Center/Content"]
 unique_name_in_owner = true

@@ -234,6 +234,17 @@ func test_only_a_click_out_of_the_menu_closes_it() -> void:
 	NetSession.voice.volumes = PlayerVolumes.new()
 
 
+## They last as long as the session (B7-D20).
+func test_the_volumes_stay_after_the_match() -> void:
+	NetSession.voice.volumes = PlayerVolumes.new()
+	NetSession.voice.volumes.silence(7, true)
+	var scene: MatchScene = MATCH.instantiate()
+	add_child(scene)
+	scene.free()
+	assert_bool(NetSession.voice.volumes.is_silenced(7)).is_true()
+	NetSession.voice.volumes = PlayerVolumes.new()
+
+
 func _click(button: MouseButton, place: Vector2) -> void:
 	for is_pressed: bool in [true, false]:
 		var event: InputEventMouseButton = InputEventMouseButton.new()

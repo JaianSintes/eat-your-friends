@@ -201,14 +201,14 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 **Patata — Rodar (`Roll`).** Se tira de costado y rueda como máximo 2 s o hasta chocar.
 - La dirección se fija al activarla: la del movimiento o, si está quieta, hacia delante.
 - En llano rueda despacio y sirve de poco. En pendientes de 5° o más acelera, pero casi no se controla.
-- La cámara **no gira** con el cuerpo, para no marear.
+- La cámara **no gira** con el cuerpo, para no marear. Cuando tenga su animación, en M6, seguirá la vista de quien rueda (`B3-D65`).
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
 2. Ingrediente macerando.
 3. La salida, si está abierta.
 
-Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento.
+Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
 
 **Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando, resbalan por el suelo hasta 3,5 m y se quedan tirados. Durante 1,5 s no pueden hacer nada, sueltan el fusible y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
 
@@ -238,7 +238,7 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si fall
 ### 5.3 Olfato (`Smell`)
 
 - El chef se queda quieto 2 s oliendo. Una inhalación exagerada avisa a la redonda, **hasta el mismo radio que revela** en esa fase (§5.4): quien puede ser revelado, puede oírlo. Si se mueve antes, se cancela sin gastar enfriamiento.
-- Al terminar, ve durante 3 s la silueta de los ingredientes que estaban en el radio.
+- Al terminar, ve durante 3 s **el rastro de los ingredientes que están en el radio** (`B3-D63`): por dónde han pasado en los últimos 15 s, con la parte más nueva más intensa. Es difuminado y algo curvo, nunca una línea, y acaba donde estaban cuando el chef empezó a oler: dice hacia dónde fueron, no dónde están.
 - **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para encontrar a quien se esconde en la misma sala, que es justo a quien no puede ver.
 - Mejora con el hambre (§5.4). No se puede usar mientras carga a alguien.
 
@@ -571,6 +571,8 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Agarre | `grab_latency_margin` | 0,5 | m |
 | Olfato | `smell_channel_time` | 2 | s |
 | Olfato | `smell_reveal_duration` | 3 | s |
+| Olfato | `smell_trail_duration` | 15 | s |
+| Olfato | `smell_trail_blur` | 1 | m |
 | Hambre | `hunger_phase_start` | 0 / 360 / 720 | s |
 | Hambre | `smell_radius_by_phase` | 10 / 13 / 13 | m |
 | Hambre | `smell_sound_radius_by_phase` | 10 / 13 / 13 | m |
