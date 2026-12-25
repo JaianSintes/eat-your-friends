@@ -42,3 +42,4 @@ func blurred(now: float, until: float, side: float) -> PackedVector3Array:
 		var away: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, angle)
 		trail.append(_places[index] + away * GameConfig.balance.smell_trail_blur)
 	return trail
+## side, and that side turns little by little, so that it is curved.
