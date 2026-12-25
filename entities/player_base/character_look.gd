@@ -40,7 +40,7 @@ func set_height(height: float) -> void:
 	_place()
 
 
-## On its side, for the Roll. Provisional, until its animation (M6).
+## On its side, for the Roll and for who has been knocked down. Provisional, until M6.
 func set_lying(value: bool) -> void:
 	_is_lying = value
 	_place()
@@ -146,14 +146,16 @@ func _create_capsule() -> MeshInstance3D:
 
 
 func _place() -> void:
+	# Lying, it is as long as it was tall.
+	var length: float = _data.body_height if _is_lying else _height
 	if _model is MeshInstance3D:
-		((_model as MeshInstance3D).mesh as CapsuleMesh).height = _height
+		((_model as MeshInstance3D).mesh as CapsuleMesh).height = length
 	else:
-		_model.scale.y = _height / _data.body_height
-	var to_middle: float = _height * _origin_to_middle
+		_model.scale.y = length / _data.body_height
+	var to_middle: float = length * _origin_to_middle
 	_model.rotation.z = PI * 0.5 if _is_lying else 0.0
 	_model.position = (
 		Vector3(to_middle, _data.body_radius, 0.0)
 		if _is_lying
-		else Vector3.UP * (_height * 0.5 - to_middle)
+		else Vector3.UP * (length * 0.5 - to_middle)
 	)

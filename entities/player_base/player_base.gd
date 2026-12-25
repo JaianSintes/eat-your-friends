@@ -22,9 +22,6 @@ var can_move: bool = true
 var is_disguised: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
-## Metres that it still has to go because of a push, and how fast.
-var push: Vector3 = Vector3.ZERO
-var push_speed: float = 0.0
 var intent: PlayerIntent = PlayerIntent.new()
 var stamina: Stamina
 var input: PlayerInput
@@ -42,6 +39,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var sync: MovementSync = $MovementSync
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
+@onready var knockdown: Knockdown = $Knockdown
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -55,6 +53,7 @@ func _ready() -> void:
 	_jump = JumpWindow.new(data)
 	probe = BodyProbe.new(self)
 	captivity.start(self)
+	knockdown.start(self)
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
 	visual.start(data)
@@ -97,7 +96,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var has_keys: bool = can_move and not captivity.is_active()
+	var has_keys: bool = can_move and not captivity.is_active() and not knockdown.is_active()
 	intent = input.read(delta) if has_keys else PlayerIntent.new()
 	if intent.wants_flashlight and not is_disguised:
 		set_lit(not is_lit())
@@ -140,7 +139,7 @@ func glide(horizontal: Vector3, delta: float) -> void:
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	_fall_and_slide(horizontal, delta)
-	set_crouched(is_crouched and (intent.wants_crouch or not can_stand()))
+	set_crouched(is_crouched and (knockdown.is_active() or intent.wants_crouch or not can_stand()))
 
 
 func _fall_and_slide(horizontal: Vector3, delta: float) -> void:

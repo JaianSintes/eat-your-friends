@@ -2,7 +2,7 @@ class_name SmellLink
 extends Node
 ## Service of the smell of the chef (GDD §5.3): the chef asks to smell, and the host decides when
 ## it starts, whether it moves too soon, and who is found. Everybody knows that it smells, and
-## only the chef gets the positions.
+## only the chef gets the trails.
 ##
 ## It lives with the session, like the other links: a message that arrives out of the match is
 ## ignored without errors.
@@ -27,6 +27,9 @@ var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 var _ingredients: Array[int] = []
 ## Only on the host: seconds until it finds somebody.
 var _left: float = 0.0
+## Only on the host: where each ingredient has been, with its own clock.
+var _trails: Dictionary[int, ScentTrail] = {}
+var _now: float = 0.0
 
 
 func _ready() -> void:
@@ -37,7 +40,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
-	if multiplayer.is_server() and _smell.is_active:
+	if not multiplayer.is_server():
+		return
+	_record(delta)
+	if _smell.is_active:
 		_advance(delta)
 
 
@@ -66,6 +72,7 @@ func finish() -> void:
 		_smell.finish()
 	_smell = null
 	_ingredients.clear()
+	_trails.clear()
 	cooldown_left = 0.0
 	set_physics_process(false)
 
@@ -73,6 +80,7 @@ func finish() -> void:
 ## The match does not go on without the chef.
 func forget(player_id: int) -> void:
 	_ingredients.erase(player_id)
+	_trails.erase(player_id)
 	if _smell != null and _smell.body.player_id == player_id:
 		finish()
 
@@ -130,18 +138,40 @@ func notify_smell_ended() -> void:
 		_smell.finish()
 
 
-## Only for the chef, and only when it finishes: also if there is nobody.
+## Only for the chef, and only when it finishes: also if there is nobody. `places` has the trails
+## one after another, and `lengths` how many places each one has.
 @rpc("authority", "call_local", "reliable")
-func notify_smell_revealed(player_ids: PackedInt32Array, places: PackedVector3Array) -> void:
+func notify_smell_revealed(
+	player_ids: PackedInt32Array, lengths: PackedInt32Array, places: PackedVector3Array
+) -> void:
 	if _smell == null:
 		return
-	var are_valid: bool = Array(places).all(func(place: Vector3) -> bool: return place.is_finite())
-	if not are_valid or places.size() != player_ids.size() or places.size() > _ingredients.size():
-		print("[smell] ignored the positions: they are not valid")
+	if player_ids.size() > _ingredients.size() or not _are_trails(player_ids, lengths, places):
+		print("[smell] ignored the trails: they are not valid")
 		return
 	cooldown_left = _cooldown()
-	_smell.body.silhouettes.show_at(places, GameConfig.balance.smell_reveal_duration)
+	var trails: Array[PackedVector3Array] = []
+	var start: int = 0
+	for length: int in lengths:
+		trails.append(places.slice(start, start + length))
+		start += length
+	_smell.body.scents.show_trails(trails, GameConfig.balance.smell_reveal_duration)
 	EventBus.smell_revealed.emit(player_ids)
+
+
+func _are_trails(
+	player_ids: PackedInt32Array, lengths: PackedInt32Array, places: PackedVector3Array
+) -> bool:
+	var total: int = 0
+	for length: int in lengths:
+		if length < 0 or length > ScentTrail.capacity():
+			return false
+		total += length
+	return (
+		lengths.size() == player_ids.size()
+		and total == places.size()
+		and Array(places).all(func(place: Vector3) -> bool: return place.is_finite())
+	)
 
 
 ## Why that player cannot smell now, or empty.
@@ -161,6 +191,16 @@ func _find_rejection(player_id: int) -> StringName:
 func _find_floor_problem() -> StringName:
 	var chef: Chef = _smell.body
 	return &"" if chef.probe.is_held_at(chef.sync.latest_place()) else IN_THE_AIR
+
+
+## Only on the host.
+func _record(delta: float) -> void:
+	_now += delta
+	for player_id: int in _ingredients:
+		var player: PlayerBase = _find_player.call(player_id)
+		if player != null:
+			var trail: ScentTrail = _trails.get_or_add(player_id, ScentTrail.new())
+			trail.add(player.global_position, _now)
 
 
 ## Only on the host.
@@ -184,7 +224,10 @@ func _reveal() -> void:
 	var chef: Chef = _smell.body
 	var nose: Vector3 = chef.head().global_position
 	var found: PackedInt32Array = []
+	var lengths: PackedInt32Array = []
 	var places: PackedVector3Array = []
+	# What they do since they hear it is not in the trail: it does not say where they are.
+	var until: float = _now - GameConfig.balance.smell_channel_time
 	for player_id: int in _ingredients:
 		var player: PlayerBase = _find_player.call(player_id)
 		if player == null or not capture.rules.is_in_play(player_id):
@@ -194,10 +237,13 @@ func _reveal() -> void:
 		var radius: float = SmellReach.reveal_radius(world, nose, target, chef.hunger_phase)
 		if nose.distance_to(target) < radius:
 			found.append(player_id)
-			places.append(player.global_position)
+			var side: float = randf_range(0.0, TAU)
+			var trail: PackedVector3Array = _trails[player_id].blurred(_now, until, side)
+			lengths.append(trail.size())
+			places.append_array(trail)
 	print("[smell] the chef finds %d" % found.size())
 	cooldown_left = _cooldown()
-	notify_smell_revealed.rpc_id(chef.player_id, found, places)
+	notify_smell_revealed.rpc_id(chef.player_id, found, lengths, places)
 
 
 func _tell_ended() -> void:

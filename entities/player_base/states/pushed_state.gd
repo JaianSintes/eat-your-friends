@@ -1,22 +1,26 @@
 class_name PushedState
 extends PlayerState
-## Somebody has pushed this player: it goes that way, and its keys do not count.
+## A Dash has knocked this player down: it goes where it was pushed and lies there, low, until
+## it gets up.
 
 
 func enter() -> void:
-	player.set_crouched(player.is_crouched or player.intent.wants_crouch)
+	# Who is already low may be in a gap: it only slides.
+	if player.is_on_floor() and not player.is_crouched:
+		var height: float = GameConfig.abilities[&"dash"].push_height
+		player.velocity.y = Motion.jump_speed(height, player.data.gravity)
+	player.set_crouched(true)
 
 
 func update(delta: float) -> StringName:
-	player.stamina.advance(delta, false, player.intent.wants_sprint)
-	var step: Vector3 = player.push.limit_length(player.push_speed * delta)
+	player.stamina.advance(delta, false, false)
+	var step: Vector3 = player.knockdown.advance(delta)
 	# The push is faster than what takes two bodies apart: it ends before touching the chef.
 	if player.probe.is_somebody_ahead(step):
-		player.push = Vector3.ZERO
-		return next_state()
-	player.push -= step
+		player.knockdown.crash()
+		step = Vector3.ZERO
 	player.glide(step / delta, delta)
-	return next_state() if player.push.is_zero_approx() else name
+	return name if player.knockdown.is_active() else next_state()
 
 
 ## It can end in the air, where nobody is crouched.

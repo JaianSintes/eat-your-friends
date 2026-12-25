@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://core/state_machine/state.gd" id="11"]
 [ext_resource type="Script" path="res://entities/player_base/captivity.gd" id="12"]
 [ext_resource type="Script" path="res://entities/player_base/character_look.gd" id="13"]
+[ext_resource type="Script" path="res://entities/player_base/knockdown.gd" id="22"]
 
 [node name="PlayerBase" type="CharacterBody3D"]
 script = ExtResource("1")
@@ -76,6 +77,9 @@ script = ExtResource("11")
 
 [node name="Captivity" type="Node" parent="."]
 script = ExtResource("12")
+
+[node name="Knockdown" type="Node" parent="."]
+script = ExtResource("22")
 
 [node name="Interactor" type="Node" parent="."]
 script = ExtResource("10")
