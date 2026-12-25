@@ -39,6 +39,7 @@ func _ready() -> void:
 	_start.visible = NetSession.is_host()
 	_ready_button.visible = not NetSession.is_host()
 	_update()
+	LobbyRoute.add_if_requested(self)
 
 
 func _update() -> void:
