@@ -401,6 +401,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D41, B3-D57, B3-D61 | La Embestida empujaba 2 m, sin perder el control | Derriba: 3,5 m y 1,5 s en el suelo | El autor lo probó y el empujón no hacía gracia (#148) |
 | 2026-12-25 | B3-D14, B3-D60 | El Olfato mostraba la silueta de cada ingrediente en su sitio | Muestra su rastro de los últimos 15 s, difuminado y curvo | El autor lo probó y daba la posición exacta (#152) |
 | 2026-12-25 | B4-D28 | A CONFIRMAR | CERRADA | El autor aprueba el estilo de la Seta para los demás (#150) |
-| 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor lo probó y no marea (#150) |
+| 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor quiere que la cámara haga lo que ve quien rueda. Si gira, falta comprobar que no maree (#150, #151) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
