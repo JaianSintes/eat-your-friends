@@ -62,9 +62,12 @@ func test_the_trail_does_not_say_where_it_is_now() -> void:
 	_smell(sessions, 1)
 	await _wait(6)
 	_keys(sessions, 0).direction = Vector2.UP
+	await _wait(80)
+	_keys(sessions, 0).direction = Vector2.ZERO
 	assert_bool(await _until(func() -> bool: return not _revealed.is_empty())).is_true()
 	await _wait(SOON)
 	assert_float(_place(sessions, 0).distance_to(NEAR)).is_greater(4.0)
+	assert_array(_clouds(sessions, 1, 1)).is_not_empty()
 	for place: Vector3 in _clouds(sessions, 1, 1):
 		assert_float(place.distance_to(NEAR)).is_less(3.0)
 
