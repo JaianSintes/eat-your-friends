@@ -154,6 +154,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D58 | Detalles de Rodar | La pendiente tira siempre cuesta abajo, también de quien sube. Al volver al llano recupera poco a poco la velocidad de llano, con la misma aceleración. Las teclas desvían una quinta parte de la velocidad, sin acumularse. Choca si pierde más de la mitad de su avance, o contra el chef. En el aire mantiene la velocidad, y las teclas la desvían igual. El enfriamiento cuenta desde que empieza. Tumbar la cápsula es provisional hasta M6 | INICIAL | GDD §4.3 | Asistente | 2026-12-24 |
 | B3-D59 | Detalles del Camuflaje | Las teclas de andar que ya estaban pulsadas al activarlo no lo quitan: hay que soltarlas y volver a pulsar. Saltar lo quita siempre. Agacharse o mirar tampoco. Disfrazada no usa objetos ni linterna. Si lleva el fusible, tampoco se ve mientras dura. Un empujón o una captura lo quitan. En el aire suena el aviso y no cuesta nada. Cambiar de disfraz con él puesto cuenta para el siguiente. Los disfraces son iguales a los objetos parecidos de la cocina, provisionales hasta M6 | INICIAL | GDD §4.3 | Asistente | 2026-12-24 |
 | B3-D60 | Detalles del Olfato | Revela también a quien está macerando, si está en el radio. El radio y la espera son los de la fase en la que termina, y la espera empieza entonces, también si no encuentra a nadie. En el aire no se puede oler. Las teclas de andar que ya estaban pulsadas no lo cancelan, y saltar sí, como en el Camuflaje. Agarrar a alguien lo cancela sin gastar nada. Las siluetas se quedan donde estaban los ingredientes, sin seguirlos | INICIAL | GDD §5.3 | Asistente | 2026-12-24 |
+| B3-D64 | Utilidad de la Visión | Se mantiene como está, aunque ahora parezca floja: mejora con el número de objetivos que haya en el mapa | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
+| B3-D65 | Cámara de Rodar | Cuando Rodar tenga su animación, en M6, la cámara sigue la vista de quien rueda (#151). Hasta entonces no gira | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -186,7 +188,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D25 | Luz provisional del nivel | Ambiente mínimo en todo el nivel y lámparas en cada zona menos el almacén, hasta la luz precalculada de M6 | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-23 |
 | B4-D26 | Aspecto de la Seta | El autor aprueba la Seta, cruda y cocinada, y le pide un cambio menor: los ojos parecían bizcos. Ahora las dos pupilas miran al frente | CERRADA | GDD §10.3 | Autor | 2026-12-24 |
 | B4-D27 | Detalles del aspecto en el juego | La animación sale de la velocidad a la que se ve moverse al personaje, no de un mensaje de red. Hasta M6, agachado se aplasta y tumbado se gira entero, sin animación propia, y los que no tienen modelo siguen siendo cápsulas | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
-| B4-D28 | Forma de hacer los demás personajes | Igual que la Seta: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | A CONFIRMAR | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
+| B4-D28 | Forma de hacer los demás personajes | Con el estilo de la Seta, ojos incluidos: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | CERRADA | TECH_SPEC §5.11 | Autor | 2026-12-25 |
 
 ## Bloque 5 · Técnica
 
@@ -392,5 +394,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-24 | B2-D25, B9-D05 | Un hito no se cierra con comprobaciones pendientes (lo decía la #3), y cada uno tiene su playtest (B9-D05) | Excepción del autor: M0 a M3 se cierran con detalles pendientes, y una partida con la 0.4.0 vale para M2 y M3. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#111) |
 | 2026-12-24 | B2-D28 | Hasta M5 se sortean el chef y los ingredientes, sin preguntar | Se sortea entre lo que han elegido en la sala | Ya se elige en la sala (#127) |
 | 2026-12-24 | B6-D23 | El anfitrión mide la interacción desde el cuerpo que muestra | Desde la última posición recibida | Tras un corte corto lo muestra más atrás y rechazaba usos válidos (#105) |
+| 2026-12-25 | B4-D28 | A CONFIRMAR | CERRADA | El autor aprueba el estilo de la Seta para los demás (#150) |
+| 2026-12-25 | B3-D65 | La cámara no gira nunca al rodar | Seguirá la vista de quien rueda cuando haya animación | El autor lo probó y no marea (#150) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
