@@ -557,8 +557,12 @@ Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes a
 | 2026-12-23 | Cocina en gris de M1 (v0.2.0), 1080p, Alta, exportado | Autor (RX 9060 XT) | 1,89 ms | 2,54 ms | 547 MiB | 422 MiB |
 | 2026-12-24 | La misma, en M2 (v0.3.0, `69e5c86`) | Autor (RX 9060 XT) | 1,89 ms | 2,49 ms | 449 MiB | 422 MiB |
 | 2026-12-24 | La misma, en M3 (v0.4.0, `6d42a1d`) | Autor (RX 9060 XT) | 1,90 ms | 2,47 ms | 523 MiB | 422 MiB |
+| 2026-12-25 | La misma, en M4 (v0.5.0, `d651a9c`) | Autor (RX 9060 XT) | 1,93 ms | 2,57 ms | 545 MiB | 402 MiB |
+| 2026-12-25 | La misma, en M5 (v0.6.0, `6ef3e3a`) | Autor (RX 9060 XT) | 1,94 ms | 2,52 ms | 728 MiB | 402 MiB |
 
-El juego exportado ocupa 109 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
+Las de M4 y M5 se hicieron con otras cuatro ventanas del juego abiertas, no con el PC libre: son una cota, y sin ellas no deberían salir peor. La RAM es el máximo de toda la medición: los 728 MiB de M5 fueron un pico que no se repitió, y en pasadas de 15 s las dos versiones se quedaron en 462-464 MiB.
+
+El juego exportado ocupa 110 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
 
 ---
 
