@@ -11,7 +11,7 @@ const PERFORMANCE: String = "res://levels/dev/perf_reference.tscn"
 var _pending_reason: StringName = &""
 ## The match is big: if loading it stopped the game, the others would think that this player has
 ## left (TECH_SPEC §7.5).
-var _match_load: BackgroundScene = BackgroundScene.new()
+var _match_load: GradualScene = GradualScene.new()
 
 
 func _ready() -> void:
@@ -25,9 +25,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	match _match_load.advance():
-		BackgroundScene.Status.READY:
+		GradualScene.Status.READY:
 			_report(MATCH, get_tree().change_scene_to_packed(_match_load.scene))
-		BackgroundScene.Status.FAILED:
+		GradualScene.Status.FAILED:
 			_report(MATCH, ERR_CANT_OPEN)
 
 
@@ -72,9 +72,7 @@ func _change(path: String) -> void:
 		_match_load.cancel()
 		_report(path, get_tree().change_scene_to_file(path))
 		return
-	var error: Error = _match_load.start(MATCH)
-	if error != OK:
-		_report(MATCH, error)
+	_match_load.start(MATCH)
 
 
 func _report(path: String, error: Error) -> void:
