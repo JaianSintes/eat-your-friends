@@ -6,8 +6,9 @@ const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
 const POTATO: CharacterData = preload("res://data/characters/potato.tres")
 const CHEF: CharacterData = preload("res://data/characters/chef.tres")
 const CARROT: CharacterData = preload("res://data/characters/carrot.tres")
+const STEAK: CharacterData = preload("res://data/characters/steak.tres")
 ## The ones that have a model.
-const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO]
+const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO, CARROT, STEAK]
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const MOST_TRIANGLES: int = 20000
 const LARGEST_TEXTURE: int = 2048
@@ -143,9 +144,19 @@ func test_a_hidden_one_stays_hidden() -> void:
 	assert_bool(look.is_shown()).is_true()
 
 
-## The others have a capsule until M6. It stands on its feet and lies on its side.
+## The first time only its back is cooked, and the second one all of it (GDD §6.3).
+func test_the_steak_is_cooked_in_two_times() -> void:
+	var look: CharacterLook = _create(STEAK)
+	for scene: PackedScene in [STEAK.half_cooked_model, STEAK.cooked_model, STEAK.cooked_model]:
+		look.set_cooked()
+		assert_bool(look.is_cooked()).is_true()
+		assert_str(look.get_child(0).scene_file_path).is_equal(scene.resource_path)
+
+
+## The chef has a capsule until it has its model. It stands on its feet and lies on its side.
 func test_without_a_model_it_is_a_capsule() -> void:
-	var look: CharacterLook = _create(CARROT)
+	var bare: CharacterData = _without_model(CARROT)
+	var look: CharacterLook = _create(bare)
 	var capsule: MeshInstance3D = look.meshes()[0]
 	assert_float(capsule.position.y).is_equal_approx(CARROT.body_height * 0.5, 0.001)
 	_lie(look, true)
@@ -158,7 +169,7 @@ func test_without_a_model_it_is_a_capsule() -> void:
 
 ## Lying, it is across its way, whatever its player looks at, and it turns as a wheel would.
 func test_it_rolls_as_much_as_it_goes() -> void:
-	for data: CharacterData in [MUSHROOM, POTATO, CARROT]:
+	for data: CharacterData in MODELLED + [_without_model(CARROT)]:
 		var look: CharacterLook = _create(data)
 		var model: Node3D = look.get_child(0)
 		_lie(look, true)
@@ -213,7 +224,17 @@ func _models() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = []
 	for data: CharacterData in MODELLED:
 		scenes.append_array([data.model, data.cooked_model])
+		if data.half_cooked_model != null:
+			scenes.append(data.half_cooked_model)
 	return scenes
+
+
+func _without_model(data: CharacterData) -> CharacterData:
+	var bare: CharacterData = data.duplicate()
+	bare.model = null
+	bare.half_cooked_model = null
+	bare.cooked_model = null
+	return bare
 
 
 ## Until it is all the way down, or up.

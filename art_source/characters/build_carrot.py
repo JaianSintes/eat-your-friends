@@ -619,8 +619,8 @@ def add_skin(who: Character, surface, colors) -> None:
         share = 0.35 + 0.65 * max(0.0, min(1.0, (vertex.z - 0.78) / 0.12))
         return {"body": 1 - share, "cap": share}
 
-    for turn, open_by, length in ((0.3, 0.10, 0.27), (1.5, 0.52, 0.22), (2.8, 0.62, 0.21), (4.0, 0.50, 0.23),
-                                  (5.3, 0.60, 0.21)):
+    for turn, open_by, length in ((0.3, 0.12, 0.185), (1.5, 0.80, 0.19), (2.8, 0.95, 0.18), (4.0, 0.75, 0.20),
+                                  (5.3, 0.90, 0.18)):
         out = Vector((math.sin(turn), math.cos(turn), 0))
         way = (Vector((0, 0, 1)) + out * open_by).normalized()
         line = smooth([top + out * 0.018, top + out * 0.03 + way * length * 0.5,
@@ -628,14 +628,14 @@ def add_skin(who: Character, surface, colors) -> None:
         who.add(*tube(line, [0.013 - 0.007 * i / (len(line) - 1) for i in range(len(line))], 8),
                 colors["stalk"], loose, 0.5)
         across = way.cross(out).normalized()
-        for i, size in ((5, 0.80), (8, 1.0), (10, 0.80)):
+        for i, size in ((6, 0.75), (9, 0.80)):
             for side in (-1, 1):
                 leaf = (way + across * side * 1.1).normalized()
                 lean = Vector((0, 0, 1)).rotation_difference(leaf)
                 who.add(*ball(line[i] + leaf * 0.030 * size, (0.020 * size, 0.020 * size, 0.040 * size), lean, 9, 6),
                         colors["leaf"], loose, 0.6)
         lean = Vector((0, 0, 1)).rotation_difference(way)
-        who.add(*ball(line[-1] + way * 0.020, (0.022, 0.022, 0.042), lean, 9, 6), colors["leaf"], loose, 0.6)
+        who.add(*ball(line[-1] + way * 0.020, (0.020, 0.020, 0.034), lean, 9, 6), colors["leaf"], loose, 0.6)
 
 
 def add_peel(who: Character, surface, colors) -> None:

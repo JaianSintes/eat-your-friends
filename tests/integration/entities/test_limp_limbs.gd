@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const PLAYERS: Array[CharacterData] = [
 	preload("res://data/characters/mushroom.tres"),
 	preload("res://data/characters/potato.tres"),
+	preload("res://data/characters/carrot.tres"),
+	preload("res://data/characters/steak.tres"),
 ]
 ## Bones may bend a bit against the floor, but a hand does not go through it.
 const MARGIN: float = 0.02
@@ -68,7 +70,9 @@ func test_the_pose_comes_back_without_a_jump() -> void:
 func test_a_capsule_has_none() -> void:
 	var look: CharacterLook = auto_free(CharacterLook.new())
 	add_child(look)
-	look.start(preload("res://data/characters/carrot.tres"))
+	var data: CharacterData = PLAYERS[0].duplicate()
+	data.model = null
+	look.start(data)
 	look.set_limp(true)
 	assert_bool(look.is_limp()).is_false()
 
