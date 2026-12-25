@@ -401,7 +401,7 @@ Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disco
 
 Los resultados son `escaped`, `survived`, `cooked` y `disconnected` para los ingredientes, y `banquet` o `hungry` para el chef.
 
-**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. La partida se carga en otro hilo (`BackgroundScene`, `B5-D43`): mientras tanto el juego sigue y se envían las señales de vida, así que un PC lento dispone de todo ese plazo.
+**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. La partida se carga por piezas, unas pocas en cada fotograma (`GradualScene`, `B5-D43`): entre una y otra se envían las señales de vida, así que un PC lento dispone de todo ese plazo. Solo una pieza que tarde ella sola más de `disconnect_timeout` lo cortaría.
 
 ---
 
