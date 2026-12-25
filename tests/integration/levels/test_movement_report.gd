@@ -45,6 +45,17 @@ func test_without_a_tour_all_of_them_count() -> void:
 	assert_float(_report.starved_percent()).is_equal_approx(3.0, 0.001)
 
 
+## The end of the match can come after the longest time: tools/instances.py counts the results.
+func test_it_finishes_only_once() -> void:
+	_report.set_process(true)
+	_report._finish()
+	assert_bool(_report.is_processing()).is_false()
+	# Only somebody who finishes puts them in order.
+	_report.set("_speeds", PackedFloat64Array([3.0, 1.0]))
+	_report._finish()
+	assert_array(_report.get("_speeds")).is_equal(PackedFloat64Array([3.0, 1.0]))
+
+
 func _add() -> PlayerBase:
 	var player: PlayerBase = auto_free(PLAYER.instantiate())
 	add_child(player)
