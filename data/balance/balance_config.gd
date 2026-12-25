@@ -43,6 +43,8 @@ const ASCENDING: Array[Array] = [
 @export_group("Smell and hunger")
 @export var smell_channel_time: float
 @export var smell_reveal_duration: float
+@export var smell_trail_duration: float
+@export var smell_trail_blur: float
 @export var hunger_phase_start: PackedFloat64Array
 @export var smell_radius_by_phase: PackedFloat64Array
 @export var smell_sound_radius_by_phase: PackedFloat64Array

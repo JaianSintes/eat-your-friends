@@ -19,6 +19,7 @@ var hunger_phase: int = 0
 var smell: Smell
 
 @onready var silhouettes: Silhouettes = $Silhouettes
+@onready var scents: ScentClouds = $ScentClouds
 
 
 func _ready() -> void:
