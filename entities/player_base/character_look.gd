@@ -15,6 +15,8 @@ const SLOWEST: float = 0.3
 const BLEND: float = 0.15
 ## Seconds that it takes to believe a change of speed: the network moves the others in jerks.
 const STEADY: float = 0.08
+## Seconds to fall on its side or to get up.
+const GET_UP: float = 0.2
 ## Metres in one frame. More than this is not to roll: it has been put in another place.
 const LONGEST_ROLL: float = 1.5
 ## Metres in one frame. With less, where it goes is not clear.
@@ -23,6 +25,8 @@ const SHORTEST_ROLL: float = 0.001
 var _data: CharacterData
 var _model: Node3D
 var _animations: AnimationPlayer
+## Null for a capsule.
+var _limbs: LimpLimbs
 ## Of the capsule and of the models from its origin to the middle of the body.
 var _origin_to_middle: float = 0.0
 var _height: float = 0.0
@@ -30,6 +34,9 @@ var _is_lying: bool = false
 ## Lying: where it goes, as an angle of the level, and how much it has turned.
 var _heading: float = 0.0
 var _turn: float = 0.0
+## From the other posture to this one: where it was, and the seconds left.
+var _from: Transform3D = Transform3D.IDENTITY
+var _changing: float = 0.0
 var _is_cooked: bool = false
 var _speed: float = 0.0
 var _last_place: Vector3 = Vector3.ZERO
@@ -53,8 +60,21 @@ func set_lying(value: bool) -> void:
 	if value and not _is_lying:
 		_heading = global_rotation.y
 		_turn = 0.0
+	if value != _is_lying:
+		_from = _model.transform
+		_changing = GET_UP
 	_is_lying = value
 	_place()
+
+
+## Its arms and legs hang loose, and its eyes are closed.
+func set_limp(value: bool) -> void:
+	if _limbs != null:
+		_limbs.set_limp(value)
+
+
+func is_limp() -> bool:
+	return _limbs != null and _limbs.is_limp()
 
 
 ## Whether there is anything to see. The `visible` of this node says other things: whose body it
@@ -114,8 +134,11 @@ func animation() -> StringName:
 func _process(delta: float) -> void:
 	var step: Vector3 = global_position - _last_place
 	_last_place = global_position
+	_changing = maxf(_changing - delta, 0.0)
 	if _is_lying:
 		_roll(step)
+	else:
+		_place()
 	if _animations == null or not is_visible_in_tree() or is_zero_approx(delta):
 		return
 	step.y = 0.0
@@ -136,6 +159,9 @@ func _roll(step: Vector3) -> void:
 
 
 func _animate() -> void:
+	if is_limp():
+		play(IDLE, 0.0)
+		return
 	var name_of_it: StringName = IDLE
 	var rate: float = 1.0
 	# The chef does not sprint, and its speed is not in its data (GDD §5.1).
@@ -160,7 +186,10 @@ func _put_on(scene: PackedScene) -> void:
 	_model = scene.instantiate() if scene != null else _create_capsule()
 	_origin_to_middle = 0.5 if scene != null else 0.0
 	_animations = null
+	_limbs = null
 	if scene != null:
+		_limbs = LimpLimbs.new()
+		_model.find_children("*", "Skeleton3D", true, false)[0].add_child(_limbs)
 		_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
 		for mesh: MeshInstance3D in meshes():
 			mesh.material_override = MATERIAL
@@ -191,5 +220,10 @@ func _place() -> void:
 		posture = Basis(Vector3.UP, _heading - global_rotation.y)
 		posture *= Basis(Vector3.RIGHT, -_turn) * Basis(Vector3.BACK, PI * 0.5)
 	var middle: float = _data.body_radius if _is_lying else length * 0.5
-	_model.position = Vector3.UP * middle - posture * Vector3.UP * to_middle
-	_model.basis = posture * Basis.from_scale(Vector3(1.0, stretch, 1.0))
+	var place: Transform3D = Transform3D(
+		posture * Basis.from_scale(Vector3(1.0, stretch, 1.0)),
+		Vector3.UP * middle - posture * Vector3.UP * to_middle
+	)
+	_model.transform = place
+	if _changing > 0.0:
+		_model.transform = _from.interpolate_with(place, 1.0 - _changing / GET_UP)

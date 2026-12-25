@@ -160,6 +160,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D64 | Utilidad de la Visión | Se mantiene como está, aunque ahora parezca floja: mejora con el número de objetivos que haya en el mapa | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
 | B3-D65 | Cámara de Rodar | La cámara sigue la vista de quien rueda (#151). Los detalles, en B3-D66 | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
 | B3-D66 | Detalles de la cámara al rodar | Gira lo mismo que el cuerpo, pero como mucho una vuelta por segundo: rodando rápido serían más de cinco y no se vería nada. Se endereza por el camino más corto, en un cuarto de segundo. Solo gira la cámara, y con ella de qué lado llegan los sonidos: la linterna, su voz y hacia dónde mira el jugador no cambian. A quien derriban no le gira. Se podrá quitar en los ajustes de M7 (`does_view_roll`) | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
+| B3-D67 | Detalles del cuerpo inerte | Solo cuelgan los brazos y las piernas, que chocan con el suelo, las paredes y los muebles, no con otros jugadores. El cuerpo va rígido, porque los modelos no tienen cintura. Cierra los ojos. Cada máquina lo calcula, así que puede no caer idéntico en todas; dónde está el jugador sí es igual | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 
 ## Bloque 4 · Arte, audio y assets
 
