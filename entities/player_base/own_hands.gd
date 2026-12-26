@@ -59,4 +59,4 @@ func _choose(moves: LookMoves) -> StringName:
 func _play(animation_name: StringName, rate: float) -> void:
 	_animations.speed_scale = rate
 	if _animations.assigned_animation != animation_name:
-		_animations.play(animation_name, CharacterLook.BLEND)
+		_animations.play(animation_name, CharacterLook.BLEND * rate)
