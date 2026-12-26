@@ -26,7 +26,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 
 ### Del prototipo técnico (M0)
 
-Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrados** desde el 2026-12-24 (#111). Los detalles que faltan siguen en la #3 y no detienen el trabajo.
+Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrados** desde el 2026-12-24 (#111), y **M4 y M5** desde el 2026-12-26 (#173). Los detalles que faltan siguen en la #3 y no detienen el trabajo.
 
 | ID | Qué se comprueba |
 |---|---|
@@ -159,7 +159,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D63 | Detalles del rastro | Huele los sitios por donde han pasado, no los cuerpos: enseña la parte de cada rastro que está en el radio, aunque quien lo dejó esté ya lejos (#168). No va más allá de donde estaba cada uno cuando el chef empezó a oler. Va desviado 1 m hacia un lado al azar, que gira poco a poco. Se ve a través de muebles y muros, y con quien lleva rato quieto queda una mancha cerca de su sitio. Si el rastro sale del radio y vuelve, queda cortado, y no se dibuja nada entre los dos trozos | INICIAL | GDD §5.3, An. A | Asistente | 2026-12-25 |
 | B3-D64 | Utilidad de la Visión | Se mantiene como está, aunque ahora parezca floja: mejora con el número de objetivos que haya en el mapa | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
 | B3-D65 | Cámara de Rodar | La cámara sigue la vista de quien rueda (#151). Los detalles, en B3-D66 | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
-| B3-D66 | Detalles de la cámara al rodar | Gira lo mismo que el cuerpo, pero como mucho una vuelta por segundo: rodando rápido serían más de cinco y no se vería nada. Se endereza por el camino más corto, en un cuarto de segundo. Solo gira la cámara, y con ella de qué lado llegan los sonidos: la linterna, su voz y hacia dónde mira el jugador no cambian. A quien derriban no le gira. Se podrá quitar en los ajustes de M7 (`does_view_roll`) | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
+| B3-D66 | Detalles de la cámara al rodar | Gira hacia donde rueda el cuerpo, pero casi siempre más despacio que él: como mucho, una vuelta por segundo. En llano el cuerpo ya da casi tres, y cuesta abajo más de cinco, y no se vería nada. Si cambia de dirección, sigue desde donde estaba, sin saltos. Se endereza por el camino más corto, en un cuarto de segundo, en cuanto deja de rodar. Lo que lleva en la mano gira con ella. Solo gira la cámara, y con ella de qué lado llegan los sonidos: la linterna, su voz y hacia dónde mira el jugador no cambian. A quien derriban no le gira. Se podrá quitar en los ajustes de M7 (`does_view_roll`) | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 | B3-D67 | Detalles del cuerpo inerte | Solo cuelgan los brazos y las piernas, que chocan con el suelo, las paredes y los muebles, no con otros jugadores. El cuerpo va rígido, porque los modelos no tienen cintura. Cierra los ojos. Cada máquina lo calcula, así que puede no caer idéntico en todas; dónde está el jugador sí es igual | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 
 ## Bloque 4 · Arte, audio y assets
@@ -218,7 +218,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B5-D12 | Desconexión | Ver B2-D19; sin reconexión ni migración | CERRADA | GDD §3.4 | Autor | 2026-12-18 |
 | B5-D13 | Voz | Voz de Steam, reproducida en 3D. **Modificada por B5-D16** | CERRADA | TECH_SPEC §8.1 | Autor | 2026-12-18 |
 | B5-D14 | Prototipo técnico | Aprobado como M0 | CERRADA | TECH_SPEC §12 | Autor | 2026-12-18 |
-| B5-D15 | Godot 4.8 | No se migra durante el MVP; se reconsidera tras M5 | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
+| B5-D15 | Godot 4.8 | No se migra durante el MVP. Reconsiderado al cerrar M5: seguimos en la 4.7.2, porque nada de lo que falta necesita la 4.8, y cambiar obligaría a repetir las pruebas de Steam, voz y red. Se vuelve a mirar después de la v1.0, o antes si un fallo de la 4.7 nos bloquea | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
 | B5-D16 | Implementación de la voz | API de voz de GodotSteam y reproducción propia, sin GodotSteamKit | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D17 | Transporte de la voz | Canal no fiable a través del anfitrión, que filtra por distancia | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D18 | Sincronización | 30 envíos por segundo, 100 ms de interpolación, hasta 150 ms de latencia. El orden se comprueba por jugador. El límite de velocidad cuenta la habilidad activa y los empujones | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
@@ -328,7 +328,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde. **Excepciones modificadas por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
-| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 | B8-D19 | Límites del hook de comandos | Se aceptan como límite conocido: hay formas de escribir un comando que no reconoce | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
@@ -416,5 +416,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D63 | Un rastro que salía del radio y volvía se dibujaba seguido, aunque fuera a través de un muro | Queda cortado ahí | Señalaba sitios a los que no llega el olfato (#174) |
 | 2026-12-25 | B3-D61 | El derribado resbalaba hasta 3,5 m en total y se quedaba tirado | Tras los 3,5 m sigue rodando en la misma dirección, poco a poco, hasta que se levanta | El autor lo probó y faltaba la inercia (#169) |
 | 2026-12-26 | B2-D25 | M4 y M5, abiertos con detalles por comprobar | El autor los cierra con esos detalles pendientes, y empieza M6. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#173) |
+| 2026-12-26 | B5-D15 | Godot 4.8 se reconsidera tras M5 | Seguimos en la 4.7.2 hasta después de la v1.0 | Nada de lo que falta la necesita, y cambiar obligaría a repetir las pruebas de Steam, voz y red (#195) |
+| 2026-12-26 | B8-D16 | Un PR se apartaba tras dos rondas rechazadas (CODING_GUIDELINES §9.5) | Tras cinco | El autor quiere menos interrupciones (#197) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
