@@ -13,7 +13,6 @@ var _survivor_text: String = ""
 
 @onready var _exit: Label = $Exit
 @onready var _survivor: Label = $Survivor
-@onready var _sound: AudioStreamPlayer = $Sound
 
 
 func _ready() -> void:
@@ -53,5 +52,4 @@ func stop() -> void:
 
 
 func _play(notes: Array[float]) -> void:
-	_sound.stream = Tone.create(notes, NOTE_SECONDS)
-	_sound.play()
+	AudioManager.play(Tone.create(notes, NOTE_SECONDS))

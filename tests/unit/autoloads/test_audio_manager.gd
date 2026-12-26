@@ -1,0 +1,62 @@
+class_name TestAudioManager
+extends GdUnitTestSuite
+## The music by layers and the sounds without a place (GDD §11.1).
+
+const HALF_FADE: float = AudioManager.FADE_TIME * 0.5
+
+
+func after_test() -> void:
+	AudioManager.stop_music()
+	AudioManager.stop_sounds()
+
+
+func test_the_layers_last_the_same() -> void:
+	var layers: AudioStreamSynchronized = MusicSketch.create()
+	assert_int(layers.stream_count).is_equal(AudioManager.Layer.size())
+	var length: float = layers.get_sync_stream(0).get_length()
+	assert_float(length).is_greater(1.0)
+	for index: int in layers.stream_count:
+		var layer: AudioStreamWAV = layers.get_sync_stream(index)
+		assert_float(layer.get_length()).is_equal(length)
+		assert_int(layer.loop_mode).is_equal(AudioStreamWAV.LOOP_FORWARD)
+
+
+func test_the_base_always_sounds_and_the_others_come_in_little_by_little() -> void:
+	AudioManager.start_music()
+	assert_bool(AudioManager.is_music_on()).is_true()
+	assert_array(_heard()).is_equal([1.0, 0.0, 0.0])
+	AudioManager.tension = 1.0
+	AudioManager._process(HALF_FADE)
+	assert_array(_heard()).is_equal([1.0, 0.5, 0.0])
+	AudioManager.tension = 0.25
+	AudioManager.hunger = 1.0
+	AudioManager._process(AudioManager.FADE_TIME)
+	assert_array(_heard()).is_equal([1.0, 0.25, 1.0])
+	# The next match starts from nothing.
+	AudioManager.start_music()
+	AudioManager._process(HALF_FADE)
+	assert_array(_heard()).is_equal([1.0, 0.0, 0.0])
+	AudioManager.stop_music()
+	assert_bool(AudioManager.is_music_on()).is_false()
+
+
+func test_a_sound_goes_away_when_it_ends() -> void:
+	AudioManager.play(Tone.create([440.0], 0.05))
+	AudioManager.play(Tone.create([440.0], 0.05, true), 0.1)
+	assert_array(AudioManager.playing()).has_size(2)
+	await get_tree().create_timer(0.5).timeout
+	assert_array(AudioManager.playing()).is_empty()
+
+
+func test_who_asks_for_a_sound_can_stop_it() -> void:
+	var sound: AudioStreamPlayer = AudioManager.play(Tone.create([440.0], 0.05, true), 0.1)
+	sound.free()
+	await get_tree().create_timer(0.2).timeout
+	assert_array(AudioManager.playing()).is_empty()
+
+
+func _heard() -> Array[float]:
+	var found: Array[float] = []
+	for layer: AudioManager.Layer in AudioManager.Layer.values():
+		found.append(AudioManager.heard(layer))
+	return found

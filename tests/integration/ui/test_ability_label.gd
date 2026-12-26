@@ -63,11 +63,10 @@ func test_it_is_hidden_when_there_is_nothing_to_use() -> void:
 
 
 func test_a_warning_sounds_when_there_is_nothing_to_use_it_on() -> void:
-	var sound: AudioStreamPlayer = _label.get_node("Sound")
-	assert_bool(sound.playing).is_false()
+	AudioManager.stop_sounds()
 	_link.failed.emit()
-	assert_bool(sound.playing).is_true()
-	sound.stop()
+	assert_array(AudioManager.playing()).has_size(1)
+	AudioManager.stop_sounds()
 
 
 func _begin(character: StringName) -> void:

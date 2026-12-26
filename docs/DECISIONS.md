@@ -26,7 +26,7 @@ Registro único de decisiones. Los demás documentos citan estos IDs.
 
 ### Del prototipo técnico (M0)
 
-Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrados** desde el 2026-12-24 (#111). Los detalles que faltan siguen en la #3 y no detienen el trabajo.
+Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrados** desde el 2026-12-24 (#111), y **M4 y M5** desde el 2026-12-26 (#173). Los detalles que faltan siguen en la #3 y no detienen el trabajo.
 
 | ID | Qué se comprueba |
 |---|---|
@@ -196,6 +196,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D28 | Forma de hacer los demás personajes | Con el estilo de la Seta, ojos incluidos: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | CERRADA | TECH_SPEC §5.11 | Autor | 2026-12-25 |
 | B4-D29 | Sombra propia de los personajes | Un personaje no se da sombra a sí mismo, pero sí al suelo y a las paredes. Lo pidió el autor (#149); la forma de hacerlo, en los shaders, es del asistente | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
 | B4-D30 | Detalles de las animaciones | Las dos reacciones cómicas son aburrirse y bailar, al azar, tras 10 s quieto. «Plantarse» se ve al salir del disfraz, porque al entrar el cuerpo desaparece en el acto. «Mirar lejos» se corta al andar. Agachado, el cuerpo sigue aplastándose, porque es rígido, pero con su propia postura de sigilo. La altura cambia en 0,2 s, sin saltos | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
+| B4-D34 | Volumen de la música | La base a −14 dB, la tensión a −8 dB y el hambre a −12 dB, con entradas y salidas de 1 s. Suena en la partida y se calma con los resultados; en el menú y la sala no hay música todavía. El boceto actual es provisional | INICIAL | TECH_SPEC §8.4 | Asistente | 2026-12-26 |
 
 ## Bloque 5 · Técnica
 
@@ -215,7 +216,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B5-D12 | Desconexión | Ver B2-D19; sin reconexión ni migración | CERRADA | GDD §3.4 | Autor | 2026-12-18 |
 | B5-D13 | Voz | Voz de Steam, reproducida en 3D. **Modificada por B5-D16** | CERRADA | TECH_SPEC §8.1 | Autor | 2026-12-18 |
 | B5-D14 | Prototipo técnico | Aprobado como M0 | CERRADA | TECH_SPEC §12 | Autor | 2026-12-18 |
-| B5-D15 | Godot 4.8 | No se migra durante el MVP; se reconsidera tras M5 | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
+| B5-D15 | Godot 4.8 | No se migra durante el MVP. Reconsiderado al cerrar M5: seguimos en la 4.7.2, porque nada de lo que falta necesita la 4.8, y cambiar obligaría a repetir las pruebas de Steam, voz y red. Se vuelve a mirar después de la v1.0, o antes si un fallo de la 4.7 nos bloquea | INICIAL | TECH_SPEC §2 | Asistente | 2026-12-22 |
 | B5-D16 | Implementación de la voz | API de voz de GodotSteam y reproducción propia, sin GodotSteamKit | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D17 | Transporte de la voz | Canal no fiable a través del anfitrión, que filtra por distancia | INICIAL | TECH_SPEC §8.1 | Asistente | 2026-12-22 |
 | B5-D18 | Sincronización | 30 envíos por segundo, 100 ms de interpolación, hasta 150 ms de latencia. El orden se comprueba por jugador. El límite de velocidad cuenta la habilidad activa y los empujones | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-22 |
@@ -325,7 +326,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde. **Excepciones modificadas por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
-| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 | B8-D19 | Límites del hook de comandos | Se aceptan como límite conocido: hay formas de escribir un comando que no reconoce | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
@@ -413,5 +414,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D63 | Un rastro que salía del radio y volvía se dibujaba seguido, aunque fuera a través de un muro | Queda cortado ahí | Señalaba sitios a los que no llega el olfato (#174) |
 | 2026-12-25 | B3-D61 | El derribado resbalaba hasta 3,5 m en total y se quedaba tirado | Tras los 3,5 m sigue rodando en la misma dirección, poco a poco, hasta que se levanta | El autor lo probó y faltaba la inercia (#169) |
 | 2026-12-26 | B2-D25 | M4 y M5, abiertos con detalles por comprobar | El autor los cierra con esos detalles pendientes, y empieza M6. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#173) |
+| 2026-12-26 | B5-D15 | Godot 4.8 se reconsidera tras M5 | Seguimos en la 4.7.2 hasta después de la v1.0 | Nada de lo que falta la necesita, y cambiar obligaría a repetir las pruebas de Steam, voz y red (#195) |
+| 2026-12-26 | B8-D16 | Un PR se apartaba tras dos rondas rechazadas (CODING_GUIDELINES §9.5) | Tras cinco | El autor quiere menos interrupciones (#197) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
