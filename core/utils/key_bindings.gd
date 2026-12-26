@@ -42,10 +42,6 @@ const BUTTONS: Array[MouseButton] = [
 	MOUSE_BUTTON_XBUTTON1,
 	MOUSE_BUTTON_XBUTTON2,
 ]
-## The first one is of the menu, and the others are of the system.
-const FORBIDDEN: Array[Key] = [KEY_NONE, KEY_ESCAPE, KEY_META, KEY_PRINT]
-## Of the names that are not the same in every language.
-const NAME_KEY: String = "UI_KEY_%s"
 const BUTTON_KEY: String = "UI_KEY_MOUSE_%d"
 
 
@@ -115,14 +111,7 @@ static func name_of(action: StringName) -> String:
 	var code: int = code_of(action)
 	if code < NOTHING:
 		return TranslationServer.translate(BUTTON_KEY % -code)
-	var key: Key = code as Key
-	# In another keyboard the same key can have another letter.
-	if DisplayServer.get_name() != "headless":
-		key = DisplayServer.keyboard_get_label_from_physical(key)
-	var english: String = OS.get_keycode_string(key)
-	var text: String = NAME_KEY % english.to_upper().replace(" ", "_")
-	var translated: String = TranslationServer.translate(text)
-	return english if translated == text else translated
+	return "" if code == NOTHING else KeyNames.of(code as Key)
 
 
 static func _default_events(action: StringName) -> Array[InputEvent]:
@@ -146,4 +135,4 @@ static func _event_of(code: int) -> InputEvent:
 static func _is_valid(code: int) -> bool:
 	if code < NOTHING:
 		return -code in BUTTONS
-	return not code in FORBIDDEN and not OS.get_keycode_string(code as Key).is_empty()
+	return KeyNames.has(code as Key)

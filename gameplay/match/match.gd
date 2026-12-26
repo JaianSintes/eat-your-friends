@@ -8,6 +8,7 @@ const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 const CLOSING_BUTTONS: Array[MouseButton] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
 
 var _players: Dictionary[int, PlayerBase] = {}
+var _is_click_outside: bool = false
 
 @onready var _controller: MatchController = $MatchController
 @onready var _menu: MatchMenu = %MatchMenu
@@ -69,8 +70,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
 	if event.is_action_pressed("menu"):
 		_set_menu_open(not _menu.visible)
-	elif click != null and click.pressed and click.button_index in CLOSING_BUTTONS:
-		_set_menu_open(false)
+	elif click != null and click.button_index in CLOSING_BUTTONS:
+		# When it is let go: the press could also be of an action, that would be done at once.
+		if _is_click_outside and not click.pressed:
+			_set_menu_open(false)
+		_is_click_outside = click.pressed and not PlayerInput.is_captured()
 
 
 ## With the menu open the mouse is free and the character stays still. The match goes on.
