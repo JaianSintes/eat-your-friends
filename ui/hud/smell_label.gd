@@ -1,7 +1,7 @@
 class_name SmellLabel
 extends Label
 ## The smell of the chef of this machine: its key, how long it has to wait, or that there is no
-## trail around it. Provisional, until the HUD of M7.
+## trail around it.
 
 const ACTION: StringName = &"smell"
 
