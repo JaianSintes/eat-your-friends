@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_rock.glb" id="rock"]
-[ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_crate.glb" id="crate"]
-[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_flower_pot.glb" id="flower_pot"]
-[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_bin.glb" id="bin"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/rock.tscn" id="rock"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="flower_pot"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/bin.tscn" id="bin"]
 
 [node name="Disguises" type="Node3D"]
 

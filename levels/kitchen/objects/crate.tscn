@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_crate.glb" id="1"]
+[ext_resource type="PackedScene" path="res://entities/player_base/round_shadow.tscn" id="2"]
+
+[node name="Crate" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="sm_crate" parent="Model" index="0"]
+layers = 2
+gi_mode = 2
+
+[node name="RoundShadow" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, 0)
+size = Vector3(1.8, 1.4, 1.8)
+
+[editable path="Model"]

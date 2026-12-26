@@ -1,11 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brn1ebpr45pdm"]
 
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/dining_room.tscn" id="1"]
+[ext_resource type="LightmapGIData" uid="uid://dpqqorryqqb1v" path="res://levels/kitchen/kitchen.lmbake" id="1_5v0ol"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/main_kitchen.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/cold_room.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/staff_room.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/storage.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/loading_bay.tscn" id="6"]
+[ext_resource type="Script" uid="uid://ygw0f7qxj0fp" path="res://levels/kitchen/level_light.gd" id="light"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -14,30 +16,40 @@ ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.82, 1, 1)
 ambient_light_energy = 0.015
 
-[node name="Kitchen" type="Node3D"]
+[node name="Kitchen" type="Node3D" unique_id=729355602]
 
-[node name="Environment" type="WorldEnvironment" parent="."]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=406566747]
 environment = SubResource("environment")
 
-[node name="Moon" type="DirectionalLight3D" parent="."]
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=396835224]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 10, 0)
 light_color = Color(0.75, 0.82, 1, 1)
 light_energy = 0.5
+light_bake_mode = 1
 shadow_enabled = true
 
-[node name="DiningRoom" parent="." instance=ExtResource("1")]
+[node name="Lightmap" type="LightmapGI" parent="." unique_id=1560564498]
+quality = 2
+texel_scale = 2.0
+max_texture_size = 4096
+environment_mode = 0
+light_data = ExtResource("1_5v0ol")
+script = ExtResource("light")
+baked_from = "eea622f2f686dc62ac82f9fd7e2f3a49"
 
-[node name="MainKitchen" parent="." instance=ExtResource("2")]
+[node name="DiningRoom" parent="." unique_id=66796809 instance=ExtResource("1")]
+
+[node name="MainKitchen" parent="." unique_id=768009006 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 0)
 
-[node name="ColdRoom" parent="." instance=ExtResource("3")]
+[node name="ColdRoom" parent="." unique_id=1125194384 instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 0)
 
-[node name="StaffRoom" parent="." instance=ExtResource("4")]
+[node name="StaffRoom" parent="." unique_id=61316526 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15)
 
-[node name="Storage" parent="." instance=ExtResource("5")]
+[node name="Storage" parent="." unique_id=1650625184 instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 15)
 
-[node name="LoadingBay" parent="." instance=ExtResource("6")]
+[node name="LoadingBay" parent="." unique_id=1174230594 instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)

@@ -22,6 +22,9 @@ const SPANISH: String = "es"
 ## Names of Steam for the Spanish of Spain and of Latin America.
 const SPANISH_IN_STEAM: Array[String] = ["spanish", "latam"]
 
+## The qualities of the picture (TECH_SPEC §11.2).
+const QUALITIES: Array[StringName] = [&"low", &"medium", &"high"]
+
 ## Only in debug builds: start a match with less than 4 players (GDD §2.2).
 var debug_allow_small_matches: bool = true
 ## Setting of the player: radians for each pixel of the mouse. The settings screen comes in M7.
@@ -29,6 +32,8 @@ var mouse_sensitivity: float = 0.0025
 ## Settings of the player: if not, the microphone is open and sends what is over the threshold.
 var is_push_to_talk: bool = false
 var voice_threshold_db: float = -45.0
+## Setting of the player. The settings screen comes in M7.
+var graphics: GraphicsQuality
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
 ## By their own identifier.
@@ -38,6 +43,7 @@ var abilities: Dictionary[StringName, AbilityData] = {}
 func _ready() -> void:
 	for problem: String in load_texts(DATA_FOLDER) + load_data(DATA_FOLDER):
 		push_error("[config] %s" % problem)
+	use_quality(QUALITIES[-1])
 
 
 ## Loads everything and returns the problems found. Empty when everything is right.
@@ -59,6 +65,12 @@ func load_data(folder: String) -> PackedStringArray:
 		characters[id] = character
 		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
 	return problems + _load_abilities(folder)
+
+
+## The flashlights that already exist do not change until the next match.
+func use_quality(id: StringName) -> void:
+	graphics = load("%s/graphics/%s.tres" % [DATA_FOLDER, id])
+	graphics.apply_to(get_viewport())
 
 
 ## Adds the texts of every language and returns the problems found.

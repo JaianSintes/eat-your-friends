@@ -312,12 +312,12 @@ def door_frame(name: str, width: float, height: float, rim: float, color) -> Non
 
 
 def lamp() -> None:
-    """Hangs from the ceiling at 3.5 m. Its light is in the origin."""
+    """Hangs from the ceiling at 3.5 m. Its light is in the origin, under all of it."""
     piece = Piece()
     piece.tube((0, 0, 0.3), 0.012, 0.012, 0.6, DARK, 8)
     piece.tube((0, 0, 0.05), 0.34, 0.08, 0.24, GREEN, 24)
     piece.tube((0, 0, 0.29), 0.08, 0.05, 0.06, STEEL, 16)
-    piece.ball((0, 0, 0.05), (0.18, 0.18, 0.18), CREAM, 0.0, 2)
+    piece.ball((0, 0, 0.12), (0.16, 0.16, 0.16), CREAM, 0.0, 2)
     piece.save("sm_lamp", fits=False)
 
 

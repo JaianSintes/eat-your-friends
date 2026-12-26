@@ -6,9 +6,9 @@
 [ext_resource type="Material" path="res://levels/kitchen/materials/mat_ceiling.tres" id="mat_ceiling"]
 [ext_resource type="Material" path="res://levels/kitchen/materials/mat_ramp_wood.tres" id="mat_ramp_wood"]
 [ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_dining_table.glb" id="sm_dining_table"]
-[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_flower_pot.glb" id="sm_flower_pot"]
-[ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_crate.glb" id="sm_crate"]
-[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_bin.glb" id="sm_bin"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="sm_flower_pot"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/crate.tscn" id="sm_crate"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/bin.tscn" id="sm_bin"]
 [ext_resource type="Material" path="res://levels/kitchen/materials/mat_walls.tres" id="mat_walls"]
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_clock.glb" id="sm_clock"]
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_door_frame.glb" id="sm_door_frame"]
@@ -136,27 +136,27 @@ size = Vector3(0.7, 1, 0.7)
 models = Array[PackedScene]([ExtResource("sm_bin")])
 
 [node name="WallNorth" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, -0.1, 0)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(17.3, 3.8, 0.3)
+size = Vector3(17.3, 3.9, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="WallWest" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 7.5)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(0.3, 3.8, 15)
+size = Vector3(0.3, 3.9, 15)
 material = ExtResource("mat_walls")
 
 [node name="WallEast1" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -0.1, 2)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(0.3, 3.8, 4)
+size = Vector3(0.3, 3.9, 4)
 material = ExtResource("mat_walls")
 
 [node name="DoorToKitchenNorthTop" type="StaticBody3D" parent="."]
@@ -168,11 +168,11 @@ size = Vector3(0.3, 1.3, 2)
 material = ExtResource("mat_walls")
 
 [node name="WallEast2" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 9.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -0.1, 9.25)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(0.3, 3.8, 6.5)
+size = Vector3(0.3, 3.9, 6.5)
 material = ExtResource("mat_walls")
 
 [node name="DoorToKitchenSouthTop" type="StaticBody3D" parent="."]
@@ -184,19 +184,19 @@ size = Vector3(0.3, 1.3, 2)
 material = ExtResource("mat_walls")
 
 [node name="WallEast3" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 14.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, -0.1, 14.75)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(0.3, 3.8, 0.5)
+size = Vector3(0.3, 3.9, 0.5)
 material = ExtResource("mat_walls")
 
 [node name="WallSouth1" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.925, 0, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.925, -0.1, 15)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(8.15, 3.8, 0.3)
+size = Vector3(8.15, 3.9, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="DoorToStaffRoomTop" type="StaticBody3D" parent="."]
@@ -208,11 +208,11 @@ size = Vector3(2, 1.3, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="WallSouth2" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, -0.1, 15)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(5.2, 3.8, 0.3)
+size = Vector3(5.2, 3.9, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="Gap1Top" type="StaticBody3D" parent="." groups=["ingredient_gap"]]
@@ -224,31 +224,32 @@ size = Vector3(0.8, 3, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="WallSouth3" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.575, 0, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.575, -0.1, 15)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(1.15, 3.8, 0.3)
+size = Vector3(1.15, 3.9, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="Partition1" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -0.1, 10.5)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(0.3, 3.5, 9)
+size = Vector3(0.3, 3.6, 9)
 material = ExtResource("mat_walls")
 
 [node name="Partition2" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, -0.1, 3.5)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(0.3, 3.5, 7)
+size = Vector3(0.3, 3.6, 7)
 material = ExtResource("mat_walls")
 
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.833, 2.6, 3.75)
+light_bake_mode = 1
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
@@ -257,6 +258,7 @@ omni_attenuation = 0.6
 
 [node name="Lamp2" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.833, 2.6, 11.25)
+light_bake_mode = 1
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
@@ -265,6 +267,7 @@ omni_attenuation = 0.6
 
 [node name="Lamp3" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.6, 3.75)
+light_bake_mode = 1
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
@@ -273,6 +276,7 @@ omni_attenuation = 0.6
 
 [node name="Lamp4" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.6, 11.25)
+light_bake_mode = 1
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
@@ -282,6 +286,7 @@ shadow_enabled = true
 
 [node name="Lamp5" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.167, 2.6, 3.75)
+light_bake_mode = 1
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0
@@ -290,6 +295,7 @@ omni_attenuation = 0.6
 
 [node name="Lamp6" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.167, 2.6, 11.25)
+light_bake_mode = 1
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.1
 light_specular = 0.0

@@ -4,6 +4,7 @@ extends Node3D
 ## capsule. The origin is at the feet. It changes nothing of the game.
 
 const MATERIAL: ShaderMaterial = preload("res://entities/player_base/character_material.tres")
+const ROUND_SHADOW: PackedScene = preload("res://entities/player_base/round_shadow.tscn")
 ## Of who has been rescued and has no cooked model yet.
 const COOKED_COLOUR: Color = Color(0.85, 0.5, 0.15)
 const IDLE: StringName = &"idle"
@@ -23,6 +24,7 @@ const SHORTEST_ROLL: float = 0.001
 var _data: CharacterData
 var _model: Node3D
 var _animations: AnimationPlayer
+var _shadow: RoundShadow
 ## Of the capsule and of the models from its origin to the middle of the body.
 var _origin_to_middle: float = 0.0
 var _height: float = 0.0
@@ -39,6 +41,9 @@ func start(data: CharacterData) -> void:
 	_data = data
 	_height = data.body_height
 	_put_on(data.model)
+	_shadow = ROUND_SHADOW.instantiate()
+	_shadow.fit(data.body_radius)
+	add_child(_shadow)
 
 
 ## Height of the body in its current posture.
@@ -61,6 +66,7 @@ func set_lying(value: bool) -> void:
 ## is, and who watches.
 func set_shown(value: bool) -> void:
 	_model.visible = value
+	_shadow.visible = value
 
 
 func is_shown() -> bool:
@@ -164,6 +170,8 @@ func _put_on(scene: PackedScene) -> void:
 		_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
 		for mesh: MeshInstance3D in meshes():
 			mesh.material_override = MATERIAL
+	for mesh: MeshInstance3D in meshes():
+		mesh.layers = RoundShadow.CHARACTERS
 	_model.visible = was_shown
 	add_child(_model)
 	_place()

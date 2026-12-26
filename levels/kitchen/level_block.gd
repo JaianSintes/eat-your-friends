@@ -37,6 +37,10 @@ var _pieces: Node3D = Node3D.new()
 func _init() -> void:
 	_collision.shape = _shape
 	_visual.mesh = _mesh
+	# For the light, which is calculated beforehand and finds each mesh by its path.
+	_mesh.add_uv2 = true
+	_visual.name = "Box"
+	_pieces.name = "Pieces"
 	# Internal: they are not saved in the scene.
 	for part: Node3D in [_collision, _visual, _pieces] as Array[Node3D]:
 		add_child(part, false, Node.INTERNAL_MODE_FRONT)
@@ -62,6 +66,7 @@ func _place_models() -> void:
 		if models[index] == null:
 			continue
 		var piece: Node3D = models[index].instantiate()
+		piece.name = "Piece%d" % index
 		piece.scale = Vector3(width, room.y, room.z)
 		piece.position.x = (index + 0.5) * width - room.x * 0.5
 		_pieces.add_child(piece)

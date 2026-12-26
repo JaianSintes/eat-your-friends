@@ -59,6 +59,7 @@ func _ready() -> void:
 	visual.start(data)
 	_camera.fov = data.fov_horizontal
 	_flashlight.spot_range = data.flashlight_range
+	_flashlight.shadow_enabled = GameConfig.graphics.has_flashlight_shadow
 	# The engine measures from the centre to the edge.
 	_flashlight.spot_angle = data.flashlight_angle * 0.5
 	collision_layer = CollisionLayers.INGREDIENTS

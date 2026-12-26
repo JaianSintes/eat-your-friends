@@ -1,11 +1,21 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://62extmvmx26t"]
 
-[ext_resource type="Shader" path="res://assets/shaders/character_toon.gdshader" id="1"]
-[ext_resource type="Shader" path="res://assets/shaders/character_outline.gdshader" id="2"]
+[ext_resource type="Shader" uid="uid://ct3bwk0o6neik" path="res://assets/shaders/character_toon.gdshader" id="1"]
+[ext_resource type="Shader" uid="uid://rydb2uxh5s2f" path="res://assets/shaders/character_outline.gdshader" id="2"]
 
 [sub_resource type="ShaderMaterial" id="outline"]
+render_priority = 0
 shader = ExtResource("2")
+shader_parameter/outline_color = Color(0, 0, 0, 1)
+shader_parameter/width_per_metre = 0.004
+shader_parameter/max_width = 0.025
+shader_parameter/own_shadow_skip = 0.6
 
 [resource]
+render_priority = 0
 next_pass = SubResource("outline")
 shader = ExtResource("1")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/shadow_start = 0.15
+shader_parameter/shadow_softness = 0.03
+shader_parameter/own_shadow_skip = 0.6

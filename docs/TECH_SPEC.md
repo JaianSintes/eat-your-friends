@@ -534,8 +534,10 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 ### 11.2 Técnica
 
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
-- **Luz provisional hasta M6** (`B4-D25`): la luz ambiental es mínima en todo el nivel y cada zona, menos el almacén, tiene lámparas. Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba. Solo entra luz por sus puertas. El almacén debe pedir la linterna: sin ella solo se adivinan las siluetas cercanas (#108). No se usa `ReflectionProbe` para oscurecer: en Godot 4.7.2 deja texturas sin liberar al salir y las herramientas lo dan por error.
-- **Luz desde M6:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
+- **Luz** (`B4-D41`): precalculada con `LightmapGI` en toda la cocina. **Después de cambiar el nivel o sus lámparas hay que ejecutar `python tools/bake_light.py`**: abre el editor, la calcula en menos de un minuto y lo cierra. `LevelLight` guarda una huella del nivel, y una prueba falla si ya no coincide.
+- **Quién no la lleva precalculada:** los personajes, los fusibles y los objetos que la Seta puede imitar. Los iluminan las lámparas en tiempo real y las sondas de luz. Un objeto y su disfraz son la misma escena de `levels/kitchen/objects/`: si uno llevara la luz calculada y el otro no, se distinguirían.
+- **El almacén** es la única zona oscura. Lo que queda sin linterna son sus cinco luces `Glow`, muy débiles, para que se adivinen las siluetas cercanas (#108). Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba.
+- **Sombras:** dinámicas solo para la linterna y para las lámparas que alcanzan el almacén. Los personajes llevan una sombra redonda, `RoundShadow`, que cae sobre lo que tienen bajo los pies.
 - **Calidades:**
 
 | | Baja | Media | Alta |
@@ -544,7 +546,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 | Antialias | No | MSAA 2× | MSAA 4× |
 | Sombra de la linterna | No | Sí | Sí, alta resolución |
 
-El contorno se mantiene en las tres: es la identidad visual.
+El contorno se mantiene en las tres: es la identidad visual. Cada una es un recurso de `data/graphics/`, y `GameConfig.use_quality()` la aplica. Se empieza en Alta, hasta que M7 traiga el menú.
 
 ### 11.3 Medición
 
