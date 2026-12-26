@@ -9,6 +9,8 @@ const DISGUISES: int = 4
 var yaw: float = 0.0
 var pitch: float = 0.0
 
+var _is_crouched: bool = false
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
@@ -33,7 +35,12 @@ func turn(by: Vector2) -> void:
 
 
 func read(_delta: float) -> PlayerIntent:
-	return read_keys() if is_captured() else PlayerIntent.new()
+	if is_captured():
+		return read_keys()
+	var intent: PlayerIntent = PlayerIntent.new()
+	# Who has it toggled does not stand up in its hiding place for opening the menu.
+	intent.wants_crouch = _is_crouched and GameConfig.settings.is_crouch_toggled
+	return intent
 
 
 ## What the keys ask for, also with a menu open.
@@ -41,7 +48,11 @@ func read_keys() -> PlayerIntent:
 	var intent: PlayerIntent = PlayerIntent.new()
 	intent.direction = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 	intent.wants_sprint = Input.is_action_pressed("sprint")
-	intent.wants_crouch = Input.is_action_pressed("crouch")
+	if not GameConfig.settings.is_crouch_toggled:
+		_is_crouched = Input.is_action_pressed("crouch")
+	elif Input.is_action_just_pressed("crouch"):
+		_is_crouched = not _is_crouched
+	intent.wants_crouch = _is_crouched
 	intent.wants_jump = Input.is_action_just_pressed("jump")
 	intent.wants_interact = Input.is_action_pressed("interact")
 	intent.wants_grab = Input.is_action_just_pressed("grab")

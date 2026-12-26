@@ -7,19 +7,24 @@ var _ingredients: int = 0
 
 @onready var _player: Label = $Player
 @onready var _left: Label = $Left
+@onready var _keys: Label = $Keys
 
 
 func _ready() -> void:
 	hide()
 
 
-## The language can change while it watches.
+## The language and the keys can change while it watches.
 func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var names: Array[String] = [PlayerLabel.describe(_watched), PlayerLabel.character(_watched)]
 	_player.text = tr("UI_HUD_WATCHING") % names
 	_left.text = tr("UI_HUD_INGREDIENTS_LEFT") % _ingredients
+	var keys: Array[String] = [
+		KeyBindings.name_of(&"spectate_next"), KeyBindings.name_of(&"spectate_previous")
+	]
+	_keys.text = tr("UI_HUD_SPECTATOR_KEYS") % keys
 
 
 ## `ingredients_left` are the ones in play.

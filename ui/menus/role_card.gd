@@ -18,15 +18,13 @@ func show_character(character: StringName) -> void:
 	_title.text = PlayerLabel.CHARACTER_KEY % String(character).to_upper()
 	_text.text = "UI_CARD_INGREDIENT"
 	var ability: StringName = GameConfig.ABILITIES[character]
-	_abilities.text = (
-		tr("UI_HUD_USE") % [InteractionPrompt.key_name(ABILITY_KEY), describe(ability)]
-	)
+	_abilities.text = (tr("UI_HUD_USE") % [KeyBindings.name_of(ABILITY_KEY), describe(ability)])
 
 
 func show_chef() -> void:
 	_title.text = PlayerLabel.CHARACTER_KEY % String(GameConfig.CHEF).to_upper()
 	_text.text = "UI_CARD_CHEF"
-	_abilities.text = tr("UI_HUD_USE") % [InteractionPrompt.key_name(SMELL), describe(SMELL)]
+	_abilities.text = tr("UI_HUD_USE") % [KeyBindings.name_of(SMELL), describe(SMELL)]
 
 
 ## All of them, with the ability of each one.
@@ -38,7 +36,7 @@ func show_ingredients() -> void:
 		var ability: String = describe(GameConfig.ABILITIES[character])
 		var line: Array[String] = [
 			tr(PlayerLabel.CHARACTER_KEY % String(character).to_upper()),
-			tr("UI_HUD_USE") % [InteractionPrompt.key_name(ABILITY_KEY), ability],
+			tr("UI_HUD_USE") % [KeyBindings.name_of(ABILITY_KEY), ability],
 		]
 		lines.append(tr("UI_LOBBY_INGREDIENT") % line)
 	_abilities.text = "\n".join(lines)
@@ -49,9 +47,6 @@ static func describe(ability: StringName) -> String:
 	var key: String = "ABILITY_%s" % String(ability).to_upper()
 	var text: String = TranslationServer.translate("%s_TEXT" % key)
 	if ability == GameConfig.ABILITIES[GameConfig.INGREDIENT]:
-		text = (
-			text
-			% [InteractionPrompt.key_name(&"disguise_1"), InteractionPrompt.key_name(&"disguise_4")]
-		)
+		text = (text % [KeyBindings.name_of(&"disguise_1"), KeyBindings.name_of(&"disguise_4")])
 	var option: String = TranslationServer.translate("UI_HUD_ABILITY_OPTION")
 	return option % [TranslationServer.translate(key), text]

@@ -7,14 +7,9 @@ signal closed
 
 ## The settings of each tab, in order.
 const TABS: Dictionary[StringName, Array] = {
-	&"UI_SETTINGS_GAME":
-	[
-		&"language",
-		&"mouse_sensitivity",
-		&"is_vertical_inverted",
-		&"field_of_view",
-		&"does_view_roll",
-	],
+	&"UI_SETTINGS_GAME": [&"language", &"field_of_view", &"does_view_roll"],
+	&"UI_SETTINGS_CONTROLS":
+	[&"mouse_sensitivity", &"is_vertical_inverted", &"is_crouch_toggled", &"keys"],
 	&"UI_SETTINGS_PICTURE": [&"quality", &"window_mode", &"resolution", &"max_fps"],
 	&"UI_SETTINGS_SOUND":
 	[&"master_volume", &"music_volume", &"sfx_volume", &"voice_volume", &"ui_volume"],
@@ -25,6 +20,7 @@ const SEPARATION: int = 20
 const MARGIN: int = 28
 
 var _rows: Dictionary[StringName, SettingRow] = {}
+var _keys: KeyList = KeyList.new()
 
 @onready var _tabs: TabContainer = %Tabs
 @onready var _back: Button = %Back
@@ -34,7 +30,7 @@ var _rows: Dictionary[StringName, SettingRow] = {}
 func _ready() -> void:
 	for title: StringName in TABS:
 		_tabs.add_child(_create_tab(title))
-	_microphone.reparent(_tabs.get_node("%s/Rows" % VOICE))
+	_microphone.reparent(_tabs.get_node("%s/Scroll/Rows" % VOICE))
 	_back.pressed.connect(closed.emit)
 
 
@@ -48,6 +44,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	for row: SettingRow in _rows.values():
 		row.show_value()
+	_keys.show_value()
 	_update_resolution()
 	show()
 	_tabs.get_tab_bar().grab_focus()
@@ -62,8 +59,17 @@ func _create_tab(title: StringName) -> Control:
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.name = "Rows"
 	rows.add_theme_constant_override("separation", SEPARATION)
-	tab.add_child(rows)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(rows)
+	tab.add_child(scroll)
 	for id: StringName in TABS[title]:
+		if id == &"keys":
+			rows.add_child(_keys)
+			continue
 		var row: SettingRow = SettingRow.new(id)
 		row.changed.connect(_update_resolution)
 		_rows[id] = row

@@ -11,6 +11,16 @@ const SPECTATOR_LABEL: PackedScene = preload("res://ui/hud/spectator_label.tscn"
 var _locale: String
 
 
+## In the place of the match, that opens and closes its menu.
+class Behind:
+	extends Node
+	var heard: int = 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed("menu"):
+			heard += 1
+
+
 ## The engine needs a moment to let go of a sound, and these can be the last tests.
 func after() -> void:
 	AudioManager.stop_sounds()
@@ -35,7 +45,7 @@ func test_every_setting_is_in_one_tab() -> void:
 
 func test_each_control_changes_its_setting() -> void:
 	var screen: SettingsScreen = _create_screen()
-	for id: StringName in UserSettings.names():
+	for id: StringName in _in_rows():
 		var old: Variant = GameConfig.settings.get(id)
 		var control: Control = _row(screen, id).get_child(1)
 		if control is HSlider:
@@ -80,12 +90,17 @@ func test_only_a_window_has_a_size() -> void:
 func test_every_text_is_in_the_table() -> void:
 	for id: StringName in UserSettings.names():
 		var keys: Array[String] = [SettingRow.NAME_KEY % String(id).to_upper()]
+		if id == &"keys":
+			keys.clear()
 		for value: Variant in UserSettings.CHOICES.get(id, []):
 			var text: String = SettingRow.describe_choice(id, value)
 			if text.begins_with("UI_"):
 				keys.append(text)
-		for key: String in keys:
-			assert_str(tr(key)).is_not_equal(key)
+		_check_texts(keys)
+	for action: StringName in KeyBindings.ROLES:
+		_check_texts([KeyRow.NAME_KEY % String(action).to_upper()])
+	for button: int in KeyBindings.BUTTONS:
+		_check_texts([KeyBindings.BUTTON_KEY % button])
 
 
 func test_it_opens_and_closes_from_the_main_menu() -> void:
@@ -130,8 +145,10 @@ func test_what_is_already_written_changes_with_the_language() -> void:
 
 ## Esc goes back to the menu of the match, and only the next one closes it.
 func test_over_the_match_esc_closes_only_the_settings() -> void:
-	var menu: MatchMenu = auto_free(MATCH_MENU.instantiate())
-	add_child(menu)
+	var behind: Behind = auto_free(Behind.new())
+	add_child(behind)
+	var menu: MatchMenu = MATCH_MENU.instantiate()
+	behind.add_child(menu)
 	var closed: Array[bool] = []
 	menu.closed.connect(func() -> void: closed.append(true))
 	(menu.get_node("%Settings") as Button).pressed.emit()
@@ -140,10 +157,104 @@ func test_over_the_match_esc_closes_only_the_settings() -> void:
 	var esc: InputEventAction = InputEventAction.new()
 	esc.action = &"menu"
 	esc.pressed = true
-	screen._unhandled_input(esc)
+	get_viewport().push_input(esc)
 	assert_bool(screen.visible).is_false()
 	assert_bool(menu.visible).is_true()
 	assert_array(closed).is_empty()
+	assert_int(behind.heard).is_equal(0)
+	get_viewport().push_input(esc)
+	assert_int(behind.heard).is_equal(1)
+
+
+func test_an_action_takes_the_next_key() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	_press(screen, &"jump", KEY_K)
+	assert_str(_key_button(screen, &"jump").text).is_equal("K")
+	assert_int(KeyBindings.code_of(&"jump")).is_equal(KEY_K)
+	assert_dict(GameConfig.settings.keys).has_size(1)
+	assert_bool(_key_button(screen, &"jump").button_pressed).is_false()
+
+
+## The same keys that press a button of the interface: letting them go does not press it again.
+func test_the_keys_of_the_interface_can_be_chosen_too() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	for key: Key in [KEY_ENTER, KEY_SPACE]:
+		_press(screen, &"grab", key)
+		assert_int(KeyBindings.code_of(&"grab")).is_equal(key)
+		assert_bool(_key_button(screen, &"grab").button_pressed).is_false()
+
+
+func test_without_a_row_waiting_no_key_changes_anything() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	_type(KEY_K)
+	assert_dict(GameConfig.settings.keys).is_empty()
+
+
+func test_esc_leaves_the_key_as_it_was() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	_press(screen, &"jump", KEY_ESCAPE)
+	assert_str(_key_button(screen, &"jump").text).is_equal(KeyBindings.name_of(&"jump"))
+	assert_dict(GameConfig.settings.keys).is_empty()
+	assert_bool(_key_button(screen, &"jump").button_pressed).is_false()
+
+
+func test_the_same_key_twice_warns_in_both_until_the_default_ones_come_back() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	_press(screen, &"flashlight", KEY_Q)
+	assert_str(_warning(screen, &"flashlight")).contains(tr("UI_ACTION_ABILITY"))
+	assert_str(_warning(screen, &"ability")).contains(tr("UI_ACTION_FLASHLIGHT"))
+	assert_str(_warning(screen, &"smell")).is_empty()
+	(screen.find_child("Reset", true, false) as Button).pressed.emit()
+	assert_str(_warning(screen, &"flashlight")).is_empty()
+	assert_int(KeyBindings.code_of(&"flashlight")).is_equal(KEY_F)
+
+
+func _check_texts(keys: Array[String]) -> void:
+	for key: String in keys:
+		assert_str(tr(key)).is_not_equal(key)
+
+
+## The ones with a row of their own.
+func _in_rows() -> Array[StringName]:
+	var names: Array[StringName] = UserSettings.names()
+	names.erase(&"keys")
+	return names
+
+
+func _show_controls(screen: SettingsScreen) -> void:
+	var tabs: TabContainer = screen.get_node("%Tabs")
+	tabs.current_tab = SettingsScreen.TABS.keys().find(&"UI_SETTINGS_CONTROLS")
+
+
+## By the way of the real events, so that any other row that listens is noticed.
+func _press(screen: SettingsScreen, action: StringName, key: Key) -> void:
+	_key_button(screen, action).grab_focus()
+	_type(KEY_ENTER)
+	assert_bool(_key_button(screen, action).button_pressed).is_true()
+	_type(key)
+
+
+func _type(key: Key) -> void:
+	for is_pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = is_pressed
+		get_viewport().push_input(event)
+
+
+func _key_button(screen: SettingsScreen, action: StringName) -> Button:
+	var row: Node = screen.find_child(String(action).to_pascal_case(), true, false)
+	return row.get_child(1)
+
+
+func _warning(screen: SettingsScreen, action: StringName) -> String:
+	return (_key_button(screen, action).get_parent().get_child(2) as Label).text
 
 
 func _create_screen() -> SettingsScreen:

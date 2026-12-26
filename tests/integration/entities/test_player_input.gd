@@ -84,3 +84,30 @@ func test_the_vertical_axis_can_be_inverted() -> void:
 	assert_vector(PlayerInput.angles(Vector2(100.0, 10.0), settings)).is_equal_approx(
 		Vector2(1.0, -0.1), Vector2.ONE * 0.0001
 	)
+
+
+## Also with the menu open: it does not stand up in its hiding place.
+func test_crouching_can_be_held_or_toggled() -> void:
+	var input: PlayerInput = auto_free(PlayerInput.new())
+	assert_array(await _crouch_twice(input)).is_equal([true, false, true, false])
+	GameConfig.change_setting(&"is_crouch_toggled", true)
+	assert_array(await _crouch_twice(input)).is_equal([true, true, false, false])
+	Input.action_press("crouch")
+	input.read_keys()
+	Input.action_release("crouch")
+	assert_bool(input.read(0.0).wants_crouch).is_true()
+	GameConfig.start_settings("")
+	assert_bool(input.read(0.0).wants_crouch).is_false()
+
+
+## Whether it is crouched with the key down, up, down and up.
+func _crouch_twice(input: PlayerInput) -> Array[bool]:
+	var seen: Array[bool] = []
+	for _press: int in 2:
+		Input.action_press("crouch")
+		seen.append(input.read_keys().wants_crouch)
+		await get_tree().process_frame
+		Input.action_release("crouch")
+		seen.append(input.read_keys().wants_crouch)
+		await get_tree().process_frame
+	return seen

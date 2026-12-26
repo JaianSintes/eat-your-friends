@@ -28,11 +28,11 @@ func _process(_delta: float) -> void:
 		ability_name = tr("UI_HUD_ABILITY_OPTION") % [ability_name, tr(own.option_text())]
 	var left: float = _abilities.cooldowns.left_of(_player.player_id)
 	if own.is_active and own.lasts():
-		_text.text = tr("UI_HUD_ABILITY_STOP") % InteractionPrompt.key_name(ACTION)
+		_text.text = tr("UI_HUD_ABILITY_STOP") % KeyBindings.name_of(ACTION)
 	elif left > 0.0:
 		_text.text = tr("UI_HUD_ABILITY_WAIT") % [ability_name, ceili(left)]
 	else:
-		_text.text = tr("UI_HUD_USE") % [InteractionPrompt.key_name(ACTION), ability_name]
+		_text.text = tr("UI_HUD_USE") % [KeyBindings.name_of(ACTION), ability_name]
 
 
 func watch(player: PlayerBase, abilities: AbilityLink) -> void:

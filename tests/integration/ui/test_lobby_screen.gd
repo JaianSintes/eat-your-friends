@@ -49,7 +49,7 @@ func test_the_way_of_speaking_is_chosen_here() -> void:
 	var choice: Button = _lobby.get_node("%PushToTalk")
 	choice.button_pressed = true
 	assert_bool(GameConfig.settings.is_push_to_talk).is_true()
-	assert_str(choice.text).is_equal("UI_LOBBY_PUSH_TO_TALK")
+	assert_str(choice.text).is_equal(tr("UI_LOBBY_PUSH_TO_TALK") % "V")
 	choice.button_pressed = false
 	assert_bool(GameConfig.settings.is_push_to_talk).is_false()
 	assert_str(choice.text).is_equal("UI_LOBBY_OPEN_MICROPHONE")

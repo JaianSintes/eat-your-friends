@@ -18,7 +18,7 @@ UI_LOBBY_COPIED,Code copied. Send it to your friends.,Código copiado. Envíasel
 UI_LOBBY_INVITE,Invite friends,Invitar amigos
 UI_LOBBY_NO_OVERLAY,Steam cannot open its window here. Copy the code and send it to your friends.,Steam no puede abrir su ventana aquí. Copia el código y envíaselo a tus amigos.
 UI_LOBBY_OPEN_MICROPHONE,Microphone: open,Micrófono: abierto
-UI_LOBBY_PUSH_TO_TALK,Microphone: hold V to talk,Micrófono: pulsa V para hablar
+UI_LOBBY_PUSH_TO_TALK,Microphone: hold %s to talk,Micrófono: mantén %s para hablar
 UI_LOBBY_START,Start,Empezar
 UI_LOBBY_WAITING,Waiting for the host to start,Esperando a que empiece el anfitrión
 UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como mínimo
@@ -46,7 +46,7 @@ UI_HUD_LAST_SURVIVOR,Last survivor: %d s left,Último superviviente: quedan %d s
 UI_HUD_LAST_SURVIVOR_ME,You are the last one! Survive for %d s,¡Solo quedas tú! Aguanta %d s
 UI_HUD_WATCHING,Watching %s (%s),Viendo a %s (%s)
 UI_HUD_INGREDIENTS_LEFT,Ingredients left: %d,Ingredientes en juego: %d
-UI_HUD_SPECTATOR_KEYS,Left click: next · Right click: previous,Clic izquierdo: siguiente · Clic derecho: anterior
+UI_HUD_SPECTATOR_KEYS,%s: next · %s: previous,%s: siguiente · %s: anterior
 INTERACT_TEST_BELL,Ring the test bell,Tocar el timbre de prueba
 INTERACT_RESCUE,Rescue,Rescatar
 INTERACT_FUSE,Take the fuse,Coger el fusible
@@ -146,3 +146,77 @@ UI_CHOICE_WINDOW_MODE_FULLSCREEN,Full screen,Pantalla completa
 UI_CHOICE_WINDOW_MODE_EXCLUSIVE,Exclusive full screen,Pantalla completa exclusiva
 UI_CHOICE_MAX_FPS_NONE,No limit,Sin límite
 UI_SETTINGS_LEVEL,Your microphone,Tu micrófono
+UI_SETTINGS_CONTROLS,Controls,Controles
+UI_SETTING_IS_CROUCH_TOGGLED,Crouch without holding the key,Agacharse sin mantener la tecla
+UI_SETTINGS_KEYS_PLAYERS,Everybody,Todos
+UI_SETTINGS_KEYS_INGREDIENT,Ingredients,Ingredientes
+UI_SETTINGS_KEYS_CHEF,Chef,Chef
+UI_SETTINGS_KEYS_SPECTATOR,Spectators,Espectadores
+UI_SETTINGS_PRESS_KEY,Press a key…,Pulsa una tecla…
+UI_SETTINGS_SAME_KEY,The same as: %s,La misma que: %s
+UI_SETTINGS_DEFAULT_KEYS,Back to the default keys,Volver a las teclas iniciales
+UI_ACTION_MOVE_FORWARD,Forward,Adelante
+UI_ACTION_MOVE_BACK,Back,Atrás
+UI_ACTION_MOVE_LEFT,Left,Izquierda
+UI_ACTION_MOVE_RIGHT,Right,Derecha
+UI_ACTION_CROUCH,Crouch,Agacharse
+UI_ACTION_PUSH_TO_TALK,Hold to talk,Mantener para hablar
+UI_ACTION_TOGGLE_MUTE,Silence the microphone,Silenciar el micrófono
+UI_ACTION_CLOSE_CARD,Close the card of the role,Cerrar la ficha del rol
+UI_ACTION_JUMP,Jump,Saltar
+UI_ACTION_SPRINT,Sprint,Esprintar
+UI_ACTION_INTERACT,Use and rescue,Usar y rescatar
+UI_ACTION_ABILITY,Ability,Habilidad
+UI_ACTION_FLASHLIGHT,Flashlight,Linterna
+UI_ACTION_DISGUISE_1,Disguise 1,Disfraz 1
+UI_ACTION_DISGUISE_2,Disguise 2,Disfraz 2
+UI_ACTION_DISGUISE_3,Disguise 3,Disfraz 3
+UI_ACTION_DISGUISE_4,Disguise 4,Disfraz 4
+UI_ACTION_GRAB,Grab and place,Agarrar y colocar
+UI_ACTION_SMELL,Smell,Olfato
+UI_ACTION_SPECTATE_NEXT,Follow the next one,Seguir al siguiente
+UI_ACTION_SPECTATE_PREVIOUS,Follow the previous one,Seguir al anterior
+UI_KEY_MOUSE_1,Left click,Clic izquierdo
+UI_KEY_MOUSE_2,Right click,Clic derecho
+UI_KEY_MOUSE_3,Middle click,Clic central
+UI_KEY_MOUSE_8,Mouse 4,Ratón 4
+UI_KEY_MOUSE_9,Mouse 5,Ratón 5
+UI_KEY_SPACE,Space,Espacio
+UI_KEY_SHIFT,Shift,Mayús
+UI_KEY_ENTER,Enter,Intro
+UI_KEY_CAPSLOCK,Caps Lock,Bloq Mayús
+UI_KEY_BACKSPACE,Backspace,Retroceso
+UI_KEY_DELETE,Delete,Supr
+UI_KEY_INSERT,Insert,Insert
+UI_KEY_HOME,Home,Inicio
+UI_KEY_END,End,Fin
+UI_KEY_PAGEUP,Page Up,Re Pág
+UI_KEY_PAGEDOWN,Page Down,Av Pág
+UI_KEY_UP,Up,Arriba
+UI_KEY_DOWN,Down,Abajo
+UI_KEY_LEFT,Left,Izquierda
+UI_KEY_RIGHT,Right,Derecha
+UI_KEY_TAB,Tab,Tabulador
+UI_KEY_CTRL,Ctrl,Ctrl
+UI_KEY_ALT,Alt,Alt
+UI_KEY_PAUSE,Pause,Pausa
+UI_KEY_NUMLOCK,Num Lock,Bloq Num
+UI_KEY_SCROLLLOCK,Scroll Lock,Bloq Despl
+UI_KEY_MENU,Menu key,Tecla de menú
+UI_KEY_KP_ENTER,Num Enter,Num Intro
+UI_KEY_KP_MULTIPLY,Num *,Num *
+UI_KEY_KP_DIVIDE,Num /,Num /
+UI_KEY_KP_SUBTRACT,Num -,Num -
+UI_KEY_KP_PERIOD,Num .,Num .
+UI_KEY_KP_ADD,Num +,Num +
+UI_KEY_KP_0,Num 0,Num 0
+UI_KEY_KP_1,Num 1,Num 1
+UI_KEY_KP_2,Num 2,Num 2
+UI_KEY_KP_3,Num 3,Num 3
+UI_KEY_KP_4,Num 4,Num 4
+UI_KEY_KP_5,Num 5,Num 5
+UI_KEY_KP_6,Num 6,Num 6
+UI_KEY_KP_7,Num 7,Num 7
+UI_KEY_KP_8,Num 8,Num 8
+UI_KEY_KP_9,Num 9,Num 9
+UI_KEY_NEXT_TO,Next to %s,Junto a %s

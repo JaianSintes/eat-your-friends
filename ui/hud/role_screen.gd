@@ -21,7 +21,7 @@ func _process(delta: float) -> void:
 	if _has_started and _left <= 0.0:
 		stop()
 	else:
-		# The language can change meanwhile.
+		# The language and the keys can change meanwhile.
 		_write()
 
 
@@ -51,4 +51,4 @@ func _write() -> void:
 	if not _character.is_empty():
 		_card.show_character(_character)
 	if _has_started:
-		_hint.text = tr("UI_CARD_START") % InteractionPrompt.key_name(ACTION)
+		_hint.text = tr("UI_CARD_START") % KeyBindings.name_of(ACTION)

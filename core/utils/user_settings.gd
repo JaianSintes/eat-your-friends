@@ -58,6 +58,10 @@ var voice_threshold_db: float = -45.0
 ## Radians for each pixel of the mouse.
 var mouse_sensitivity: float = 0.0025
 var is_vertical_inverted: bool = false
+## The key stands up again. If not, it is held.
+var is_crouch_toggled: bool = false
+## Only the changed ones, as KeyBindings writes them.
+var keys: Dictionary[StringName, int] = {}
 ## Of the ingredients, in degrees from side to side. The one of the chef is of the rules.
 ## GameConfig says the one of now.
 var field_of_view: float = 0.0
@@ -84,6 +88,9 @@ static func names() -> Array[StringName]:
 func accepts(id: StringName, value: Variant) -> bool:
 	if not id in names() or typeof(value) != typeof(get(id)):
 		return false
+	if value is Dictionary:
+		var changed: Dictionary = value
+		return KeyBindings.are_valid(changed)
 	if LIMITS.has(id):
 		var number: float = value
 		if id in REPLACED and number == 0.0:
