@@ -11,7 +11,7 @@ const LOOP_BEATS: int = 8
 ## Half a beat each one.
 const STEPS: int = LOOP_BEATS * 2
 ## Seconds of the song before its first beat. The song moves a bit against its own tempo: this is
-## the middle, and no beat of it is farther than 0.015 s from the ones of the layers.
+## the middle, and no beat of it is farther than 0.02 s from the ones of the layers.
 const FIRST_BEAT: float = 0.008
 const LOUDNESS: float = 0.5
 ## In hertz, one for each step. 0 is a silence. The song is in C and goes from C to G and to F: a G
