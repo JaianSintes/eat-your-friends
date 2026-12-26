@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://entities/player_base/character_look.gd" id="13"]
 [ext_resource type="Script" path="res://entities/player_base/knockdown.gd" id="22"]
 
+[ext_resource type="Script" path="res://entities/player_base/footsteps.gd" id="24"]
+
 [node name="PlayerBase" type="CharacterBody3D"]
 script = ExtResource("1")
 data = ExtResource("9")
@@ -37,6 +39,9 @@ visible = false
 light_color = Color(1, 0.96, 0.85, 1)
 light_energy = 4.0
 shadow_enabled = true
+
+[node name="Footsteps" type="Node3D" parent="."]
+script = ExtResource("24")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("2")
