@@ -31,6 +31,8 @@ const SLOWEST: float = 0.3
 const SLOWEST_RISE: float = 0.5
 ## Seconds in the air for the landing to be noticed: a step of the stairs is not a jump.
 const SHORTEST_FLIGHT: float = 0.2
+## Seconds of the landing, as long as its animation.
+const LANDING: float = 0.27
 ## Seconds standing until it gets bored.
 const PATIENCE: float = 10.0
 
@@ -58,6 +60,11 @@ func _init(data: CharacterData) -> void:
 func do_once(what: StringName, seconds: float) -> void:
 	_once = what
 	_once_left = seconds
+
+
+## What nobody could see is not left for later.
+func forget_once() -> void:
+	_once = &""
 
 
 ## `speed` is along the floor and `rise`, upwards, in metres per second.
@@ -109,7 +116,7 @@ func _follow_flight(delta: float) -> void:
 		_flight += delta
 		return
 	if _flight > SHORTEST_FLIGHT and deed.is_empty() and _once.is_empty():
-		do_once(LAND, SHORTEST_FLIGHT)
+		do_once(LAND, LANDING)
 	_flight = 0.0
 
 

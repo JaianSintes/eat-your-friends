@@ -61,6 +61,25 @@ func test_no_change_is_a_jump() -> void:
 	assert_array(_posture(look)).is_equal(last)
 
 
+## Knocked down, or watched from inside by a spectator. It is not seen afterwards either.
+func test_what_nobody_can_see_is_not_left_for_later() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	for is_knocked_down: bool in [true, false]:
+		look.set_limp(is_knocked_down)
+		look.visible = is_knocked_down
+		look.do_once(LookMoves.PLANT)
+		_pass(look, FRAME)
+		look.set_limp(false)
+		look.show()
+		_pass(look, FRAME)
+		assert_str(look.animation()).is_equal(LookMoves.IDLE)
+
+
+func test_the_landing_is_seen_whole() -> void:
+	var length: float = _player(_create(MUSHROOM)).get_animation(LookMoves.LAND).length
+	assert_float(LookMoves.LANDING).is_equal_approx(length, 0.01)
+
+
 ## Another one that has always walked, in the same moment of its step.
 func _walking(look: CharacterLook) -> CharacterLook:
 	var other: CharacterLook = _create(MUSHROOM)

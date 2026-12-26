@@ -158,7 +158,10 @@ func _process(delta: float) -> void:
 		_roll(step)
 	else:
 		_place()
-	if not is_visible_in_tree() or is_zero_approx(delta):
+	if not is_visible_in_tree():
+		moves.forget_once()
+		return
+	if is_zero_approx(delta):
 		return
 	var rise: float = step.y / delta
 	step.y = 0.0
@@ -182,6 +185,7 @@ func _roll(step: Vector3) -> void:
 
 func _animate(delta: float) -> void:
 	if is_limp():
+		moves.forget_once()
 		play(LookMoves.IDLE, 0.0)
 		return
 	moves.is_rolling = _is_lying
