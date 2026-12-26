@@ -35,10 +35,13 @@ func _ready() -> void:
 	add_child(_player)
 
 
-## For what happens once. It belongs to `parent`, and it stays in that place.
+## For what happens once. It belongs to `parent`, and it stays in that place. Null, and nothing
+## happens, if there is no sound for it.
 static func play_at(
 	parent: Node, place: Vector3, stream: AudioStream, metres: float, gain: float = 0.0
 ) -> PlacedSound:
+	if stream == null:
+		return null
 	var sound: PlacedSound = PlacedSound.new()
 	sound.is_for_once = true
 	sound.top_level = true
@@ -60,8 +63,11 @@ func _process(delta: float) -> void:
 	_player.volume_db = volume_from(listener.global_position) + gain_db
 
 
-## `behind` are the metres behind a wall. Without them, the ones of every sound.
+## `behind` are the metres behind a wall. Without them, the ones of every sound. Without a sound,
+## it stays silent.
 func play(stream: AudioStream, metres: float, behind: float = -1.0) -> void:
+	if stream == null:
+		return
 	radius = metres
 	wall_radius = behind if behind >= 0.0 else metres * GameConfig.balance.sfx_wall_radius_factor
 	_occlusion = Occlusion.new()

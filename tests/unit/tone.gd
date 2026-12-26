@@ -1,6 +1,6 @@
 class_name Tone
 extends RefCounted
-## Provisional sounds, until the ones of M6: some notes, one after another, made by code.
+## Sounds for the tests: some notes, one after another, made by code.
 
 const MIX_RATE: int = 22050
 const LOUDNESS: float = 0.25

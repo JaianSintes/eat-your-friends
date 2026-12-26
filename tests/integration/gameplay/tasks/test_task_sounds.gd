@@ -2,9 +2,9 @@ class_name TestTaskSounds
 extends TaskTestSuite
 ## Every machine hears the tasks, from their place (GDD §11.2).
 
-const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 const PLACE: Vector3 = Vector3(0.0, 0.0, -1.0)
 
+var _library: SoundLibrary = load(SoundLibrary.PATH)
 var _heard: Array[AudioStream] = []
 var _places: Array[Vector3] = []
 
@@ -48,16 +48,19 @@ func test_the_switches_sound_when_they_go_in_and_when_they_go_back() -> void:
 	_press(sessions[1], _object(sessions[1], &"switch_0"))
 	await _wait_for_the_host()
 	assert_array(_heard).is_equal(
-		[SOUNDS.find(SoundLibrary.SWITCH), SOUNDS.find(SoundLibrary.SWITCH)]
+		[_library.find(SoundLibrary.SWITCH), _library.find(SoundLibrary.SWITCH)]
 	)
 	_heard.clear()
 	_tasks(sessions[1]).notify_task_reset(TaskBoard.TWIN_SWITCHES)
 	await get_tree().process_frame
+	assert_array(_heard).is_empty()
+	# The two of that machine, the day that it has a sound (B4-D37).
+	_library.streams[SoundLibrary.SWITCH_RESET] = _library.find(SoundLibrary.LEVER)
+	_tasks(sessions[1]).notify_task_reset(TaskBoard.TWIN_SWITCHES)
+	await get_tree().process_frame
+	_library.streams.erase(SoundLibrary.SWITCH_RESET)
 	get_tree().node_added.disconnect(_on_node_added)
-	# The two of that machine.
-	assert_array(_heard).is_equal(
-		[SOUNDS.find(SoundLibrary.SWITCH_RESET), SOUNDS.find(SoundLibrary.SWITCH_RESET)]
-	)
+	assert_int(_heard.count(_library.find(SoundLibrary.LEVER))).is_equal(2)
 
 
 func test_the_lever_and_its_hatch_sound_in_their_places() -> void:
@@ -66,16 +69,19 @@ func test_the_lever_and_its_hatch_sound_in_their_places() -> void:
 		2, {TaskDraw.LIFT_LEVER: [PLACE], TaskDraw.LIFT: [lift]}
 	)
 	assert_bool(_is_heard(sessions[0], SoundLibrary.LEVER)).is_false()
-	assert_bool(_is_heard(sessions[0], SoundLibrary.HATCH)).is_false()
+	# For now it is silent (B4-D37).
+	assert_object(_library.find(SoundLibrary.HATCH)).is_null()
+	_library.streams[SoundLibrary.HATCH] = _library.find(SoundLibrary.SAW)
 	get_tree().node_added.connect(_on_node_added)
 	_press(sessions[1], _object(sessions[1], &"lift_lever"))
 	assert_bool(await _until(func() -> bool: return _heard.size() == 4)).is_true()
 	get_tree().node_added.disconnect(_on_node_added)
 	for case: Array in [[SoundLibrary.LEVER, PLACE], [SoundLibrary.HATCH, lift]]:
 		var id: StringName = case[0]
-		var stream: AudioStream = SOUNDS.find(id)
+		var stream: AudioStream = _library.find(id)
 		assert_int(_heard.count(stream)).is_equal(2)
 		assert_vector(_places[_heard.find(stream)]).is_equal(case[1])
+	_library.streams.erase(SoundLibrary.HATCH)
 
 
 ## It still has nothing to play.
@@ -96,6 +102,6 @@ func _is_heard(session: Node, id: StringName) -> bool:
 func _find(session: Node, id: StringName) -> PlacedSound:
 	for node: Node in _levels[session].find_children("*", "Node3D", true, false):
 		var sound: PlacedSound = node as PlacedSound
-		if sound != null and sound.is_sounding() and sound.current() == SOUNDS.find(id):
+		if sound != null and sound.is_sounding() and sound.current() == _library.find(id):
 			return sound
 	return null

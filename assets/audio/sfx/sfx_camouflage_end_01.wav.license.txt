@@ -1,0 +1,9 @@
+title: drop_004
+author: Kenney
+source_url: https://opengameart.org/content/interface-sounds
+license: CC0 1.0
+license_url: https://creativecommons.org/publicdomain/zero/1.0/
+origin: third_party
+downloaded_on: 2026-12-26
+modifications: Mono, 48 kHz, louder or quieter
+ai_tool: none

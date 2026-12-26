@@ -222,7 +222,7 @@ En `gameplay/exit/` (`B3-D54`):
 - **`ExitDoor`** es la puerta del nivel. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias.
 - El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
 - Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
-- La alarma es provisional, hecha por código, hasta los sonidos de M6.
+- La alarma está preparada, pero no tiene sonido por ahora (`B4-D37`).
 
 ### 5.8 Último superviviente
 
@@ -455,8 +455,8 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - `AudioManager` tiene las tres capas de `GDD.md` §11.1 en un solo `AudioStreamSynchronized`, así que nunca se desfasan. `tension` y `hunger`, de 0 a 1, dicen cuánto suena cada una, y tardan 1 s en entrar o en irse del todo.
 - `MatchMusic`, en la escena de partida, calcula la tensión en cada fotograma con el cuerpo cuyos oídos tiene el jugador: el suyo o el de quien sigue. Si es el del chef, es 0.
 - Los sonidos sin sitio (la alarma, los avisos) se piden con `AudioManager.play`.
-- Hasta que el autor elija la música (`B4-D21`), suena un boceto hecho por código (`MusicSketch`), y los efectos son notas (`Tone`).
-- `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre: el elegido, si está en `sounds.tres`, o su boceto. Así los definitivos entran sin tocar código.
+- `MusicSketch` monta las tres capas: la base es la pieza que eligió el autor, y la tensión y el hambre son provisionales, hechas por código con su tempo. Duran 8 pulsaciones y caben un número entero de veces en la pieza (376), así que siguen juntas al repetirse.
+- `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre. Los que callan a propósito están en su lista `silent`, y entonces `find` devuelve `null` y no suena nada. Para darles sonido basta con pasarlos a `streams` en `sounds.tres`. Los hechos con código salen de `art_source/audio/make_sounds.py`.
 - **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene. No los hay en brazos, macerando ni rodando. **Saltos y caídas** (`Leaps`) se deducen igual.
 - **Lo que pasa en la partida** (`MatchSounds`, en la escena de partida) suena con los eventos del bus, así que tampoco viaja nada. Cada tarea (`TaskObject`) hace sus propios sonidos.
 - **Botones:** `AudioManager` hace sonar todos los que entran en el árbol. Los que vuelven atrás o dicen que no están en el grupo `cancel_buttons`.

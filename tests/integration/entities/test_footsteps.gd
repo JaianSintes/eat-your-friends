@@ -82,15 +82,13 @@ func test_to_be_put_in_another_place_is_not_a_step() -> void:
 	assert_float(_steps(body).radius).is_equal(0.0)
 
 
-## The day that the author chooses one, it is enough to write it in the data.
-func test_a_chosen_sound_replaces_the_provisional_one() -> void:
+## To change a sound, it is enough to write it in the data.
+func test_the_library_gives_the_chosen_sound() -> void:
 	var library: SoundLibrary = SoundLibrary.new()
-	for id: StringName in SoundLibrary.SKETCHES:
-		assert_float(library.find(id).get_length()).is_greater(0.0)
 	var chosen: AudioStream = Tone.create([440.0], 0.05)
 	library.streams[SoundLibrary.STEP] = chosen
 	assert_object(library.find(SoundLibrary.STEP)).is_same(chosen)
-	assert_object(library.find(SoundLibrary.CHEF_STEP)).is_not_same(chosen)
+	assert_object(library.find(SoundLibrary.CHEF_STEP)).is_null()
 
 
 func _add(scene: PackedScene, place: Vector3, is_local: bool = true) -> PlayerBase:
