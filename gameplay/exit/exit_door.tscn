@@ -39,9 +39,6 @@ collision_mask = 4
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.5, 0)
 shape = SubResource("crossing")
 
-[node name="Alarm" type="AudioStreamPlayer" parent="."]
-bus = &"SFX"
-
 [node name="Lights" type="Node3D" parent="."]
 
 [node name="Light1" type="MeshInstance3D" parent="Lights"]
