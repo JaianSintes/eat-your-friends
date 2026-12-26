@@ -2,6 +2,9 @@ class_name LobbyScreen
 extends Control
 ## Who is in the lobby, what each one wants to be, how to invite others and the button to start.
 
+## The match has started, and this machine is loading it: nothing can be changed.
+var _is_loading: bool = false
+
 @onready var _players_title: Label = %PlayersTitle
 @onready var _players: PlayerRows = %Players
 @onready var _ingredients: IngredientPicker = %Ingredients
@@ -32,6 +35,7 @@ func _ready() -> void:
 	_want_chef.toggled.connect(NetSession.choices.want_chef)
 	_ready_button.toggled.connect(NetSession.choices.set_ready)
 	NetSession.choices.changed.connect(_update)
+	NetSession.match_started.connect(_on_match_started)
 	EventBus.player_joined.connect(_update.unbind(1))
 	EventBus.player_left.connect(_update.unbind(1))
 	_code.text = tr("UI_LOBBY_CODE") % NetSession.lobby_code()
@@ -50,16 +54,21 @@ func _update() -> void:
 	var choices: LobbyChoices = NetSession.choices.current
 	var own_id: int = multiplayer.get_unique_id()
 	_players.show_players(player_ids, choices)
+	_ingredients.is_open = not _is_loading
 	_ingredients.show_choices(choices, PlayerRows.describe)
 	_want_chef.set_pressed_no_signal(choices.wants_chef(own_id))
 	_ready_button.set_pressed_no_signal(choices.is_ready(own_id))
 	var counts: Array[int] = [player_ids.size(), SessionRoster.MAX_PLAYERS]
 	_players_title.text = tr("UI_LOBBY_PLAYERS") % counts
-	_start.disabled = not NetSession.can_start_match()
+	_start.disabled = _is_loading or not NetSession.can_start_match()
+	for control: BaseButton in [_want_chef, _ready_button, _invite, _copy] as Array[BaseButton]:
+		control.disabled = _is_loading
 	_hint.text = _find_hint(player_ids, choices)
 
 
 func _find_hint(player_ids: PackedInt32Array, choices: LobbyChoices) -> String:
+	if _is_loading:
+		return tr("UI_LOBBY_LOADING")
 	if not NetSession.is_host():
 		var is_ready: bool = choices.is_ready(multiplayer.get_unique_id())
 		return tr("UI_LOBBY_WAITING" if is_ready else "UI_LOBBY_PRESS_READY")
@@ -72,6 +81,12 @@ func _find_hint(player_ids: PackedInt32Array, choices: LobbyChoices) -> String:
 		if not choices.is_ready(player_id):
 			missing.append(PlayerRows.describe(player_id))
 	return tr("UI_LOBBY_NOT_READY") % ", ".join(missing)
+
+
+func _on_match_started() -> void:
+	_is_loading = true
+	_message.text = ""
+	_update()
 
 
 func _on_push_to_talk_toggled(is_on: bool) -> void:
