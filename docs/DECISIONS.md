@@ -322,7 +322,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde. **Excepciones modificadas por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
-| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 | B8-D19 | Límites del hook de comandos | Se aceptan como límite conocido: hay formas de escribir un comando que no reconoce | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
@@ -410,5 +410,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D63 | Un rastro que salía del radio y volvía se dibujaba seguido, aunque fuera a través de un muro | Queda cortado ahí | Señalaba sitios a los que no llega el olfato (#174) |
 | 2026-12-25 | B3-D61 | El derribado resbalaba hasta 3,5 m en total y se quedaba tirado | Tras los 3,5 m sigue rodando en la misma dirección, poco a poco, hasta que se levanta | El autor lo probó y faltaba la inercia (#169) |
 | 2026-12-26 | B2-D25 | M4 y M5, abiertos con detalles por comprobar | El autor los cierra con esos detalles pendientes, y empieza M6. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#173) |
+| 2026-12-26 | B8-D16 | Un PR se apartaba tras dos rondas rechazadas (CODING_GUIDELINES §9.5) | Tras cinco | El autor quiere menos interrupciones (#197) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
