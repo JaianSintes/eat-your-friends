@@ -80,7 +80,7 @@ func test_the_router_loads_the_match_in_pieces() -> void:
 	loading.cancel()
 	assert_array(pending).contains([MATCH])
 	assert_array(pending).contains(_preloaded_scenes())
-	# The scripts that take longest, measured in #159.
+	# The scripts that take longest, measured in #183.
 	assert_array(pending).contains(
 		["res://levels/dev/movement_report.gd", "res://levels/dev/route_input.gd"]
 	)
