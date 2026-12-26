@@ -2,25 +2,11 @@
 
 [ext_resource type="Script" path="res://gameplay/tasks/twin_switches/twin_switch.gd" id="1"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
-
-[sub_resource type="StandardMaterial3D" id="plate"]
-albedo_color = Color(0.85, 0.75, 0.15, 1)
-
-[sub_resource type="StandardMaterial3D" id="red"]
-albedo_color = Color(0.8, 0.1, 0.1, 1)
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_switch_button.glb" id="sm_switch_button"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_switch.glb" id="sm_switch"]
 
 [sub_resource type="StandardMaterial3D" id="off"]
 albedo_color = Color(0.2, 0.2, 0.2, 1)
-
-[sub_resource type="BoxMesh" id="box"]
-material = SubResource("plate")
-size = Vector3(0.45, 0.6, 0.12)
-
-[sub_resource type="CylinderMesh" id="button"]
-material = SubResource("red")
-top_radius = 0.13
-bottom_radius = 0.13
-height = 0.12
 
 [sub_resource type="SphereMesh" id="light"]
 material = SubResource("off")
@@ -34,13 +20,10 @@ size = Vector3(0.7, 0.8, 0.4)
 script = ExtResource("1")
 task = &"twin_switches"
 
-[node name="Plate" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.39)
-mesh = SubResource("box")
+[node name="Plate" parent="." instance=ExtResource("sm_switch")]
 
-[node name="Button" type="MeshInstance3D" parent="."]
+[node name="Button" parent="." instance=ExtResource("sm_switch_button")]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.92, -0.28)
-mesh = SubResource("button")
 
 [node name="Light" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.31)
