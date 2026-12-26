@@ -139,6 +139,20 @@ func test_a_step_is_taken_when_it_lands() -> void:
 	assert_float(_steps(body).radius).is_equal(GameConfig.balance.footstep_radius_walk)
 
 
+## Neither the network nor a slow machine shows the instant when it touches the floor.
+func test_who_goes_up_after_falling_has_landed() -> void:
+	var body: PlayerBase = _add(INGREDIENT, Vector3(0.0, 1.0, 0.0), false)
+	for frame: int in 80:
+		body.global_position.z -= DATA_SPEED / 60.0
+		# It goes down 0.6 m, and up again at the end.
+		body.global_position.y += -0.01 if frame < 60 else 0.02
+		assert_bool(body.probe.is_held_at(body.global_position)).is_false()
+		await get_tree().physics_frame
+		if frame == 59:
+			assert_float(_steps(body).radius).is_equal(0.0)
+	assert_float(_steps(body).radius).is_equal(GameConfig.balance.footstep_radius_walk)
+
+
 ## A kerb between two that see each other is not a wall: the sound does not start at the feet.
 func test_a_kerb_does_not_muffle_them() -> void:
 	var shape: CollisionShape3D = CollisionShape3D.new()
