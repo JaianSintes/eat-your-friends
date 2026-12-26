@@ -60,6 +60,7 @@ func _ready() -> void:
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
 	visual.start(data)
+	_camera.fov = GameConfig.field_of_view(data)
 	_flashlight.spot_range = data.flashlight_range
 	_flashlight.shadow_enabled = GameConfig.graphics.has_flashlight_shadow
 	# The engine measures from the centre to the edge.

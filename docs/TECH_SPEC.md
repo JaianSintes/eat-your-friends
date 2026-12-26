@@ -91,6 +91,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 ├── ui/                    menus/  lobby/  hud/  results/  settings/  credits/  theme/
 ├── data/
 │   ├── balance/           balance_config.tres
+│   ├── graphics/          low, medium, high
 │   ├── characters/        chef, mushroom, potato, carrot, steak
 │   ├── abilities/         camouflage, roll, vision, dash, smell
 │   ├── sounds/            sounds.tres, con el sonido de cada cosa
