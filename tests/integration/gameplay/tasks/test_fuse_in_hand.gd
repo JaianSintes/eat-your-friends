@@ -1,0 +1,22 @@
+class_name TestFuseInHand
+extends TaskTestSuite
+## Where who carries the fuse sees it (GDD §7.1).
+
+const PLACES: Dictionary[StringName, Array] = {
+	TaskDraw.FUSE_ITEM: [Vector3(0.0, 0.0, -1.0)], TaskDraw.FUSE_PANEL: [Vector3(1.0, 0.0, -1.0)]
+}
+
+
+## It turns with the view of who rolls, instead of crossing it.
+func test_it_stays_in_the_same_place_of_the_view() -> void:
+	var sessions: Array[Node] = await _create_match(2, PLACES)
+	var object: Interactable = _object(sessions[1], &"fuse")
+	var fuse: Fuse = object.get_parent()
+	_press(sessions[1], object)
+	assert_bool(await _until(func() -> bool: return fuse.carrier_id != Fuse.NOBODY)).is_true()
+	var camera: Camera3D = _bodies[_id(sessions[1])].head().get_node("Camera")
+	for angle: float in [0.0, 2.0]:
+		camera.rotation.x = angle
+		fuse._process(0.0)
+		var seen: Vector3 = camera.global_transform.affine_inverse() * fuse.global_position
+		assert_vector(seen).is_equal_approx(Fuse.IN_HAND, Vector3.ONE * 0.01)
