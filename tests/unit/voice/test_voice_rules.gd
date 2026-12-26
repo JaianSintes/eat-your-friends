@@ -127,6 +127,20 @@ func test_who_is_not_a_player_is_not_heard() -> void:
 	assert_array(VoiceLink.find_listeners(9, [1, 2], null, FAR)).is_empty()
 
 
+## The settings show how loud the microphone is, and nobody hears it.
+func test_testing_the_microphone_sends_nothing() -> void:
+	var microphone: FakeMicrophone = FakeMicrophone.new()
+	var capture: VoiceCapture = VoiceCapture.new(microphone, THRESHOLD)
+	microphone.amplitude = 20000
+	capture.is_tested = true
+	assert_int(_count_sent(capture, 1.0, true, false)).is_equal(0)
+	assert_float(capture.take_level()).is_greater(THRESHOLD)
+	assert_float(capture.take_level()).is_equal(-INF)
+	capture.is_tested = false
+	assert_int(_count_sent(capture, 1.0, true, false)).is_equal(0)
+	assert_bool(microphone.is_on).is_false()
+
+
 func test_the_open_microphone_only_sends_what_is_over_the_threshold() -> void:
 	var microphone: FakeMicrophone = FakeMicrophone.new()
 	var capture: VoiceCapture = VoiceCapture.new(microphone, THRESHOLD)

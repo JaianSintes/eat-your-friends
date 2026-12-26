@@ -15,21 +15,27 @@ var _rows: Dictionary[int, Array] = {}
 @onready var _players: GridContainer = %Players
 @onready var _alone: Label = %Alone
 @onready var _back: Button = %Back
+@onready var _settings: Button = %Settings
 @onready var _leave: Button = %Leave
 @onready var _confirmation: Control = %Confirmation
 @onready var _stay: Button = %Stay
 @onready var _end: Button = %End
+@onready var _center: Control = %Center
+@onready var _settings_screen: SettingsScreen = %SettingsScreen
 
 
 func _ready() -> void:
 	_back.pressed.connect(closed.emit)
 	_leave.pressed.connect(ask_to_leave)
+	_settings.pressed.connect(_open_settings)
+	_settings_screen.closed.connect(_close_settings)
 	_stay.pressed.connect(closed.emit)
 	_end.pressed.connect(NetSession.leave)
 	EventBus.player_left.connect(_remove_row)
 
 
 func open() -> void:
+	_close_settings()
 	_confirmation.hide()
 	_main.show()
 	_show_players()
@@ -42,10 +48,22 @@ func ask_to_leave() -> void:
 	if not NetSession.is_host():
 		NetSession.leave()
 		return
+	_close_settings()
 	_main.hide()
 	_confirmation.show()
 	show()
 	_stay.grab_focus()
+
+
+func _open_settings() -> void:
+	_center.hide()
+	_settings_screen.open()
+
+
+func _close_settings() -> void:
+	_settings_screen.hide()
+	_center.show()
+	_settings.grab_focus()
 
 
 func _show_players() -> void:

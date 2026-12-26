@@ -432,7 +432,7 @@ Detalles (`B5-D32`, INICIAL):
 - Paquetes de 50 ms, de 1200 bytes como máximo para que la red no los divida, por el canal 2. Los numera quien habla, y uno atrasado se descarta.
 - Con el micrófono abierto, se envía mientras el volumen supere `voice_threshold_db` (−45 dB) y 0,4 s más, para no cortar palabras. Con pulsar para hablar, **el micrófono permanece cerrado** hasta que se pulsa la tecla.
 - Quien escucha espera 0,1 s antes de empezar a reproducir, para absorber retrasos, y descarta lo que acumule más de 0,5 s.
-- Sin pantalla de ajustes hasta M7, el modo se elige con un botón de la sala, que dice cuál está activo. La sala marca en verde a quien habla.
+- El modo se elige en los ajustes o con un botón de la sala, que dice cuál está activo. **El micrófono se elige en Steam**, que es quien graba: los ajustes abren los suyos (`B7-D23`). `MicrophoneMeter` enseña el nivel sin enviar nada. Solo uno a la vez puede leer lo que graba Steam: si hay un `VoiceChat`, le pregunta a él. La sala marca en verde a quien habla.
 
 ### 8.2 Atenuación y oclusión
 
@@ -473,6 +473,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - Se cambian con `GameConfig.change_setting`, que los aplica al momento (`SettingsEffects`) y los guarda un segundo después, o al cerrar. Los que no necesitan aplicarse, como la sensibilidad, los lee quien los usa.
 - Las pruebas, las capturas y las instancias locales (`--no-steam` o sin ventana) usan siempre los valores por defecto, no escriben el archivo y dejan la ventana como la pidió la herramienta.
 - Se empieza a pantalla completa. La resolución solo cuenta en modo ventana: en los otros es la de la pantalla (`B7-D22`).
+- `SettingsScreen` (`ui/settings/`) crea sus filas (`SettingRow`) a partir de esos mismos datos: una casilla, un control deslizante o una lista. Se abre desde el menú principal y desde el de la partida. Una prueba comprueba que no falta ninguno.
 - Se guardan solo ajustes. No hay partidas guardadas, estadísticas ni Steam Cloud en el MVP.
 
 ### 9.2 Acciones y teclas por defecto (`B7-D10`)

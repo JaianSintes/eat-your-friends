@@ -5,6 +5,8 @@ extends Node
 ## In the lobby everybody hears everybody. In the match, `place` says where each one is, and who
 ## is out of it has no place.
 
+## Only one at a time can read the microphone.
+const GROUP: StringName = &"voice_chat"
 const PUSH_TO_TALK: StringName = &"push_to_talk"
 const TOGGLE_MUTE: StringName = &"toggle_mute"
 
@@ -15,6 +17,8 @@ var _speakers: Dictionary[int, VoiceSpeaker] = {}
 ## Heads of the players. Empty in the lobby.
 var _places: Dictionary[int, Node3D] = {}
 var _speaking: Dictionary[int, bool] = {}
+## Somebody has asked in this frame.
+var _is_tested: bool = false
 
 
 func _ready() -> void:
@@ -25,6 +29,7 @@ func _ready() -> void:
 
 
 func start(link: VoiceLink, device: VoiceDevice) -> void:
+	add_to_group(GROUP)
 	_link = link
 	_device = device
 	_capture = VoiceCapture.new(device, GameConfig.settings.voice_threshold_db)
@@ -39,6 +44,8 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_capture.threshold_db = GameConfig.settings.voice_threshold_db
+	_capture.is_tested = _is_tested
+	_is_tested = false
 	var is_key_held: bool = Input.is_action_pressed(PUSH_TO_TALK)
 	var packet: PackedByteArray = _capture.advance(
 		delta, GameConfig.settings.is_push_to_talk, is_key_held, is_silenced()
@@ -54,6 +61,12 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(TOGGLE_MUTE):
 		_link.volumes.silence(multiplayer.get_unique_id(), not is_silenced())
+
+
+## How loud the microphone hears now, in decibels. While somebody asks, it records all the time.
+func test_microphone() -> float:
+	_is_tested = true
+	return _capture.take_level()
 
 
 ## The local player has silenced its own microphone.
