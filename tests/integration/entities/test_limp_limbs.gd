@@ -78,7 +78,7 @@ func test_a_capsule_has_none() -> void:
 
 
 func _start(data: CharacterData, height: float) -> void:
-	var ground: GreyBlock = auto_free(GreyBlock.new())
+	var ground: LevelBlock = auto_free(LevelBlock.new())
 	ground.size = Vector3(20.0, 1.0, 20.0)
 	ground.position.y = -1.0
 	add_child(ground)
