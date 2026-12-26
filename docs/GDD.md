@@ -253,7 +253,7 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 | 2 · Hambre (`hungry`) | 6 min | Olfato: enfriamiento de 20 s y radio de 13 m, también para el sonido que avisa |
 | 3 · Hambre voraz (`ravenous`) | 12 min | Olfato: enfriamiento de 12 s y atraviesa muros hasta 6 m, también para el sonido que avisa. Velocidad de 7,0 m/s |
 
-**Señal de cambio de fase** (`B3-D36`): el chef echa más vapor desde entonces. No hay barra ni texto. El rugido de tripas, que se oiría en todo el mapa, no suena por ahora (`B4-D37`).
+**Señal de cambio de fase** (`B3-D36`): el chef echa más vapor por la cabeza desde entonces: poco en la fase 1, bastante en la 2 y mucho en la 3 (`B3-D68`). Él no ve el suyo. No hay barra ni texto. El rugido de tripas, que se oiría en todo el mapa, no suena por ahora (`B4-D37`).
 
 ### 5.5 Qué sabe el chef
 

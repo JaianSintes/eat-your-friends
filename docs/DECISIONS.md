@@ -129,7 +129,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D33 | Reglas del transporte | Uno a la vez, sin soltar, sin agarrar ni oler; el capturado puede hablar | INICIAL | GDD §6.1 | Asistente | 2026-12-22 |
 | B3-D34 | Objetivo de interés (Visión) | Tarea u objeto, después macerando, después salida | INICIAL | GDD §4.3 | Asistente | 2026-12-22 |
 | B3-D35 | Linterna y chef | El chef ve la luz y no tiene linterna | INICIAL | GDD §4.2 | Asistente | 2026-12-22 |
-| B3-D36 | Señal de hambre | Más vapor en el chef (#215). El rugido de tripas en todo el mapa no suena por ahora (`B4-D37`) | INICIAL | GDD §5.4 | Asistente | 2026-12-22 |
+| B3-D36 | Señal de hambre | Más vapor en el chef (`B3-D68`). El rugido de tripas en todo el mapa no suena por ahora (`B4-D37`) | INICIAL | GDD §5.4 | Asistente | 2026-12-22 |
 | B3-D37 | Alcance del Olfato | Atraviesa muebles, no muros, hasta la fase 3. Desde entonces, 6 m tras un muro, también su sonido | INICIAL | GDD §5.3 | Asistente | 2026-12-22 |
 | B3-D38 | Objeto caído | Cae al perderlo; vuelve a su origen a los 5 s si es inaccesible | INICIAL | GDD §7.1 | Asistente | 2026-12-22 |
 | B3-D39 | Información de tareas | Nadie tiene una lista de las tareas, tampoco el chef: cada uno explora y descubre qué hacer | CERRADA | GDD §5.5 | Autor | 2026-12-25 |
@@ -161,6 +161,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D65 | Cámara de Rodar | La cámara sigue la vista de quien rueda (#151). Los detalles, en B3-D66 | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
 | B3-D66 | Detalles de la cámara al rodar | Gira hacia donde rueda el cuerpo, pero casi siempre más despacio que él: como mucho, una vuelta por segundo. En llano el cuerpo ya da casi tres, y cuesta abajo más de cinco, y no se vería nada. Si cambia de dirección, sigue desde donde estaba, sin saltos. Se endereza por el camino más corto, en un cuarto de segundo, en cuanto deja de rodar. Lo que lleva en la mano gira con ella. Solo gira la cámara, y con ella de qué lado llegan los sonidos: la linterna, su voz y hacia dónde mira el jugador no cambian. A quien derriban no le gira. Se podrá quitar en los ajustes de M7 (`does_view_roll`) | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 | B3-D67 | Detalles del cuerpo inerte | Solo cuelgan los brazos y las piernas, que chocan con el suelo, las paredes y los muebles, no con otros jugadores. El cuerpo va rígido, porque los modelos no tienen cintura. Cierra los ojos. Cada máquina lo calcula, así que puede no caer idéntico en todas; dónde está el jugador sí es igual | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
+| B3-D68 | Detalles del vapor del chef | Sale de su cabeza durante toda la partida: unas pocas nubes en la fase 1, bastantes en la 2 y muchas, grandes y rápidas en la 3, hasta unos 2 m por encima. Los muros y los muebles lo tapan, y a oscuras no brilla. No lo ve quien mira con los ojos del chef. Puede delatarlo por encima de un mueble | INICIAL | GDD §5.4 | Asistente | 2026-12-26 |
 
 ## Bloque 4 · Arte, audio y assets
 
