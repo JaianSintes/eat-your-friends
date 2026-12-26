@@ -45,7 +45,7 @@ func _add_character(cell: Node3D) -> void:
 	cell.add_child(look)
 	look.start(GameConfig.characters[character])
 	look.set_process(false)
-	look.play(CharacterLook.IDLE)
+	look.play(LookMoves.IDLE)
 
 
 func _add_light(cell: Node3D, at: Vector3) -> void:

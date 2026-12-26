@@ -23,6 +23,7 @@ UI_LOBBY_START,Start,Empezar
 UI_LOBBY_WAITING,Waiting for the host to start,Esperando a que empiece el anfitrión
 UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como mínimo
 UI_LOBBY_LEAVE,Leave,Salir de la sala
+UI_LOBBY_LOADING,The match is loading…,Cargando la partida…
 UI_LOBBY_NOT_READY,Not ready yet: %s,Aún no están listos: %s
 UI_LOBBY_PRESS_READY,"Press ""Ready"" when you are","Pulsa «Listo» cuando lo estés"
 UI_LOBBY_READY,Ready,Listo

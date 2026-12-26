@@ -20,6 +20,8 @@ var is_crouched: bool = false
 var can_move: bool = true
 ## It looks like an object: it only looks around and speaks.
 var is_disguised: bool = false
+## It holds the key on an object, as the host says.
+var is_using: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
 var intent: PlayerIntent = PlayerIntent.new()
@@ -31,6 +33,7 @@ var probe: BodyProbe
 var solid_characters: int = CollisionLayers.CHEF
 
 var _jump: JumpWindow
+var _view: RollingView = RollingView.new()
 var _takeoff: Vector3 = Vector3.ZERO
 var _shape: CapsuleShape3D = CapsuleShape3D.new()
 
@@ -95,6 +98,10 @@ func _process(delta: float) -> void:
 		# The camera turns at once with the mouse, not in the next physics step. The head is not
 		# interpolated for this reason; its place still is, because it is the one of the body.
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
+		_view.advance(delta, is_rolling(), velocity, data.body_radius)
+		_camera.basis = _view.turn_in(_head.basis)
+	elif visual.is_visible_in_tree():
+		Gestures.show(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -218,6 +225,11 @@ func top_speed() -> float:
 ## Tasks and rescues are for the ingredients (TECH_SPEC §9.2).
 func can_use_objects() -> bool:
 	return not is_disguised
+
+
+## With its ability, and not because somebody has knocked it down.
+func is_rolling() -> bool:
+	return ability is Roll and ability.is_active
 
 
 ## Where this player speaks and hears from.

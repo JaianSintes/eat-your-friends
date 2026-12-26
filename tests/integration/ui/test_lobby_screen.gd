@@ -107,6 +107,19 @@ func test_the_button_to_start_says_what_is_missing() -> void:
 	assert_str(_hint()).is_empty()
 
 
+## A slow PC takes several seconds. It can still leave.
+func test_nothing_changes_while_the_match_loads() -> void:
+	_show_chef(true)
+	_lobby._on_match_started()
+	assert_str(_hint()).is_equal("The match is loading…")
+	# Somebody can still change something in its own machine.
+	NetSession.choices.changed.emit()
+	for path: String in ["%WantChef", "%Ready", "%Start", "%Invite", "%Copy"]:
+		assert_bool(_button(path).disabled).override_failure_message(path).is_true()
+	assert_bool(_ingredient("Carrot").disabled).is_true()
+	assert_bool(_button("%Leave").disabled).is_false()
+
+
 ## The host starts, so it does not say that it is ready, and nobody takes the host out.
 func test_only_the_others_can_be_taken_out() -> void:
 	assert_bool((_lobby.get_node("%Ready") as Control).visible).is_false()

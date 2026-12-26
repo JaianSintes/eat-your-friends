@@ -63,6 +63,50 @@ func test_the_match_has_many_pieces() -> void:
 	assert_int(_gradual.scene.get_state().get_node_count()).is_greater(10)
 
 
+## What only a script knows goes first, and it is not loaded again.
+func test_the_hidden_ones_are_pieces_too() -> void:
+	_gradual.start("res://c.slow", ["res://b.slow"])
+	assert_int(await _finish()).is_equal(GradualScene.Status.READY)
+	assert_array(_loader.loaded).is_equal(["res://c.slow", "res://b.slow"])
+
+
+## The router asks for the match piece by piece, with all that its scripts preload.
+func test_the_router_loads_the_match_in_pieces() -> void:
+	var loading: GradualScene = SceneRouter.get("_match_load")
+	SceneRouter._change(MATCH)
+	# Its own list is emptied when it is cancelled.
+	var waiting: PackedStringArray = loading.get("_pending")
+	var pending: Array = Array(waiting)
+	loading.cancel()
+	assert_array(pending).contains([MATCH])
+	assert_array(pending).contains(_preloaded_scenes())
+
+
+## By the scripts of the game that can be in a match.
+func _preloaded_scenes() -> Array[String]:
+	const FOLDERS: Array[String] = [
+		"abilities", "entities", "gameplay", "network", "voice", "ui/hud"
+	]
+	var preloads: RegEx = RegEx.create_from_string('preload\\("(res://[^"]+\\.tscn)"\\)')
+	var found: Array[String] = []
+	for folder: String in FOLDERS:
+		for script: String in _scripts_in("res://".path_join(folder)):
+			for hit: RegExMatch in preloads.search_all(FileAccess.get_file_as_string(script)):
+				found.append(hit.get_string(1))
+	assert_array(found).is_not_empty()
+	return found
+
+
+func _scripts_in(folder: String) -> PackedStringArray:
+	var scripts: PackedStringArray = []
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension() == "gd":
+			scripts.append(folder.path_join(file))
+	for inner: String in DirAccess.get_directories_at(folder):
+		scripts.append_array(_scripts_in(folder.path_join(inner)))
+	return scripts
+
+
 func _finish() -> GradualScene.Status:
 	for _frame: int in MOST_FRAMES:
 		var status: GradualScene.Status = _gradual.advance()

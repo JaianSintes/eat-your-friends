@@ -8,7 +8,7 @@ const SPACE: float = 1.05
 const ROW: float = 1.25
 ## A bit to the side, as they are seen in the game.
 const ANGLE: float = PI + 0.4
-const MOVES: Array[StringName] = [CharacterLook.IDLE, CharacterLook.WALK, CharacterLook.SPRINT]
+const MOVES: Array[StringName] = [LookMoves.IDLE, LookMoves.WALK, LookMoves.SPRINT]
 
 var _models: Array[Node3D] = []
 
