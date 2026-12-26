@@ -147,6 +147,28 @@ func test_it_hears_the_walls_of_the_followed_one() -> void:
 	assert_bool(_is_muffled(speaker)).is_false()
 
 
+## The tension of the music is of the ears that listen (B4-D34).
+func test_it_hears_the_danger_of_the_followed_one() -> void:
+	const HEIGHT: float = 100.0
+	var full: float = GameConfig.balance.music_tension_full
+	var places: Dictionary[int, float] = {
+		CHEF: 0.0, 5: full, 7: GameConfig.balance.music_tension_start, ME: -full
+	}
+	for player_id: int in places:
+		var player: PlayerBase = _scene.get_node(str(player_id))
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		player.global_position = Vector3(places[player_id], HEIGHT, 0.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(AudioManager.tension).is_equal_approx(1.0, 0.01)
+	_eliminate(ME)
+	for expected: float in [1.0, 0.0, 0.0]:
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_float(AudioManager.tension).is_equal_approx(expected, 0.01)
+		_spectator.follow_next(1)
+
+
 func _is_muffled(speaker: VoiceSpeaker) -> bool:
 	var occlusion: Occlusion = speaker.get("_occlusion")
 	return occlusion.cutoff_hz() < VoiceSpeaker.NO_FILTER_HZ
