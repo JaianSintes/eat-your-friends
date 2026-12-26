@@ -468,6 +468,10 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 
 - Un único archivo, `user://settings.cfg`, con un número de versión del formato.
 - Si falta, está dañado o es de una versión desconocida, se usan los valores por defecto y se conserva una copia del archivo anterior.
+- `UserSettings` (`core/utils/`) los tiene todos: cada variable suya es un ajuste, con su valor por defecto y sus límites. Un valor fuera de ellos vuelve al de por defecto sin tocar los demás.
+- Se cambian con `GameConfig.change_setting`, que los aplica al momento (`SettingsEffects`) y los guarda un segundo después, o al cerrar. Los que no necesitan aplicarse, como la sensibilidad, los lee quien los usa.
+- Las pruebas, las capturas y las instancias locales (`--no-steam` o sin ventana) usan siempre los valores por defecto, no escriben el archivo y dejan la ventana como la pidió la herramienta.
+- Se empieza a pantalla completa. La resolución solo cuenta en modo ventana: en los otros es la de la pantalla (`B7-D22`).
 - Se guardan solo ajustes. No hay partidas guardadas, estadísticas ni Steam Cloud en el MVP.
 
 ### 9.2 Acciones y teclas por defecto (`B7-D10`)
@@ -556,7 +560,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 | Antialias | No | MSAA 2× | MSAA 4× |
 | Sombra de la linterna | No | Sí | Sí, alta resolución |
 
-El contorno se mantiene en las tres: es la identidad visual.
+El contorno se mantiene en las tres: es la identidad visual. Cada una es un recurso de `data/graphics/`, y `GameConfig.use_quality()` la aplica. Se empieza en Alta.
 
 ### 11.3 Medición
 

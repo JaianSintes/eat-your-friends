@@ -1,0 +1,81 @@
+class_name TestSettingsEffects
+extends GdUnitTestSuite
+## What changes when a setting does, and that it is saved.
+
+const CONFIG: GDScript = preload("res://autoloads/game_config.gd")
+const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
+
+var _path: String
+var _locale: String
+
+
+func before_test() -> void:
+	_path = create_temp_dir("effects").path_join("settings.cfg")
+	DirAccess.remove_absolute(_path)
+	_locale = TranslationServer.get_locale()
+
+
+func after_test() -> void:
+	GameConfig.start_settings("")
+	TranslationServer.set_locale(_locale)
+
+
+func test_each_volume_is_the_one_of_its_bus() -> void:
+	for id: StringName in SettingsEffects.VOLUMES:
+		GameConfig.change_setting(id, 0.5)
+		var bus: int = AudioServer.get_bus_index(SettingsEffects.VOLUMES[id])
+		assert_int(bus).is_greater_equal(0)
+		assert_float(AudioServer.get_bus_volume_linear(bus)).is_equal_approx(0.5, 0.001)
+	assert_int(SettingsEffects.VOLUMES.size()).is_equal(AudioServer.bus_count)
+
+
+func test_the_picture_and_the_language_change_at_once() -> void:
+	GameConfig.change_setting(&"quality", "low")
+	assert_bool(GameConfig.graphics.has_flashlight_shadow).is_false()
+	GameConfig.change_setting(&"max_fps", 60)
+	assert_int(Engine.max_fps).is_equal(60)
+	GameConfig.change_setting(&"language", "es")
+	assert_str(TranslationServer.get_locale()).is_equal("es")
+
+
+func test_a_wrong_value_changes_nothing() -> void:
+	assert_bool(GameConfig.change_setting(&"max_fps", 61)).is_false()
+	assert_int(Engine.max_fps).is_equal(0)
+
+
+func test_what_changes_is_saved() -> void:
+	var config: Node = auto_free(CONFIG.new())
+	add_child(config)
+	config.set("_settings_path", _path)
+	config.call("change_setting", &"max_fps", 60)
+	assert_bool(FileAccess.file_exists(_path)).is_false()
+	# Also when the game closes before the delay.
+	remove_child(config)
+	var saved: UserSettings = UserSettings.new()
+	saved.load_from(_path)
+	assert_int(saved.max_fps).is_equal(60)
+
+
+func test_only_the_ingredients_choose_their_field_of_view() -> void:
+	var player: PlayerBase = auto_free(PLAYER.instantiate())
+	var chef: PlayerBase = auto_free(CHEF.instantiate())
+	add_child(player)
+	add_child(chef)
+	GameConfig.change_setting(&"field_of_view", 100.0)
+	player._process(0.1)
+	chef._process(0.1)
+	assert_float(_fov(player)).is_equal(100.0)
+	assert_float(_fov(chef)).is_equal(chef.data.fov_horizontal)
+
+
+func test_the_window_fits_in_the_screen() -> void:
+	var screen: Vector2i = Vector2i(1920, 1040)
+	assert_vector(SettingsEffects.fit(Vector2i(1280, 720), screen)).is_equal(Vector2i(1280, 720))
+	var size: Vector2i = SettingsEffects.fit(Vector2i(3840, 2160), screen)
+	assert_int(size.y).is_equal(1040)
+	assert_float(float(size.x) / size.y).is_equal_approx(16.0 / 9.0, 0.01)
+
+
+func _fov(player: PlayerBase) -> float:
+	return (player.get_node("Head/Camera") as Camera3D).fov

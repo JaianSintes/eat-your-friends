@@ -13,7 +13,13 @@ var pitch: float = 0.0
 func _unhandled_input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null and is_captured():
-		turn(motion.screen_relative * GameConfig.mouse_sensitivity)
+		turn(angles(motion.screen_relative, GameConfig.settings))
+
+
+## What the mouse turns, in radians.
+static func angles(motion: Vector2, settings: UserSettings) -> Vector2:
+	var way: Vector2 = Vector2(1.0, -1.0 if settings.is_vertical_inverted else 1.0)
+	return motion * way * settings.mouse_sensitivity
 
 
 static func is_captured() -> bool:
@@ -21,9 +27,9 @@ static func is_captured() -> bool:
 
 
 ## Radians to the right and down.
-func turn(angles: Vector2) -> void:
-	yaw = wrapf(yaw - angles.x, -PI, PI)
-	pitch = clampf(pitch - angles.y, -MAX_PITCH, MAX_PITCH)
+func turn(by: Vector2) -> void:
+	yaw = wrapf(yaw - by.x, -PI, PI)
+	pitch = clampf(pitch - by.y, -MAX_PITCH, MAX_PITCH)
 
 
 func read(_delta: float) -> PlayerIntent:

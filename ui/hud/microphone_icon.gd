@@ -19,7 +19,7 @@ var _voice: VoiceChat
 
 
 func _process(_delta: float) -> void:
-	var now: Look = Look.CLOSED if GameConfig.is_push_to_talk else Look.OPEN
+	var now: Look = Look.CLOSED if GameConfig.settings.is_push_to_talk else Look.OPEN
 	if _voice.is_silenced():
 		now = Look.SILENCED
 	elif _voice.is_speaking():

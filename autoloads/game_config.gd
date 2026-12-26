@@ -22,24 +22,76 @@ const SPANISH: String = "es"
 ## Names of Steam for the Spanish of Spain and of Latin America.
 const SPANISH_IN_STEAM: Array[String] = ["spanish", "latam"]
 
+## Seconds from a change of the settings until they are saved.
+const SAVE_DELAY: float = 1.0
+
 ## Only in debug builds: start a match with less than 4 players (GDD §2.2).
 var debug_allow_small_matches: bool = true
-## Setting of the player: radians for each pixel of the mouse. The settings screen comes in M7.
-var mouse_sensitivity: float = 0.0025
-## Setting of the player: the camera turns with the body that rolls.
-var does_view_roll: bool = true
-## Settings of the player: if not, the microphone is open and sends what is over the threshold.
-var is_push_to_talk: bool = false
-var voice_threshold_db: float = -45.0
+## What the player chooses for itself. It is changed with `change_setting`.
+var settings: UserSettings = UserSettings.new()
+var graphics: GraphicsQuality
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
 ## By their own identifier.
 var abilities: Dictionary[StringName, AbilityData] = {}
 
+## Where the settings are kept. Empty in tests, captures and local instances: they always have the
+## default ones, and leave the window as it is.
+var _settings_path: String = ""
+var _system_locale: String = ""
+var _has_changes: bool = false
+
 
 func _ready() -> void:
 	for problem: String in load_texts(DATA_FOLDER) + load_data(DATA_FOLDER):
 		push_error("[config] %s" % problem)
+	_system_locale = TranslationServer.get_locale()
+	if SteamService.is_wanted():
+		_settings_path = UserSettings.PATH
+	start_settings(_settings_path)
+
+
+func _exit_tree() -> void:
+	save_settings()
+
+
+## Reads the settings and applies all of them.
+func start_settings(path: String) -> void:
+	_settings_path = path
+	settings = UserSettings.new()
+	for problem: String in settings.load_from(path):
+		push_warning("[config] %s" % problem)
+	for id: StringName in UserSettings.names():
+		_apply(id)
+
+
+## It is seen or heard at once, and saved a bit later: a slider changes many times. Returns false
+## if it cannot have that value.
+func change_setting(id: StringName, value: Variant) -> bool:
+	if not settings.accepts(id, value):
+		return false
+	settings.set(id, value)
+	_apply(id)
+	if not _has_changes and is_inside_tree():
+		get_tree().create_timer(SAVE_DELAY).timeout.connect(save_settings)
+	_has_changes = true
+	return true
+
+
+func save_settings() -> void:
+	if not _has_changes:
+		return
+	_has_changes = false
+	if _settings_path.is_empty():
+		return
+	var error: Error = settings.save_to(_settings_path)
+	if error != OK:
+		push_warning("[config] the settings were not saved: %s" % error_string(error))
+
+
+## From side to side, in degrees. Only the ingredients choose theirs.
+func field_of_view(data: CharacterData) -> float:
+	return data.fov_horizontal if data == characters.get(CHEF) else settings.field_of_view
 
 
 ## Loads everything and returns the problems found. Empty when everything is right.
@@ -61,6 +113,12 @@ func load_data(folder: String) -> PackedStringArray:
 		characters[id] = character
 		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
 	return problems + _load_abilities(folder)
+
+
+## The flashlights that already exist do not change until the next match.
+func use_quality(id: String) -> void:
+	graphics = load("%s/graphics/%s.tres" % [DATA_FOLDER, id])
+	graphics.apply_to(get_viewport())
 
 
 ## Adds the texts of every language and returns the problems found.
@@ -94,7 +152,22 @@ func allows_small_matches(is_debug_build: bool = OS.is_debug_build()) -> bool:
 ## The engine already uses the language of the system. Spanish wins if Steam has it.
 func use_language_of_steam(language: String) -> void:
 	if language in SPANISH_IN_STEAM:
-		TranslationServer.set_locale(SPANISH)
+		_system_locale = SPANISH
+		_apply(&"language")
+
+
+func _apply(id: StringName) -> void:
+	if SettingsEffects.VOLUMES.has(id):
+		SettingsEffects.apply_volume(settings, id)
+	elif id == &"language":
+		var chosen: String = settings.language
+		TranslationServer.set_locale(_system_locale if chosen.is_empty() else chosen)
+	elif id == &"quality":
+		use_quality(settings.quality)
+	elif id == &"max_fps":
+		Engine.max_fps = settings.max_fps
+	elif id in SettingsEffects.WINDOW and not _settings_path.is_empty():
+		SettingsEffects.apply_window(settings, get_window())
 
 
 func _load_abilities(folder: String) -> PackedStringArray:

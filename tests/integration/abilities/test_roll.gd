@@ -96,7 +96,7 @@ func test_it_goes_through_a_gap() -> void:
 ## Head over heels, only for who rolls. The head does not: it is where it looks and speaks from.
 func test_the_camera_turns_with_the_body_and_ends_straight() -> void:
 	for does_turn: bool in [true, false]:
-		GameConfig.does_view_roll = does_turn
+		GameConfig.settings.does_view_roll = does_turn
 		var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
 		var id: int = _id(sessions[1])
 		_use(sessions[1])
@@ -113,7 +113,7 @@ func test_the_camera_turns_with_the_body_and_ends_straight() -> void:
 		var own: Camera3D = _body(sessions, 1).head().get_node("Camera")
 		assert_bool(own.basis.is_equal_approx(Basis.IDENTITY)).is_true()
 		await _close(sessions)
-	GameConfig.does_view_roll = true
+	GameConfig.settings.does_view_roll = true
 
 
 ## The answer of the host takes a while with a real connection.

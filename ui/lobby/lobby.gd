@@ -27,7 +27,7 @@ func _ready() -> void:
 	_invite.pressed.connect(_on_invite_pressed)
 	_start.pressed.connect(NetSession.start_match)
 	_leave.pressed.connect(NetSession.leave)
-	_push_to_talk.button_pressed = GameConfig.is_push_to_talk
+	_push_to_talk.button_pressed = GameConfig.settings.is_push_to_talk
 	_push_to_talk.toggled.connect(_on_push_to_talk_toggled)
 	_show_microphone()
 	_microphone.watch(_voice)
@@ -91,12 +91,12 @@ func _on_match_started() -> void:
 
 
 func _on_push_to_talk_toggled(is_on: bool) -> void:
-	GameConfig.is_push_to_talk = is_on
+	GameConfig.change_setting(&"is_push_to_talk", is_on)
 	_show_microphone()
 
 
 func _show_microphone() -> void:
-	var is_open: bool = not GameConfig.is_push_to_talk
+	var is_open: bool = not GameConfig.settings.is_push_to_talk
 	_push_to_talk.text = "UI_LOBBY_OPEN_MICROPHONE" if is_open else "UI_LOBBY_PUSH_TO_TALK"
 
 

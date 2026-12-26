@@ -27,7 +27,7 @@ func _ready() -> void:
 func start(link: VoiceLink, device: VoiceDevice) -> void:
 	_link = link
 	_device = device
-	_capture = VoiceCapture.new(device, GameConfig.voice_threshold_db)
+	_capture = VoiceCapture.new(device, GameConfig.settings.voice_threshold_db)
 	_link.received.connect(_on_received)
 	EventBus.player_left.connect(remove)
 
@@ -38,9 +38,10 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	_capture.threshold_db = GameConfig.settings.voice_threshold_db
 	var is_key_held: bool = Input.is_action_pressed(PUSH_TO_TALK)
 	var packet: PackedByteArray = _capture.advance(
-		delta, GameConfig.is_push_to_talk, is_key_held, is_silenced()
+		delta, GameConfig.settings.is_push_to_talk, is_key_held, is_silenced()
 	)
 	if not packet.is_empty():
 		_link.send(packet)
