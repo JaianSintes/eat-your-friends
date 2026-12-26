@@ -196,6 +196,30 @@ UI_KEY_UP,Up,Arriba
 UI_KEY_DOWN,Down,Abajo
 UI_KEY_LEFT,Left,Izquierda
 UI_KEY_RIGHT,Right,Derecha
+UI_KEY_TAB,Tab,Tabulador
+UI_KEY_CTRL,Ctrl,Ctrl
+UI_KEY_ALT,Alt,Alt
+UI_KEY_PAUSE,Pause,Pausa
+UI_KEY_NUMLOCK,Num Lock,Bloq Num
+UI_KEY_SCROLLLOCK,Scroll Lock,Bloq Despl
+UI_KEY_MENU,Menu key,Tecla de menú
+UI_KEY_KP_ENTER,Num Enter,Num Intro
+UI_KEY_KP_MULTIPLY,Num *,Num *
+UI_KEY_KP_DIVIDE,Num /,Num /
+UI_KEY_KP_SUBTRACT,Num -,Num -
+UI_KEY_KP_PERIOD,Num .,Num .
+UI_KEY_KP_ADD,Num +,Num +
+UI_KEY_KP_0,Num 0,Num 0
+UI_KEY_KP_1,Num 1,Num 1
+UI_KEY_KP_2,Num 2,Num 2
+UI_KEY_KP_3,Num 3,Num 3
+UI_KEY_KP_4,Num 4,Num 4
+UI_KEY_KP_5,Num 5,Num 5
+UI_KEY_KP_6,Num 6,Num 6
+UI_KEY_KP_7,Num 7,Num 7
+UI_KEY_KP_8,Num 8,Num 8
+UI_KEY_KP_9,Num 9,Num 9
+UI_KEY_NEXT_TO,Next to %s,Junto a %s
 UI_MENU_CREDITS,Credits,Créditos
 UI_CREDITS_TEAM,A game by the Eat your friends! team,Un juego del equipo de Eat your friends!
 UI_CREDITS_ASSETS,Art and sound of others,Arte y sonido de otros autores
