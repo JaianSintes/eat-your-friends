@@ -18,7 +18,6 @@ var is_open: bool = false
 @onready var _gate: Gate = $ExitDoor/Gate
 @onready var _lights: Node3D = $Lights
 @onready var _crossing: Area3D = $Crossing
-@onready var _alarm: AudioStreamPlayer = $Alarm
 
 
 func light_up(index: int) -> void:
@@ -32,9 +31,7 @@ func open() -> void:
 	is_open = true
 	_shutter.position.y = OPENING
 	_gate.open()
-	_alarm.stream = Tone.create(NOTES, NOTE_SECONDS, true)
-	_alarm.play()
-	get_tree().create_timer(ALARM_SECONDS, false).timeout.connect(_alarm.stop)
+	AudioManager.play(Tone.create(NOTES, NOTE_SECONDS, true), ALARM_SECONDS)
 
 
 func close() -> void:
