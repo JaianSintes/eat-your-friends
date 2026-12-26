@@ -9,9 +9,9 @@ const READ_INTERVAL: float = 0.05
 const HOLD: float = 0.4
 
 var is_speaking: bool = false
+var threshold_db: float
 
 var _device: VoiceDevice
-var _threshold_db: float
 var _is_recording: bool = false
 var _since_read: float = 0.0
 var _since_loud: float = INF
@@ -19,9 +19,9 @@ var _since_loud: float = INF
 var _is_tail_wanted: bool = false
 
 
-func _init(device: VoiceDevice, threshold_db: float) -> void:
+func _init(device: VoiceDevice, threshold: float) -> void:
 	_device = device
-	_threshold_db = threshold_db
+	threshold_db = threshold
 
 
 ## Returns the packet to send now, or empty. Silenced, it does not even record.
@@ -43,7 +43,7 @@ func advance(
 		_since_loud = INF
 		is_speaking = false
 	elif is_open:
-		if not packet.is_empty() and level_db(_device.decode(packet)) >= _threshold_db:
+		if not packet.is_empty() and level_db(_device.decode(packet)) >= threshold_db:
 			_since_loud = 0.0
 		is_speaking = _since_loud < HOLD
 	else:

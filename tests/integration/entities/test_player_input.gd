@@ -72,3 +72,15 @@ func test_each_action_reaches_the_character() -> void:
 				. override_failure_message("%s with %s" % [field, action])
 				. is_equal(field == wants[action])
 			)
+
+
+func test_the_vertical_axis_can_be_inverted() -> void:
+	var settings: UserSettings = UserSettings.new()
+	assert_vector(PlayerInput.angles(Vector2(100.0, 10.0), settings)).is_equal_approx(
+		Vector2(100.0, 10.0) * settings.mouse_sensitivity, Vector2.ONE * 0.0001
+	)
+	settings.is_vertical_inverted = true
+	settings.mouse_sensitivity = 0.01
+	assert_vector(PlayerInput.angles(Vector2(100.0, 10.0), settings)).is_equal_approx(
+		Vector2(1.0, -0.1), Vector2.ONE * 0.0001
+	)
