@@ -57,6 +57,8 @@ func test_it_shows_the_values_of_now() -> void:
 	GameConfig.change_setting(&"is_push_to_talk", true)
 	var screen: SettingsScreen = _create_screen()
 	assert_float((_row(screen, &"sfx_volume").get_child(1) as HSlider).value).is_equal(0.4)
+	var degrees: float = GameConfig.characters[GameConfig.INGREDIENT].fov_horizontal
+	assert_float((_row(screen, &"field_of_view").get_child(1) as HSlider).value).is_equal(degrees)
 	assert_str((_row(screen, &"sfx_volume").get_child(2) as Label).text).is_equal("40 %")
 	assert_str((_row(screen, &"max_fps").get_child(1) as OptionButton).text).is_equal("60")
 	(

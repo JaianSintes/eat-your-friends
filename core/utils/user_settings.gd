@@ -27,6 +27,9 @@ const LIMITS: Dictionary[StringName, Vector2] = {
 	&"mouse_sensitivity": Vector2(0.0005, 0.01),
 	&"field_of_view": Vector2(80.0, 100.0),
 }
+## Numbers of the game that the player can replace: with 0 nobody has chosen, and it is the one
+## of data/.
+const REPLACED: Array[StringName] = [&"field_of_view"]
 ## The only values of the ones that are chosen from a list. The empty language is the one of the
 ## system, and with a limit of 0 there is none.
 const CHOICES: Dictionary[StringName, Array] = {
@@ -60,7 +63,8 @@ var is_crouch_toggled: bool = false
 ## Only the changed ones, as KeyBindings writes them.
 var keys: Dictionary[StringName, int] = {}
 ## Of the ingredients, in degrees from side to side. The one of the chef is of the rules.
-var field_of_view: float = 90.0
+## GameConfig says the one of now.
+var field_of_view: float = 0.0
 ## The camera turns with the body that rolls.
 var does_view_roll: bool = true
 var language: String = ""
@@ -89,6 +93,8 @@ func accepts(id: StringName, value: Variant) -> bool:
 		return KeyBindings.are_valid(changed)
 	if LIMITS.has(id):
 		var number: float = value
+		if id in REPLACED and number == 0.0:
+			return true
 		return is_finite(number) and number >= LIMITS[id].x and number <= LIMITS[id].y
 	return not CHOICES.has(id) or value in CHOICES[id]
 

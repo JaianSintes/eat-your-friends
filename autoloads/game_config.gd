@@ -75,6 +75,7 @@ func change_setting(id: StringName, value: Variant) -> bool:
 		return false
 	settings.set(id, value)
 	_apply(id)
+	EventBus.settings_changed.emit(id)
 	if not _has_changes and is_inside_tree():
 		get_tree().create_timer(SAVE_DELAY).timeout.connect(save_settings)
 	_has_changes = true
@@ -92,9 +93,10 @@ func save_settings() -> void:
 		push_warning("[config] the settings were not saved: %s" % error_string(error))
 
 
-## From side to side, in degrees. Only the ingredients choose theirs.
+## From side to side, in degrees. Only the ingredients can choose another one.
 func field_of_view(data: CharacterData) -> float:
-	return data.fov_horizontal if data == characters.get(CHEF) else settings.field_of_view
+	var is_fixed: bool = settings.field_of_view == 0.0 or data == characters.get(CHEF)
+	return data.fov_horizontal if is_fixed else settings.field_of_view
 
 
 ## Loads everything and returns the problems found. Empty when everything is right.
