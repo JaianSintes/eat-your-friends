@@ -35,7 +35,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 
 **Política de versiones**
 
-- **No se migra a Godot 4.8** durante el MVP (`B5-D15`). La 4.8 salió el 10 de diciembre de 2026, después de la versión de GodotSteam que usamos. Se reconsidera al cerrar M5. Las versiones de mantenimiento 4.7.x sí se aceptan si corrigen un fallo que nos afecte.
+- **No se migra a Godot 4.8** durante el MVP (`B5-D15`). La 4.8 salió el 10 de diciembre de 2026, después de la versión de GodotSteam que usamos. Reconsiderado al cerrar M5: no se cambia antes de la v1.0, salvo que un fallo de la 4.7 nos bloquee. Las versiones de mantenimiento 4.7.x sí se aceptan si corrigen un fallo que nos afecte.
 - Una dependencia solo se actualiza por un motivo concreto, en su propio PR y repitiendo las comprobaciones de §12 que correspondan.
 - Los addons se guardan en el repositorio, en `addons/`, para que cualquiera compile exactamente lo mismo. No se edita su código.
 - De GodotSteam solo se guardan las librerías de Windows y Linux de 64 bits, las del juego y la CI (`B5-D24`).
@@ -403,7 +403,7 @@ Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disco
 
 Los resultados son `escaped`, `survived`, `cooked` y `disconnected` para los ingredientes, y `banquet` o `hungry` para el chef.
 
-**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. La partida se carga por piezas, unas pocas en cada fotograma (`GradualScene`, `B5-D43`): entre una y otra se envían las señales de vida, así que un PC lento dispone de todo ese plazo. Solo una pieza que tarde ella sola más de `disconnect_timeout` lo cortaría. Godot no dice qué escenas precarga un script, así que `SceneRouter` da la lista (`HIDDEN_IN_THE_MATCH`), con los dos scripts que más tardan, y una prueba avisa si falta una escena. La pieza mayor es la quinta parte de la carga; sin la lista, casi la mitad. Los modelos de los personajes no están en ella: se cargan al abrir el juego, con sus datos.
+**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. La partida se carga por piezas, unas pocas en cada fotograma (`GradualScene`, `B5-D43`): entre una y otra se envían las señales de vida, así que un PC lento dispone de todo ese plazo. Solo una pieza que tarde ella sola más de `disconnect_timeout` lo cortaría. Godot no dice qué escenas precarga un script, así que `SceneRouter` da la lista (`HIDDEN_IN_THE_MATCH`), con los dos scripts que más tardan, y una prueba avisa si falta una escena o uno de esos dos. La pieza mayor es la quinta parte de la carga; sin la lista, casi la mitad. Los modelos de los personajes no están en ella: se cargan al abrir el juego, con sus datos.
 
 ---
 
