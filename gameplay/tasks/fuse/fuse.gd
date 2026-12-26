@@ -25,7 +25,11 @@ const BESIDE: float = 0.7
 const SIDES: int = 8
 
 ## Who carries it, or NOBODY.
-var carrier_id: int = NOBODY
+var carrier_id: int = NOBODY:
+	set(value):
+		_show_in_hand(carrier_id, false)
+		carrier_id = value
+		_show_in_hand(carrier_id, true)
 
 var _origin: Transform3D
 ## Last place of the feet of who carries it.
@@ -103,6 +107,12 @@ func _on_used(player_id: int) -> void:
 func _on_lost(player_id: int) -> void:
 	if player_id != NOBODY and player_id == carrier_id:
 		fell.emit(player_id, _find_landing(_feet))
+
+
+func _show_in_hand(player_id: int, is_there: bool) -> void:
+	var body: PlayerBase = find_player.call(player_id) if player_id != NOBODY else null
+	if body != null:
+		body.is_carrying_item = is_there
 
 
 ## The floor or the furniture under that place. Without any, the same place.

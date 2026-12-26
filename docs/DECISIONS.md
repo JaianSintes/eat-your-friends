@@ -197,6 +197,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D29 | Sombra propia de los personajes | Un personaje no se da sombra a sí mismo, pero sí al suelo y a las paredes. Lo pidió el autor (#149); la forma de hacerlo, en los shaders, es del asistente | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
 | B4-D30 | Detalles de las animaciones | Las dos reacciones cómicas son aburrirse y bailar, al azar, tras 10 s quieto. «Plantarse» se ve al salir del disfraz, porque al entrar el cuerpo desaparece en el acto. «Mirar lejos» se corta al andar. Agachado, el cuerpo sigue aplastándose, porque es rígido, pero con su propia postura de sigilo. La altura cambia en 0,2 s, sin saltos | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
 | B4-D32 | Aspecto del chef | Panza grande, gorro alto, bigote rizado, cejas de enfado y antebrazos de carnicero. Chaqueta blanca remangada, pañuelo tomate y delantal azul noche. Con alguien en brazos no lo suelta ni agachado ni al caer, y al fallar abraza el aire y se mira las manos | A CONFIRMAR | GDD §10.2, TECH_SPEC §5.11 | Asistente | 2026-12-26 |
+| B4-D33 | Manos en primera persona | Guantes blancos con tres costuras y manga azul noche para los ingredientes; manos desnudas y antebrazos gruesos para el chef. Hacen lo mismo que el cuerpo que ven los demás, y la derecha lleva el fusible. Disfrazado no se ven. Siempre se dibujan delante de las paredes | INICIAL | GDD §10.2, TECH_SPEC §5.11 | Asistente | 2026-12-26 |
 
 ## Bloque 5 · Técnica
 

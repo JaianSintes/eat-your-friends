@@ -22,6 +22,8 @@ var can_move: bool = true
 var is_disguised: bool = false
 ## It holds the key on an object, as the host says.
 var is_using: bool = false
+## It has the fuse in its hand, which says it.
+var is_carrying_item: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
 var intent: PlayerIntent = PlayerIntent.new()
@@ -43,6 +45,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
+@onready var hands: OwnHands = $Head/Camera/Hands
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -79,6 +82,7 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 	visual.visible = not is_local
 	if is_local:
 		_camera.make_current()
+		hands.start(self)
 		_states.start()
 		set_physics_process(true)
 	else:
