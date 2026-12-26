@@ -18,6 +18,7 @@ const LAMP: String = "Light"
 func test_everything_but_the_lamps_is_a_model_with_the_colours_of_the_kitchen() -> void:
 	for scene: PackedScene in OBJECTS:
 		var object: Node = auto_free(scene.instantiate())
+		add_child(object)
 		var models: int = 0
 		for mesh: MeshInstance3D in object.find_children("*", "MeshInstance3D", true, false):
 			if mesh.name == LAMP:
