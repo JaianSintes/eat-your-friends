@@ -575,7 +575,7 @@ El contorno se mantiene en las tres: es la identidad visual. Cada una es un recu
 
 ### 11.3 Medición
 
-Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Los que ya tienen modelo, la Seta y la Patata, son los del juego. Hasta M6, cada uno de los demás es un sustituto con su presupuesto: 20.000 triángulos, esqueleto y textura de 2048 × 2048.
+Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados, una linterna encendida y el vapor del chef en su última fase, en medio de la imagen para que cuente. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Los que ya tienen modelo, la Seta y la Patata, son los del juego. Hasta M6, cada uno de los demás es un sustituto con su presupuesto: 20.000 triángulos, esqueleto y textura de 2048 × 2048.
 
 `python tools/measure.py --exe <juego exportado>` hace la medición y la compara con los límites. Sin `--exe` usa el proyecto sin exportar. **Hay que medir con el PC libre:** otro proceso pesado a la vez casi dobla el resultado.
 

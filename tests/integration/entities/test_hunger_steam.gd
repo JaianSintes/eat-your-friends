@@ -18,13 +18,15 @@ func test_there_is_a_look_for_each_phase() -> void:
 
 
 func test_the_hungrier_the_more_steam() -> void:
-	var last: float = 0.0
+	var last: Vector3 = Vector3.ZERO
 	for phase: int in HungerRules.PHASES.size():
 		_chef.hunger_phase = phase
-		assert_float(_chef.steam.amount_ratio).is_greater(last)
+		var now: Vector3 = _look()
+		for part: int in 3:
+			assert_float(now[part]).is_greater(last[part])
 		assert_bool(_chef.steam.emitting).is_true()
-		last = _chef.steam.amount_ratio
-	assert_float(last).is_equal(1.0)
+		last = now
+	assert_float(last.x).is_equal(1.0)
 
 
 ## Neither the chef nor who watches with its eyes.
@@ -40,3 +42,9 @@ func test_it_goes_down_with_who_crouches() -> void:
 	_chef.head().position.y -= 0.5
 	_chef.steam._process(0.0)
 	assert_float(_chef.steam.position.y).is_equal_approx(standing - 0.5, 0.001)
+
+
+## How many puffs there are, how big they are and how fast they go.
+func _look() -> Vector3:
+	var puffs: ParticleProcessMaterial = _chef.steam.process_material
+	return Vector3(_chef.steam.amount_ratio, puffs.scale_max, puffs.initial_velocity_max)
