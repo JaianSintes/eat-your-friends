@@ -454,6 +454,8 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - `MatchMusic`, en la escena de partida, calcula la tensión en cada fotograma con el cuerpo cuyos oídos tiene el jugador: el suyo o el de quien sigue. Si es el del chef, es 0.
 - Los sonidos sin sitio (la alarma, los avisos) se piden con `AudioManager.play`.
 - Hasta que el autor elija la música (`B4-D21`), suena un boceto hecho por código (`MusicSketch`), y los efectos son notas (`Tone`).
+- `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre: el elegido, si está en `sounds.tres`, o su boceto. Así los definitivos entran sin tocar código.
+- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene. No los hay en brazos, macerando ni rodando.
 
 ---
 

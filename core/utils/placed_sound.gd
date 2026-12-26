@@ -11,6 +11,13 @@ const NO_FILTER_HZ: float = 20500.0
 var radius: float = 0.0
 var wall_radius: float = 0.0
 
+## Decibels over what the distance leaves.
+var gain_db: float = 0.0
+## 1 is the one of the sound itself.
+var pitch: float = 1.0
+## For the ones that sound again and again: its filter stays.
+var is_frequent: bool = false
+
 var _player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 var _occlusion: Occlusion
 ## Only while it sounds: most of them are silent most of the time.
@@ -33,7 +40,7 @@ func _process(delta: float) -> void:
 		return
 	_occlusion.advance(delta, get_world_3d(), global_position, listener.global_position)
 	_bus.set_cutoff(_occlusion.cutoff_hz())
-	_player.volume_db = volume_from(listener.global_position)
+	_player.volume_db = volume_from(listener.global_position) + gain_db
 
 
 ## `behind` are the metres behind a wall. Without them, the ones of every sound.
@@ -45,6 +52,7 @@ func play(stream: AudioStream, metres: float, behind: float = -1.0) -> void:
 		_bus = MuffledBus.new(BUS)
 		_player.bus = _bus.name
 	_player.stream = stream
+	_player.pitch_scale = pitch
 	_process(0.0)
 	_player.play()
 	set_process(true)
@@ -53,8 +61,9 @@ func play(stream: AudioStream, metres: float, behind: float = -1.0) -> void:
 func stop() -> void:
 	set_process(false)
 	_player.stop()
-	_player.bus = BUS
-	_bus = null
+	if not is_frequent:
+		_player.bus = BUS
+		_bus = null
 
 
 func is_sounding() -> bool:
