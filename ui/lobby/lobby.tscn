@@ -128,7 +128,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "UI_LOBBY_START"
 
-[node name="Leave" type="Button" parent="Center/Content/Columns/Right"]
+[node name="Leave" type="Button" parent="Center/Content/Columns/Right" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_LOBBY_LEAVE"

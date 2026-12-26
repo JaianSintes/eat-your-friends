@@ -116,6 +116,24 @@ func test_the_camera_turns_with_the_body_and_ends_straight() -> void:
 	GameConfig.does_view_roll = true
 
 
+## The answer of the host takes a while with a real connection.
+func test_the_camera_does_not_wait_for_the_host_to_get_straight() -> void:
+	for is_pushed: bool in [false, true]:
+		var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+		var body: PlayerBase = _body(sessions, 1)
+		_use(sessions[1])
+		await _wait(20)
+		assert_bool(body._is_rolling()).is_true()
+		if is_pushed:
+			_services(sessions[1]).abilities.notify_pushed(body.player_id, Vector3.RIGHT, 5.0)
+		else:
+			body.enter_state(&"Idle")
+		# The host has not said anything yet.
+		assert_bool(body.ability.is_active).is_true()
+		assert_bool(body._is_rolling()).is_false()
+		await _close(sessions)
+
+
 ## It has crashed before its time: the host stops allowing its speed.
 func test_who_crashes_cannot_go_on_at_its_speed() -> void:
 	_add_box(Vector3(6.0, 3.0, 1.0), Vector3(0.0, 1.5, -3.5))

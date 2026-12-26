@@ -41,12 +41,23 @@ func test_a_captive_is_seen() -> void:
 	var places: Array[Vector3] = [Vector3(1.0, 0.0, -5.5), Vector3.ZERO]
 	var sessions: Array[Node] = await _create_cast(characters, places)
 	var shown: PlayerBase = _bodies[sessions[0]][_id(sessions[1])]
+	var chef: PlayerBase = _bodies[sessions[1]][_id(sessions[0])]
+	_body(sessions, 1).captivity.be_carried(chef)
+	assert_array(await _watch(sessions, 0, 60)).is_equal([LookMoves.GRAB, LookMoves.CARRY])
+	_body(sessions, 1).captivity.be_placed(Vector3.UP)
+	assert_array(await _watch(sessions, 0, 90)).is_equal([LookMoves.PLACE, LookMoves.IDLE])
 	shown.captivity.be_carried(_body(sessions, 0))
 	assert_array(await _watch(sessions, 1, 60)).is_equal([LookMoves.GRABBED, LookMoves.CARRIED])
 	shown.captivity.be_placed(Vector3.UP)
 	assert_array(await _watch(sessions, 1, 10)).is_equal([LookMoves.MARINATE])
 	shown.captivity.be_released(Vector3.ZERO)
 	assert_array(await _watch(sessions, 1, 90)).is_equal([LookMoves.RESCUED, LookMoves.IDLE])
+
+
+func test_the_chef_that_smells_is_seen() -> void:
+	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, FAR)
+	_services(sessions[1]).smell.press()
+	assert_array(await _watch(sessions, 1, 60)).contains([LookMoves.SMELL])
 
 
 func test_who_uses_something_is_seen() -> void:
