@@ -81,6 +81,12 @@ func test_who_is_put_in_another_place_does_not_jump() -> void:
 	body.global_position.y = 0.0
 	await _wait(3)
 	assert_array(_heard).is_empty()
+	# From the seat of a post to the floor, when it is rescued.
+	body.captivity.be_placed(Vector3.UP * 0.9)
+	await _wait(3)
+	body.captivity.be_released(Vector3.ZERO)
+	await _wait(3)
+	assert_array(_heard).is_empty()
 
 
 func _add(is_mine: bool) -> PlayerBase:

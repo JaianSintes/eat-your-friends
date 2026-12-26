@@ -245,6 +245,8 @@ func teleport(place: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_takeoff = Vector3.ZERO
 	reset_physics_interpolation()
+	_footsteps.start_again()
+	_leaps.start_again()
 
 
 func state_at(time: float) -> MovementState:
