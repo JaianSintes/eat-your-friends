@@ -39,6 +39,7 @@ UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
 UI_HUD_ABILITY_OPTION,%s: %s,%s: %s
 UI_HUD_ABILITY_STOP,[%s] Take off the disguise,[%s] Quitarte el disfraz
 UI_HUD_SMELLING,Smelling…,Oliendo…
+UI_HUD_SMELL_NOTHING,No trail around here,No hay ningún rastro cerca
 UI_HUD_ABILITY_WAIT,%s: %d s,%s: %d s
 UI_HUD_EXIT_OPEN,The exit closes in %d s,La salida se cierra en %d s
 UI_HUD_LAST_SURVIVOR,Last survivor: %d s left,Último superviviente: quedan %d s

@@ -1,8 +1,8 @@
 class_name SmellLink
 extends Node
 ## Service of the smell of the chef (GDD §5.3): the chef asks to smell, and the host decides when
-## it starts, whether it moves too soon, and who is found. Everybody knows that it smells, and
-## only the chef gets the trails.
+## it starts, whether it moves too soon, and what trails there are around it. Everybody knows that
+## it smells, and only the chef gets the trails.
 ##
 ## It lives with the session, like the other links: a message that arrives out of the match is
 ## ignored without errors.
@@ -170,8 +170,12 @@ func _are_trails(
 	return (
 		lengths.size() == player_ids.size()
 		and total == places.size()
-		and Array(places).all(func(place: Vector3) -> bool: return place.is_finite())
+		and Array(places).all(_can_be_in_a_trail)
 	)
+
+
+func _can_be_in_a_trail(place: Vector3) -> bool:
+	return place.is_finite() or place == ScentTrail.GAP
 
 
 ## Why that player cannot smell now, or empty.
@@ -226,19 +230,19 @@ func _reveal() -> void:
 	var found: PackedInt32Array = []
 	var lengths: PackedInt32Array = []
 	var places: PackedVector3Array = []
+	var world: World3D = chef.get_world_3d()
+	var reaches: Callable = func(place: Vector3) -> bool:
+		return SmellReach.reaches(world, nose, place, chef.hunger_phase)
 	# What they do since they hear it is not in the trail: it does not say where they are.
 	var until: float = _now - GameConfig.balance.smell_channel_time
 	for player_id: int in _ingredients:
-		var player: PlayerBase = _find_player.call(player_id)
-		if player == null or not capture.rules.is_in_play(player_id):
+		if not _trails.has(player_id) or not capture.rules.is_in_play(player_id):
 			continue
-		var target: Vector3 = player.head().global_position
-		var world: World3D = chef.get_world_3d()
-		var radius: float = SmellReach.reveal_radius(world, nose, target, chef.hunger_phase)
-		if nose.distance_to(target) < radius:
+		var side: float = randf_range(0.0, TAU)
+		var trail: PackedVector3Array = _trails[player_id].blurred(_now, until, side, reaches)
+		# Whoever left it can be far away by now.
+		if not trail.is_empty():
 			found.append(player_id)
-			var side: float = randf_range(0.0, TAU)
-			var trail: PackedVector3Array = _trails[player_id].blurred(_now, until, side)
 			lengths.append(trail.size())
 			places.append_array(trail)
 	print("[smell] the chef finds %d" % found.size())
