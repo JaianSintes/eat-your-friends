@@ -13,7 +13,8 @@ const LONGEST: float = 1.5
 const STEADY: float = 0.08
 ## Metres per second. Slower than this, it stands.
 const SLOWEST: float = 0.3
-## The own ones are at the ears, and they would cover the ones of the others.
+## The own ones are at the ears, and they would cover the ones of the others. For who watches
+## that player, they are the own ones too.
 const OWN_DB: float = -14.0
 ## Not all the steps are the same.
 const LOWEST_PITCH: float = 0.92
@@ -53,8 +54,13 @@ func _physics_process(delta: float) -> void:
 func start(body: PlayerBase) -> void:
 	_body = body
 	_last_place = global_position
-	gain_db = OWN_DB if body.is_local else 0.0
 	set_physics_process(true)
+
+
+## Decibels for what that body does, for who hears it here.
+static func own_gain(body: PlayerBase) -> float:
+	var listener: Camera3D = body.get_viewport().get_camera_3d()
+	return OWN_DB if listener != null and body.is_ancestor_of(listener) else 0.0
 
 
 ## Metres that a step reaches at that speed.
@@ -81,6 +87,7 @@ func _take_step() -> void:
 	if not _body.probe.is_held_at(_body.global_position):
 		return
 	var is_chef: bool = _body is Chef
+	gain_db = own_gain(_body)
 	pitch = randf_range(LOWEST_PITCH, HIGHEST_PITCH)
 	var id: StringName = SoundLibrary.CHEF_STEP if is_chef else SoundLibrary.STEP
 	play(SOUNDS.find(id), reach(is_chef, _body.is_crouched, _speed, _body.data))
