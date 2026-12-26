@@ -497,6 +497,12 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 
 Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` comparten la E sin chocar**. El detector de conflictos solo avisa si dos acciones **del mismo rol** comparten tecla. Todas son remapeables salvo `menu`.
 
+- `KeyBindings` (`core/utils/`) sabe quién usa cada acción, qué teclas valen y cuáles chocan. Las teclas por defecto están en los ajustes del proyecto; en los del jugador solo se guardan las cambiadas (`keys`), así que una versión nueva puede traer otras.
+- Valen las teclas físicas, iguales en cualquier teclado, y los cinco botones del ratón. No valen Esc, la tecla de Windows, Impr Pant ni la rueda, que no se puede mantener.
+- Los choques se avisan en las dos acciones, pero no se impiden (`B7-D24`).
+- **Todo texto que nombre una tecla la pide a `KeyBindings.name_of`**, que la da en el idioma del jugador y con la letra de su teclado.
+- `crouch` se mantiene o se alterna, según el ajuste `is_crouch_toggled`. Alternado, abrir el menú no levanta al personaje.
+
 ### 9.3 Localización
 
 - `data/localization/translations.csv`, con las columnas `keys`, `en`, `es`. Inglés como idioma base.

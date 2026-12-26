@@ -30,8 +30,8 @@ theme_override_constants/outline_size = 12
 horizontal_alignment = 1
 
 [node name="Keys" type="Label" parent="."]
+auto_translate_mode = 2
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
-text = "UI_HUD_SPECTATOR_KEYS"
 horizontal_alignment = 1

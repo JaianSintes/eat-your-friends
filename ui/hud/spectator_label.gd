@@ -4,10 +4,20 @@ extends VBoxContainer
 
 @onready var _player: Label = $Player
 @onready var _left: Label = $Left
+@onready var _keys: Label = $Keys
 
 
 func _ready() -> void:
 	hide()
+
+
+## They can change while it watches.
+func _process(_delta: float) -> void:
+	if visible:
+		var keys: Array[String] = [
+			KeyBindings.name_of(&"spectate_next"), KeyBindings.name_of(&"spectate_previous")
+		]
+		_keys.text = tr("UI_HUD_SPECTATOR_KEYS") % keys
 
 
 ## `ingredients_left` are the ones in play.

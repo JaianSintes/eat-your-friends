@@ -162,6 +162,8 @@ func _apply(id: StringName) -> void:
 	elif id == &"language":
 		var chosen: String = settings.language
 		TranslationServer.set_locale(_system_locale if chosen.is_empty() else chosen)
+	elif id == &"keys":
+		KeyBindings.apply(settings.keys)
 	elif id == &"quality":
 		use_quality(settings.quality)
 	elif id == &"max_fps":

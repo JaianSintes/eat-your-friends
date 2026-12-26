@@ -97,7 +97,10 @@ func _on_push_to_talk_toggled(is_on: bool) -> void:
 
 func _show_microphone() -> void:
 	var is_open: bool = not GameConfig.settings.is_push_to_talk
-	_push_to_talk.text = "UI_LOBBY_OPEN_MICROPHONE" if is_open else "UI_LOBBY_PUSH_TO_TALK"
+	var key: String = KeyBindings.name_of(VoiceChat.PUSH_TO_TALK)
+	_push_to_talk.text = (
+		"UI_LOBBY_OPEN_MICROPHONE" if is_open else tr("UI_LOBBY_PUSH_TO_TALK") % key
+	)
 
 
 func _on_copy_pressed() -> void:

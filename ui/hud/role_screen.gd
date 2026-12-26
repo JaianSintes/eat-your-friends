@@ -33,7 +33,7 @@ func show_character(character: StringName) -> void:
 ## Everybody has loaded: the match goes on behind it.
 func allow_closing() -> void:
 	_has_started = true
-	_hint.text = tr("UI_CARD_START") % InteractionPrompt.key_name(ACTION)
+	_hint.text = tr("UI_CARD_START") % KeyBindings.name_of(ACTION)
 
 
 func stop() -> void:
