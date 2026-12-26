@@ -16,6 +16,8 @@ const LIFE: float = 1.4
 const HEIGHT: float = 0.2
 const SPREAD: float = 0.22
 const COLOR: Color = Color(1.0, 1.0, 1.0, 0.6)
+## Part of the speed of the chef that the puffs keep: running, they stay behind as in a train.
+const DRAG: float = 0.6
 
 ## The eyes of the chef: it crouches, and the steam goes down with it.
 var head: Node3D
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_moves.emission_sphere_radius = SPREAD
 	_moves.direction = Vector3.UP
 	_moves.spread = 25.0
+	_moves.inherit_velocity_ratio = DRAG
 	_moves.gravity = Vector3.UP * 0.4
 	_moves.scale_curve = _create_growth()
 	_moves.color_ramp = _create_fading()

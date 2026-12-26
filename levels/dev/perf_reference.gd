@@ -50,6 +50,8 @@ func _ready() -> void:
 			_add_model(GameConfig.characters[id], has_outline)
 		else:
 			_add_stand_in(COLORS[id], has_outline)
+		if id == GameConfig.CHEF:
+			_add_steam(_characters[-1])
 	# The same corners as the tour of the instances, as a closed route.
 	for corner: Vector2 in TourInput.CORNERS + PackedVector2Array([TourInput.CORNERS[0]]):
 		_route.add_point(Vector3(corner.x, 0.0, corner.y))
@@ -100,6 +102,14 @@ func _add_model(data: CharacterData, has_outline: bool) -> void:
 		for surface: int in instance.mesh.get_surface_count():
 			var indices: int = (instance.mesh as ArrayMesh).surface_get_array_index_len(surface)
 			_triangles += roundi(indices / 3.0)
+
+
+## As in the last minutes of a match, when there is the most.
+func _add_steam(chef: Node3D) -> void:
+	var steam: HungerSteam = HungerSteam.new()
+	chef.add_child(steam)
+	steam.position.y = GameConfig.characters[GameConfig.CHEF].camera_height + HungerSteam.HEIGHT
+	steam.show_phase(HungerRules.PHASES.size() - 1)
 
 
 ## The same route every time.
