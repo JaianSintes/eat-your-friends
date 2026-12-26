@@ -21,6 +21,7 @@ var _players: Dictionary[int, PlayerBase] = {}
 @onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _music: MatchMusic = $Music
+@onready var _sounds: MatchSounds = $Sounds
 @onready var _spectator: Spectator = $Spectator
 @onready var _spectator_label: SpectatorLabel = %SpectatorLabel
 
@@ -53,6 +54,7 @@ func _ready() -> void:
 	NetSession.services.abilities.begin(_find_player, characters)
 	NetSession.services.smell.begin(_find_player, characters)
 	_music.begin(_find_ears, _find_chef)
+	_sounds.begin(_find_player, _find_chef)
 	_set_menu_open(not get_window().has_focus())
 	MovementReport.add_if_requested(self, _players)
 	NetSession.report_loaded()

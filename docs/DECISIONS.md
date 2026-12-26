@@ -197,6 +197,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D29 | Sombra propia de los personajes | Un personaje no se da sombra a sí mismo, pero sí al suelo y a las paredes. Lo pidió el autor (#149); la forma de hacerlo, en los shaders, es del asistente | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
 | B4-D34 | Volumen de la música | La base a −14 dB, la tensión a −8 dB y el hambre a −12 dB, con entradas y salidas de 1 s. Suena en la partida y se calma con los resultados; en el menú y la sala no hay música todavía. El boceto actual es provisional | INICIAL | TECH_SPEC §8.4 | Asistente | 2026-12-26 |
 | B4-D35 | Detalles de los pasos | Un paso cada 1,6 m, o cada 0,9 m agachado. Los propios suenan 14 dB más bajo, para no tapar los de los demás. Quien rueda no da pasos | INICIAL | TECH_SPEC §8.4 | Asistente | 2026-12-26 |
+| B4-D36 | Hasta dónde se oye lo que pasa | Lo que se grita o se nota (agarrar, macerar, rescatar, derribar, una habilidad, una tarea completada) llega a 12 m, como esprintar. Lo discreto (saltar, el Camuflaje, el fusible, la palanca, un interruptor) a 6 m, como andar; saltar agachado, a 2 m. En todo el mapa: el rugido de tripas, el cierre de la salida y el resultado. La tarea completada solo se oye cerca para no decirle al chef dónde mirar desde lejos | INICIAL | GDD §9 y §11.2 | Asistente | 2026-12-26 |
 
 ## Bloque 5 · Técnica
 

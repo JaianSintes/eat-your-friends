@@ -42,6 +42,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
 @onready var _footsteps: Footsteps = $Footsteps
+@onready var _leaps: Leaps = $Leaps
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -85,6 +86,7 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	sync.start(self, link)
 	_footsteps.start(self)
+	_leaps.start(self)
 
 
 func _process(delta: float) -> void:

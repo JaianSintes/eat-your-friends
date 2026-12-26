@@ -37,6 +37,7 @@ func complete() -> void:
 
 
 func reset() -> void:
+	_play(SoundLibrary.SWITCH_RESET)
 	press.clear()
 	_button.position = _button_rest
 	_light.material_override = null
@@ -46,6 +47,7 @@ func _on_used(player_id: int) -> void:
 	press.press(player_id, GameConfig.balance.twin_switch_window)
 	_button.position = _button_rest + Vector3.FORWARD * TRAVEL
 	Lamp.light_up(_light, WAITING)
+	_play(SoundLibrary.SWITCH)
 	for object: TaskObject in others:
 		var other: TwinSwitch = object as TwinSwitch
 		if other != null and other.press.is_pressed():

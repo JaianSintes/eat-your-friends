@@ -434,6 +434,8 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Pasos del chef | — | 12 m de pie, 2 m agachado |
 | Olfato | — | Radio de revelado de la fase: 10 / 13 / 13 m |
 | Serrar la reja | — | 12 m |
+| Agarrar, macerar, rescatar, derribar, habilidades y tarea completada (`B4-D36`) | — | 12 m |
+| Saltar, Camuflaje, fusible, palanca e interruptores (`B4-D36`) | — | 6 m |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela.
 
