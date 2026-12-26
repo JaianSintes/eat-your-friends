@@ -63,6 +63,8 @@ func _close(screen: Control, opener: Button) -> void:
 
 ## A sound that is still on when the engine closes is an error for it.
 func _on_quit_pressed() -> void:
+	# The one of the button.
+	await get_tree().create_timer(SOUND_END).timeout
 	AudioManager.stop_sounds()
 	await get_tree().create_timer(SOUND_END).timeout
 	get_tree().quit()
