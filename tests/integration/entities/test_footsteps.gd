@@ -59,11 +59,102 @@ func test_the_crouched_ones_reach_every_ear() -> void:
 		var data: CharacterData = GameConfig.characters[id]
 		assert_float(data.camera_height).is_less_equal(PlacedSound.BODY_HEIGHT)
 		for height: float in [data.camera_height, data.camera_height_crouched]:
-			var feet: Vector3 = steps.global_position
+			var feet: Vector3 = body.global_position
 			var near: Vector3 = feet + Vector3(radius - 0.1, height, 0.0)
 			var far: Vector3 = feet + Vector3(radius + 0.1, height, 0.0)
 			assert_float(steps.volume_from(near)).is_greater(Attenuation.SILENCE_DB)
 			assert_float(steps.volume_from(far)).is_equal(Attenuation.SILENCE_DB)
+
+
+## To let go of the key again and again is not a way to be silent.
+func test_short_stretches_make_steps_too() -> void:
+	# Scene, sprinting, frames with the key and without it, and metres.
+	var cases: Array[Array] = [
+		[INGREDIENT, false, 20, 18, 6.0],
+		# So short that most of it is not faster than walking.
+		[INGREDIENT, true, 13, 18, 6.0],
+		[CHEF, false, 13, 18, 12.0],
+	]
+	for case: Array in cases:
+		var scene: PackedScene = case[0]
+		var body: PlayerBase = _add(scene, Vector3.ZERO)
+		_keys(body).wants_sprint = case[1]
+		var pressed: int = case[2]
+		var released: int = case[3]
+		var frames: int = 0
+		var steps: Footsteps = _steps(body)
+		while frames < 150 and is_zero_approx(steps.radius):
+			var is_pressed: bool = frames % (pressed + released) < pressed
+			_keys(body).direction = AHEAD if is_pressed else Vector2.ZERO
+			await get_tree().physics_frame
+			frames += 1
+		assert_float(steps.radius).is_equal(case[4])
+		# The first stretch is shorter than a step.
+		assert_int(frames).is_greater(pressed)
+
+
+## A step that was walked standing is heard as such.
+func test_to_crouch_at_the_last_moment_does_not_make_it_quiet() -> void:
+	for metres: float in [Footsteps.STRIDE * 0.9, Footsteps.STRIDE * 0.2]:
+		var body: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
+		var walked: float = 0.0
+		while is_zero_approx(_steps(body).radius):
+			body.set_crouched(walked > metres)
+			body.global_position.z -= DATA_SPEED / 60.0
+			walked += DATA_SPEED / 60.0
+			await get_tree().physics_frame
+		var balance: BalanceConfig = GameConfig.balance
+		assert_float(_steps(body).radius).is_equal(
+			balance.footstep_radius_walk if metres > 1.0 else balance.footstep_radius_crouch
+		)
+
+
+func test_to_slow_down_at_the_last_moment_does_not_make_it_quiet() -> void:
+	var body: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
+	var speed: float = body.data.sprint_speed
+	var walked: float = 0.0
+	# The second step, already at full speed.
+	while walked < Footsteps.STRIDE * 2.5:
+		if walked > Footsteps.STRIDE * 1.8:
+			speed = body.data.walk_speed
+		if walked < Footsteps.STRIDE * 1.5:
+			_steps(body).radius = 0.0
+		body.global_position.z -= speed / 60.0
+		walked += speed / 60.0
+		await get_tree().physics_frame
+	assert_float(_steps(body).radius).is_equal(GameConfig.balance.footstep_radius_sprint)
+
+
+## The air uses up no steps: the next one waits for the floor.
+func test_a_step_is_taken_when_it_lands() -> void:
+	var body: PlayerBase = _add(INGREDIENT, Vector3(0.0, 2.0, 0.0), false)
+	for _step: int in 60:
+		body.global_position.z -= DATA_SPEED / 60.0
+		await get_tree().physics_frame
+	assert_float(_steps(body).radius).is_equal(0.0)
+	body.global_position.y = 0.0
+	for _step: int in 3:
+		body.global_position.z -= DATA_SPEED / 60.0
+		await get_tree().physics_frame
+	assert_float(_steps(body).radius).is_equal(GameConfig.balance.footstep_radius_walk)
+
+
+## A kerb between two that see each other is not a wall: the sound does not start at the feet.
+func test_a_kerb_does_not_muffle_them() -> void:
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(0.4, 0.6, 4.0)
+	var kerb: StaticBody3D = auto_free(StaticBody3D.new())
+	kerb.collision_layer = CollisionLayers.WORLD_WALLS
+	kerb.position.x = 1.0
+	kerb.add_child(shape)
+	add_child(kerb)
+	var steps: Footsteps = _steps(_add(INGREDIENT, Vector3.ZERO))
+	await _wait(2)
+	var ear: Vector3 = Vector3(4.0, 0.85, 0.0)
+	var world: World3D = steps.get_world_3d()
+	assert_bool(Occlusion.is_behind_a_wall(world, steps.global_position, ear)).is_false()
+	assert_bool(Occlusion.is_behind_a_wall(world, Vector3.UP * 0.05, ear)).is_true()
 
 
 ## Who watches hears it as its own.
