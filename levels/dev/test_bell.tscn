@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/dev/test_bell.gd" id="1"]
-[ext_resource type="Script" path="res://levels/kitchen/grey_block.gd" id="2"]
+[ext_resource type="Script" path="res://levels/kitchen/level_block.gd" id="2"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="stand"]

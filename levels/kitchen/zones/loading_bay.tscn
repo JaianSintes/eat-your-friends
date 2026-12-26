@@ -1,32 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/kitchen/grey_block.gd" id="1"]
+[ext_resource type="Script" path="res://levels/kitchen/level_block.gd" id="1"]
 [ext_resource type="Script" path="res://levels/kitchen/level_zone.gd" id="2"]
 [ext_resource type="PackedScene" path="res://gameplay/exit/exit_door.tscn" id="3"]
-
-[sub_resource type="StandardMaterial3D" id="floor"]
-albedo_color = Color(0.5, 0.52, 0.56, 1)
-
-[sub_resource type="StandardMaterial3D" id="wall"]
-albedo_color = Color(0.62, 0.45, 0.4, 1)
-
-[sub_resource type="StandardMaterial3D" id="bin"]
-albedo_color = Color(0.2, 0.35, 0.3, 1)
-
-[sub_resource type="StandardMaterial3D" id="crate"]
-albedo_color = Color(0.7, 0.5, 0.25, 1)
-
-[sub_resource type="StandardMaterial3D" id="pot"]
-albedo_color = Color(0.75, 0.35, 0.2, 1)
-
-[sub_resource type="StandardMaterial3D" id="ramp"]
-albedo_color = Color(0.5, 0.65, 0.5, 1)
-
-[sub_resource type="StandardMaterial3D" id="rock"]
-albedo_color = Color(0.5, 0.5, 0.5, 1)
-
-[sub_resource type="StandardMaterial3D" id="shelf"]
-albedo_color = Color(0.45, 0.5, 0.6, 1)
+[ext_resource type="Material" path="res://levels/kitchen/materials/mat_floor_alley.tres" id="mat_floor_alley"]
+[ext_resource type="Material" path="res://levels/kitchen/materials/mat_ramp_concrete.tres" id="mat_ramp_concrete"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_container.glb" id="sm_container"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_bin.glb" id="sm_bin"]
+[ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_crate.glb" id="sm_crate"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_rock.glb" id="sm_rock"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_flower_pot.glb" id="sm_flower_pot"]
+[ext_resource type="Material" path="res://levels/kitchen/materials/mat_walls.tres" id="mat_walls"]
 
 [sub_resource type="BoxShape3D" id="zone1"]
 size = Vector3(45, 3.5, 12)
@@ -49,7 +33,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(45, 0.3, 12)
-material = SubResource("floor")
+material = ExtResource("mat_floor_alley")
 
 [node name="Dock" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 1.825)
@@ -57,7 +41,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(8, 0.9, 3.35)
-material = SubResource("ramp")
+material = ExtResource("mat_ramp_concrete")
 
 [node name="RampDockWest" type="StaticBody3D" parent="." groups=["ramp"]]
 transform = Transform3D(0.980581, -0.196116, 0, 0.196116, 0.980581, 0, 0, 0, 1, 13.809, 0.156, 1.825)
@@ -65,7 +49,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(4.589, 0.3, 3.35)
-material = SubResource("ramp")
+material = ExtResource("mat_ramp_concrete")
 
 [node name="RampDockEast" type="StaticBody3D" parent="." groups=["ramp"]]
 transform = Transform3D(0.988936, 0.14834, 0, -0.14834, 0.988936, 0, 0, 0, 1, 26.955, 0.153, 1.825)
@@ -73,7 +57,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(6.067, 0.3, 3.35)
-material = SubResource("ramp")
+material = ExtResource("mat_ramp_concrete")
 
 [node name="Container1" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, 6)
@@ -81,7 +65,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(3.5, 2.2, 1.8)
-material = SubResource("shelf")
+models = Array[PackedScene]([ExtResource("sm_container")])
 
 [node name="Container2" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 7)
@@ -89,7 +73,8 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.8, 2.2, 3.5)
-material = SubResource("shelf")
+models = Array[PackedScene]([ExtResource("sm_container")])
+quarters = 1
 
 [node name="Bin1" type="StaticBody3D" parent="." groups=["disguise_lookalike"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 11.2)
@@ -97,7 +82,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.7, 1, 0.7)
-material = SubResource("bin")
+models = Array[PackedScene]([ExtResource("sm_bin")])
 
 [node name="Bin2" type="StaticBody3D" parent="." groups=["disguise_lookalike"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 11.2)
@@ -105,7 +90,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.7, 1, 0.7)
-material = SubResource("bin")
+models = Array[PackedScene]([ExtResource("sm_bin")])
 
 [node name="Crate1" type="StaticBody3D" parent="." groups=["disguise_lookalike", "counter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 8)
@@ -113,7 +98,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.9, 0.95, 0.9)
-material = SubResource("crate")
+models = Array[PackedScene]([ExtResource("sm_crate")])
 
 [node name="Crate2" type="StaticBody3D" parent="." groups=["disguise_lookalike", "counter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 8)
@@ -121,7 +106,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.9, 0.95, 0.9)
-material = SubResource("crate")
+models = Array[PackedScene]([ExtResource("sm_crate")])
 
 [node name="Rock1" type="StaticBody3D" parent="." groups=["disguise_lookalike"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 6.5)
@@ -129,7 +114,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.8, 0.7, 0.7)
-material = SubResource("rock")
+models = Array[PackedScene]([ExtResource("sm_rock")])
 
 [node name="Pot1" type="StaticBody3D" parent="." groups=["disguise_lookalike"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 11.2)
@@ -137,7 +122,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.7, 0.8, 0.7)
-material = SubResource("pot")
+models = Array[PackedScene]([ExtResource("sm_flower_pot")])
 
 [node name="WallWestNorth" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.75)
@@ -145,7 +130,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.3, 5, 3.5)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallWestSouth" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
@@ -153,7 +138,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.3, 5, 4)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallEast" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 6)
@@ -161,7 +146,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.3, 5, 12)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallSouth" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 12)
@@ -169,7 +154,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(45.3, 5, 0.3)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="Exit" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.75)
@@ -180,7 +165,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.3, 2, 4.5)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="FloorExit" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.075, -0.3, 5.75)
@@ -188,7 +173,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(4.15, 0.3, 4.8)
-material = SubResource("floor")
+material = ExtResource("mat_floor_alley")
 
 [node name="WallExitNorth" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 0, 3.35)
@@ -196,7 +181,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(4, 5, 0.3)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallExitSouth" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 0, 8.15)
@@ -204,7 +189,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(4, 5, 0.3)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallExitEnd" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0, 5.75)
@@ -212,7 +197,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.3, 5, 5.1)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallLiftWest" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.125, 0, 0.9)
@@ -220,7 +205,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.15, 5, 1.5)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallLiftEast" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.875, 0, 0.9)
@@ -228,7 +213,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.15, 5, 1.5)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="WallLiftTop" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 2.5, 0.9)
@@ -236,7 +221,7 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.6, 2.5, 1.5)
-material = SubResource("wall")
+material = ExtResource("mat_walls")
 
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.812, 2.6, 3)

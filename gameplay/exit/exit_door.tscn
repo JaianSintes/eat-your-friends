@@ -1,11 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/exit/exit_door.gd" id="1"]
-[ext_resource type="Script" path="res://levels/kitchen/grey_block.gd" id="2"]
+[ext_resource type="Script" path="res://levels/kitchen/level_block.gd" id="2"]
 [ext_resource type="Script" path="res://core/components/gate.gd" id="gate"]
-
-[sub_resource type="StandardMaterial3D" id="door"]
-albedo_color = Color(0.31, 0.65, 0.35, 1)
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_shutter.glb" id="shutter"]
 
 [sub_resource type="StandardMaterial3D" id="off"]
 albedo_color = Color(0.15, 0.15, 0.15, 1)
@@ -26,7 +24,8 @@ collision_layer = 1
 collision_mask = 0
 script = ExtResource("2")
 size = Vector3(0.2, 3, 4.5)
-material = SubResource("door")
+models = Array[PackedScene]([ExtResource("shutter")])
+quarters = 1
 
 [node name="Gate" type="Node" parent="ExitDoor"]
 script = ExtResource("gate")

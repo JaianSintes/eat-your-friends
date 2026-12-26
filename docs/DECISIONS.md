@@ -193,6 +193,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D27 | Detalles del aspecto en el juego | La animación sale de la velocidad a la que se ve moverse al personaje, no de un mensaje de red. Hasta M6, agachado se aplasta y tumbado se gira entero, sin animación propia, y los que no tienen modelo siguen siendo cápsulas | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
 | B4-D28 | Forma de hacer los demás personajes | Con el estilo de la Seta, ojos incluidos: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | CERRADA | TECH_SPEC §5.11 | Autor | 2026-12-25 |
 | B4-D29 | Sombra propia de los personajes | Un personaje no se da sombra a sí mismo, pero sí al suelo y a las paredes. Lo pidió el autor (#149); la forma de hacerlo, en los shaders, es del asistente | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
+| B4-D39 | Muebles de la cocina | KayKit: Restaurant Bits, de Kay Lousberg (CC0), elegido por el autor en la #185 | CERRADA | GDD §10.3 | Autor | 2026-12-26 |
+| B4-D40 | Aspecto de las zonas | Lo que no trae el paquete (taquillas, contenedores, cubo, roca, maceta, escritorio, banco, estanterías, marcos, lámparas, cuadros y reloj) se hace en Blender con sus mismos colores. Cada modelo llena su colisión, que no cambia. Suelos y muros se dibujan con un shader, con un aspecto por zona, y cada cara de un muro lleva el de la zona desde la que se ve. Los huecos para ingredientes llevan un marco amarillo, y las puertas, de madera. Lo que no tiene colisión está pegado a una superficie o a más de 2,4 m | INICIAL | GDD §10.3 | Asistente | 2026-12-26 |
 
 ## Bloque 5 · Técnica
 

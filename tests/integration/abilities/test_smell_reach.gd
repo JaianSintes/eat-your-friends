@@ -45,7 +45,7 @@ func test_furniture_does_not_stop_it_and_walls_do_until_the_last_phase() -> void
 		var distance: float = case[2]
 		var phase: int = case[1]
 		var found: int = case[3]
-		var wall: GreyBlock = GreyBlock.new()
+		var wall: LevelBlock = LevelBlock.new()
 		wall.size = Vector3(0.2, 3.0, 4.0)
 		wall.position = Vector3.RIGHT * 1.5
 		wall.collision_layer = case[0]

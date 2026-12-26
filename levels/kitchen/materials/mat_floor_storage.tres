@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/kitchen_floor.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/color = Color(0.6275, 0.549, 0.4706, 1)
+shader_parameter/second_color = Color(0.6275, 0.549, 0.4706, 1)
+shader_parameter/line_color = Color(0.4314, 0.3647, 0.302, 1)
+shader_parameter/tile = Vector2(2, 0.3)
+shader_parameter/line_width = 0.02
+shader_parameter/row_shift = 0.41
+shader_parameter/variety = 0.08

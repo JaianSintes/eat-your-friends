@@ -274,7 +274,7 @@ func _add(scene: PackedScene, place: Vector3, is_local: bool) -> PlayerBase:
 
 
 func _add_box(size: Vector3, place: Vector3) -> void:
-	var block: GreyBlock = auto_free(GreyBlock.new())
+	var block: LevelBlock = auto_free(LevelBlock.new())
 	block.size = size
 	block.position = place + Vector3.DOWN * size.y * 0.5
 	add_child(block)

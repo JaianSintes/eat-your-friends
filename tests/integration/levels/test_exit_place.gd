@@ -7,7 +7,7 @@ const MIN_WIDTH: float = 4.0
 
 var _level: Node3D
 var _probe: LevelProbe
-var _door: GreyBlock
+var _door: LevelBlock
 
 
 func before() -> void:

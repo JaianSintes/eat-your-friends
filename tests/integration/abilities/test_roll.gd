@@ -159,8 +159,8 @@ func _lies_down(session: Node, player_id: int) -> bool:
 
 ## It goes down from the origin, forward. The floor would cover it.
 func _add_ramp() -> void:
-	(find_children("*", "GreyBlock", false, false)[0] as GreyBlock).position.y = -20.0
-	var ramp: GreyBlock = auto_free(GreyBlock.new())
+	(find_children("*", "LevelBlock", false, false)[0] as LevelBlock).position.y = -20.0
+	var ramp: LevelBlock = auto_free(LevelBlock.new())
 	ramp.size = Vector3(6.0, 1.0, 40.0)
 	add_child(ramp)
 	ramp.rotation.x = -deg_to_rad(RAMP_DEGREES)

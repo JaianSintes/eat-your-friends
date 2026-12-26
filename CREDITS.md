@@ -4,6 +4,7 @@ Every third-party asset in `assets/` is listed here with its file path. The cred
 
 | File | Title | Author | Licence | Source |
 |---|---|---|---|---|
+| `assets/art/restaurant_bits/` | KayKit: Restaurant Bits (1.0) | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0 |
 
 ## Software
 
