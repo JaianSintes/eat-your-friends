@@ -61,6 +61,30 @@ func test_the_chosen_language_wins_over_the_one_of_steam() -> void:
 	assert_str(TranslationServer.get_locale()).is_equal("es")
 
 
+## The tools give one to the instances, so that they do not take the processor from each other.
+func test_without_a_choice_the_limit_of_the_command_line_stays() -> void:
+	Engine.max_fps = 60
+	var config: Node = auto_free(CONFIG.new())
+	add_child(config)
+	assert_int(Engine.max_fps).is_equal(60)
+	for limit: int in [30, 0]:
+		config.call("change_setting", &"max_fps", limit)
+		assert_int(Engine.max_fps).is_equal(limit if limit > 0 else 60)
+	Engine.max_fps = 0
+
+
+func test_what_the_file_says_is_applied_at_the_start() -> void:
+	var saved: UserSettings = UserSettings.new()
+	saved.master_volume = 0.5
+	saved.quality = "low"
+	saved.language = "es"
+	saved.save_to(_path)
+	GameConfig.start_settings(_path)
+	assert_float(AudioServer.get_bus_volume_linear(0)).is_equal_approx(0.5, 0.001)
+	assert_bool(GameConfig.graphics.has_flashlight_shadow).is_false()
+	assert_str(TranslationServer.get_locale()).is_equal("es")
+
+
 ## The size is only of the window mode, and without a screen there is no room for it.
 func test_the_window_takes_the_chosen_mode() -> void:
 	var window: Window = auto_free(Window.new())
@@ -121,6 +145,16 @@ func test_the_window_fits_in_the_screen() -> void:
 	var size: Vector2i = SettingsEffects.fit(Vector2i(3840, 2160), screen)
 	assert_int(size.y).is_equal(1040)
 	assert_float(float(size.x) / size.y).is_equal_approx(16.0 / 9.0, 0.01)
+
+
+func test_the_frame_of_the_window_is_in_the_screen_too() -> void:
+	var room: Rect2i = Rect2i(100, 0, 2560, 1392)
+	var frame: Vector2i = Vector2i(16, 39)
+	var corner: Vector2i = Vector2i(8, 31)
+	for size: Vector2i in UserSettings.CHOICES[&"resolution"]:
+		var inside: Rect2i = SettingsEffects.place_in(room, size, frame, corner)
+		var outside: Rect2i = Rect2i(inside.position - corner, inside.size + frame)
+		assert_bool(room.encloses(outside)).override_failure_message(str(outside)).is_true()
 
 
 func _fov(player: PlayerBase) -> float:
