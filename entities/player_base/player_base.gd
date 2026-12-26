@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 		# The camera turns at once with the mouse, not in the next physics step. The head is not
 		# interpolated for this reason; its place still is, because it is the one of the body.
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
-		_view.advance(delta, is_rolling(), velocity, data.body_radius)
+		_view.advance(delta, _is_rolling(), velocity, data.body_radius)
 		_camera.basis = _view.turn_in(_head.basis)
 
 
@@ -221,14 +221,14 @@ func can_use_objects() -> bool:
 	return not is_disguised
 
 
-## With its ability, and not because somebody has knocked it down.
-func is_rolling() -> bool:
-	return ability is Roll and ability.is_active
-
-
 ## Where this player speaks and hears from.
 func head() -> Node3D:
 	return _head
+
+
+## From the body to what it sees, also while its view rolls.
+func eyes() -> Transform3D:
+	return _head.transform * _camera.transform
 
 
 ## Middle of the body, in its current posture.
@@ -282,3 +282,9 @@ func _set_height(height: float) -> void:
 	_shape.height = height
 	_collision.position.y = height * 0.5
 	visual.set_height(height)
+
+
+## Only for who plays: with its ability, and not because somebody has knocked it down. It stops
+## with its body, without waiting for the host to say that it is over.
+func _is_rolling() -> bool:
+	return ability is Roll and ability.is_active and _states.current.name == &"UsingAbility"

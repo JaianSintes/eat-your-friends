@@ -109,8 +109,17 @@ func test_the_button_to_start_says_what_is_missing() -> void:
 
 ## A slow PC takes several seconds. It can still leave.
 func test_nothing_changes_while_the_match_loads() -> void:
+	GameConfig.debug_allow_small_matches = true
+	NetSession.choices.current.set_ready(GUEST, true)
 	_show_chef(true)
-	_lobby._on_match_started()
+	var expel: Button = _lobby.get_node("%Players").find_children("*", "Button", true, false)[0]
+	assert_array([_button("%Start").disabled, expel.disabled]).is_equal([false, false])
+	# Here only the lobby has to hear it: the router would load the match over the tests.
+	var go_to_match: Callable = SceneRouter._go_to.bind(SceneRouter.MATCH)
+	NetSession.match_started.disconnect(go_to_match)
+	NetSession.match_started.emit()
+	NetSession.match_started.connect(go_to_match)
+	assert_bool(expel.disabled).is_true()
 	assert_str(_hint()).is_equal("The match is loading…")
 	# Somebody can still change something in its own machine.
 	NetSession.choices.changed.emit()
