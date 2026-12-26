@@ -14,16 +14,21 @@ const LEDGE_DEPTH: float = 0.05
 const LOWEST_STEP: float = 0.02
 
 ## From 0, as in `chef_speed_by_phase`.
-var hunger_phase: int = 0
+var hunger_phase: int = 0:
+	set(value):
+		hunger_phase = value
+		steam.show_phase(value)
 ## Null out of a match.
 var smell: Smell
 
+@onready var steam: HungerSteam = $Visual/HungerSteam
 @onready var silhouettes: Silhouettes = $Silhouettes
 @onready var scents: ScentClouds = $ScentClouds
 
 
 func _ready() -> void:
 	super()
+	steam.head = head()
 	collision_layer = CollisionLayers.CHEF
 	solid_characters = CollisionLayers.INGREDIENTS
 
