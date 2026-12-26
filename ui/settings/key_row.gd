@@ -30,6 +30,10 @@ func _init(action: StringName) -> void:
 	_warning.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_warning.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(_warning)
+
+
+## Not in `_init`: the engine turns it on again just before this.
+func _ready() -> void:
 	set_process_input(false)
 
 
