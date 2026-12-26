@@ -107,6 +107,28 @@ func test_the_button_to_start_says_what_is_missing() -> void:
 	assert_str(_hint()).is_empty()
 
 
+## A slow PC takes several seconds. It can still leave.
+func test_nothing_changes_while_the_match_loads() -> void:
+	GameConfig.debug_allow_small_matches = true
+	NetSession.choices.current.set_ready(GUEST, true)
+	_show_chef(true)
+	var expel: Button = _lobby.get_node("%Players").find_children("*", "Button", true, false)[0]
+	assert_array([_button("%Start").disabled, expel.disabled]).is_equal([false, false])
+	# Here only the lobby has to hear it: the router would load the match over the tests.
+	var go_to_match: Callable = SceneRouter._go_to.bind(SceneRouter.MATCH)
+	NetSession.match_started.disconnect(go_to_match)
+	NetSession.match_started.emit()
+	NetSession.match_started.connect(go_to_match)
+	assert_bool(expel.disabled).is_true()
+	assert_str(_hint()).is_equal("The match is loading…")
+	# Somebody can still change something in its own machine.
+	NetSession.choices.changed.emit()
+	for path: String in ["%WantChef", "%Ready", "%Start", "%Invite", "%Copy"]:
+		assert_bool(_button(path).disabled).override_failure_message(path).is_true()
+	assert_bool(_ingredient("Carrot").disabled).is_true()
+	assert_bool(_button("%Leave").disabled).is_false()
+
+
 ## The host starts, so it does not say that it is ready, and nobody takes the host out.
 func test_only_the_others_can_be_taken_out() -> void:
 	assert_bool((_lobby.get_node("%Ready") as Control).visible).is_false()

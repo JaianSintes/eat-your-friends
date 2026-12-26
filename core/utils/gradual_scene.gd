@@ -15,7 +15,7 @@ const BUDGET_MS: int = 30
 var scene: PackedScene
 
 var _path: String = ""
-## Pieces that wait. Each one goes after the ones that it needs.
+## Pieces that wait, the last one first. Each one goes after the ones that it needs.
 var _pending: PackedStringArray = []
 ## The ones whose own pieces are already in the list.
 var _opened: Dictionary[String, bool] = {}
@@ -23,10 +23,13 @@ var _opened: Dictionary[String, bool] = {}
 var _pieces: Array[Resource] = []
 
 
-func start(path: String) -> void:
+## `hidden` are pieces that it needs and that nobody would find: the engine does not say what a
+## script preloads or uses. They go before it.
+func start(path: String, hidden: PackedStringArray = []) -> void:
 	cancel()
 	_path = path
 	_pending = [path]
+	_pending.append_array(hidden)
 
 
 ## What was loaded is forgotten.
