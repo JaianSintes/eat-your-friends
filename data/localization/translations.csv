@@ -196,3 +196,8 @@ UI_KEY_UP,Up,Arriba
 UI_KEY_DOWN,Down,Abajo
 UI_KEY_LEFT,Left,Izquierda
 UI_KEY_RIGHT,Right,Derecha
+UI_MENU_CREDITS,Credits,Créditos
+UI_CREDITS_TEAM,A game by the Eat your friends! team,Un juego del equipo de Eat your friends!
+UI_CREDITS_ASSETS,Art and sound of others,Arte y sonido de otros autores
+UI_CREDITS_SOFTWARE,Software,Programas
+UI_CREDITS_LICENCES,Texts of the licences,Textos de las licencias
