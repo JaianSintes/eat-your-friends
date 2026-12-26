@@ -46,7 +46,7 @@ func start_music() -> void:
 	tension = 0.0
 	hunger = 0.0
 	if _layers == null:
-		_layers = MusicSketch.create()
+		_layers = MusicSketch.create(LIBRARY.music)
 		_music.stream = _layers
 	_set_heard(Layer.BASE, 1.0)
 	_set_heard(Layer.TENSION, 0.0)
@@ -70,8 +70,10 @@ func heard(layer: Layer) -> float:
 
 
 ## Everybody hears it the same, wherever they are. With `seconds`, it ends then: for the ones that
-## repeat. Who asks can stop it before.
+## repeat. Who asks can stop it before. Null, and nothing sounds, if there is no sound for it.
 func play(stream: AudioStream, seconds: float = 0.0, bus: StringName = SOUNDS) -> AudioStreamPlayer:
+	if stream == null:
+		return null
 	var player: AudioStreamPlayer = AudioStreamPlayer.new()
 	player.stream = stream
 	player.bus = bus

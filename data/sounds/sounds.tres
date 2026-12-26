@@ -1,6 +1,65 @@
 [gd_resource type="Resource" script_class="SoundLibrary" format=3]
 
 [ext_resource type="Script" path="res://data/sounds/sound_library.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://numnm3xrdlmd" path="res://assets/audio/music/mus_match_base.ogg" id="music"]
+[ext_resource type="AudioStream" uid="uid://b00j7tc1js6kr" path="res://assets/audio/sfx/sfx_ability_camouflage_01.wav" id="ability_camouflage"]
+[ext_resource type="AudioStream" uid="uid://buiy6y3nof7c2" path="res://assets/audio/sfx/sfx_ability_dash_01.wav" id="ability_dash"]
+[ext_resource type="AudioStream" uid="uid://ejmqxy6a86on" path="res://assets/audio/sfx/sfx_ability_failed_01.wav" id="ability_failed"]
+[ext_resource type="AudioStream" uid="uid://d3hswiudmuqja" path="res://assets/audio/sfx/sfx_ability_vision_01.wav" id="ability_vision"]
+[ext_resource type="AudioStream" uid="uid://d4n2ayyya7bel" path="res://assets/audio/sfx/sfx_camouflage_end_01.wav" id="camouflage_end"]
+[ext_resource type="AudioStream" uid="uid://btwmps58vlvv5" path="res://assets/audio/sfx/sfx_chef_grab_01.wav" id="chef_grab"]
+[ext_resource type="AudioStream" uid="uid://dbmmnulrsn3uu" path="res://assets/audio/sfx/sfx_chef_inhale_01.wav" id="chef_inhale"]
+[ext_resource type="AudioStream" uid="uid://dd5g4ucpmopyc" path="res://assets/audio/sfx/sfx_chef_laugh_01.wav" id="chef_laugh"]
+[ext_resource type="AudioStream" uid="uid://pf0ve4g1hgps" path="res://assets/audio/sfx/sfx_chef_step_01.wav" id="chef_step"]
+[ext_resource type="AudioStream" uid="uid://cxyte15xyjnpg" path="res://assets/audio/sfx/sfx_defeat_01.wav" id="defeat"]
+[ext_resource type="AudioStream" uid="uid://deswihv2brrey" path="res://assets/audio/sfx/sfx_exit_closed_01.wav" id="exit_closed"]
+[ext_resource type="AudioStream" uid="uid://bqljn8lpyrqfb" path="res://assets/audio/sfx/sfx_fuse_take_01.wav" id="fuse_take"]
+[ext_resource type="AudioStream" uid="uid://bs2ovraqt3qb" path="res://assets/audio/sfx/sfx_grabbed_01.wav" id="grabbed"]
+[ext_resource type="AudioStream" uid="uid://ked11d6catmp" path="res://assets/audio/sfx/sfx_jump_01.wav" id="jump"]
+[ext_resource type="AudioStream" uid="uid://cybj4wf5nlnk5" path="res://assets/audio/sfx/sfx_land_01.wav" id="land"]
+[ext_resource type="AudioStream" uid="uid://cokicfwkoaj1w" path="res://assets/audio/sfx/sfx_lever_01.wav" id="lever"]
+[ext_resource type="AudioStream" uid="uid://bdaeigwjhx0er" path="res://assets/audio/sfx/sfx_marinate_01.wav" id="marinate"]
+[ext_resource type="AudioStream" uid="uid://cu1jvhvxkda6x" path="res://assets/audio/sfx/sfx_revealed_01.wav" id="revealed"]
+[ext_resource type="AudioStream" uid="uid://phbkgr1nshcu" path="res://assets/audio/sfx/sfx_saw_01.wav" id="saw"]
+[ext_resource type="AudioStream" uid="uid://c6p1h2tdl7qi6" path="res://assets/audio/sfx/sfx_scare_01.wav" id="scare"]
+[ext_resource type="AudioStream" uid="uid://dc17i6kci0l2b" path="res://assets/audio/sfx/sfx_step_01.wav" id="step"]
+[ext_resource type="AudioStream" uid="uid://cit3ru57p6wg1" path="res://assets/audio/sfx/sfx_switch_01.wav" id="switch"]
+[ext_resource type="AudioStream" uid="uid://ctye2o8vgvlon" path="res://assets/audio/sfx/sfx_task_done_01.wav" id="task_done"]
+[ext_resource type="AudioStream" uid="uid://t7gnu0so8tjh" path="res://assets/audio/sfx/sfx_ui_accept_01.wav" id="ui_accept"]
+[ext_resource type="AudioStream" uid="uid://6skpq1epq8fp" path="res://assets/audio/sfx/sfx_ui_cancel_01.wav" id="ui_cancel"]
+[ext_resource type="AudioStream" uid="uid://eg5jwytxwd1x" path="res://assets/audio/sfx/sfx_ui_hover_01.wav" id="ui_hover"]
+[ext_resource type="AudioStream" uid="uid://dfidvu5b2gb1t" path="res://assets/audio/sfx/sfx_victory_01.wav" id="victory"]
 
 [resource]
 script = ExtResource("1")
+streams = Dictionary[StringName, AudioStream]({
+&"ability_camouflage": ExtResource("ability_camouflage"),
+&"ability_dash": ExtResource("ability_dash"),
+&"ability_failed": ExtResource("ability_failed"),
+&"ability_vision": ExtResource("ability_vision"),
+&"camouflage_end": ExtResource("camouflage_end"),
+&"chef_grab": ExtResource("chef_grab"),
+&"chef_inhale": ExtResource("chef_inhale"),
+&"chef_laugh": ExtResource("chef_laugh"),
+&"chef_step": ExtResource("chef_step"),
+&"defeat": ExtResource("defeat"),
+&"exit_closed": ExtResource("exit_closed"),
+&"fuse_take": ExtResource("fuse_take"),
+&"grabbed": ExtResource("grabbed"),
+&"jump": ExtResource("jump"),
+&"land": ExtResource("land"),
+&"lever": ExtResource("lever"),
+&"marinate": ExtResource("marinate"),
+&"revealed": ExtResource("revealed"),
+&"saw": ExtResource("saw"),
+&"scare": ExtResource("scare"),
+&"step": ExtResource("step"),
+&"switch": ExtResource("switch"),
+&"task_done": ExtResource("task_done"),
+&"ui_accept": ExtResource("ui_accept"),
+&"ui_cancel": ExtResource("ui_cancel"),
+&"ui_hover": ExtResource("ui_hover"),
+&"victory": ExtResource("victory")
+})
+silent = Array[StringName]([&"switch_reset", &"hatch", &"rescued", &"exit_alarm", &"last_survivor", &"chef_roar_hungry", &"chef_roar_ravenous", &"ability_roll"])
+music = ExtResource("music")

@@ -198,6 +198,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D34 | Volumen de la música | La base a −14 dB, la tensión a −8 dB y el hambre a −12 dB, con entradas y salidas de 1 s. Suena en la partida y se calma con los resultados; en el menú y la sala no hay música todavía. El boceto actual es provisional | INICIAL | TECH_SPEC §8.4 | Asistente | 2026-12-26 |
 | B4-D35 | Detalles de los pasos | Un paso cada 1,6 m, o cada 0,9 m agachado. Los propios suenan 14 dB más bajo, para no tapar los de los demás. Quien rueda no da pasos | INICIAL | TECH_SPEC §8.4 | Asistente | 2026-12-26 |
 | B4-D36 | Hasta dónde se oye lo que pasa | Lo que se grita o se nota (agarrar, macerar, rescatar, derribar, una habilidad, una tarea completada) llega a 12 m, como esprintar. Lo discreto (saltar, el Camuflaje, el fusible, la palanca, un interruptor) a 6 m, como andar; saltar agachado, a 2 m. En todo el mapa: el rugido de tripas, el cierre de la salida y el resultado. La tarea completada solo se oye cerca para no decirle al chef dónde mirar desde lejos | INICIAL | GDD §9 y §11.2 | Asistente | 2026-12-26 |
+| B4-D37 | Sonidos elegidos | El autor eligió la música, 19 efectos de OpenGameArt en #194 y 8 más en #196, seis de ellos hechos con código. No suenan por ahora: rescatado, el rugido de tripas (hambre y hambre voraz), Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Más adelante se revisarán | CERRADA | GDD §11.2 | Autor | 2026-12-26 |
+| B4-D38 | Capas sobre la música elegida | La tensión y el hambre siguen siendo provisionales, hechas con código al tempo de la pieza (119,3 pulsaciones por minuto) y en su tono | INICIAL | TECH_SPEC §8.4 | Asistente | 2026-12-26 |
 
 ## Bloque 5 · Técnica
 
@@ -415,6 +417,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D63 | Un rastro que salía del radio y volvía se dibujaba seguido, aunque fuera a través de un muro | Queda cortado ahí | Señalaba sitios a los que no llega el olfato (#174) |
 | 2026-12-25 | B3-D61 | El derribado resbalaba hasta 3,5 m en total y se quedaba tirado | Tras los 3,5 m sigue rodando en la misma dirección, poco a poco, hasta que se levanta | El autor lo probó y faltaba la inercia (#169) |
 | 2026-12-26 | B2-D25 | M4 y M5, abiertos con detalles por comprobar | El autor los cierra con esos detalles pendientes, y empieza M6. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#173) |
+| 2026-12-26 | B4-D37 | La señal de hambre (B3-D36) era un rugido en todo el mapa, la salida se abría con una alarma y el aviso del último superviviente (B7-D07) sonaba | Las tres señales se quedan solo con lo que se ve: el vapor, la cuenta atrás y el texto | El autor: «Los demas que se queden sin sonido. Hay varias cosas que considero no necesitan sonido, y más adelante probablemente revisitemos» (#196) |
 | 2026-12-26 | B5-D15 | Godot 4.8 se reconsidera tras M5 | Seguimos en la 4.7.2 hasta después de la v1.0 | Nada de lo que falta la necesita, y cambiar obligaría a repetir las pruebas de Steam, voz y red (#195) |
 | 2026-12-26 | B8-D16 | Un PR se apartaba tras dos rondas rechazadas (CODING_GUIDELINES §9.5) | Tras cinco | El autor quiere menos interrupciones (#197) |
 

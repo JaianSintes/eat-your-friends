@@ -16,14 +16,19 @@ func after_test() -> void:
 	AudioManager.stop_sounds()
 
 
-func test_the_layers_last_the_same() -> void:
-	var layers: AudioStreamSynchronized = MusicSketch.create()
+func test_the_layers_go_together() -> void:
+	var library: SoundLibrary = load(SoundLibrary.PATH)
+	var song: AudioStreamOggVorbis = library.music
+	assert_bool(song.loop).is_true()
+	var layers: AudioStreamSynchronized = MusicSketch.create(song)
 	assert_int(layers.stream_count).is_equal(AudioManager.Layer.size())
-	var length: float = layers.get_sync_stream(0).get_length()
-	assert_float(length).is_greater(1.0)
-	for index: int in layers.stream_count:
+	assert_object(layers.get_sync_stream(AudioManager.Layer.BASE)).is_same(song)
+	for index: int in [AudioManager.Layer.TENSION, AudioManager.Layer.HUNGER]:
 		var layer: AudioStreamWAV = layers.get_sync_stream(index)
-		assert_float(layer.get_length()).is_equal(length)
+		# After the whole song they are still together.
+		var times: float = float(MusicSketch.SONG_BEATS) / MusicSketch.LOOP_BEATS
+		assert_float(times).is_equal(roundf(times))
+		assert_float(layer.get_length() * times).is_equal_approx(song.get_length(), 0.005)
 		assert_int(layer.loop_mode).is_equal(AudioStreamWAV.LOOP_FORWARD)
 
 
@@ -58,6 +63,11 @@ func test_who_asks_for_a_sound_can_stop_it() -> void:
 	var sound: AudioStreamPlayer = AudioManager.play(Tone.create([440.0], 0.05, true), 0.1)
 	sound.free()
 	await get_tree().create_timer(0.2).timeout
+	assert_array(AudioManager.playing()).is_empty()
+
+
+func test_without_a_sound_nothing_happens() -> void:
+	assert_object(AudioManager.play(null, 1.0)).is_null()
 	assert_array(AudioManager.playing()).is_empty()
 
 
