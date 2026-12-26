@@ -11,6 +11,16 @@ const SPECTATOR_LABEL: PackedScene = preload("res://ui/hud/spectator_label.tscn"
 var _locale: String
 
 
+## In the place of the match, that opens and closes its menu.
+class Behind:
+	extends Node
+	var heard: int = 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed("menu"):
+			heard += 1
+
+
 ## The engine needs a moment to let go of a sound, and these can be the last tests.
 func after() -> void:
 	AudioManager.stop_sounds()
@@ -135,8 +145,10 @@ func test_what_is_already_written_changes_with_the_language() -> void:
 
 ## Esc goes back to the menu of the match, and only the next one closes it.
 func test_over_the_match_esc_closes_only_the_settings() -> void:
-	var menu: MatchMenu = auto_free(MATCH_MENU.instantiate())
-	add_child(menu)
+	var behind: Behind = auto_free(Behind.new())
+	add_child(behind)
+	var menu: MatchMenu = MATCH_MENU.instantiate()
+	behind.add_child(menu)
 	var closed: Array[bool] = []
 	menu.closed.connect(func() -> void: closed.append(true))
 	(menu.get_node("%Settings") as Button).pressed.emit()
@@ -145,10 +157,13 @@ func test_over_the_match_esc_closes_only_the_settings() -> void:
 	var esc: InputEventAction = InputEventAction.new()
 	esc.action = &"menu"
 	esc.pressed = true
-	screen._unhandled_input(esc)
+	get_viewport().push_input(esc)
 	assert_bool(screen.visible).is_false()
 	assert_bool(menu.visible).is_true()
 	assert_array(closed).is_empty()
+	assert_int(behind.heard).is_equal(0)
+	get_viewport().push_input(esc)
+	assert_int(behind.heard).is_equal(1)
 
 
 func test_an_action_takes_the_next_key() -> void:
