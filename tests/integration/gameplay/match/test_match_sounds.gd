@@ -5,8 +5,10 @@ extends GdUnitTestSuite
 const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const PLAYER: int = 7
-const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 
+var _library: SoundLibrary = load(SoundLibrary.PATH)
+## Some tests lend a sound to the ones that are silent.
+var _chosen: Dictionary[StringName, AudioStream] = _library.streams.duplicate()
 var _sounds: MatchSounds
 var _chef: Chef
 var _ingredient: PlayerBase
@@ -32,6 +34,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	AudioManager.stop_sounds()
+	_library.streams.assign(_chosen)
 
 
 func test_each_event_sounds_from_its_place() -> void:
@@ -40,11 +43,15 @@ func test_each_event_sounds_from_its_place() -> void:
 	EventBus.ingredient_grabbed.emit(PLAYER, 1)
 	_check([[SoundLibrary.GRABBED, _ingredient, far], [SoundLibrary.CHEF_GRAB, _chef, far]])
 	EventBus.grab_missed.emit()
+	_check([])
+	# The day that it has a sound: for now it is silent (B4-D43).
+	_library.streams[SoundLibrary.CHEF_MISS] = _library.find(SoundLibrary.CHEF_GRAB)
+	EventBus.grab_missed.emit()
 	_check([[SoundLibrary.CHEF_MISS, _chef, far]])
 	EventBus.marinating_started.emit(PLAYER, 0, 90.0)
 	_check([[SoundLibrary.MARINATE, _ingredient, far], [SoundLibrary.CHEF_LAUGH, _chef, far]])
 	EventBus.ingredient_rescued.emit(PLAYER, 8)
-	_check([[SoundLibrary.RESCUED, _ingredient, far]])
+	_check([])
 	EventBus.ingredient_knocked_down.emit(PLAYER)
 	_check([[SoundLibrary.SCARE, _ingredient, far]])
 	EventBus.ability_activated.emit(PLAYER, &"dash")
@@ -68,13 +75,18 @@ func test_the_fuse_sounds_where_it_was() -> void:
 	assert_vector(_placed()[0].global_position).is_equal(Vector3(1.0, 2.0, 3.0))
 
 
-## The first phase is how the match starts.
+## The day that it has a sound: for now it is silent (B4-D37). The first phase is how the match
+## starts.
 func test_the_hunger_roars_in_the_whole_map() -> void:
-	EventBus.hunger_phase_changed.emit(HungerRules.PHASES[0])
-	assert_array(AudioManager.playing()).is_empty()
 	for phase: StringName in HungerRules.PHASES.slice(1):
+		var id: StringName = StringName(SoundLibrary.CHEF_ROAR % phase)
 		EventBus.hunger_phase_changed.emit(phase)
-		_check_everywhere(StringName(SoundLibrary.CHEF_ROAR % phase))
+		assert_array(AudioManager.playing()).is_empty()
+		_library.streams[id] = _library.find(SoundLibrary.VICTORY)
+		EventBus.hunger_phase_changed.emit(HungerRules.PHASES[0])
+		assert_array(AudioManager.playing()).is_empty()
+		EventBus.hunger_phase_changed.emit(phase)
+		_check_everywhere(id)
 
 
 func test_the_end_is_different_for_who_wins() -> void:
@@ -88,8 +100,8 @@ func test_the_end_is_different_for_who_wins() -> void:
 	_check_everywhere(SoundLibrary.EXIT_CLOSED)
 
 
-## Without one, the game would stop when it has to sound.
-func test_all_the_names_have_a_sound() -> void:
+## Nobody is silent because it was forgotten.
+func test_all_the_names_have_a_sound_or_are_silent_on_purpose() -> void:
 	var names: Array[StringName] = []
 	for value: Variant in (SoundLibrary as GDScript).get_script_constant_map().values():
 		if value is StringName:
@@ -100,9 +112,16 @@ func test_all_the_names_have_a_sound() -> void:
 		names.append(StringName(SoundLibrary.CHEF_ROAR % phase))
 	assert_int(names.size()).is_greater(30)
 	for id: StringName in names:
-		assert_float(SOUNDS.find(id).get_length()).override_failure_message(id).is_greater(0.0)
-	for id: StringName in SOUNDS.streams:
+		var is_silent: bool = _library.silent.has(id)
+		assert_bool(_library.streams.has(id)).override_failure_message(id).is_not_equal(is_silent)
+		if not is_silent:
+			assert_float(_library.find(id).get_length()).override_failure_message(id).is_greater(
+				0.0
+			)
+	for id: StringName in _library.streams.keys() + _library.silent:
 		assert_array(names).contains([id])
+	var saw: AudioStreamWAV = _library.find(SoundLibrary.SAW)
+	assert_int(saw.loop_mode).is_equal(AudioStreamWAV.LOOP_FORWARD)
 
 
 func _find_player(player_id: int) -> PlayerBase:
@@ -117,7 +136,7 @@ func _check(expected: Array[Array]) -> void:
 		var id: StringName = expected[index][0]
 		var body: PlayerBase = expected[index][1]
 		var sound: PlacedSound = placed[index]
-		assert_object(sound.current()).override_failure_message(id).is_same(SOUNDS.find(id))
+		assert_object(sound.current()).override_failure_message(id).is_same(_library.find(id))
 		assert_float(sound.radius).is_equal(expected[index][2])
 		assert_float(sound.global_position.distance_to(body.global_position)).is_less(1.0)
 		sound.free()
@@ -126,7 +145,7 @@ func _check(expected: Array[Array]) -> void:
 func _check_everywhere(id: StringName) -> void:
 	var playing: Array[AudioStreamPlayer] = AudioManager.playing()
 	assert_array(playing).has_size(1)
-	assert_object(playing[0].stream).override_failure_message(id).is_same(SOUNDS.find(id))
+	assert_object(playing[0].stream).override_failure_message(id).is_same(_library.find(id))
 	AudioManager.stop_sounds()
 
 

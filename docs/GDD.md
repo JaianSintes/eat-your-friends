@@ -253,7 +253,7 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 | 2 · Hambre (`hungry`) | 6 min | Olfato: enfriamiento de 20 s y radio de 13 m, también para el sonido que avisa |
 | 3 · Hambre voraz (`ravenous`) | 12 min | Olfato: enfriamiento de 12 s y atraviesa muros hasta 6 m, también para el sonido que avisa. Velocidad de 7,0 m/s |
 
-**Señal de cambio de fase** (`B3-D36`): un rugido de tripas que se oye en todo el mapa y, desde entonces, el chef echa más vapor. No hay barra ni texto.
+**Señal de cambio de fase** (`B3-D36`): el chef echa más vapor desde entonces. No hay barra ni texto. El rugido de tripas, que se oiría en todo el mapa, no suena por ahora (`B4-D37`).
 
 ### 5.5 Qué sabe el chef
 
@@ -331,7 +331,7 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 ### 7.3 La salida (`Exit`)
 
 - Es la **puerta de la zona de carga**, en el callejón. Tiene cuatro luces, una por tarea, que se encienden al completarlas (`B3-D31`).
-- Se abre al completar las 4 tareas, durante **30 s**, con una alarma que oye todo el mundo, incluido el chef. Después se cierra para siempre.
+- Se abre al completar las 4 tareas, durante **30 s**. Todos lo saben por la cuenta atrás, incluido el chef; la alarma no suena por ahora (`B4-D37`). Después se cierra para siempre.
 - Quien la cruza escapa, gana y pasa a espectador.
 - El hueco mide **4 m o más de ancho**, para que el chef no pueda taparlo con su cuerpo.
 
@@ -388,7 +388,7 @@ Minimalista. Muestra solo:
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
-**Último superviviente** (`B7-D07`): recibe un aviso con sonido, ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s.
+**Último superviviente** (`B7-D07`): recibe un aviso, sin sonido por ahora (`B4-D37`), ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s.
 
 ### 8.3 Explicar el juego en 30 segundos (`B1-D12`)
 
@@ -517,6 +517,8 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Partida | Alarma de salida, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
+
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el agarre fallado ni el error de la interfaz, que aún no tienen opciones para elegir (`B4-D43`).
 
 ### 11.3 Selección de audio
 

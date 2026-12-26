@@ -15,6 +15,12 @@ func before_test() -> void:
 	_listener.make_current()
 
 
+func test_without_a_sound_it_stays_silent() -> void:
+	assert_object(PlacedSound.play_at(self, Vector3.ZERO, null, 10.0)).is_null()
+	_sound.play(null, 10.0)
+	assert_bool(_sound.is_sounding()).is_false()
+
+
 func test_it_goes_down_from_the_start_to_its_radius() -> void:
 	_listener.position.x = 5.0
 	_sound.play(_noise, 10.0)

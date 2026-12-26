@@ -223,7 +223,7 @@ En `gameplay/exit/` (`B3-D54`):
 - **`ExitDoor`** es la puerta del nivel. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias.
 - El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
 - Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
-- La alarma es provisional, hecha por código, hasta los sonidos de M6.
+- La alarma está preparada, pero no tiene sonido por ahora (`B4-D37`).
 
 ### 5.8 Último superviviente
 
@@ -231,7 +231,7 @@ En `gameplay/exit/` (`B3-D54`):
 - **`FinaleLink`** la aplica en el anfitrión. `notify_last_survivor` llega a todos; `notify_places`, solo al chef; y `notify_pulse`, solo al último.
 - El chef las ve con `Silhouettes`, en su propia escena: siluetas quietas, visibles a través de los muros (`B3-D55`).
 - `Countdowns` (`ui/hud/`) muestra las dos cuentas atrás. Solo las enseña: el final lo decide el anfitrión.
-- Sus sonidos son provisionales, hechos por código con `Tone`, hasta M6.
+- Quien es revelado oye el sonido que eligió el autor. El aviso del último superviviente, por ahora, no suena (`B4-D37`).
 
 ### 5.9 Hambre
 
@@ -456,8 +456,8 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - `AudioManager` tiene las tres capas de `GDD.md` §11.1 en un solo `AudioStreamSynchronized`, así que nunca se desfasan. `tension` y `hunger`, de 0 a 1, dicen cuánto suena cada una, y tardan 1 s en entrar o en irse del todo.
 - `MatchMusic`, en la escena de partida, calcula la tensión en cada fotograma con el cuerpo cuyos oídos tiene el jugador: el suyo o el de quien sigue. Si es el del chef, es 0.
 - Los sonidos sin sitio (la alarma, los avisos) se piden con `AudioManager.play`.
-- Hasta que el autor elija la música (`B4-D21`), suena un boceto hecho por código (`MusicSketch`), y los efectos son notas (`Tone`).
-- `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre: el elegido, si está en `sounds.tres`, o su boceto. Así los definitivos entran sin tocar código.
+- `MusicSketch` monta las tres capas: la base es la pieza que eligió el autor, y la tensión y el hambre son provisionales, hechas por código con su tempo. Duran 8 pulsaciones y caben un número entero de veces en la pieza (376), así que siguen juntas al repetirse.
+- `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre. Los que callan a propósito están en su lista `silent`, y entonces `find` devuelve `null` y no suena nada. Para darles sonido basta con pasarlos a `streams` en `sounds.tres`. Los hechos con código salen de `art_source/audio/make_sounds.py`.
 - **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene: en el aire, espera a caer. Quien salta nada más caer toca el suelo un instante que la red puede no enseñar, así que subir después de haber bajado también cuenta como caer. Pararse no borra lo ya andado hasta pasados 0,7 s, y un paso solo es agachado si se ha andado entero así; si no, suena como se ha andado la mayor parte: ni soltar la tecla cada poco, ni alternar la postura, ni frenar un instante sirven para no hacer ruido. Salen de 0,5 m de altura, para que un bordillo no los apague. No los hay en brazos, macerando ni rodando. **Saltos y caídas** (`Leaps`) se deducen igual.
 - **Lo que pasa en la partida** (`MatchSounds`, en la escena de partida) suena con los eventos del bus. Solo viaja un mensaje para esto, el del agarre fallado, porque lo decide el anfitrión. Cada tarea (`TaskObject`) hace sus propios sonidos.
 - **Saltar y caer** solo suena en los ingredientes: el chef no salta y sube los escalones solo. Hay salto cuando el cuerpo se separa 0,25 m del suelo, y la caída solo es discreta si ha estado agachado todo el vuelo. Los cuatro comparten los sonidos: para tener uno por ingrediente (`GDD.md` §11.2) hará falta un nombre por cada uno en `SoundLibrary`.

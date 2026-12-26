@@ -12,18 +12,24 @@ func after() -> void:
 
 
 func after_test() -> void:
+	(load(SoundLibrary.PATH) as SoundLibrary).streams.erase(SoundLibrary.UI_ERROR)
 	AudioManager.stop_music()
 	AudioManager.stop_sounds()
 
 
-func test_the_layers_last_the_same() -> void:
-	var layers: AudioStreamSynchronized = MusicSketch.create()
+func test_the_layers_go_together() -> void:
+	var library: SoundLibrary = load(SoundLibrary.PATH)
+	var song: AudioStreamOggVorbis = library.music
+	assert_bool(song.loop).is_true()
+	var layers: AudioStreamSynchronized = MusicSketch.create(song)
 	assert_int(layers.stream_count).is_equal(AudioManager.Layer.size())
-	var length: float = layers.get_sync_stream(0).get_length()
-	assert_float(length).is_greater(1.0)
-	for index: int in layers.stream_count:
+	assert_object(layers.get_sync_stream(AudioManager.Layer.BASE)).is_same(song)
+	for index: int in [AudioManager.Layer.TENSION, AudioManager.Layer.HUNGER]:
 		var layer: AudioStreamWAV = layers.get_sync_stream(index)
-		assert_float(layer.get_length()).is_equal(length)
+		# After the whole song they are still together.
+		var times: float = float(MusicSketch.SONG_BEATS) / MusicSketch.LOOP_BEATS
+		assert_float(times).is_equal(roundf(times))
+		assert_float(layer.get_length() * times).is_equal_approx(song.get_length(), 0.005)
 		assert_int(layer.loop_mode).is_equal(AudioStreamWAV.LOOP_FORWARD)
 
 
@@ -61,6 +67,11 @@ func test_who_asks_for_a_sound_can_stop_it() -> void:
 	assert_array(AudioManager.playing()).is_empty()
 
 
+func test_without_a_sound_nothing_happens() -> void:
+	assert_object(AudioManager.play(null, 1.0)).is_null()
+	assert_array(AudioManager.playing()).is_empty()
+
+
 func _heard() -> Array[float]:
 	var found: Array[float] = []
 	for layer: AudioManager.Layer in AudioManager.Layer.values():
@@ -68,9 +79,13 @@ func _heard() -> Array[float]:
 	return found
 
 
+## The day that it has a sound: for now it is silent (B4-D43).
 func test_an_error_sounds() -> void:
 	EventBus.error_reported.emit(&"UI_REASON_FULL")
+	assert_array(AudioManager.playing()).is_empty()
 	var library: SoundLibrary = load(SoundLibrary.PATH)
+	library.streams[SoundLibrary.UI_ERROR] = library.find(SoundLibrary.UI_CANCEL)
+	EventBus.error_reported.emit(&"UI_REASON_FULL")
 	assert_array(AudioManager.playing()).has_size(1)
 	assert_object(AudioManager.playing()[0].stream).is_same(library.find(SoundLibrary.UI_ERROR))
 
