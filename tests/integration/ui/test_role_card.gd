@@ -24,6 +24,17 @@ func test_each_character_sees_its_role_and_its_ability() -> void:
 	assert_str(_text(card, "%Abilities")).starts_with("[Q] Smell: ")
 
 
+func test_the_card_says_the_key_that_the_player_chose() -> void:
+	KeyBindings.apply({&"ability": KEY_K, &"smell": -MOUSE_BUTTON_LEFT})
+	var card: RoleCard = auto_free(CARD.instantiate())
+	add_child(card)
+	card.show_character(&"steak")
+	assert_str(_text(card, "%Abilities")).starts_with("[K] Dash: ")
+	card.show_character(GameConfig.CHEF)
+	assert_str(_text(card, "%Abilities")).starts_with("[Left click] Smell: ")
+	KeyBindings.apply({})
+
+
 ## GDD §8.3.
 func test_a_card_has_three_sentences_at_most() -> void:
 	for locale: String in ["en", "es"]:

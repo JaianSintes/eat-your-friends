@@ -88,7 +88,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   └── dev/               Escena de rendimiento y salas de prueba
 ├── network/               Transporte, sala, sincronización, validación
 ├── voice/                 Captura, reproducción y oclusión de la voz
-├── ui/                    menus/  lobby/  hud/  results/  settings/  theme/
+├── ui/                    menus/  lobby/  hud/  results/  settings/  credits/  theme/
 ├── data/
 │   ├── balance/           balance_config.tres
 │   ├── graphics/          low, medium, high
@@ -517,6 +517,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 ### 9.4 Interfaz
 
 - Nodos Control con **un único Theme** (`ui/theme/`). Diseño sobre 1920 × 1080, escalado a otras resoluciones. En otros formatos la interfaz no debe romperse, aunque no se optimiza.
+- `CreditsScreen` lee `CREDITS.md`, así que siempre dicen lo mismo. Ese archivo y los textos de las licencias no son recursos: se exportan porque están en el `include_filter` de `export_presets.cfg`, y una prueba lo comprueba.
 - La interfaz lee el estado y escucha el EventBus. **No contiene reglas ni emite RPC**: llama a `NetSession` y emite señales.
 
 ### 9.5 Registro

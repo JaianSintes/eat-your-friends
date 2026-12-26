@@ -12,12 +12,14 @@ const SOUND_END: float = 0.1
 @onready var _cancel: Button = %Cancel
 @onready var _how_to_play: Button = %HowToPlay
 @onready var _settings: Button = %Settings
+@onready var _credits: Button = %Credits
 @onready var _quit: Button = %Quit
 @onready var _message: Label = %Message
 @onready var _version: Label = %Version
 @onready var _options: Control = %Center
 @onready var _cards: HowToPlay = %Cards
 @onready var _settings_screen: SettingsScreen = %SettingsScreen
+@onready var _credits_screen: CreditsScreen = %CreditsScreen
 
 
 func _ready() -> void:
@@ -29,6 +31,8 @@ func _ready() -> void:
 	_cards.closed.connect(_close.bind(_cards, _how_to_play))
 	_settings.pressed.connect(_open.bind(_settings_screen.open))
 	_settings_screen.closed.connect(_close.bind(_settings_screen, _settings))
+	_credits.pressed.connect(_open.bind(_credits_screen.open))
+	_credits_screen.closed.connect(_close.bind(_credits_screen, _credits))
 	_quit.pressed.connect(_on_quit_pressed)
 	NetSession.attempt_started.connect(_on_attempt_started)
 	NetSession.session_ended.connect(_report)
