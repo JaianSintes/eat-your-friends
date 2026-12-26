@@ -2,6 +2,7 @@ class_name TestLeaps
 extends GdUnitTestSuite
 ## The jumps and the landings are heard (GDD §11.2).
 
+const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 
@@ -80,7 +81,58 @@ func test_the_steps_of_a_stair_are_not_jumps() -> void:
 	for _step: int in 10:
 		await _move(body, 0.1, 1)
 		await _move(body, -0.1, 1)
-	assert_array(_heard).not_contains([SOUNDS.find(SoundLibrary.LAND)])
+	assert_array(_heard).is_empty()
+
+
+## The chef does not jump (B3-D27): in its machine it goes up at once, and in the others with the
+## movement that arrives, little by little.
+func test_the_chef_goes_up_a_step_without_jumping() -> void:
+	for height: float in [0.1, 0.2, 0.3, GameConfig.characters[GameConfig.CHEF].step_height]:
+		_heard.clear()
+		var step: StaticBody3D = _add_step(height)
+		var chef: PlayerBase = await _add(true, CHEF)
+		var shown: PlayerBase = await _add(false, CHEF)
+		(chef.input as FixedInput).keys.direction = Vector2(0.0, 1.0)
+		var sent: Array[Vector3] = [chef.global_position, chef.global_position]
+		for frame: int in 60:
+			await get_tree().physics_frame
+			if frame % 2 == 0:
+				sent = [sent[1], chef.global_position]
+			shown.global_position = sent[0].lerp(sent[1], 0.5 + 0.5 * (frame % 2))
+			shown.global_position.x = 5.0
+		assert_float(chef.global_position.y).is_equal_approx(height, 0.05)
+		assert_array(_heard).is_empty()
+		for node: Node in [step, chef, shown]:
+			node.free()
+
+
+## An ingredient does not go up them, but it can lean on the lowest ones.
+func test_an_ingredient_against_a_step_does_not_jump() -> void:
+	for height: float in [0.05, 0.1, 0.2, 0.3]:
+		var step: StaticBody3D = _add_step(height)
+		var body: PlayerBase = await _add(true)
+		(body.input as FixedInput).keys.direction = Vector2(0.0, 1.0)
+		(body.input as FixedInput).keys.wants_sprint = true
+		await _wait(60)
+		assert_array(_heard).is_empty()
+		step.free()
+		body.free()
+
+
+## It would be louder than it seems for who hears it.
+func test_to_crouch_in_the_air_does_not_make_the_landing_quiet() -> void:
+	for crouched: bool in [false, true]:
+		var body: PlayerBase = await _add(false)
+		body.set_crouched(crouched)
+		await _move(body, 0.1, 10)
+		body.set_crouched(true)
+		await _move(body, -0.1, 10)
+		await _wait(2)
+		var balance: BalanceConfig = GameConfig.balance
+		assert_float(_last_radius).is_equal(
+			balance.footstep_radius_crouch if crouched else balance.footstep_radius_walk
+		)
+		body.free()
 
 
 func test_who_is_put_in_another_place_does_not_jump() -> void:
@@ -98,8 +150,21 @@ func test_who_is_put_in_another_place_does_not_jump() -> void:
 	assert_array(_heard).is_empty()
 
 
-func _add(is_mine: bool) -> PlayerBase:
-	var body: PlayerBase = auto_free(INGREDIENT.instantiate())
+## A metre and a half ahead, and as wide as the floor.
+func _add_step(height: float) -> StaticBody3D:
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(40.0, height, 20.0)
+	var step: StaticBody3D = auto_free(StaticBody3D.new())
+	step.collision_layer = CollisionLayers.WORLD
+	step.position = Vector3(0.0, height * 0.5, -11.5)
+	step.add_child(shape)
+	add_child(step)
+	return step
+
+
+func _add(is_mine: bool, scene: PackedScene = INGREDIENT) -> PlayerBase:
+	var body: PlayerBase = auto_free(scene.instantiate())
 	add_child(body)
 	var keys: FixedInput = null
 	if is_mine:
