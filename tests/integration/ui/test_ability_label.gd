@@ -12,6 +12,12 @@ var _player: PlayerBase
 var _locale: String
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 func before_test() -> void:
 	_locale = TranslationServer.get_locale()
 	_player = auto_free(PLAYER.instantiate())
@@ -63,11 +69,10 @@ func test_it_is_hidden_when_there_is_nothing_to_use() -> void:
 
 
 func test_a_warning_sounds_when_there_is_nothing_to_use_it_on() -> void:
-	var sound: AudioStreamPlayer = _label.get_node("Sound")
-	assert_bool(sound.playing).is_false()
+	AudioManager.stop_sounds()
 	_link.failed.emit()
-	assert_bool(sound.playing).is_true()
-	sound.stop()
+	assert_array(AudioManager.playing()).has_size(1)
+	AudioManager.stop_sounds()
 
 
 func _begin(character: StringName) -> void:

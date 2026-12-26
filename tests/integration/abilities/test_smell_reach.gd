@@ -104,24 +104,35 @@ func test_a_disguise_does_not_hide_it() -> void:
 func test_it_is_heard_as_far_as_it_finds() -> void:
 	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
 	_set_phase(sessions, 0)
-	assert_bool(_is_heard(sessions, 9.5)).is_true()
-	assert_bool(_is_heard(sessions, 10.5)).is_false()
+	assert_bool(await _is_heard(sessions, 9.5)).is_true()
+	assert_bool(await _is_heard(sessions, 10.5)).is_false()
 	_set_phase(sessions, 1)
-	assert_bool(_is_heard(sessions, 12.5)).is_true()
+	assert_bool(await _is_heard(sessions, 12.5)).is_true()
 	_add_wall(Vector3.RIGHT * 1.5)
 	await _wait(2)
 	_set_phase(sessions, 0)
-	assert_bool(_is_heard(sessions, 3.5)).is_true()
-	assert_bool(_is_heard(sessions, 4.5)).is_false()
+	assert_bool(await _is_heard(sessions, 3.5)).is_true()
+	assert_bool(await _is_heard(sessions, 4.5)).is_false()
 	_set_phase(sessions, 2)
-	assert_bool(_is_heard(sessions, 5.5)).is_true()
-	assert_bool(_is_heard(sessions, 6.5)).is_false()
+	assert_bool(await _is_heard(sessions, 5.5)).is_true()
+	assert_bool(await _is_heard(sessions, 6.5)).is_false()
 
 
 func _is_heard(sessions: Array[Node], distance: float) -> bool:
 	var chef: Chef = _body(sessions, 1)
 	var ear: Vector3 = chef.head().global_position + Vector3.RIGHT * distance
-	return chef.smell.volume_at(ear) > Attenuation.SILENCE_DB
+	var listener: Camera3D = auto_free(Camera3D.new())
+	add_child(listener)
+	listener.global_position = ear
+	listener.make_current()
+	chef.smell.start()
+	await _wait(2)
+	var sound: PlacedSound = chef.head().find_children("*", "PlacedSound", false, false)[0]
+	assert_bool(sound.is_sounding()).is_true()
+	var is_heard: bool = sound.volume_from(ear) > Attenuation.SILENCE_DB
+	chef.smell.finish()
+	assert_bool(sound.is_sounding()).is_false()
+	return is_heard
 
 
 func _add_wall(place: Vector3) -> void:

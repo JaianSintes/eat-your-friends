@@ -19,6 +19,7 @@ EventBus="*res://autoloads/event_bus.gd"
 GameConfig="*res://autoloads/game_config.gd"
 SteamService="*res://autoloads/steam_service.gd"
 NetSession="*res://autoloads/net_session.gd"
+AudioManager="*res://autoloads/audio_manager.gd"
 SceneRouter="*res://autoloads/scene_router.gd"
 
 [debug]
