@@ -82,7 +82,7 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 
 ### 2.3 Roadmap
 
-Diez hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su tiempo libre. Un hito termina cuando cumple sus criterios, no en una fecha. No se empieza un hito sin haber terminado el anterior; si solo le faltan comprobaciones del autor, se puede avanzar **un hito** como máximo (`B2-D25`). Dos excepciones, aprobadas por el autor: M3 empezó sin cerrar M1 ni M2 (#78), y M6, sin cerrar M4 ni M5 (#173). **El autor cerró M0, M1, M2 y M3 el 2026-12-24**, con detalles pendientes en la #3 y una sola partida como playtest de M2 y M3 (#111).
+Diez hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su tiempo libre. Un hito termina cuando cumple sus criterios, no en una fecha. No se empieza un hito sin haber terminado el anterior; si solo le faltan comprobaciones del autor, se puede avanzar **un hito** como máximo (`B2-D25`). Dos excepciones, aprobadas por el autor: M3 empezó sin cerrar M1 ni M2 (#78), y el modelo de la Patata, que es de M6, entra antes que el resto de ese hito (#153). **El autor cerró M0, M1, M2 y M3 el 2026-12-24**, con detalles pendientes en la #3 y una sola partida como playtest de M2 y M3 (#111).
 
 | Hito | Versión | Contenido | Se cierra cuando… |
 |---|---|---|---|
@@ -238,8 +238,9 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si fall
 ### 5.3 Olfato (`Smell`)
 
 - El chef se queda quieto 2 s oliendo. Una inhalación exagerada avisa a la redonda, **hasta el mismo radio que revela** en esa fase (§5.4): quien puede ser revelado, puede oírlo. Si se mueve antes, se cancela sin gastar enfriamiento.
-- Al terminar, ve durante 3 s **el rastro de los ingredientes que están en el radio** (`B3-D63`): por dónde han pasado en los últimos 15 s, con la parte más nueva más intensa. Es difuminado y algo curvo, nunca una línea, y acaba donde estaban cuando el chef empezó a oler: dice hacia dónde fueron, no dónde están.
-- **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para encontrar a quien se esconde en la misma sala, que es justo a quien no puede ver.
+- Al terminar, ve durante 3 s **los rastros que hay en el radio** (`B3-D63`): por dónde han pasado los ingredientes en los últimos 15 s, aunque ya estén lejos, con la parte más nueva más intensa. Es difuminado y algo curvo, nunca una línea. Se corta donde acaba el radio o empieza un muro, y nunca va más allá de donde estaban cuando el chef empezó a oler: dice hacia dónde fueron, no dónde están.
+- Si no hay ningún rastro en el radio, un texto se lo dice.
+- **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para seguir a quien ha salido de la sala y para encontrar a quien se esconde en ella, que es justo a quien no puede ver.
 - Mejora con el hambre (§5.4). No se puede usar mientras carga a alguien.
 
 ### 5.4 Hambre (`Hunger`)
