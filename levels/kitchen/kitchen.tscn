@@ -35,7 +35,7 @@ max_texture_size = 4096
 environment_mode = 0
 light_data = ExtResource("1_5v0ol")
 script = ExtResource("light")
-baked_from = "eea622f2f686dc62ac82f9fd7e2f3a49"
+baked_from = "48894bd66b2f368de503a43d31150584"
 
 [node name="DiningRoom" parent="." unique_id=66796809 instance=ExtResource("1")]
 

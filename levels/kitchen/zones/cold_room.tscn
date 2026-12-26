@@ -164,6 +164,24 @@ script = ExtResource("1")
 size = Vector3(7, 3.6, 0.3)
 material = ExtResource("mat_walls")
 
+[node name="Lamp5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.6, 13.8)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.1
+light_bake_mode = 1
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.6
+
+[node name="Lamp6" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.6, 2.4)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.1
+light_bake_mode = 1
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.6
+
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 2.6, 3.75)
 light_bake_mode = 1
@@ -226,3 +244,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 2.6, 3.75)
 
 [node name="Lamp4Shade" parent="Decor" instance=ExtResource("sm_lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 2.6, 11.25)
+
+[node name="Lamp5Shade" parent="Decor" instance=ExtResource("sm_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.6, 13.8)
+
+[node name="Lamp6Shade" parent="Decor" instance=ExtResource("sm_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.6, 2.4)

@@ -223,6 +223,15 @@ script = ExtResource("1")
 size = Vector3(1.6, 2.5, 1.5)
 material = ExtResource("mat_walls")
 
+[node name="Lamp17" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.6, 5.75)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.1
+light_bake_mode = 1
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.6
+
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.812, 2.6, 3)
 light_bake_mode = 1
