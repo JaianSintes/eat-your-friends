@@ -17,6 +17,37 @@ const REASONS: Array[StringName] = [
 	&"no_steam",
 	MatchEnd.CHEF_LEFT,
 ]
+## Where a key can be written.
+const EVERYWHERE: Array[String] = [
+	"res://abilities",
+	"res://autoloads",
+	"res://core",
+	"res://data",
+	"res://entities",
+	"res://gameplay",
+	"res://levels",
+	"res://network",
+	"res://ui",
+	"res://voice",
+]
+## The keys of the keyboard whose name changes with the language.
+const NAMED_KEYS: Array[Key] = [
+	KEY_SPACE,
+	KEY_SHIFT,
+	KEY_ENTER,
+	KEY_CAPSLOCK,
+	KEY_BACKSPACE,
+	KEY_DELETE,
+	KEY_INSERT,
+	KEY_HOME,
+	KEY_END,
+	KEY_PAGEUP,
+	KEY_PAGEDOWN,
+	KEY_UP,
+	KEY_DOWN,
+	KEY_LEFT,
+	KEY_RIGHT,
+]
 
 
 func after_test() -> void:
@@ -71,6 +102,36 @@ func test_every_ability_has_its_texts() -> void:
 	assert_array(_keys()).contains(needed)
 
 
+## The ones that are written whole, and the ones that the code puts together.
+func test_every_text_is_used() -> void:
+	var written: Dictionary[String, bool] = {}
+	var pattern: RegEx = RegEx.create_from_string("[A-Z]+(?:_[A-Z0-9]+)+")
+	for path: String in _files(EVERYWHERE):
+		for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
+			written[found.get_string()] = true
+	var built: Array[String] = _built_keys()
+	for key: String in _keys().slice(1):
+		if not key.is_empty():
+			var is_used: bool = written.has(key) or built.has(key)
+			assert_bool(is_used).override_failure_message("nobody uses %s" % key).is_true()
+	assert_array(_keys()).contains(built)
+
+
+## The same values, in the same order: the code gives them to both.
+func test_both_languages_have_the_same_values() -> void:
+	var pattern: RegEx = RegEx.create_from_string("%[a-z%]")
+	var table: FileAccess = FileAccess.open(TABLE, FileAccess.READ)
+	while not table.eof_reached():
+		var row: PackedStringArray = table.get_csv_line()
+		if row.size() < 3:
+			continue
+		var values: Array[PackedStringArray] = [[], []]
+		for language: int in values.size():
+			for found: RegExMatch in pattern.search_all(row[language + 1]):
+				values[language].append(found.get_string())
+		assert_array(values[0]).override_failure_message(row[0]).is_equal(values[1])
+
+
 func test_the_game_speaks_both_languages() -> void:
 	TranslationServer.set_locale("en")
 	assert_str(tr("UI_MENU_JOIN")).is_equal("Join")
@@ -93,13 +154,45 @@ func _keys() -> PackedStringArray:
 	return keys
 
 
-func _files() -> PackedStringArray:
+func _built_keys() -> Array[String]:
+	var keys: Array[String] = []
+	for reason: StringName in REASONS:
+		keys.append(MainMenu.key_of(reason))
+	for character: StringName in GameConfig.CHARACTERS:
+		keys.append(PlayerLabel.CHARACTER_KEY % String(character).to_upper())
+	for outcome: StringName in MatchOutcome.ALL:
+		keys.append(ResultsScreen.OUTCOME_KEY % String(outcome).to_upper())
+	for ability: StringName in GameConfig.ABILITIES.values() + [RoleCard.SMELL]:
+		var ability_key: String = "ABILITY_%s" % String(ability).to_upper()
+		keys.append_array([ability_key, "%s_TEXT" % ability_key])
+	for action: StringName in KeyBindings.ROLES:
+		keys.append(KeyRow.NAME_KEY % String(action).to_upper())
+	for button: int in KeyBindings.BUTTONS:
+		keys.append(KeyBindings.BUTTON_KEY % button)
+	for key: Key in NAMED_KEYS:
+		keys.append(KeyBindings.NAME_KEY % OS.get_keycode_string(key).to_upper())
+	return keys + _keys_of_settings()
+
+
+func _keys_of_settings() -> Array[String]:
+	var keys: Array[String] = []
+	for id: StringName in UserSettings.names():
+		if id != &"keys":
+			keys.append(SettingRow.NAME_KEY % String(id).to_upper())
+		for value: Variant in UserSettings.CHOICES.get(id, []):
+			var text: String = SettingRow.describe_choice(id, value)
+			if text.begins_with("UI_"):
+				keys.append(text)
+	return keys
+
+
+func _files(folders: Array[String] = FOLDERS) -> PackedStringArray:
 	var files: PackedStringArray = []
-	var pending: Array[String] = FOLDERS.duplicate()
+	var pending: Array[String] = folders.duplicate()
 	while not pending.is_empty():
 		var folder: String = pending.pop_back()
 		for file: String in DirAccess.get_files_at(folder):
-			if file.get_extension() in ["gd", "tscn"]:
+			if file.get_extension() in ["gd", "tscn", "tres"]:
 				files.append(folder.path_join(file))
 		for child: String in DirAccess.get_directories_at(folder):
 			pending.append(folder.path_join(child))
