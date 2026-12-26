@@ -27,6 +27,7 @@ var _done: float = 0.0
 var _done_crouched: float = 0.0
 var _done_sprinting: float = 0.0
 var _speed: float = 0.0
+var _is_falling: bool = false
 
 
 func _ready() -> void:
@@ -38,6 +39,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	var step: Vector3 = global_position - _last_place
 	_last_place = global_position
+	var has_bounced: bool = _has_bounced(step.y)
 	step.y = 0.0
 	var metres: float = step.length()
 	if metres > LONGEST or not _can_step():
@@ -55,7 +57,7 @@ func _physics_process(delta: float) -> void:
 	elif _speed > (_body.data.walk_speed + _body.data.sprint_speed) * 0.5:
 		_done_sprinting += share
 	# In the air it waits for the floor.
-	if _done >= 1.0 and _is_on_floor():
+	if _done >= 1.0 and (has_bounced or _is_on_floor()):
 		_take_step()
 		_start_again()
 
@@ -94,6 +96,16 @@ func _start_again() -> void:
 	_done = 0.0
 	_done_crouched = 0.0
 	_done_sprinting = 0.0
+
+
+## Who jumps as soon as it lands touches the floor for one instant, that is not always sent nor
+## drawn. To go up after falling says it too, in every machine.
+func _has_bounced(rise: float) -> bool:
+	if is_zero_approx(rise):
+		return false
+	var was_falling: bool = _is_falling
+	_is_falling = rise < 0.0
+	return was_falling and not _is_falling
 
 
 ## It asks the level, so it is not looked at in every frame.
