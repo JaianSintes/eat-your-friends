@@ -30,20 +30,50 @@ func test_short_stretches_make_steps_too() -> void:
 		assert_int(frames).is_greater(pressed)
 
 
-## A step that was walked standing is heard as such.
-func test_to_crouch_at_the_last_moment_does_not_make_it_quiet() -> void:
+## A step that was partly walked standing is heard as such. The next one is already quiet.
+func test_to_crouch_in_the_middle_of_a_step_does_not_make_it_quiet() -> void:
+	var balance: BalanceConfig = GameConfig.balance
 	for metres: float in [Footsteps.STRIDE * 0.9, Footsteps.STRIDE * 0.2]:
 		var body: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
 		var walked: float = 0.0
-		while is_zero_approx(_steps(body).radius):
-			body.set_crouched(walked > metres)
-			body.global_position.z -= DATA_SPEED / 60.0
-			walked += DATA_SPEED / 60.0
-			await get_tree().physics_frame
-		var balance: BalanceConfig = GameConfig.balance
-		assert_float(_steps(body).radius).is_equal(
-			balance.footstep_radius_walk if metres > 1.0 else balance.footstep_radius_crouch
-		)
+		for expected: float in [balance.footstep_radius_walk, balance.footstep_radius_crouch]:
+			_steps(body).radius = 0.0
+			while is_zero_approx(_steps(body).radius):
+				body.set_crouched(walked > metres)
+				body.global_position.z -= DATA_SPEED / 60.0
+				walked += DATA_SPEED / 60.0
+				await get_tree().physics_frame
+			assert_float(_steps(body).radius).is_equal(expected)
+
+
+## It would be faster than crouched, and as quiet.
+func test_to_tap_crouch_is_not_quiet() -> void:
+	var body: PlayerBase = _add(CHEF, Vector3.ZERO)
+	_keys(body).direction = AHEAD
+	var heard: Array[float] = []
+	for frame: int in 240:
+		_keys(body).wants_crouch = frame % 16 < 10
+		await get_tree().physics_frame
+		if _steps(body).radius > 0.0:
+			heard.append(_steps(body).radius)
+			_steps(body).radius = 0.0
+	assert_int(heard.size()).is_greater(5)
+	assert_array(heard).not_contains([GameConfig.balance.chef_footstep_radius_crouch])
+
+
+## Whoever puts it there. The posture of before does not count either.
+func test_to_teleport_forgets_the_step() -> void:
+	var body: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
+	for _step: int in 22:
+		body.global_position.z -= DATA_SPEED / 60.0
+		await get_tree().physics_frame
+	assert_float(_steps(body).radius).is_equal(0.0)
+	body.teleport(body.global_position + Vector3.RIGHT * 0.3)
+	body.set_crouched(true)
+	while is_zero_approx(_steps(body).radius):
+		body.global_position.z -= DATA_SPEED / 60.0
+		await get_tree().physics_frame
+	assert_float(_steps(body).radius).is_equal(GameConfig.balance.footstep_radius_crouch)
 
 
 func test_to_slow_down_at_the_last_moment_does_not_make_it_quiet() -> void:
