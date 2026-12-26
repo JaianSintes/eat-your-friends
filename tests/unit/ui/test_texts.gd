@@ -2,6 +2,7 @@ class_name TestTexts
 extends GdUnitTestSuite
 ## Every text of the interface comes from the table.
 
+const CONFIG: GDScript = preload("res://autoloads/game_config.gd")
 const TABLE: String = "res://data/localization/translations.csv"
 const FOLDERS: Array[String] = ["res://ui", "res://gameplay", "res://autoloads", "res://network"]
 const REASONS: Array[StringName] = [
@@ -141,9 +142,12 @@ func test_the_game_speaks_both_languages() -> void:
 
 func test_spanish_in_steam_changes_the_language() -> void:
 	TranslationServer.set_locale("en")
-	GameConfig.use_language_of_steam("german")
+	# Its own one: the real one would remember the Spanish of Steam in the next tests.
+	var config: Node = auto_free(CONFIG.new())
+	add_child(config)
+	config.call("use_language_of_steam", "german")
 	assert_str(TranslationServer.get_locale()).is_equal("en")
-	GameConfig.use_language_of_steam("latam")
+	config.call("use_language_of_steam", "latam")
 	assert_str(TranslationServer.get_locale()).is_equal("es")
 
 
