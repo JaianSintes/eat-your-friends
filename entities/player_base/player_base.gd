@@ -20,6 +20,8 @@ var is_crouched: bool = false
 var can_move: bool = true
 ## It looks like an object: it only looks around and speaks.
 var is_disguised: bool = false
+## It holds the key on an object, as the host says.
+var is_using: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
 var intent: PlayerIntent = PlayerIntent.new()
@@ -96,6 +98,8 @@ func _process(delta: float) -> void:
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
 		_view.advance(delta, is_rolling(), velocity, data.body_radius)
 		_camera.basis = _view.turn_in(_head.basis)
+	elif visual.is_visible_in_tree():
+		Gestures.show(self)
 
 
 func _physics_process(delta: float) -> void:

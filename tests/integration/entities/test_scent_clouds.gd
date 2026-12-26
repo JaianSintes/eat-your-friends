@@ -41,6 +41,49 @@ func test_a_jump_leaves_nothing_on_its_way() -> void:
 	assert_int(_clouds.places.size()).is_equal(2)
 
 
+## It went behind a wall and came back: nothing is drawn through the wall, and what it has done
+## afterwards is still the strongest.
+func test_a_cut_is_not_joined() -> void:
+	var trail: PackedVector3Array = _walk(3)
+	trail.append(ScentTrail.GAP)
+	trail.append_array([Vector3(4.0, 0.0, 4.0), Vector3(6.0, 0.0, 4.0)])
+	_show([trail])
+	var strongest: float = 0.0
+	for index: int in _clouds.places.size():
+		var place: Vector3 = _clouds.places[index]
+		assert_bool(place.is_finite()).is_true()
+		assert_bool(place.x > 0.8 and place.x < 3.2).is_false()
+		strongest = maxf(strongest, _clouds.strengths[index])
+	assert_float(_clouds.strengths[-1]).is_equal(strongest)
+
+
+## It has just come back: there is only one place after the cut.
+func test_the_newest_part_is_the_strongest_just_after_a_cut() -> void:
+	var trail: PackedVector3Array = _walk(3)
+	trail.append_array([ScentTrail.GAP, Vector3(4.0, 0.0, 4.0)])
+	_show([trail])
+	var before_it: PackedFloat64Array = _clouds.strengths.slice(0, -1)
+	before_it.sort()
+	assert_float(_clouds.strengths[-1]).is_greater(before_it[-1])
+
+
+## It comes back and stops: where it has got to is the strongest, and what it adds there standing
+## still is weak.
+func test_standing_still_after_a_cut_is_still_the_strongest_part() -> void:
+	for still: int in range(2, 6):
+		var trail: PackedVector3Array = _walk(10)
+		trail.append(ScentTrail.GAP)
+		for _step: int in still:
+			trail.append(Vector3(4.0, 0.0, 18.0))
+		_show([trail])
+		var arrival: int = _clouds.strengths.size() - still
+		var before_it: PackedFloat64Array = _clouds.strengths.slice(0, arrival)
+		before_it.sort()
+		assert_float(_clouds.strengths[arrival]).is_greater(before_it[-1])
+		for strength: float in _clouds.strengths.slice(arrival + 1):
+			assert_float(strength).is_less(ScentClouds.STRONGEST * 0.3)
+
+
 func test_they_stay_in_the_level_and_then_vanish() -> void:
 	_show([_walk(4), PackedVector3Array()])
 	var place: Vector3 = _clouds.to_global(_clouds.places[0])
