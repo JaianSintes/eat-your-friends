@@ -10,6 +10,12 @@ var _roster: SessionRoster
 var _allowed_few: bool = GameConfig.debug_allow_small_matches
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 ## A session without a network: a real one would change the scene.
 func before_test() -> void:
 	_link = NetSession.get("_link")

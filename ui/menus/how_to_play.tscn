@@ -42,7 +42,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Back" type="Button" parent="Center/Content"]
+[node name="Back" type="Button" parent="Center/Content" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MENU_GO_BACK"

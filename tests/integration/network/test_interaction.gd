@@ -42,9 +42,11 @@ func test_holding_takes_its_time_and_everybody_sees_who_does_it() -> void:
 	var sessions: Array[Node] = await _create_match(3, HOLD)
 	_press(sessions[1])
 	assert_bool(await _until(func() -> bool: return _all_have_users(1))).is_true()
+	assert_bool(_bodies[_id(sessions[1])].is_using).is_true()
 	assert_array(_uses).is_empty()
 	assert_bool(await _until(func() -> bool: return _uses.size() == 3)).is_true()
 	assert_bool(await _until(func() -> bool: return _all_have_users(0))).is_true()
+	assert_bool(_bodies[_id(sessions[1])].is_using).is_false()
 
 
 func test_letting_go_before_the_end_uses_nothing() -> void:

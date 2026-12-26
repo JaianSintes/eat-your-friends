@@ -8,6 +8,12 @@ var _scene: MatchScene
 var _card: RoleScreen
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 func before_test() -> void:
 	var cast: Dictionary[int, StringName] = {5: &"potato", 1: &"carrot", 9: &"chef"}
 	NetSession.set("_characters", cast)

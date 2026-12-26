@@ -1,0 +1,9 @@
+title: Pop
+author: Eat your friends! team
+source_url: none
+license: Original work of this project
+license_url: none
+origin: original_ai
+downloaded_on: 2026-12-26
+modifications: none
+ai_tool: Claude Code, with art_source/audio/make_sounds.py

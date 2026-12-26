@@ -23,6 +23,7 @@ func test_who_is_pushed_lies_there_and_cannot_move() -> void:
 		for session: Node in sessions:
 			var body: PlayerBase = _bodies[session][id]
 			assert_bool(body.visual.is_lying()).is_true()
+			assert_bool(body.visual.is_limp()).is_true()
 			assert_bool(body.is_crouched).is_true()
 		# It has been pushed all the way, and it still rolls.
 		var gone: float = AHEAD.z - pushed.global_position.z
@@ -41,6 +42,7 @@ func test_who_is_pushed_lies_there_and_cannot_move() -> void:
 		for session: Node in sessions:
 			var body: PlayerBase = _bodies[session][id]
 			assert_bool(body.visual.is_lying()).is_false()
+			assert_bool(body.visual.is_limp()).is_false()
 			assert_bool(body.is_crouched).is_false()
 		assert_int(_corrections(sessions)).is_equal(0)
 		await _close(sessions)
@@ -132,4 +134,5 @@ func test_who_is_down_can_be_grabbed() -> void:
 		var body: PlayerBase = _bodies[session][_id(sessions[1])]
 		assert_bool(body.captivity.is_active()).is_true()
 		assert_bool(body.visual.is_lying()).is_false()
+		assert_bool(body.visual.is_limp()).is_false()
 	assert_str(_state_of(sessions, 1)).is_equal(Captivity.CARRIED)

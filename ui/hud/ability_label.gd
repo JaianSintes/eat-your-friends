@@ -4,15 +4,12 @@ extends VBoxContainer
 ## HUD of M7.
 
 const ACTION: StringName = &"ability"
-## There is nothing to use it on.
-const FAILED_NOTES: Array[float] = [220.0, 165.0]
-const NOTE_SECONDS: float = 0.12
+const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 
 var _abilities: AbilityLink
 var _player: PlayerBase
 
 @onready var _text: Label = $Text
-@onready var _sound: AudioStreamPlayer = $Sound
 
 
 func _ready() -> void:
@@ -51,5 +48,4 @@ func stop() -> void:
 
 
 func _on_failed() -> void:
-	_sound.stream = Tone.create(FAILED_NOTES, NOTE_SECONDS)
-	_sound.play()
+	AudioManager.play(SOUNDS.find(SoundLibrary.ABILITY_FAILED))
