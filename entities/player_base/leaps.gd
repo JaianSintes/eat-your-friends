@@ -8,6 +8,8 @@ const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 const SLOWEST_RISE: float = 1.0
 ## Metres in one step. More than this is not to jump: it has been put in another place.
 const LONGEST: float = 1.5
+## Seconds in the air for the landing to be heard: a step of the stairs is not a jump.
+const SHORTEST_FLIGHT: float = 0.2
 
 var _body: PlayerBase
 var _last_height: float = 0.0
@@ -36,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	if _is_airborne and not was_airborne and rise > 0.0:
 		_play(SoundLibrary.JUMP)
 	if was_airborne and not _is_airborne:
-		if _flight > LookMoves.SHORTEST_FLIGHT:
+		if _flight > SHORTEST_FLIGHT:
 			_play(SoundLibrary.LAND)
 		_flight = 0.0
 
@@ -50,5 +52,5 @@ func start(body: PlayerBase) -> void:
 ## As far as its steps.
 func _play(id: StringName) -> void:
 	var metres: float = Footsteps.reach(_body is Chef, _body.is_crouched, 0.0, _body.data)
-	var gain: float = Footsteps.OWN_DB if _body.is_local else 0.0
+	var gain: float = Footsteps.own_gain(_body)
 	PlacedSound.play_at(self, global_position, SOUNDS.find(id), metres, gain)

@@ -8,6 +8,7 @@ const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 var _link: MovementLink
 var _heard: Array[AudioStream] = []
 var _last_radius: float = 0.0
+var _last_gain: float = 0.0
 
 
 func before_test() -> void:
@@ -33,6 +34,7 @@ func test_a_jump_sounds_at_its_start_and_at_its_end() -> void:
 	await _wait(70)
 	assert_array(_heard).is_equal([SOUNDS.find(SoundLibrary.JUMP), SOUNDS.find(SoundLibrary.LAND)])
 	assert_float(_last_radius).is_equal(GameConfig.balance.footstep_radius_walk)
+	assert_float(_last_gain).is_equal(Footsteps.OWN_DB)
 
 
 ## The one of another player moves as the network says. To fall is not to jump.
@@ -88,6 +90,7 @@ func _on_sound(sound: PlacedSound) -> void:
 	await get_tree().process_frame
 	_heard.append(sound.current())
 	_last_radius = sound.radius
+	_last_gain = sound.gain_db
 
 
 func _move(body: PlayerBase, metres: float, steps: int) -> void:
