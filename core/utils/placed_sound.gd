@@ -18,7 +18,7 @@ var pitch: float = 1.0
 ## For the ones that sound again and again: its filter stays.
 var is_frequent: bool = false
 
-var _player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+var _player: AudioStreamPlayer3D
 var _occlusion: Occlusion
 ## Only while it sounds: most of them are silent most of the time.
 var _bus: MuffledBus
@@ -26,6 +26,7 @@ var _bus: MuffledBus
 
 func _ready() -> void:
 	set_process(false)
+	_player = AudioStreamPlayer3D.new()
 	_player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
 	_player.attenuation_filter_cutoff_hz = NO_FILTER_HZ
 	_player.finished.connect(stop)
