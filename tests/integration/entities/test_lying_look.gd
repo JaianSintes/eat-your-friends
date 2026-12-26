@@ -59,8 +59,8 @@ func test_the_posture_changes_without_a_jump() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
 	var model: Node3D = look.get_child(0)
 	for value: bool in [true, false]:
-		look.set_lying(value)
 		var last: Vector3 = model.basis.y
+		look.set_lying(value)
 		for _frame: int in ceili(CharacterLook.GET_UP / FRAME) + 1:
 			look._process(FRAME)
 			assert_float(model.basis.y.angle_to(last)).is_less(0.25)
