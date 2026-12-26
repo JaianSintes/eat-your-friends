@@ -78,6 +78,18 @@ func _heard() -> Array[float]:
 	return found
 
 
+## The day that it has a sound: for now it is silent (B4-D43).
+func test_an_error_sounds() -> void:
+	EventBus.error_reported.emit(&"UI_REASON_FULL")
+	assert_array(AudioManager.playing()).is_empty()
+	var library: SoundLibrary = load(SoundLibrary.PATH)
+	library.streams[SoundLibrary.UI_ERROR] = library.find(SoundLibrary.UI_CANCEL)
+	EventBus.error_reported.emit(&"UI_REASON_FULL")
+	assert_array(AudioManager.playing()).has_size(1)
+	assert_object(AudioManager.playing()[0].stream).is_same(library.find(SoundLibrary.UI_ERROR))
+	library.streams.erase(SoundLibrary.UI_ERROR)
+
+
 ## Without anybody having to remember it.
 func test_the_buttons_sound() -> void:
 	AudioManager.stop_sounds()
