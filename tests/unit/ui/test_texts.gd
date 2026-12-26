@@ -31,24 +31,6 @@ const EVERYWHERE: Array[String] = [
 	"res://ui",
 	"res://voice",
 ]
-## The keys of the keyboard whose name changes with the language.
-const NAMED_KEYS: Array[Key] = [
-	KEY_SPACE,
-	KEY_SHIFT,
-	KEY_ENTER,
-	KEY_CAPSLOCK,
-	KEY_BACKSPACE,
-	KEY_DELETE,
-	KEY_INSERT,
-	KEY_HOME,
-	KEY_END,
-	KEY_PAGEUP,
-	KEY_PAGEDOWN,
-	KEY_UP,
-	KEY_DOWN,
-	KEY_LEFT,
-	KEY_RIGHT,
-]
 
 
 func after_test() -> void:
@@ -173,8 +155,9 @@ func _built_keys() -> Array[String]:
 		keys.append(KeyRow.NAME_KEY % String(action).to_upper())
 	for button: int in KeyBindings.BUTTONS:
 		keys.append(KeyBindings.BUTTON_KEY % button)
-	for key: Key in NAMED_KEYS:
-		keys.append(KeyBindings.NAME_KEY % OS.get_keycode_string(key).to_upper())
+	for key: Key in KeyNames.NAMED:
+		keys.append(KeyNames.row_of(key))
+	keys.append(KeyNames.NEXT_TO)
 	return keys + _keys_of_settings()
 
 
