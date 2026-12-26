@@ -457,7 +457,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - Los sonidos sin sitio (la alarma, los avisos) se piden con `AudioManager.play`.
 - Hasta que el autor elija la música (`B4-D21`), suena un boceto hecho por código (`MusicSketch`), y los efectos son notas (`Tone`).
 - `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre: el elegido, si está en `sounds.tres`, o su boceto. Así los definitivos entran sin tocar código.
-- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene. No los hay en brazos, macerando ni rodando.
+- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene: en el aire, espera a caer. Pararse no borra lo ya andado, y un paso suena como se ha andado la mayor parte: ni soltar la tecla cada poco ni agacharse o frenar un instante sirven para no hacer ruido. Salen de 0,5 m de altura, para que un bordillo no los apague. No los hay en brazos, macerando ni rodando.
 
 ---
 

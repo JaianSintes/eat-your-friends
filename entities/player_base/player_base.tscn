@@ -41,6 +41,7 @@ light_energy = 4.0
 shadow_enabled = true
 
 [node name="Footsteps" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 script = ExtResource("24")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
