@@ -6,6 +6,9 @@ extends Node3D
 const BUS: StringName = &"SFX"
 ## The filter of the engine for far sounds is off with this frequency.
 const NO_FILTER_HZ: float = 20500.0
+## Metres from the feet to the highest eyes, the ones of the chef. The radii are along the floor,
+## and this difference of height is only that of a body.
+const BODY_HEIGHT: float = 2.0
 
 ## Metres that it reaches in sight, and behind a wall.
 var radius: float = 0.0
@@ -95,7 +98,9 @@ func is_sounding() -> bool:
 
 ## For who hears it from there, with the walls of now.
 func volume_from(ear: Vector3) -> float:
-	var distance: float = global_position.distance_to(ear)
+	var way: Vector3 = ear - global_position
+	way.y = maxf(absf(way.y) - BODY_HEIGHT, 0.0)
+	var distance: float = way.length()
 	return _occlusion.volume_db(
 		Attenuation.volume_db(distance, 0.0, radius),
 		Attenuation.volume_db(distance, 0.0, wall_radius)
