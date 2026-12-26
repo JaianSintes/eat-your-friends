@@ -29,8 +29,12 @@ static func apply_window(settings: UserSettings, window: Window) -> void:
 	if settings.window_mode != UserSettings.WindowMode.WINDOWED:
 		return
 	var room: Rect2i = DisplayServer.screen_get_usable_rect(window.current_screen)
-	window.size = fit(settings.resolution, room.size)
-	window.move_to_center()
+	# The size and the place of a window are the ones of what is inside its frame.
+	var frame: Vector2i = window.get_size_with_decorations() - window.size
+	var corner: Vector2i = window.position - window.get_position_with_decorations()
+	window.size = fit(settings.resolution, room.size - frame)
+	var margin: Vector2 = Vector2(room.size - window.size - frame) * 0.5
+	window.position = room.position + Vector2i(margin) + corner
 
 
 ## The size with its proportions, as big as there is room for.
