@@ -1,12 +1,14 @@
 class_name SmellLabel
 extends Label
-## The smell of the chef of this machine: its key, or how long it has to wait. Provisional, until
-## the HUD of M7.
+## The smell of the chef of this machine: its key, how long it has to wait, or that there is no
+## trail around it. Provisional, until the HUD of M7.
 
 const ACTION: StringName = &"smell"
 
 var _smell: SmellLink
 var _capture: CaptureLink
+## Seconds in which it still says that there was nothing.
+var _nothing_left: float = 0.0
 
 
 func _ready() -> void:
@@ -14,11 +16,14 @@ func _ready() -> void:
 	set_process(false)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_nothing_left -= delta
 	# With somebody in its arms it cannot smell.
 	visible = _capture.players_in(CaptureRules.Status.CARRIED).is_empty()
 	if _smell.is_smelling():
 		text = tr("UI_HUD_SMELLING")
+	elif _nothing_left > 0.0:
+		text = tr("UI_HUD_SMELL_NOTHING")
 	elif _smell.cooldown_left > 0.0:
 		text = tr("UI_HUD_ABILITY_WAIT") % [tr("ABILITY_SMELL"), ceili(_smell.cooldown_left)]
 	else:
@@ -29,6 +34,7 @@ func _process(_delta: float) -> void:
 func watch(smell: SmellLink, capture: CaptureLink) -> void:
 	_smell = smell
 	_capture = capture
+	EventBus.smell_revealed.connect(_on_revealed)
 	set_process(true)
 
 
@@ -36,3 +42,8 @@ func watch(smell: SmellLink, capture: CaptureLink) -> void:
 func stop() -> void:
 	set_process(false)
 	hide()
+
+
+## As long as the trails would have been seen.
+func _on_revealed(player_ids: PackedInt32Array) -> void:
+	_nothing_left = GameConfig.balance.smell_reveal_duration if player_ids.is_empty() else 0.0
