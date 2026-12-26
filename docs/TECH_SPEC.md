@@ -473,7 +473,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - Si falta, está dañado o es de una versión desconocida, se usan los valores por defecto y se conserva una copia del archivo anterior.
 - `UserSettings` (`core/utils/`) los tiene todos: cada variable suya es un ajuste, con su valor por defecto y sus límites. Un valor fuera de ellos vuelve al de por defecto sin tocar los demás. El campo de visión por defecto es el de `data/`: el ajuste solo lo sustituye si el jugador elige otro.
 - Se cambian con `GameConfig.change_setting`, que los aplica al momento (`SettingsEffects`) y los guarda un segundo después, o al cerrar. Los que no necesitan aplicarse, como la sensibilidad, los lee quien los usa.
-- Las pruebas, las capturas y las instancias locales (`--no-steam` o sin ventana) usan siempre los valores por defecto, no escriben el archivo y dejan la ventana como la pidió la herramienta.
+- Las pruebas, las capturas y las instancias locales (`--no-steam` o sin ventana) usan siempre los valores por defecto, no escriben el archivo y dejan la ventana como la pidió la herramienta. Sin un límite de FPS elegido, queda el de la línea de comandos: `tools/instances.py` pone uno.
 - Se empieza a pantalla completa. La resolución solo cuenta en modo ventana: en los otros es la de la pantalla (`B7-D22`).
 - Se guardan solo ajustes. No hay partidas guardadas, estadísticas ni Steam Cloud en el MVP.
 
