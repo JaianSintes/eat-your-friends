@@ -22,6 +22,18 @@ const LOOPS: Array[StringName] = [
 	LookMoves.ROLL,
 	LookMoves.DASH,
 ]
+## The ones of the chef, that has its own skeleton.
+const CHEF_LOOPS: Array[StringName] = [
+	LookMoves.IDLE,
+	LookMoves.WALK,
+	LookMoves.CROUCH,
+	LookMoves.CROUCH_WALK,
+	LookMoves.FALL,
+	LookMoves.CARRY,
+	LookMoves.CARRY_WALK,
+	LookMoves.SMELL,
+]
+const CHEF_ONCE: Array[StringName] = [LookMoves.GRAB, LookMoves.MISS, LookMoves.PLACE]
 const ONCE: Array[StringName] = [
 	LookMoves.JUMP,
 	LookMoves.LAND,
@@ -36,7 +48,7 @@ const FRAME: float = 1.0 / 60.0
 
 
 func test_the_models_keep_the_budget() -> void:
-	for scene: PackedScene in _models():
+	for scene: PackedScene in _models() + [CHEF.model] as Array[PackedScene]:
 		var model: Node3D = auto_free(scene.instantiate())
 		var triangles: int = 0
 		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -55,12 +67,19 @@ func test_the_models_keep_the_budget() -> void:
 ## The names that the game plays, and which ones go on again and again.
 func test_the_models_have_their_animations() -> void:
 	for scene: PackedScene in _models():
-		var model: Node3D = auto_free(scene.instantiate())
-		var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
-		for id: StringName in LOOPS + ONCE + LookMoves.REACTIONS:
-			assert_bool(player.has_animation(id)).override_failure_message(id).is_true()
-			var repeats: bool = player.get_animation(id).loop_mode == Animation.LOOP_LINEAR
-			assert_bool(repeats).override_failure_message(id).is_equal(LOOPS.has(id))
+		_assert_animations(scene, LOOPS, ONCE + LookMoves.REACTIONS)
+	_assert_animations(CHEF.model, CHEF_LOOPS, CHEF_ONCE)
+
+
+func _assert_animations(
+	scene: PackedScene, loops: Array[StringName], once: Array[StringName]
+) -> void:
+	var model: Node3D = auto_free(scene.instantiate())
+	var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
+	for id: StringName in loops + once:
+		assert_bool(player.has_animation(id)).override_failure_message(id).is_true()
+		var repeats: bool = player.get_animation(id).loop_mode == Animation.LOOP_LINEAR
+		assert_bool(repeats).override_failure_message(id).is_equal(loops.has(id))
 
 
 func test_everything_has_the_outline() -> void:
@@ -107,11 +126,9 @@ func test_the_same_animation_is_not_asked_for_again() -> void:
 	assert_float(player.current_animation_position).is_equal_approx(place + 0.1, 0.001)
 
 
-## It has no speed in its data: it changes with its hunger. Any model does, to see it.
+## It has no speed in its data: it changes with its hunger.
 func test_the_chef_walks_and_never_sprints() -> void:
-	var data: CharacterData = CHEF.duplicate()
-	data.model = MUSHROOM.model
-	var look: CharacterLook = _create(data)
+	var look: CharacterLook = _create(CHEF)
 	assert_str(_animation_at(look, 0.0)).is_equal(LookMoves.IDLE)
 	for speed: float in GameConfig.balance.chef_speed_by_phase:
 		assert_str(_animation_at(look, speed)).is_equal(LookMoves.WALK)
@@ -146,7 +163,7 @@ func test_the_cooked_one_is_smaller_and_collides_the_same() -> void:
 
 
 func test_it_is_as_high_as_its_body() -> void:
-	for data: CharacterData in MODELLED:
+	for data: CharacterData in MODELLED + [CHEF] as Array[CharacterData]:
 		var look: CharacterLook = _create(data)
 		var height: float = data.body_height
 		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)

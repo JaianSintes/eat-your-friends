@@ -28,6 +28,23 @@ func test_it_goes_as_fast_as_the_body() -> void:
 		assert_array([_moves.animation, _moves.rate]).is_equal([case[2], case[3]])
 
 
+## The chef has only one speed standing, and it is not in its data.
+func test_who_has_somebody_in_its_arms_does_not_let_go() -> void:
+	const CHEF: CharacterData = preload("res://data/characters/chef.tres")
+	var speed: float = GameConfig.balance.chef_speed_by_phase[0]
+	_moves = LookMoves.new(CHEF)
+	_moves.is_loaded = true
+	for is_crouched: bool in [false, true]:
+		_moves.is_crouched = is_crouched
+		_advance(FRAME)
+		assert_str(_moves.animation).is_equal(LookMoves.CARRY)
+		_advance(FRAME, speed)
+		assert_array([_moves.animation, _moves.rate]).is_equal([LookMoves.CARRY_WALK, 1.0])
+	_moves.is_airborne = true
+	_advance(FRAME, 0.0, -4.0)
+	assert_str(_moves.animation).is_equal(LookMoves.CARRY)
+
+
 func test_it_jumps_falls_and_lands() -> void:
 	_moves.is_airborne = true
 	_advance(0.3, 0.0, 4.0)

@@ -48,12 +48,16 @@ func be_carried(carrier: PlayerBase) -> void:
 	_enter(CARRIED)
 	_body.visual.do_once(LookMoves.GRABBED)
 	_carrier = carrier
+	_show_load(true)
+	carrier.visual.do_once(LookMoves.GRAB)
 	set_process(true)
 	_process(0.0)
 
 
 ## `seat` is where its feet go.
 func be_placed(seat: Vector3) -> void:
+	if is_instance_valid(_carrier):
+		_carrier.visual.do_once(LookMoves.PLACE)
 	_enter(MARINATING)
 	_body.teleport(seat)
 
@@ -85,6 +89,7 @@ func _process(_delta: float) -> void:
 
 func _enter(state: StringName) -> void:
 	set_process(false)
+	_show_load(false)
 	_state = state
 	_body.knockdown.stop()
 	# It moves in every frame, not in the physics steps.
@@ -94,6 +99,12 @@ func _enter(state: StringName) -> void:
 	_body.set_lit(false)
 	_body.set_crouched(false)
 	_body.enter_state(state)
+
+
+## The chef can have left the session.
+func _show_load(is_loaded: bool) -> void:
+	if is_instance_valid(_carrier):
+		_carrier.visual.moves.is_loaded = is_loaded
 
 
 ## In front of the chef, or closer if there is a wall.

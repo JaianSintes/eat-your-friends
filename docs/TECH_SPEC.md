@@ -195,7 +195,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras macera su ingrediente. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
-  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera.
+  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera. El anfitrión cuenta el fallo a todos con `notify_grab_missed`, solo para que se vea.
 
 ### 5.6 Tareas
 
@@ -264,7 +264,7 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 - **Cuerpo inerte** (`LimpLimbs`, `B3-D67`). Brazos y piernas de un derribado son palos que cuelgan del cuerpo, caen y chocan con el nivel. Lo calcula cada máquina sobre el esqueleto, después de la animación, y es solo para la vista: no ocupa sitio ni viaja por la red. No son huesos físicos de Godot, que serían diez cuerpos más por derribado.
 - **Material.** Uno para todos, `character_material.tres`: `character_toon` con el contorno en su siguiente pasada (§11.2). El color va en los vértices, y su alfa es la parte del contorno que lleva cada pieza: los ojos, menos que el cuerpo.
 - **Sombra propia** (`B4-D29`). Un personaje no se da sombra a sí mismo, para que la cabeza no le tape la cara, pero sí al suelo y a las paredes, y recibe la de la cocina. En los mapas de sombras, `own_shadow.gdshaderinc` aleja su cuerpo 0,6 m de la luz, sin bajar del suelo. Límites: a menos de esa distancia de una pared, u otro personaje, la sombra que les da sale cortada o no sale; y tumbado o rodando, el cuerpo se aleja menos y aún puede oscurecerse algo la cara. `levels/dev/character_light.tscn` lo enseña con la luz desde seis sitios.
-- **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Lo que comparten los cuatro ingredientes (extremidades, esqueleto y animaciones) está en `ingredient.py`: si cambia, hay que volver a crear todos. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
+- **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Lo que comparten los cuatro ingredientes (extremidades, esqueleto y animaciones) está en `ingredient.py`: si cambia, hay que volver a crear todos. El chef tiene su propio esqueleto y sus animaciones en `build_chef.py`, y de ese módulo solo usa cómo se hacen y se exportan las mallas. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
 
 ---
 
