@@ -5,6 +5,12 @@ extends GdUnitTestSuite
 const HALF_FADE: float = AudioManager.FADE_TIME * 0.5
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 func after_test() -> void:
 	AudioManager.stop_music()
 	AudioManager.stop_sounds()

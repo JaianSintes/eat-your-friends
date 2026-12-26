@@ -7,6 +7,12 @@ const DOOR: PackedScene = preload("res://gameplay/exit/exit_door.tscn")
 var _door: ExitDoor
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 func before_test() -> void:
 	AudioManager.stop_sounds()
 	_door = auto_free(DOOR.instantiate())
