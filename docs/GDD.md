@@ -518,7 +518,7 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente.
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el agarre fallado ni el error de la interfaz, que aún no tienen opciones para elegir (`B4-D43`).
 
 ### 11.3 Selección de audio
 

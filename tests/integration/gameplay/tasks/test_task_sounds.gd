@@ -5,6 +5,8 @@ extends TaskTestSuite
 const PLACE: Vector3 = Vector3(0.0, 0.0, -1.0)
 
 var _library: SoundLibrary = load(SoundLibrary.PATH)
+## Some tests lend a sound to the ones that are silent.
+var _chosen: Dictionary[StringName, AudioStream] = _library.streams.duplicate()
 var _heard: Array[AudioStream] = []
 var _places: Array[Vector3] = []
 
@@ -13,6 +15,11 @@ func before_test() -> void:
 	super()
 	_heard.clear()
 	_places.clear()
+
+
+func after_test() -> void:
+	_library.streams.assign(_chosen)
+	super()
 
 
 func test_the_saw_is_heard_while_somebody_saws() -> void:
@@ -86,7 +93,6 @@ func test_the_switches_sound_when_they_go_in_and_when_they_go_back() -> void:
 	_library.streams[SoundLibrary.SWITCH_RESET] = _library.find(SoundLibrary.LEVER)
 	_tasks(sessions[1]).notify_task_reset(TaskBoard.TWIN_SWITCHES)
 	await get_tree().process_frame
-	_library.streams.erase(SoundLibrary.SWITCH_RESET)
 	get_tree().node_added.disconnect(_on_node_added)
 	assert_int(_heard.count(_library.find(SoundLibrary.LEVER))).is_equal(2)
 
@@ -109,7 +115,6 @@ func test_the_lever_and_its_hatch_sound_in_their_places() -> void:
 		var stream: AudioStream = _library.find(id)
 		assert_int(_heard.count(stream)).is_equal(2)
 		assert_vector(_places[_heard.find(stream)]).is_equal(case[1])
-	_library.streams.erase(SoundLibrary.HATCH)
 
 
 ## It still has nothing to play.

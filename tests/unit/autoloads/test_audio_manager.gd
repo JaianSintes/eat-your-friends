@@ -12,6 +12,7 @@ func after() -> void:
 
 
 func after_test() -> void:
+	(load(SoundLibrary.PATH) as SoundLibrary).streams.erase(SoundLibrary.UI_ERROR)
 	AudioManager.stop_music()
 	AudioManager.stop_sounds()
 
@@ -87,7 +88,6 @@ func test_an_error_sounds() -> void:
 	EventBus.error_reported.emit(&"UI_REASON_FULL")
 	assert_array(AudioManager.playing()).has_size(1)
 	assert_object(AudioManager.playing()[0].stream).is_same(library.find(SoundLibrary.UI_ERROR))
-	library.streams.erase(SoundLibrary.UI_ERROR)
 
 
 ## Without anybody having to remember it.
