@@ -305,7 +305,7 @@ El agente trabaja en sesiones largas **sin esperar al autor** (`B8-D16`). Quien 
 | **Los controles:** `.claude/`, `tools/`, `.github/`, `CLAUDE.md`, `gdlintrc`, este documento, el nivel de los avisos de GDScript, los addons aprobados, o pruebas borradas o desactivadas | **Dos revisiones favorables e independientes** del mismo commit |
 | **Lo que solo decide el autor:** una decisión CERRADA; una dependencia, un autoload o una carpeta de primer nivel que no estén en `TECH_SPEC.md` §3 y §4, o esas mismas listas; una licencia ámbar; un asset que el autor deba elegir (§10.4 y §10.5) | **Aprobación del autor en una issue**, además de lo anterior |
 
-El revisor publica su informe como comentario y fusiona con squash. No corrige código: devuelve los problemas a quien lo escribió. Tras **dos rondas rechazadas**, el PR se aparta como borrador, con la etiqueta `needs-author`, y se sigue con otra tarea.
+El revisor publica su informe como comentario y fusiona con squash. No corrige código: devuelve los problemas a quien lo escribió. Tras **cinco rondas rechazadas**, el PR se aparta como borrador, con la etiqueta `needs-author`, y se sigue con otra tarea.
 
 **Preguntas al autor.** No detienen la sesión. Se abre una issue `question` o `decision-change` con la etiqueta `needs-author`, las opciones y una recomendación, y se continúa con lo que no dependa de la respuesta. El autor contesta cuando quiera, en la issue o en la conversación. Si aprueba, la issue recibe la etiqueta `author-approved` y el PR la cita con una línea `Author approval: #<issue>`. El agente solo pone esa etiqueta si el autor lo ha aprobado con sus palabras, y las cita.
 

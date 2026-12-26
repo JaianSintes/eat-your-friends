@@ -93,15 +93,45 @@ func test_it_goes_through_a_gap() -> void:
 		await _close(sessions)
 
 
-## The camera does not turn with the body.
-func test_the_camera_stays_up() -> void:
-	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
-	_use(sessions[1])
-	await _wait(20)
-	for session: Node in sessions:
-		var body: PlayerBase = _bodies[session][_id(sessions[1])]
-		assert_float(body.head().rotation.z).is_equal(0.0)
-		assert_float(body.head().position.y).is_equal_approx(body.data.camera_height, 0.001)
+## Head over heels, only for who rolls. The head does not: it is where it looks and speaks from.
+func test_the_camera_turns_with_the_body_and_ends_straight() -> void:
+	for does_turn: bool in [true, false]:
+		GameConfig.does_view_roll = does_turn
+		var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+		var id: int = _id(sessions[1])
+		_use(sessions[1])
+		await _wait(30)
+		for session: Node in sessions:
+			var body: PlayerBase = _bodies[session][id]
+			assert_float(body.head().rotation.z).is_equal(0.0)
+			assert_float(body.head().position.y).is_equal_approx(body.data.camera_height, 0.001)
+			var camera: Camera3D = body.head().get_node("Camera")
+			var is_straight: bool = camera.basis.is_equal_approx(Basis.IDENTITY)
+			assert_bool(is_straight).is_equal(session == sessions[0] or not does_turn)
+		assert_bool(await _until(func() -> bool: return _ended.size() == 2)).is_true()
+		await _wait(20)
+		var own: Camera3D = _body(sessions, 1).head().get_node("Camera")
+		assert_bool(own.basis.is_equal_approx(Basis.IDENTITY)).is_true()
+		await _close(sessions)
+	GameConfig.does_view_roll = true
+
+
+## The answer of the host takes a while with a real connection.
+func test_the_camera_does_not_wait_for_the_host_to_get_straight() -> void:
+	for is_pushed: bool in [false, true]:
+		var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
+		var body: PlayerBase = _body(sessions, 1)
+		_use(sessions[1])
+		await _wait(20)
+		assert_bool(body._is_rolling()).is_true()
+		if is_pushed:
+			_services(sessions[1]).abilities.notify_pushed(body.player_id, Vector3.RIGHT, 5.0)
+		else:
+			body.enter_state(&"Idle")
+		# The host has not said anything yet.
+		assert_bool(body.ability.is_active).is_true()
+		assert_bool(body._is_rolling()).is_false()
+		await _close(sessions)
 
 
 ## It has crashed before its time: the host stops allowing its speed.

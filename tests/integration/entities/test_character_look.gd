@@ -9,6 +9,27 @@ const CARROT: CharacterData = preload("res://data/characters/carrot.tres")
 ## The ones that have a model.
 const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO]
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const LOOPS: Array[StringName] = [
+	LookMoves.IDLE,
+	LookMoves.WALK,
+	LookMoves.SPRINT,
+	LookMoves.CROUCH,
+	LookMoves.CROUCH_WALK,
+	LookMoves.FALL,
+	LookMoves.USE,
+	LookMoves.CARRIED,
+	LookMoves.MARINATE,
+	LookMoves.ROLL,
+	LookMoves.DASH,
+]
+const ONCE: Array[StringName] = [
+	LookMoves.JUMP,
+	LookMoves.LAND,
+	LookMoves.GRABBED,
+	LookMoves.RESCUED,
+	LookMoves.PLANT,
+	LookMoves.LOOK_FAR,
+]
 const MOST_TRIANGLES: int = 20000
 const LARGEST_TEXTURE: int = 2048
 const FRAME: float = 1.0 / 60.0
@@ -31,14 +52,15 @@ func test_the_models_keep_the_budget() -> void:
 		assert_int((skeletons[0] as Skeleton3D).get_bone_count()).is_greater(1)
 
 
-## The names that the game plays, and all of them again and again.
+## The names that the game plays, and which ones go on again and again.
 func test_the_models_have_their_animations() -> void:
 	for scene: PackedScene in _models():
 		var model: Node3D = auto_free(scene.instantiate())
 		var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
-		for id: StringName in [CharacterLook.IDLE, CharacterLook.WALK, CharacterLook.SPRINT]:
-			assert_bool(player.has_animation(id)).is_true()
-			assert_int(player.get_animation(id).loop_mode).is_equal(Animation.LOOP_LINEAR)
+		for id: StringName in LOOPS + ONCE + LookMoves.REACTIONS:
+			assert_bool(player.has_animation(id)).override_failure_message(id).is_true()
+			var repeats: bool = player.get_animation(id).loop_mode == Animation.LOOP_LINEAR
+			assert_bool(repeats).override_failure_message(id).is_equal(LOOPS.has(id))
 
 
 func test_everything_has_the_outline() -> void:
@@ -65,11 +87,11 @@ func test_no_character_gives_a_shadow_to_itself() -> void:
 
 func test_it_moves_as_fast_as_it_goes() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
-	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
-	assert_str(_animation_at(look, MUSHROOM.crouch_speed)).is_equal(CharacterLook.WALK)
-	assert_str(_animation_at(look, MUSHROOM.walk_speed)).is_equal(CharacterLook.WALK)
-	assert_str(_animation_at(look, MUSHROOM.sprint_speed)).is_equal(CharacterLook.SPRINT)
-	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
+	assert_str(_animation_at(look, 0.0)).is_equal(LookMoves.IDLE)
+	assert_str(_animation_at(look, MUSHROOM.crouch_speed)).is_equal(LookMoves.WALK)
+	assert_str(_animation_at(look, MUSHROOM.walk_speed)).is_equal(LookMoves.WALK)
+	assert_str(_animation_at(look, MUSHROOM.sprint_speed)).is_equal(LookMoves.SPRINT)
+	assert_str(_animation_at(look, 0.0)).is_equal(LookMoves.IDLE)
 
 
 ## Each call would blend it with itself, in every frame.
@@ -79,7 +101,7 @@ func test_the_same_animation_is_not_asked_for_again() -> void:
 	_animation_at(look, MUSHROOM.walk_speed)
 	player.advance(0.2)
 	var place: float = player.current_animation_position
-	look.play(CharacterLook.WALK, 0.5)
+	look.play(LookMoves.WALK, 0.5)
 	assert_float(player.current_animation_position).is_equal(place)
 	player.advance(0.2)
 	assert_float(player.current_animation_position).is_equal_approx(place + 0.1, 0.001)
@@ -90,15 +112,15 @@ func test_the_chef_walks_and_never_sprints() -> void:
 	var data: CharacterData = CHEF.duplicate()
 	data.model = MUSHROOM.model
 	var look: CharacterLook = _create(data)
-	assert_str(_animation_at(look, 0.0)).is_equal(CharacterLook.IDLE)
+	assert_str(_animation_at(look, 0.0)).is_equal(LookMoves.IDLE)
 	for speed: float in GameConfig.balance.chef_speed_by_phase:
-		assert_str(_animation_at(look, speed)).is_equal(CharacterLook.WALK)
+		assert_str(_animation_at(look, speed)).is_equal(LookMoves.WALK)
 
 
 ## To fall, or to go up in the hands of the chef, is not to walk.
 func test_going_up_is_not_walking() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
-	assert_str(_animation_at(look, 5.0, Vector3.UP)).is_equal(CharacterLook.IDLE)
+	assert_str(_animation_at(look, 5.0, Vector3.UP)).is_equal(LookMoves.IDLE)
 
 
 func test_a_jump_to_another_place_is_not_a_run() -> void:
@@ -106,7 +128,7 @@ func test_a_jump_to_another_place_is_not_a_run() -> void:
 	_animation_at(look, 0.0)
 	look.position.x += 30.0
 	look._process(FRAME)
-	assert_str(look.animation()).is_not_equal(CharacterLook.SPRINT)
+	assert_str(look.animation()).is_not_equal(LookMoves.SPRINT)
 
 
 ## It gets smaller and golden, and its body in the game is the same.
@@ -129,6 +151,7 @@ func test_it_is_as_high_as_its_body() -> void:
 		var height: float = data.body_height
 		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
 		look.set_height(data.body_height_crouched)
+		look._process(CharacterLook.GET_UP)
 		height = data.body_height_crouched
 		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
 
@@ -148,9 +171,9 @@ func test_without_a_model_it_is_a_capsule() -> void:
 	var look: CharacterLook = _create(CARROT)
 	var capsule: MeshInstance3D = look.meshes()[0]
 	assert_float(capsule.position.y).is_equal_approx(CARROT.body_height * 0.5, 0.001)
-	look.set_lying(true)
+	_lie(look, true)
 	assert_float(capsule.position.y).is_equal_approx(CARROT.body_radius, 0.001)
-	look.set_lying(false)
+	_lie(look, false)
 	look.set_cooked()
 	var material: StandardMaterial3D = capsule.material_override
 	assert_object(material.albedo_color).is_equal(CharacterLook.COOKED_COLOUR)
@@ -161,7 +184,7 @@ func test_it_rolls_as_much_as_it_goes() -> void:
 	for data: CharacterData in [MUSHROOM, POTATO, CARROT]:
 		var look: CharacterLook = _create(data)
 		var model: Node3D = look.get_child(0)
-		look.set_lying(true)
+		_lie(look, true)
 		assert_float(absf(model.global_basis.y.normalized().x)).is_equal_approx(1.0, 0.001)
 		var way: Vector3 = Vector3.RIGHT
 		var quarter: float = data.body_radius * PI * 0.5
@@ -184,8 +207,22 @@ func test_it_rolls_as_much_as_it_goes() -> void:
 		look.position += Vector3.BACK * 20.0
 		look._process(FRAME)
 		assert_vector(model.global_basis.z).is_equal_approx(last, Vector3.ONE * 0.001)
-		look.set_lying(false)
+		_lie(look, false)
 		assert_vector(model.basis.y.normalized()).is_equal_approx(Vector3.UP, Vector3.ONE * 0.001)
+
+
+## It falls and gets up little by little.
+func test_the_posture_changes_without_a_jump() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	var model: Node3D = look.get_child(0)
+	for value: bool in [true, false]:
+		look.set_lying(value)
+		var last: Vector3 = model.basis.y
+		for _frame: int in ceili(CharacterLook.GET_UP / FRAME) + 1:
+			look._process(FRAME)
+			assert_float(model.basis.y.angle_to(last)).is_less(0.25)
+			last = model.basis.y
+		assert_float(last.angle_to(Vector3.UP)).is_equal_approx(PI * 0.5 if value else 0.0, 0.001)
 
 
 ## Of the body, that is where it turns.
@@ -200,6 +237,12 @@ func _models() -> Array[PackedScene]:
 	for data: CharacterData in MODELLED:
 		scenes.append_array([data.model, data.cooked_model])
 	return scenes
+
+
+## Until it is all the way down, or up.
+func _lie(look: CharacterLook, value: bool) -> void:
+	look.set_lying(value)
+	look._process(CharacterLook.GET_UP)
 
 
 func _create(data: CharacterData) -> CharacterLook:

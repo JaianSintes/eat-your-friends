@@ -43,6 +43,7 @@ func fall(way: Vector3, speed: float) -> void:
 	_elapsed = 0.0
 	_body.set_lit(false)
 	_body.visual.set_lying(true)
+	_body.visual.set_limp(true)
 	set_physics_process(true)
 
 
@@ -53,6 +54,7 @@ func stop() -> void:
 	_left = 0.0
 	_fall = null
 	_body.visual.set_lying(false)
+	_body.visual.set_limp(false)
 	set_physics_process(false)
 
 
