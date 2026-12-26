@@ -15,6 +15,7 @@ var _body: PlayerBase
 var _last_height: float = 0.0
 var _is_airborne: bool = false
 var _flight: float = 0.0
+var _is_falling: bool = false
 
 
 func _ready() -> void:
@@ -26,7 +27,12 @@ func _physics_process(delta: float) -> void:
 	_last_height = global_position.y
 	if absf(rise) > LONGEST or _body.captivity.is_active() or _body.visual.is_lying():
 		_is_airborne = false
+		_is_falling = false
 		_flight = 0.0
+		return
+	if _is_airborne and _has_bounced(rise / delta):
+		_land()
+		_play(SoundLibrary.JUMP)
 		return
 	if _is_airborne:
 		_flight += delta
@@ -38,15 +44,30 @@ func _physics_process(delta: float) -> void:
 	if _is_airborne and not was_airborne and rise > 0.0:
 		_play(SoundLibrary.JUMP)
 	if was_airborne and not _is_airborne:
-		if _flight > SHORTEST_FLIGHT:
-			_play(SoundLibrary.LAND)
-		_flight = 0.0
+		_land()
 
 
 func start(body: PlayerBase) -> void:
 	_body = body
 	_last_height = global_position.y
 	set_physics_process(true)
+
+
+## The instant when it touches the floor is not always seen, as with the Footsteps: who goes up
+## after falling has landed and jumped again.
+func _has_bounced(speed: float) -> bool:
+	if absf(speed) < SLOWEST_RISE:
+		return false
+	var was_falling: bool = _is_falling
+	_is_falling = speed < 0.0
+	return was_falling and not _is_falling
+
+
+func _land() -> void:
+	if _flight > SHORTEST_FLIGHT:
+		_play(SoundLibrary.LAND)
+	_flight = 0.0
+	_is_falling = false
 
 
 ## As far as its steps.
