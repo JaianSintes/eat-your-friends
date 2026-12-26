@@ -136,7 +136,8 @@ func play(animation_name: StringName, rate: float = 1.0) -> void:
 	_animations.speed_scale = rate
 	# To ask for the same one again would blend it with itself.
 	if _animations.assigned_animation != animation_name:
-		_animations.play(animation_name, BLEND)
+		# The engine slows down the change too.
+		_animations.play(animation_name, BLEND * rate)
 
 
 func animation() -> StringName:
