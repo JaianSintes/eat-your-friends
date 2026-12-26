@@ -36,7 +36,7 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit_pressed)
 	NetSession.attempt_started.connect(_on_attempt_started)
 	NetSession.session_ended.connect(_report)
-	_version.text = tr("UI_MENU_VERSION") % NetSession.version
+	_show_version()
 	_report(SceneRouter.take_reason())
 	if _message.text.is_empty() and not NetSession.can_play():
 		_show_reason(NetSession.NO_STEAM)
@@ -61,8 +61,14 @@ func _open(open_screen: Callable) -> void:
 func _close(screen: Control, opener: Button) -> void:
 	screen.hide()
 	_options.show()
-	_version.show()
+	# The language can be another one now.
+	_show_version()
 	opener.grab_focus()
+
+
+func _show_version() -> void:
+	_version.text = tr("UI_MENU_VERSION") % NetSession.version
+	_version.show()
 
 
 ## A sound that is still on when the engine closes is an error for it.
