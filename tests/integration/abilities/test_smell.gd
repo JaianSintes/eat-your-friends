@@ -40,6 +40,10 @@ func test_it_takes_two_seconds() -> void:
 	assert_array(_revealed).is_empty()
 	await _wait(30)
 	assert_array(_revealed).has_size(1)
+	# What everybody hears is as long: it says how much is left.
+	var library: SoundLibrary = load(SoundLibrary.PATH)
+	var length: float = library.find(SoundLibrary.CHEF_INHALE).get_length()
+	assert_float(length).is_equal_approx(GameConfig.balance.smell_channel_time, 0.05)
 
 
 func test_the_trails_last_their_time() -> void:

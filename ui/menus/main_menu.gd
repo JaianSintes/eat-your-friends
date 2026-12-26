@@ -3,6 +3,8 @@ extends Control
 ## First screen: create a lobby or join one with its code.
 
 const REASON_KEY: String = "UI_REASON_%s"
+## Seconds that the engine needs to let go of a sound.
+const SOUND_END: float = 0.1
 
 @onready var _create: Button = %Create
 @onready var _code: LineEdit = %Code
@@ -27,11 +29,11 @@ func _ready() -> void:
 	_cards.closed.connect(_close.bind(_cards, _how_to_play))
 	_settings.pressed.connect(_open.bind(_settings_screen.open))
 	_settings_screen.closed.connect(_close.bind(_settings_screen, _settings))
-	_quit.pressed.connect(get_tree().quit)
+	_quit.pressed.connect(_on_quit_pressed)
 	NetSession.attempt_started.connect(_on_attempt_started)
-	NetSession.session_ended.connect(_show_reason)
+	NetSession.session_ended.connect(_report)
 	_version.text = tr("UI_MENU_VERSION") % NetSession.version
-	_show_reason(SceneRouter.take_reason())
+	_report(SceneRouter.take_reason())
 	if _message.text.is_empty() and not NetSession.can_play():
 		_show_reason(NetSession.NO_STEAM)
 	_create.grab_focus()
@@ -59,15 +61,29 @@ func _close(screen: Control, opener: Button) -> void:
 	opener.grab_focus()
 
 
+## A sound that is still on when the engine closes is an error for it.
+func _on_quit_pressed() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(SOUND_END).timeout
+	get_tree().quit()
+
+
 ## Deferred: the attempt is announced before it begins, and it can fail at once.
 func _on_attempt_started() -> void:
 	_message.text = "UI_MENU_CONNECTING"
 	_update_buttons.call_deferred()
 
 
+## Something has gone wrong, and not because the player has left.
+func _report(reason: StringName) -> void:
+	var is_error: bool = reason != &"" and reason != SessionLink.LEFT
+	_show_reason(reason if is_error else &"")
+	if is_error:
+		EventBus.error_reported.emit(StringName(key_of(reason)))
+
+
 func _show_reason(reason: StringName) -> void:
-	var has_message: bool = reason != &"" and reason != SessionLink.LEFT
-	_message.text = key_of(reason) if has_message else ""
+	_message.text = "" if reason.is_empty() else key_of(reason)
 	_update_buttons()
 
 
