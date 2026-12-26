@@ -201,8 +201,10 @@ func set_watched(is_watched: bool) -> void:
 
 ## Whether there is room above to stand up.
 func can_stand() -> bool:
+	if not is_crouched:
+		return true
 	var rise: Vector3 = Vector3.UP * (data.body_height - data.body_height_crouched)
-	return not is_crouched or not test_move(global_transform, rise)
+	return not test_move(global_transform, rise)
 
 
 ## Highest speed in that posture, for the check of the host.
