@@ -7,12 +7,16 @@ const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 ## Metres between two steps.
 const STRIDE: float = 1.6
 const CROUCHED_STRIDE: float = 0.9
-## Metres in one frame. More than this is not to walk: it has been put in another place.
-const LONGEST: float = 1.5
+## Metres in one frame: who sprints, in a machine with ten frames per second. More than this is
+## not to walk.
+const LONGEST: float = 0.6
 ## Seconds that it takes to believe a change of speed: the network moves the others in jerks.
 const STEADY: float = 0.08
 ## Metres per second. Slower than this, it stands.
 const SLOWEST: float = 0.3
+## Seconds standing until what it had walked is forgotten. To go on in silence with stops like this
+## is slower than to crouch.
+const REST: float = 0.7
 ## The own ones are at the ears, and they would cover the ones of the others. For who watches
 ## that player, they are the own ones too.
 const OWN_DB: float = -14.0
@@ -28,6 +32,7 @@ var _done_crouched: float = 0.0
 var _done_sprinting: float = 0.0
 var _speed: float = 0.0
 var _is_falling: bool = false
+var _standing_for: float = 0.0
 
 
 func _ready() -> void:
@@ -43,13 +48,17 @@ func _physics_process(delta: float) -> void:
 	step.y = 0.0
 	var metres: float = step.length()
 	if metres > LONGEST or not _can_step():
-		_start_again()
-		_speed = 0.0
+		start_again()
 		return
 	_speed = lerpf(_speed, metres / delta, 1.0 - exp(-delta / STEADY))
 	if _speed < SLOWEST:
-		# What it has walked still counts: to stop again and again is not a way to be silent.
+		# What it has walked still counts for a while: to stop again and again is not a way to
+		# be silent.
+		_standing_for += delta
+		if _standing_for >= REST:
+			_forget_step()
 		return
+	_standing_for = 0.0
 	var share: float = metres / (CROUCHED_STRIDE if _body.is_crouched else STRIDE)
 	_done += share
 	if _body.is_crouched:
@@ -59,13 +68,21 @@ func _physics_process(delta: float) -> void:
 	# In the air it waits for the floor.
 	if _done >= 1.0 and (has_bounced or _is_on_floor()):
 		_take_step()
-		_start_again()
+		_forget_step()
 
 
 func start(body: PlayerBase) -> void:
 	_body = body
-	_last_place = global_position
+	start_again()
 	set_physics_process(true)
+
+
+## It has been put in another place, near or far: it has not walked there.
+func start_again() -> void:
+	_forget_step()
+	_last_place = global_position
+	_speed = 0.0
+	_is_falling = false
 
 
 ## Decibels for what that body does, for who hears it here.
@@ -92,7 +109,7 @@ func _can_step() -> bool:
 	return not (_body.captivity.is_active() or _body.visual.is_lying())
 
 
-func _start_again() -> void:
+func _forget_step() -> void:
 	_done = 0.0
 	_done_crouched = 0.0
 	_done_sprinting = 0.0

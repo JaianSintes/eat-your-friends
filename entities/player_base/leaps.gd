@@ -26,9 +26,7 @@ func _physics_process(delta: float) -> void:
 	var rise: float = global_position.y - _last_height
 	_last_height = global_position.y
 	if absf(rise) > LONGEST or _body.captivity.is_active() or _body.visual.is_lying():
-		_is_airborne = false
-		_is_falling = false
-		_flight = 0.0
+		start_again()
 		return
 	if _is_airborne and _has_bounced(rise / delta):
 		_land()
@@ -49,8 +47,16 @@ func _physics_process(delta: float) -> void:
 
 func start(body: PlayerBase) -> void:
 	_body = body
-	_last_height = global_position.y
+	start_again()
 	set_physics_process(true)
+
+
+## It has been put in another place: it has neither jumped nor fallen there.
+func start_again() -> void:
+	_last_height = global_position.y
+	_is_airborne = false
+	_is_falling = false
+	_flight = 0.0
 
 
 ## The instant when it touches the floor is not always seen, as with the Footsteps: who goes up
