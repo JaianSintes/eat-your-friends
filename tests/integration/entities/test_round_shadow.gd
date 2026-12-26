@@ -15,7 +15,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	GameConfig.use_quality(&"high")
+	GameConfig.use_quality("high")
 
 
 func test_it_goes_from_the_feet_to_what_is_under_them() -> void:
@@ -44,12 +44,12 @@ func test_who_is_not_seen_has_none() -> void:
 
 
 func test_the_flashlight_has_shadows_if_the_quality_says_so() -> void:
-	for id: StringName in GameConfig.QUALITIES:
+	for id: String in UserSettings.QUALITIES:
 		GameConfig.use_quality(id)
 		var player: PlayerBase = auto_free(PLAYER.instantiate())
 		add_child(player)
 		var flashlight: SpotLight3D = player.get_node("Head/Flashlight")
-		assert_bool(flashlight.shadow_enabled).is_equal(id != &"low")
+		assert_bool(flashlight.shadow_enabled).is_equal(id != "low")
 
 
 func _shadow() -> RoundShadow:

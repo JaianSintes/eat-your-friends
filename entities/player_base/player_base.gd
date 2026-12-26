@@ -63,7 +63,6 @@ func _ready() -> void:
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
 	visual.start(data)
-	_camera.fov = data.fov_horizontal
 	_flashlight.spot_range = data.flashlight_range
 	_flashlight.shadow_enabled = GameConfig.graphics.has_flashlight_shadow
 	# The engine measures from the centre to the edge.
@@ -99,6 +98,7 @@ func _process(delta: float) -> void:
 	var range_of_camera: float = data.camera_height - data.camera_height_crouched
 	var step: float = range_of_camera * delta / CROUCH_TIME
 	_head.position.y = move_toward(_head.position.y, height, step)
+	_camera.fov = GameConfig.field_of_view(data)
 	if is_local:
 		# The camera turns at once with the mouse, not in the next physics step. The head is not
 		# interpolated for this reason; its place still is, because it is the one of the body.

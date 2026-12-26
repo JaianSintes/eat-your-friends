@@ -13,7 +13,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	GameConfig.does_view_roll = true
+	GameConfig.settings.does_view_roll = true
 
 
 ## Forwards: from the front to the floor, wherever it looks.
@@ -53,7 +53,7 @@ func test_it_ends_straight() -> void:
 
 
 func test_who_gets_dizzy_can_turn_it_off() -> void:
-	GameConfig.does_view_roll = false
+	GameConfig.settings.does_view_roll = false
 	_view.advance(0.25, true, Vector3.FORWARD * 5.0, RADIUS)
 	assert_float(_view.apart()).is_equal(0.0)
 

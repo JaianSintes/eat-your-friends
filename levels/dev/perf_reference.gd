@@ -53,7 +53,8 @@ func _ready() -> void:
 	for corner: Vector2 in TourInput.CORNERS + PackedVector2Array([TourInput.CORNERS[0]]):
 		_route.add_point(Vector3(corner.x, 0.0, corner.y))
 	_move()
-	GameConfig.use_quality(&"high")
+	# With the default settings, that have the high quality and no limit of frames.
+	GameConfig.start_settings("")
 	if _duration > 0.0:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		print("PERF_PID %d" % OS.get_process_id())

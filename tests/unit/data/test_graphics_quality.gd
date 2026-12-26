@@ -3,15 +3,15 @@ extends GdUnitTestSuite
 ## The three qualities of TECH_SPEC §11.2.
 
 ## Scale, antialias and whether the flashlight has a shadow.
-const EXPECTED: Dictionary[StringName, Array] = {
-	&"low": [0.75, Viewport.MSAA_DISABLED, false],
-	&"medium": [1.0, Viewport.MSAA_2X, true],
-	&"high": [1.0, Viewport.MSAA_4X, true],
+const EXPECTED: Dictionary[String, Array] = {
+	"low": [0.75, Viewport.MSAA_DISABLED, false],
+	"medium": [1.0, Viewport.MSAA_2X, true],
+	"high": [1.0, Viewport.MSAA_4X, true],
 }
 
 
 func after_test() -> void:
-	GameConfig.use_quality(&"high")
+	GameConfig.use_quality("high")
 
 
 func test_the_game_starts_with_the_best_one() -> void:
@@ -19,8 +19,8 @@ func test_the_game_starts_with_the_best_one() -> void:
 
 
 func test_each_one_is_like_the_document() -> void:
-	assert_array(GameConfig.QUALITIES).contains_exactly(EXPECTED.keys())
-	for id: StringName in GameConfig.QUALITIES:
+	assert_array(UserSettings.QUALITIES).contains_exactly(EXPECTED.keys())
+	for id: String in UserSettings.QUALITIES:
 		GameConfig.use_quality(id)
 		var viewport: Viewport = GameConfig.get_viewport()
 		var scale: float = EXPECTED[id][0]
@@ -31,7 +31,7 @@ func test_each_one_is_like_the_document() -> void:
 
 func test_the_best_one_has_finer_shadows() -> void:
 	var sizes: Array[int] = []
-	for id: StringName in GameConfig.QUALITIES:
+	for id: String in UserSettings.QUALITIES:
 		GameConfig.use_quality(id)
 		sizes.append(GameConfig.get_viewport().positional_shadow_atlas_size)
 	assert_int(sizes[2]).is_greater(sizes[1])

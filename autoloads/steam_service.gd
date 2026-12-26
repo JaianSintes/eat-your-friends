@@ -36,7 +36,7 @@ func _ready() -> void:
 	# The callbacks cannot stop with the game paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
-	if can_start(DisplayServer.get_name(), OS.get_cmdline_user_args()):
+	if is_wanted():
 		start()
 
 
@@ -50,7 +50,11 @@ func _exit_tree() -> void:
 		Steam.steamShutdown()
 
 
-## Whether this process must use Steam: not in tests, CI or local instances.
+## Whether somebody plays in this process: not in tests, CI or local instances.
+func is_wanted() -> bool:
+	return can_start(DisplayServer.get_name(), OS.get_cmdline_user_args())
+
+
 static func can_start(display: String, arguments: PackedStringArray) -> bool:
 	return display != HEADLESS and not arguments.has(NO_STEAM_ARGUMENT)
 
