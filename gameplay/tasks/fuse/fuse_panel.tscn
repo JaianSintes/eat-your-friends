@@ -2,30 +2,16 @@
 
 [ext_resource type="Script" path="res://gameplay/tasks/fuse/fuse_panel.gd" id="1"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
-
-[sub_resource type="StandardMaterial3D" id="box"]
-albedo_color = Color(0.35, 0.42, 0.45, 1)
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_fuse.glb" id="sm_fuse"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_fuse_panel.glb" id="sm_fuse_panel"]
 
 [sub_resource type="StandardMaterial3D" id="off"]
 albedo_color = Color(0.5, 0.08, 0.08, 1)
-
-[sub_resource type="StandardMaterial3D" id="glass"]
-albedo_color = Color(1, 0.75, 0.15, 1)
-
-[sub_resource type="BoxMesh" id="cabinet"]
-material = SubResource("box")
-size = Vector3(0.7, 0.9, 0.16)
 
 [sub_resource type="SphereMesh" id="light"]
 material = SubResource("off")
 radius = 0.06
 height = 0.12
-
-[sub_resource type="CylinderMesh" id="tube"]
-material = SubResource("glass")
-top_radius = 0.06
-bottom_radius = 0.06
-height = 0.3
 
 [sub_resource type="BoxShape3D" id="volume"]
 size = Vector3(0.9, 1.1, 0.4)
@@ -34,18 +20,15 @@ size = Vector3(0.9, 1.1, 0.4)
 script = ExtResource("1")
 task = &"fuse"
 
-[node name="Cabinet" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.46)
-mesh = SubResource("cabinet")
+[node name="Cabinet" parent="." instance=ExtResource("sm_fuse_panel")]
 
 [node name="Light" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, -0.36)
 mesh = SubResource("light")
 
-[node name="Installed" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.34)
+[node name="Installed" parent="." instance=ExtResource("sm_fuse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, -0.41)
 visible = false
-mesh = SubResource("tube")
 
 [node name="Interactable" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.4)

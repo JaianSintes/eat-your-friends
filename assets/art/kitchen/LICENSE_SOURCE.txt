@@ -6,4 +6,4 @@ license_url: none
 origin: original_ai
 downloaded_on: 2026-12-26
 modifications: none
-ai_tool: Blender 5.3 with Claude Code (art_source/kitchen/build_kitchen.py)
+ai_tool: Blender 5.3 with Claude Code (art_source/kitchen/build_kitchen.py and build_task_objects.py)

@@ -196,6 +196,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D39 | Muebles de la cocina | KayKit: Restaurant Bits, de Kay Lousberg (CC0), elegido por el autor en la #185 | CERRADA | GDD §10.3 | Autor | 2026-12-26 |
 | B4-D40 | Aspecto de las zonas | Lo que no trae el paquete (taquillas, contenedores, cubo, roca, maceta, escritorio, banco, estanterías, marcos, lámparas, cuadros y reloj) se hace en Blender con sus mismos colores. Cada modelo llena su colisión, que no cambia. Suelos y muros se dibujan con un shader, con un aspecto por zona, y cada cara de un muro lleva el de la zona desde la que se ve. Los huecos para ingredientes llevan un marco amarillo, y las puertas, de madera. Lo que no tiene colisión está pegado a una superficie o a más de 2,4 m | INICIAL | GDD §10.3 | Asistente | 2026-12-26 |
 | B4-D41 | Luz de la cocina | Precalculada con `LightmapGI` y una herramienta que la repite sin tocar el editor a mano. Lo que la Seta puede imitar se ilumina como los personajes, para que no se la distinga. Al almacén le quedan cinco luces casi apagadas | INICIAL | TECH_SPEC §11.2 | Asistente | 2026-12-26 |
+| B4-D42 | Aspecto de los objetos de las tareas | Hechos en Blender con los colores de la cocina, y cada tarea con el suyo: panel de fusibles gris, rejilla con barras naranjas, montacargas y palancas azules, interruptores amarillos. Lo que se usa con las manos es rojo | INICIAL | GDD §10.3 | Asistente | 2026-12-26 |
 
 ## Bloque 5 · Técnica
 
