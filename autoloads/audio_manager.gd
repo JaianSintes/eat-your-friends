@@ -8,6 +8,9 @@ enum Layer { BASE, TENSION, HUNGER }
 const MUSIC: StringName = &"Music"
 const SOUNDS: StringName = &"SFX"
 const INTERFACE: StringName = &"UI"
+const LIBRARY: SoundLibrary = preload(SoundLibrary.PATH)
+## Group of the buttons that go back or say no.
+const CANCEL_BUTTONS: StringName = &"cancel_buttons"
 ## Low: the voices and the steps matter more.
 const LAYER_DB: Dictionary[Layer, float] = {
 	Layer.BASE: -14.0,
@@ -31,6 +34,8 @@ func _ready() -> void:
 	_music.bus = MUSIC
 	add_child(_music)
 	set_process(false)
+	get_tree().node_added.connect(_on_node_added)
+	EventBus.error_reported.connect(_on_error_reported.unbind(1))
 
 
 func _process(delta: float) -> void:
@@ -91,6 +96,30 @@ func playing() -> Array[AudioStreamPlayer]:
 func stop_sounds() -> void:
 	for player: AudioStreamPlayer in playing():
 		player.queue_free()
+
+
+## All the buttons sound, without anybody having to remember it.
+func _on_node_added(node: Node) -> void:
+	var button: BaseButton = node as BaseButton
+	if button == null or button.mouse_entered.is_connected(_on_hover.bind(button)):
+		return
+	button.mouse_entered.connect(_on_hover.bind(button))
+	button.pressed.connect(_on_pressed.bind(button))
+
+
+func _on_hover(button: BaseButton) -> void:
+	if not button.disabled:
+		play(LIBRARY.find(SoundLibrary.UI_HOVER), 0.0, INTERFACE)
+
+
+func _on_pressed(button: BaseButton) -> void:
+	var is_no: bool = button.is_in_group(CANCEL_BUTTONS)
+	var id: StringName = SoundLibrary.UI_CANCEL if is_no else SoundLibrary.UI_ACCEPT
+	play(LIBRARY.find(id), 0.0, INTERFACE)
+
+
+func _on_error_reported() -> void:
+	play(LIBRARY.find(SoundLibrary.UI_ERROR), 0.0, INTERFACE)
 
 
 func _follow(layer: Layer, wanted: float, delta: float) -> void:

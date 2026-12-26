@@ -49,6 +49,8 @@ func _physics_process(_delta: float) -> void:
 		_gate.open()
 	elif was_open and not is_open:
 		_gate.close()
+	if is_open != was_open:
+		_play(SoundLibrary.HATCH)
 
 
 func _process(delta: float) -> void:

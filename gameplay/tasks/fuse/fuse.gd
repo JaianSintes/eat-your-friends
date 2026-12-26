@@ -86,7 +86,8 @@ func put(place: Vector3) -> void:
 
 ## It stays in its panel.
 func complete() -> void:
-	super()
+	# Its panel already sounds.
+	is_completed = true
 	carrier_id = NOBODY
 	hide()
 	_interactable.collision_layer = 0

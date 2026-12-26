@@ -59,7 +59,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MENU_ALONE"
 
-[node name="Back" type="Button" parent="Center/Panel/Margin/Main"]
+[node name="Back" type="Button" parent="Center/Panel/Margin/Main" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MENU_BACK"
@@ -82,7 +82,7 @@ text = "UI_MENU_HOST_LEAVES"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Stay" type="Button" parent="Center/Panel/Margin/Confirmation"]
+[node name="Stay" type="Button" parent="Center/Panel/Margin/Confirmation" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MENU_STAY"

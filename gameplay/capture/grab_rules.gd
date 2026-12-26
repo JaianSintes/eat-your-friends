@@ -2,6 +2,7 @@ class_name GrabRules
 extends RefCounted
 ## Whether the chef reaches an ingredient with its hands (GDD §5.2). Each reason goes to the log.
 
+const NOBODY_THERE: StringName = &"nobody_there"
 const TOO_FAR: StringName = &"too_far"
 const OUT_OF_VIEW: StringName = &"out_of_view"
 const WRONG_HEIGHT: StringName = &"wrong_height"
@@ -14,6 +15,16 @@ static func find_problem(
 	from: Vector3, yaw: float, target: PlayerBase, margin: float = 0.0
 ) -> StringName:
 	return find_reach_problem(target.get_world_3d(), from, yaw, target.centre(), margin)
+
+
+## For the host: why that grab is a miss, or empty. `target` is null if it cannot be grabbed.
+static func find_miss(chef: PlayerBase, yaw: float, target: PlayerBase) -> StringName:
+	if target == null:
+		return NOBODY_THERE
+	# The chef is shown a bit in the past, but its last place is already known. The target is
+	# used as shown: the chef saw it even later.
+	var place: Vector3 = chef.sync.latest_place()
+	return find_problem(place, yaw, target, GameConfig.balance.grab_latency_margin)
 
 
 ## The same for any point: also for the posts of the station.

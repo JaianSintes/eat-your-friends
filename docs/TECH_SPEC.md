@@ -196,7 +196,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras macera su ingrediente. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
-  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera.
+  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera. El anfitrión cuenta el fallo a todos con `notify_grab_missed`, solo para que se note.
 
 ### 5.6 Tareas
 
@@ -279,6 +279,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `match_aborted` | motivo |
 | `role_assigned` | jugador, rol, ingrediente |
 | `ingredient_grabbed` | ingrediente, número de capturas |
+| `grab_missed` | — |
 | `marinating_started` | ingrediente, puesto, duración |
 | `ingredient_rescued` | ingrediente, rescatador |
 | `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (nadie lo rescató), `nobody_free` (no queda nadie libre) o `disconnected` |
@@ -457,7 +458,10 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - Los sonidos sin sitio (la alarma, los avisos) se piden con `AudioManager.play`.
 - Hasta que el autor elija la música (`B4-D21`), suena un boceto hecho por código (`MusicSketch`), y los efectos son notas (`Tone`).
 - `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre: el elegido, si está en `sounds.tres`, o su boceto. Así los definitivos entran sin tocar código.
-- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene: en el aire, espera a caer. Quien salta nada más caer toca el suelo un instante que la red puede no enseñar, así que subir después de haber bajado también cuenta como caer. Pararse no borra lo ya andado hasta pasados 0,7 s, y un paso suena como se ha andado la mayor parte: ni soltar la tecla cada poco ni agacharse o frenar un instante sirven para no hacer ruido. Salen de 0,5 m de altura, para que un bordillo no los apague. No los hay en brazos, macerando ni rodando.
+- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene: en el aire, espera a caer. Quien salta nada más caer toca el suelo un instante que la red puede no enseñar, así que subir después de haber bajado también cuenta como caer. Pararse no borra lo ya andado hasta pasados 0,7 s, y un paso suena como se ha andado la mayor parte: ni soltar la tecla cada poco ni agacharse o frenar un instante sirven para no hacer ruido. Salen de 0,5 m de altura, para que un bordillo no los apague. No los hay en brazos, macerando ni rodando. **Saltos y caídas** (`Leaps`) se deducen igual.
+- **Lo que pasa en la partida** (`MatchSounds`, en la escena de partida) suena con los eventos del bus. Solo viaja un mensaje para esto, el del agarre fallado, porque lo decide el anfitrión. Cada tarea (`TaskObject`) hace sus propios sonidos.
+- **Saltar y caer** solo suena en los ingredientes: el chef no salta y sube los escalones solo. Hay salto cuando el cuerpo se separa 0,25 m del suelo, y la caída solo es discreta si ha estado agachado todo el vuelo. Los cuatro comparten los sonidos: para tener uno por ingrediente (`GDD.md` §11.2) hará falta un nombre por cada uno en `SoundLibrary`.
+- **Botones:** `AudioManager` hace sonar todos los que entran en el árbol. Los que vuelven atrás o dicen que no están en el grupo `cancel_buttons`.
 
 ---
 

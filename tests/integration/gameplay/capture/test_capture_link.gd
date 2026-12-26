@@ -43,7 +43,7 @@ func test_what_the_host_ignores_goes_to_the_log() -> void:
 	assert_str(lines.text).contains("cannot place anybody: %s" % CaptureLink.NOT_THE_CHEF)
 	OS.remove_logger(lines)
 	for reason: StringName in [
-		CaptureLink.NOT_THE_CHEF, CaptureLink.NOBODY_THERE, CaptureLink.WAITING
+		CaptureLink.NOT_THE_CHEF, GrabRules.NOBODY_THERE, CaptureLink.WAITING
 	]:
 		assert_str(lines.text).contains(reason)
 
@@ -93,6 +93,23 @@ func test_the_last_known_place_of_the_chef_counts() -> void:
 	chef.sync.buffer.add(MovementState.create(1.0, Vector3.ZERO, Vector2.ZERO, false), 0.0)
 	_ask(sessions[1], _id(sessions[2]))
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
+
+
+## In every machine, also in the one of the chef. What the host ignores is not a miss.
+func test_everybody_knows_that_the_chef_misses() -> void:
+	var sessions: Array[Node] = await _create_match(1)
+	var misses: Array[bool] = []
+	var note: Callable = func() -> void: misses.append(true)
+	EventBus.grab_missed.connect(note)
+	_ask(sessions[1], CaptureLink.NOBODY)
+	assert_bool(await _until(func() -> bool: return misses.size() == 3)).is_true()
+	_ask(sessions[1], CaptureLink.NOBODY)
+	_ask(sessions[2], CaptureLink.NOBODY)
+	await _wait_for_the_host()
+	_service(sessions[2]).finish()
+	_service(sessions[2]).notify_grab_missed()
+	EventBus.grab_missed.disconnect(note)
+	assert_array(misses).has_size(3)
 
 
 func test_a_miss_makes_the_chef_wait() -> void:

@@ -20,6 +20,8 @@ var gain_db: float = 0.0
 var pitch: float = 1.0
 ## For the ones that sound again and again: its filter stays.
 var is_frequent: bool = false
+## It goes away when it ends.
+var is_for_once: bool = false
 
 var _player: AudioStreamPlayer3D
 var _occlusion: Occlusion
@@ -34,6 +36,20 @@ func _ready() -> void:
 	_player.attenuation_filter_cutoff_hz = NO_FILTER_HZ
 	_player.finished.connect(stop)
 	add_child(_player)
+
+
+## For what happens once. It belongs to `parent`, and it stays in that place.
+static func play_at(
+	parent: Node, place: Vector3, stream: AudioStream, metres: float, gain: float = 0.0
+) -> PlacedSound:
+	var sound: PlacedSound = PlacedSound.new()
+	sound.is_for_once = true
+	sound.top_level = true
+	sound.gain_db = gain
+	parent.add_child(sound)
+	sound.global_position = place
+	sound.play(stream, metres)
+	return sound
 
 
 ## Who listens can come closer, or go behind a wall, while it sounds.
@@ -68,6 +84,12 @@ func stop() -> void:
 	if not is_frequent:
 		_player.bus = BUS
 		_bus = null
+	if is_for_once:
+		queue_free()
+
+
+func current() -> AudioStream:
+	return _player.stream
 
 
 func is_sounding() -> bool:
