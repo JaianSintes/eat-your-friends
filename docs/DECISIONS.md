@@ -158,7 +158,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D62 | Detalles del derribo | Sale a la velocidad de la Embestida y frena sin saltos: tras los 3,5 m rueda 1,5 m más (`tumble_distance`) y se para justo al levantarse. El cuerpo va atravesado en su camino y gira lo que avanza, también al Rodar, y no con la vista de su jugador. Sube 0,4 m, salvo si ya iba agachado. En el suelo ocupa lo mismo que agachado, puede mirar y hablar, y se le apaga la linterna | INICIAL | GDD §4.3, An. A | Asistente | 2026-12-25 |
 | B3-D63 | Detalles del rastro | Huele los sitios por donde han pasado, no los cuerpos: enseña la parte de cada rastro que está en el radio, aunque quien lo dejó esté ya lejos (#168). No va más allá de donde estaba cada uno cuando el chef empezó a oler. Va desviado 1 m hacia un lado al azar, que gira poco a poco. Se ve a través de muebles y muros, y con quien lleva rato quieto queda una mancha cerca de su sitio. Si el rastro sale del radio y vuelve, queda cortado, y no se dibuja nada entre los dos trozos | INICIAL | GDD §5.3, An. A | Asistente | 2026-12-25 |
 | B3-D64 | Utilidad de la Visión | Se mantiene como está, aunque ahora parezca floja: mejora con el número de objetivos que haya en el mapa | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
-| B3-D65 | Cámara de Rodar | Cuando Rodar tenga su animación, en M6, la cámara sigue la vista de quien rueda (#151). Hasta entonces no gira | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
+| B3-D65 | Cámara de Rodar | La cámara sigue la vista de quien rueda (#151). Los detalles, en B3-D66 | CERRADA | GDD §4.3 | Autor | 2026-12-25 |
+| B3-D66 | Detalles de la cámara al rodar | Gira hacia donde rueda el cuerpo, pero casi siempre más despacio que él: como mucho, una vuelta por segundo. En llano el cuerpo ya da casi tres, y cuesta abajo más de cinco, y no se vería nada. Si cambia de dirección, sigue desde donde estaba, sin saltos. Se endereza por el camino más corto, en un cuarto de segundo, en cuanto deja de rodar. Lo que lleva en la mano gira con ella. Solo gira la cámara, y con ella de qué lado llegan los sonidos: la linterna, su voz y hacia dónde mira el jugador no cambian. A quien derriban no le gira. Se podrá quitar en los ajustes de M7 (`does_view_roll`) | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -193,6 +194,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B4-D27 | Detalles del aspecto en el juego | La animación sale de la velocidad a la que se ve moverse al personaje, no de un mensaje de red. Hasta M6, agachado se aplasta y tumbado se gira entero, sin animación propia, y los que no tienen modelo siguen siendo cápsulas | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-24 |
 | B4-D28 | Forma de hacer los demás personajes | Con el estilo de la Seta, ojos incluidos: un script de Blender los crea desde cero, con los mismos brazos, piernas y esqueleto, y los colores en los vértices en vez de textura | CERRADA | TECH_SPEC §5.11 | Autor | 2026-12-25 |
 | B4-D29 | Sombra propia de los personajes | Un personaje no se da sombra a sí mismo, pero sí al suelo y a las paredes. Lo pidió el autor (#149); la forma de hacerlo, en los shaders, es del asistente | INICIAL | TECH_SPEC §5.11 | Asistente | 2026-12-25 |
+| B4-D34 | Volumen de la música | La base a −14 dB, la tensión a −8 dB y el hambre a −12 dB, con entradas y salidas de 1 s. Suena en la partida y se calma con los resultados; en el menú y la sala no hay música todavía. El boceto actual es provisional | INICIAL | TECH_SPEC §8.4 | Asistente | 2026-12-26 |
 
 ## Bloque 5 · Técnica
 
@@ -322,7 +324,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde. **Excepciones modificadas por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
-| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 | B8-D19 | Límites del hook de comandos | Se aceptan como límite conocido: hay formas de escribir un comando que no reconoce | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
@@ -411,5 +413,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-25 | B3-D61 | El derribado resbalaba hasta 3,5 m en total y se quedaba tirado | Tras los 3,5 m sigue rodando en la misma dirección, poco a poco, hasta que se levanta | El autor lo probó y faltaba la inercia (#169) |
 | 2026-12-26 | B2-D25 | M4 y M5, abiertos con detalles por comprobar | El autor los cierra con esos detalles pendientes, y empieza M6. La regla sigue igual para los demás | Todos sus criterios se cumplen, y lo que falta se mira en las próximas partidas (#173) |
 | 2026-12-26 | B5-D15 | Godot 4.8 se reconsidera tras M5 | Seguimos en la 4.7.2 hasta después de la v1.0 | Nada de lo que falta la necesita, y cambiar obligaría a repetir las pruebas de Steam, voz y red (#195) |
+| 2026-12-26 | B8-D16 | Un PR se apartaba tras dos rondas rechazadas (CODING_GUIDELINES §9.5) | Tras cinco | El autor quiere menos interrupciones (#197) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

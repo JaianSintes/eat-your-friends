@@ -12,7 +12,6 @@ var _abilities: AbilityLink
 var _player: PlayerBase
 
 @onready var _text: Label = $Text
-@onready var _sound: AudioStreamPlayer = $Sound
 
 
 func _ready() -> void:
@@ -51,5 +50,4 @@ func stop() -> void:
 
 
 func _on_failed() -> void:
-	_sound.stream = Tone.create(FAILED_NOTES, NOTE_SECONDS)
-	_sound.play()
+	AudioManager.play(Tone.create(FAILED_NOTES, NOTE_SECONDS))

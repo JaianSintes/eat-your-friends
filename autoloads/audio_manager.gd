@@ -1,0 +1,106 @@
+extends Node
+## Plays the music, and the sounds that do not come from any place (TECH_SPEC §4). The ones that
+## do are PlacedSound, and the voice has its own way.
+
+## Layers of the music (GDD §11.1), that sound at the same time.
+enum Layer { BASE, TENSION, HUNGER }
+
+const MUSIC: StringName = &"Music"
+const SOUNDS: StringName = &"SFX"
+const INTERFACE: StringName = &"UI"
+## Low: the voices and the steps matter more.
+const LAYER_DB: Dictionary[Layer, float] = {
+	Layer.BASE: -14.0,
+	Layer.TENSION: -8.0,
+	Layer.HUNGER: -12.0,
+}
+## Seconds of a layer to come in or to go away.
+const FADE_TIME: float = 1.0
+
+## From 0 to 1: how loud the tension has to be, and the hunger.
+var tension: float = 0.0
+var hunger: float = 0.0
+
+var _layers: AudioStreamSynchronized
+var _music: AudioStreamPlayer = AudioStreamPlayer.new()
+## How much of each layer sounds now.
+var _heard: Dictionary[Layer, float] = {}
+
+
+func _ready() -> void:
+	_music.bus = MUSIC
+	add_child(_music)
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	_follow(Layer.TENSION, tension, delta)
+	_follow(Layer.HUNGER, hunger, delta)
+
+
+func start_music() -> void:
+	tension = 0.0
+	hunger = 0.0
+	if _layers == null:
+		_layers = MusicSketch.create()
+		_music.stream = _layers
+	_set_heard(Layer.BASE, 1.0)
+	_set_heard(Layer.TENSION, 0.0)
+	_set_heard(Layer.HUNGER, 0.0)
+	_music.play()
+	set_process(true)
+
+
+func stop_music() -> void:
+	_music.stop()
+	set_process(false)
+
+
+func is_music_on() -> bool:
+	return _music.playing
+
+
+## From 0 to 1.
+func heard(layer: Layer) -> float:
+	return _heard.get(layer, 0.0)
+
+
+## Everybody hears it the same, wherever they are. With `seconds`, it ends then: for the ones that
+## repeat. Who asks can stop it before.
+func play(stream: AudioStream, seconds: float = 0.0, bus: StringName = SOUNDS) -> AudioStreamPlayer:
+	var player: AudioStreamPlayer = AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = bus
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+	if seconds > 0.0:
+		get_tree().create_timer(seconds).timeout.connect(player.queue_free)
+	return player
+
+
+## The sounds that have not ended.
+func playing() -> Array[AudioStreamPlayer]:
+	var found: Array[AudioStreamPlayer] = []
+	for child: Node in get_children():
+		if child != _music and not child.is_queued_for_deletion():
+			found.append(child as AudioStreamPlayer)
+	return found
+
+
+func stop_sounds() -> void:
+	for player: AudioStreamPlayer in playing():
+		player.queue_free()
+
+
+func _follow(layer: Layer, wanted: float, delta: float) -> void:
+	if heard(layer) != wanted:
+		_set_heard(layer, move_toward(heard(layer), wanted, delta / FADE_TIME))
+
+
+func _set_heard(layer: Layer, amount: float) -> void:
+	_heard[layer] = amount
+	var db: float = Attenuation.SILENCE_DB
+	if amount > 0.0:
+		db = LAYER_DB[layer] + linear_to_db(amount)
+	_layers.set_sync_stream_volume(layer, db)
