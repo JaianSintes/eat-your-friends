@@ -10,7 +10,6 @@ const MEASURE: String = "--measure="
 const NO_OUTLINE: String = "--no-outline"
 ## Of the stand-ins.
 const COLORS: Dictionary[StringName, Color] = {
-	&"chef": Color("#FFFFFF"),
 	&"carrot": Color("#F0852D"),
 	&"steak": Color("#F29BA8"),
 }

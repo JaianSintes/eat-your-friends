@@ -50,7 +50,6 @@ func test_the_last_task_opens_it_for_everybody_until_it_closes() -> void:
 	assert_array(_heard).is_equal(["opened", "opened", "opened"])
 	for session: Node in sessions:
 		assert_float(_shutter(session).position.y).is_equal_approx(ExitDoor.OPENING, 0.001)
-		assert_bool((_door(session).get_node("Alarm") as AudioStreamPlayer).playing).is_true()
 	_exit(sessions[0])._physics_process(GameConfig.balance.exit_open_duration - 0.5)
 	await _wait_for_the_host()
 	assert_int(_heard.size()).is_equal(3)

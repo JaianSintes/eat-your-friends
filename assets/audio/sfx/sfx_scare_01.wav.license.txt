@@ -1,0 +1,9 @@
+title: penguin_RIP 02
+author: ouren
+source_url: https://opengameart.org/content/penguin-sfx
+license: CC-BY 3.0
+license_url: https://creativecommons.org/licenses/by/3.0/
+origin: third_party
+downloaded_on: 2026-12-26
+modifications: Mono, 48 kHz, louder or quieter, cut
+ai_tool: none

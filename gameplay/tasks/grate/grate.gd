@@ -3,6 +3,8 @@ extends TaskObject
 ## The rusty grate (GDD §7.2): one player at a time saws it, and what is done stays done. Its
 ## bars go away as it advances.
 
+var _saw: PlacedSound = PlacedSound.new()
+
 @onready var _interactable: Interactable = $Interactable
 @onready var _bars: Node3D = $Bars
 
@@ -12,6 +14,16 @@ func _ready() -> void:
 	_interactable.can_use = func(_player_id: int) -> bool: return not is_completed
 	_interactable.used.connect(_on_used)
 	_interactable.kept.connect(_on_kept)
+	add_child(_saw)
+
+
+## The sound of sawing goes on while somebody does it.
+func _process(_delta: float) -> void:
+	var is_sawing: bool = not is_completed and not _interactable.users.is_empty()
+	if is_sawing and not _saw.is_sounding():
+		_saw.play(SOUNDS.find(SoundLibrary.SAW), GameConfig.balance.grate_noise_radius)
+	elif not is_sawing and _saw.is_sounding():
+		_saw.stop()
 
 
 func complete() -> void:

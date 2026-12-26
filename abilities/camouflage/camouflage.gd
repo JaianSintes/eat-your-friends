@@ -57,6 +57,7 @@ func start(choice: int) -> bool:
 func finish() -> void:
 	set_physics_process(false)
 	_set_disguised(false)
+	body.visual.do_once(LookMoves.PLANT)
 	super()
 
 

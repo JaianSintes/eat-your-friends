@@ -7,12 +7,15 @@ uniform sampler2D albedo_texture : source_color, hint_default_white, filter_line
 // Angle to the light where the shadow starts, and how soft its edge is.
 uniform float shadow_start : hint_range(-1.0, 1.0) = 0.15;
 uniform float shadow_softness : hint_range(0.001, 0.5) = 0.03;
+// Less than 1 for the hands in first person: they are as big as always, but no wall is in front.
+uniform float z_clip_scale : hint_range(0.01, 1.0) = 1.0;
 
 #include "res://assets/shaders/own_shadow.gdshaderinc"
 
 void vertex() {
 	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	NORMAL = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
+	Z_CLIP_SCALE = z_clip_scale;
 	if (IN_SHADOW_PASS) {
 		VERTEX = skip_own_shadow(VERTEX, PROJECTION_MATRIX, INV_VIEW_MATRIX, MODEL_MATRIX[3].y);
 	}
