@@ -99,8 +99,12 @@ func is_cooked() -> bool:
 
 
 func play(animation_name: StringName, rate: float = 1.0) -> void:
-	if _animations != null:
-		_animations.play(animation_name, BLEND, rate)
+	if _animations == null:
+		return
+	_animations.speed_scale = rate
+	# To ask for the same one again would blend it with itself.
+	if _animations.assigned_animation != animation_name:
+		_animations.play(animation_name, BLEND)
 
 
 func animation() -> StringName:
@@ -116,7 +120,7 @@ func _process(delta: float) -> void:
 		return
 	step.y = 0.0
 	# A jump to another place is not a run.
-	var speed: float = minf(step.length() / delta, _data.sprint_speed)
+	var speed: float = minf(step.length() / delta, GameConfig.fastest_speed())
 	_speed = lerpf(_speed, speed, 1.0 - exp(-delta / STEADY))
 	_animate()
 
@@ -134,12 +138,17 @@ func _roll(step: Vector3) -> void:
 func _animate() -> void:
 	var name_of_it: StringName = IDLE
 	var rate: float = 1.0
-	if _speed > (_data.walk_speed + _data.sprint_speed) * 0.5:
+	# The chef does not sprint, and its speed is not in its data (GDD §5.1).
+	var does_sprint: bool = _data.sprint_speed > 0.0
+	var walk_speed: float = (
+		_data.walk_speed if does_sprint else GameConfig.balance.chef_speed_by_phase[0]
+	)
+	if does_sprint and _speed > (walk_speed + _data.sprint_speed) * 0.5:
 		name_of_it = SPRINT
 		rate = _speed / _data.sprint_speed
 	elif _speed > SLOWEST:
 		name_of_it = WALK
-		rate = _speed / _data.walk_speed
+		rate = _speed / walk_speed
 	play(name_of_it, rate)
 
 
