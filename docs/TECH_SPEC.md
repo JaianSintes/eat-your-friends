@@ -196,7 +196,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras macera su ingrediente. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
-  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera.
+  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera. El anfitrión cuenta el fallo a todos con `notify_grab_missed`, solo para que se note.
 
 ### 5.6 Tareas
 
@@ -279,6 +279,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `match_aborted` | motivo |
 | `role_assigned` | jugador, rol, ingrediente |
 | `ingredient_grabbed` | ingrediente, número de capturas |
+| `grab_missed` | — |
 | `marinating_started` | ingrediente, puesto, duración |
 | `ingredient_rescued` | ingrediente, rescatador |
 | `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (nadie lo rescató), `nobody_free` (no queda nadie libre) o `disconnected` |

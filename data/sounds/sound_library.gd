@@ -13,6 +13,7 @@ const GRABBED: StringName = &"grabbed"
 const MARINATE: StringName = &"marinate"
 const RESCUED: StringName = &"rescued"
 const CHEF_GRAB: StringName = &"chef_grab"
+const CHEF_MISS: StringName = &"chef_miss"
 const CHEF_LAUGH: StringName = &"chef_laugh"
 const CHEF_INHALE: StringName = &"chef_inhale"
 ## Followed by the phase of the hunger that starts.
@@ -37,6 +38,7 @@ const DEFEAT: StringName = &"defeat"
 const UI_HOVER: StringName = &"ui_hover"
 const UI_ACCEPT: StringName = &"ui_accept"
 const UI_CANCEL: StringName = &"ui_cancel"
+const UI_ERROR: StringName = &"ui_error"
 ## They go on until somebody stops them.
 const LOOPS: Array[StringName] = [SAW, EXIT_ALARM]
 ## Of the provisional ones: the hertz of each note, seconds of each one and how fast they fade.
@@ -50,6 +52,7 @@ const SKETCHES: Dictionary[StringName, Array] = {
 	MARINATE: [[392.0, 330.0, 262.0], 0.22, 3.0],
 	RESCUED: [[523.0, 659.0, 784.0], 0.1, 3.0],
 	CHEF_GRAB: [[140.0, 105.0], 0.1, 8.0],
+	CHEF_MISS: [[165.0, 124.0, 98.0], 0.09, 5.0],
 	CHEF_LAUGH: [[196.0, 165.0, 196.0, 165.0, 131.0], 0.13, 7.0],
 	CHEF_INHALE: [[330.0, 370.0, 415.0, 466.0, 523.0, 587.0, 659.0, 740.0], 0.25, 0.0],
 	&"chef_roar_hungry": [[70.0, 58.0, 74.0, 52.0], 0.3, 1.0],
@@ -76,6 +79,7 @@ const SKETCHES: Dictionary[StringName, Array] = {
 	UI_HOVER: [[1200.0], 0.03, 60.0],
 	UI_ACCEPT: [[660.0, 880.0], 0.05, 15.0],
 	UI_CANCEL: [[660.0, 440.0], 0.05, 15.0],
+	UI_ERROR: [[330.0, 311.0], 0.12, 4.0],
 }
 
 static var _sketches: Dictionary[StringName, AudioStream] = {}
