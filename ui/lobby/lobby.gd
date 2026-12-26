@@ -54,6 +54,7 @@ func _update() -> void:
 	var choices: LobbyChoices = NetSession.choices.current
 	var own_id: int = multiplayer.get_unique_id()
 	_players.show_players(player_ids, choices)
+	_players.set_open(not _is_loading)
 	_ingredients.is_open = not _is_loading
 	_ingredients.show_choices(choices, PlayerRows.describe)
 	_want_chef.set_pressed_no_signal(choices.wants_chef(own_id))
