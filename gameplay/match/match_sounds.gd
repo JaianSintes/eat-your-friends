@@ -1,7 +1,7 @@
 class_name MatchSounds
 extends Node3D
 ## What everybody hears of what happens in the match (GDD §11.2). Each machine makes the sounds
-## with the events that it already knows: nothing of this travels. The tasks make their own.
+## with the events that it already knows: no sound travels. The tasks make their own.
 
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 const CAMOUFLAGE: StringName = &"camouflage"
