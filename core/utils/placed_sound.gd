@@ -6,10 +6,20 @@ extends Node3D
 const BUS: StringName = &"SFX"
 ## The filter of the engine for far sounds is off with this frequency.
 const NO_FILTER_HZ: float = 20500.0
+## Metres from the feet to the highest eyes, the ones of the chef. The radii are along the floor,
+## and this difference of height is only that of a body.
+const BODY_HEIGHT: float = 2.0
 
 ## Metres that it reaches in sight, and behind a wall.
 var radius: float = 0.0
 var wall_radius: float = 0.0
+
+## Decibels over what the distance leaves.
+var gain_db: float = 0.0
+## 1 is the one of the sound itself.
+var pitch: float = 1.0
+## For the ones that sound again and again: its filter stays.
+var is_frequent: bool = false
 
 var _player: AudioStreamPlayer3D
 var _occlusion: Occlusion
@@ -34,7 +44,7 @@ func _process(delta: float) -> void:
 		return
 	_occlusion.advance(delta, get_world_3d(), global_position, listener.global_position)
 	_bus.set_cutoff(_occlusion.cutoff_hz())
-	_player.volume_db = volume_from(listener.global_position)
+	_player.volume_db = volume_from(listener.global_position) + gain_db
 
 
 ## `behind` are the metres behind a wall. Without them, the ones of every sound.
@@ -46,6 +56,7 @@ func play(stream: AudioStream, metres: float, behind: float = -1.0) -> void:
 		_bus = MuffledBus.new(BUS)
 		_player.bus = _bus.name
 	_player.stream = stream
+	_player.pitch_scale = pitch
 	_process(0.0)
 	_player.play()
 	set_process(true)
@@ -54,8 +65,9 @@ func play(stream: AudioStream, metres: float, behind: float = -1.0) -> void:
 func stop() -> void:
 	set_process(false)
 	_player.stop()
-	_player.bus = BUS
-	_bus = null
+	if not is_frequent:
+		_player.bus = BUS
+		_bus = null
 
 
 func is_sounding() -> bool:
@@ -64,7 +76,9 @@ func is_sounding() -> bool:
 
 ## For who hears it from there, with the walls of now.
 func volume_from(ear: Vector3) -> float:
-	var distance: float = global_position.distance_to(ear)
+	var way: Vector3 = ear - global_position
+	way.y = maxf(absf(way.y) - BODY_HEIGHT, 0.0)
+	var distance: float = way.length()
 	return _occlusion.volume_db(
 		Attenuation.volume_db(distance, 0.0, radius),
 		Attenuation.volume_db(distance, 0.0, wall_radius)

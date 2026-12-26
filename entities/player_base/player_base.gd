@@ -41,6 +41,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
+@onready var _footsteps: Footsteps = $Footsteps
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -83,6 +84,7 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 		# It moves in every frame, not in the physics steps.
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	sync.start(self, link)
+	_footsteps.start(self)
 
 
 func _process(delta: float) -> void:
@@ -241,6 +243,7 @@ func teleport(place: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_takeoff = Vector3.ZERO
 	reset_physics_interpolation()
+	_footsteps.start_again()
 
 
 func state_at(time: float) -> MovementState:
