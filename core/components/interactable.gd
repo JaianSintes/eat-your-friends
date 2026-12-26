@@ -51,6 +51,12 @@ func set_users(
 		kept.emit(done)
 
 
+## The match is over: nobody holds it, and nothing else happens.
+func let_everybody_go() -> void:
+	users = []
+	_presses = []
+
+
 ## With the delay, the answer to an old press can arrive after pressing again.
 func is_held_with(player_id: int, press: int) -> bool:
 	var index: int = users.find(player_id)
