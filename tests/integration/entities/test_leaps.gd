@@ -55,6 +55,17 @@ func test_another_player_sounds_too() -> void:
 	assert_array(_heard).not_contains([SOUNDS.find(SoundLibrary.JUMP)])
 
 
+## Neither the network nor a slow machine shows the instant when it touches the floor.
+func test_who_jumps_as_soon_as_it_lands_sounds_twice() -> void:
+	var body: PlayerBase = await _add(false)
+	await _move(body, 0.1, 10)
+	_heard.clear()
+	await _move(body, -0.05, 14)
+	await _move(body, 0.05, 6)
+	await _wait(2)
+	assert_array(_heard).is_equal([SOUNDS.find(SoundLibrary.LAND), SOUNDS.find(SoundLibrary.JUMP)])
+
+
 func test_the_steps_of_a_stair_are_not_jumps() -> void:
 	var body: PlayerBase = await _add(false)
 	for _step: int in 10:
