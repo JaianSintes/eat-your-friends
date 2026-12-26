@@ -56,7 +56,7 @@ func test_the_fuse_in_its_panel_sounds_once() -> void:
 	_tasks(sessions[1]).notify_task_completed(TaskBoard.FUSE, [1])
 	await get_tree().process_frame
 	get_tree().node_added.disconnect(_on_node_added)
-	assert_array(_heard).is_equal([SOUNDS.find(SoundLibrary.TASK_DONE)])
+	assert_array(_heard).is_equal([_library.find(SoundLibrary.TASK_DONE)])
 	assert_vector(_places[0]).is_equal(panel)
 
 
