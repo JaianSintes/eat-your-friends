@@ -98,6 +98,15 @@ func test_crouching_can_be_held_or_toggled() -> void:
 	assert_bool(input.read(0.0).wants_crouch).is_true()
 	GameConfig.start_settings("")
 	assert_bool(input.read(0.0).wants_crouch).is_false()
+	# The key that was held when the menu opened does not count as the one that toggles it.
+	Input.action_press("crouch")
+	assert_bool(input.read_keys().wants_crouch).is_true()
+	Input.action_release("crouch")
+	input.read(0.0)
+	GameConfig.change_setting(&"is_crouch_toggled", true)
+	await get_tree().process_frame
+	assert_bool(input.read_keys().wants_crouch).is_false()
+	GameConfig.start_settings("")
 
 
 ## Whether it is crouched with the key down, up, down and up.

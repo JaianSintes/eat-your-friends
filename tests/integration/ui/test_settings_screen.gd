@@ -186,6 +186,20 @@ func test_the_keys_of_the_interface_can_be_chosen_too() -> void:
 		assert_bool(_key_button(screen, &"grab").button_pressed).is_false()
 
 
+func test_a_double_click_on_a_row_does_not_choose_the_click() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	_key_button(screen, &"jump").button_pressed = true
+	for is_double: bool in [true, false]:
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.double_click = is_double
+		get_viewport().push_input(click)
+		assert_bool(_key_button(screen, &"jump").button_pressed).is_equal(is_double)
+	assert_int(KeyBindings.code_of(&"jump")).is_equal(-MOUSE_BUTTON_LEFT)
+
+
 func test_without_a_row_waiting_no_key_changes_anything() -> void:
 	var screen: SettingsScreen = _create_screen()
 	_show_controls(screen)

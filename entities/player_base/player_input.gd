@@ -39,7 +39,8 @@ func read(_delta: float) -> PlayerIntent:
 		return read_keys()
 	var intent: PlayerIntent = PlayerIntent.new()
 	# Who has it toggled does not stand up in its hiding place for opening the menu.
-	intent.wants_crouch = _is_crouched and GameConfig.settings.is_crouch_toggled
+	_is_crouched = _is_crouched and GameConfig.settings.is_crouch_toggled
+	intent.wants_crouch = _is_crouched
 	return intent
 
 
