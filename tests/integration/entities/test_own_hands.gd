@@ -88,7 +88,7 @@ func test_they_do_what_the_player_does() -> void:
 	body.is_using = true
 	assert_str(await _see(body)).is_equal(LookMoves.USE)
 	body.is_using = false
-	body.is_carrying_item = true
+	body.hands.is_holding = true
 	assert_str(await _see(body)).is_equal(OwnHands.HOLD)
 	var chef: PlayerBase = _add(CHEF, Vector3(0.0, 0.0, 5.0), false)
 	body.captivity.be_carried(chef)

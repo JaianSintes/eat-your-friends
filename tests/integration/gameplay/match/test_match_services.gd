@@ -39,18 +39,18 @@ func test_the_exit_opens_only_during_the_match() -> void:
 
 func test_the_last_survivor_is_shown_only_during_the_match() -> void:
 	var survivor: Label = _scene.get_node("Interface/Countdowns/Survivor")
-	var sound: AudioStreamPlayer = _scene.get_node("Interface/Countdowns/Sound")
+	AudioManager.stop_sounds()
 	_services.finale.notify_last_survivor(7, 90.0)
 	(_scene.get_node("Interface/Countdowns") as Countdowns)._process(0.1)
 	assert_bool(survivor.is_visible_in_tree()).is_true()
-	assert_bool(sound.playing).is_false()
+	assert_array(AudioManager.playing()).is_empty()
 	_services.finale.notify_pulse()
-	assert_bool(sound.playing).is_true()
+	assert_array(AudioManager.playing()).has_size(1)
 	_end_match()
 	assert_bool(survivor.is_visible_in_tree()).is_false()
-	sound.stop()
+	AudioManager.stop_sounds()
 	_services.finale.notify_pulse()
-	assert_bool(sound.playing).is_false()
+	assert_array(AudioManager.playing()).is_empty()
 
 
 func test_the_hunger_reaches_the_chef_only_during_the_match() -> void:

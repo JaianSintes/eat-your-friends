@@ -12,6 +12,9 @@ const SAME: Dictionary[StringName, StringName] = {
 	LookMoves.CROUCH_WALK: LookMoves.WALK,
 }
 
+## It has the fuse in its hand, which says it.
+var is_holding: bool = false
+
 var _body: PlayerBase
 var _animations: AnimationPlayer
 
@@ -49,7 +52,7 @@ func _process(delta: float) -> void:
 
 
 func _choose(moves: LookMoves) -> StringName:
-	if _body.is_carrying_item and not _body.captivity.is_active():
+	if is_holding and not _body.captivity.is_active():
 		return HOLD
 	var found: StringName = SAME.get(moves.animation, moves.animation)
 	# The chef does not jump: it has nothing to do when it lands.

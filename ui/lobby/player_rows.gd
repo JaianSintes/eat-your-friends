@@ -30,6 +30,14 @@ func show_players(player_ids: PackedInt32Array, choices: LobbyChoices) -> void:
 		_fill_row(player_id, choices)
 
 
+## When it is not, nobody can be taken out.
+func set_open(is_open: bool) -> void:
+	for child: Node in get_children():
+		var expel: Button = child as Button
+		if expel != null:
+			expel.disabled = not is_open
+
+
 ## Without a name, by its place in the lobby.
 static func describe(player_id: int) -> String:
 	var text: String = NetSession.player_name(player_id)

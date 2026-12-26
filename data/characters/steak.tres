@@ -1,11 +1,17 @@
 [gd_resource type="Resource" script_class="CharacterData" format=3]
 
 [ext_resource type="Script" path="res://data/characters/character_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/art/characters/sk_steak_raw.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/art/characters/sk_steak_half.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/art/characters/sk_steak_cooked.glb" id="4"]
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_hands_gloves.glb" id="9"]
 
 [resource]
 script = ExtResource("1")
 hands = ExtResource("9")
+model = ExtResource("2")
+half_cooked_model = ExtResource("3")
+cooked_model = ExtResource("4")
 walk_speed = 4.0
 sprint_speed = 6.5
 crouch_speed = 2.0

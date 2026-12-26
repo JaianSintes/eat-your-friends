@@ -93,9 +93,13 @@ func is_lying() -> bool:
 	return _is_lying
 
 
-## Until the end of the match (GDD §6.3).
+## Each time that it is rescued, and until the end of the match (GDD §6.3).
 func set_cooked() -> void:
-	if _is_cooked:
+	if not _is_cooked and _data.half_cooked_model != null:
+		_is_cooked = true
+		_put_on(_data.half_cooked_model)
+		return
+	if _is_cooked and _data.half_cooked_model == null:
 		return
 	_is_cooked = true
 	if _data.cooked_model != null:

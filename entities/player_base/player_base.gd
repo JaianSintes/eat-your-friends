@@ -22,8 +22,6 @@ var can_move: bool = true
 var is_disguised: bool = false
 ## It holds the key on an object, as the host says.
 var is_using: bool = false
-## It has the fuse in its hand, which says it.
-var is_carrying_item: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
 var intent: PlayerIntent = PlayerIntent.new()
@@ -46,6 +44,8 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
 @onready var hands: OwnHands = $Head/Camera/Hands
+@onready var _footsteps: Footsteps = $Footsteps
+@onready var _leaps: Leaps = $Leaps
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -89,6 +89,8 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 		# It moves in every frame, not in the physics steps.
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	sync.start(self, link)
+	_footsteps.start(self)
+	_leaps.start(self)
 
 
 func _process(delta: float) -> void:
@@ -100,7 +102,7 @@ func _process(delta: float) -> void:
 		# The camera turns at once with the mouse, not in the next physics step. The head is not
 		# interpolated for this reason; its place still is, because it is the one of the body.
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
-		_view.advance(delta, is_rolling(), velocity, data.body_radius)
+		_view.advance(delta, _is_rolling(), velocity, data.body_radius)
 		_camera.basis = _view.turn_in(_head.basis)
 	elif visual.is_visible_in_tree():
 		Gestures.show(self)
@@ -229,14 +231,14 @@ func can_use_objects() -> bool:
 	return not is_disguised
 
 
-## With its ability, and not because somebody has knocked it down.
-func is_rolling() -> bool:
-	return ability is Roll and ability.is_active
-
-
 ## Where this player speaks and hears from.
 func head() -> Node3D:
 	return _head
+
+
+## From the body to what it sees, also while its view rolls.
+func eyes() -> Transform3D:
+	return _head.transform * _camera.transform
 
 
 ## Middle of the body, in its current posture.
@@ -290,3 +292,9 @@ func _set_height(height: float) -> void:
 	_shape.height = height
 	_collision.position.y = height * 0.5
 	visual.set_height(height)
+
+
+## Only for who plays: with its ability, and not because somebody has knocked it down. It stops
+## with its body, without waiting for the host to say that it is over.
+func _is_rolling() -> bool:
+	return ability is Roll and ability.is_active and _states.current.name == &"UsingAbility"

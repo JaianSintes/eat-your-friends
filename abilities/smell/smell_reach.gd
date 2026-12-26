@@ -25,11 +25,13 @@ static func reaches(world: World3D, nose: Vector3, place: Vector3, phase: int) -
 	return nose.distance_to(scent) < reveal_radius(world, nose, scent, phase)
 
 
-## Metres that it is heard towards that point.
-static func sound_radius(world: World3D, nose: Vector3, ear: Vector3, phase: int) -> float:
+## Metres that it is heard.
+static func sound_radius(phase: int) -> float:
+	return GameConfig.balance.smell_sound_radius_by_phase[phase]
+
+
+## The same behind a wall: as far as it reveals or, if it does not, like any other sound.
+static func wall_sound_radius(phase: int) -> float:
 	var balance: BalanceConfig = GameConfig.balance
-	var radius: float = balance.smell_sound_radius_by_phase[phase]
-	if not Occlusion.is_behind_a_wall(world, nose, ear):
-		return radius
 	var behind: float = balance.smell_wall_radius_by_phase[phase]
-	return behind if behind > 0.0 else radius * balance.sfx_wall_radius_factor
+	return behind if behind > 0.0 else sound_radius(phase) * balance.sfx_wall_radius_factor
