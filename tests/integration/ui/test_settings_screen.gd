@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 const SCREEN: PackedScene = preload("res://ui/settings/settings_screen.tscn")
 const MAIN_MENU: PackedScene = preload("res://ui/menus/main_menu.tscn")
 const MATCH_MENU: PackedScene = preload("res://ui/menus/match_menu.tscn")
+const ROLE_SCREEN: PackedScene = preload("res://ui/hud/role_screen.tscn")
+const SPECTATOR_LABEL: PackedScene = preload("res://ui/hud/spectator_label.tscn")
 
 var _locale: String
 
@@ -96,6 +98,34 @@ func test_it_opens_and_closes_from_the_main_menu() -> void:
 	assert_bool((menu.get_node("%Center") as Control).visible).is_true()
 
 
+## The texts with a value inside are written by the code: the engine does not translate them.
+func test_what_is_already_written_changes_with_the_language() -> void:
+	GameConfig.change_setting(&"language", "en")
+	var menu: MainMenu = auto_free(MAIN_MENU.instantiate())
+	add_child(menu)
+	(menu.get_node("%Settings") as Button).pressed.emit()
+	var card: RoleScreen = auto_free(ROLE_SCREEN.instantiate())
+	add_child(card)
+	card.show_character(&"potato")
+	card.allow_closing()
+	var watching: SpectatorLabel = auto_free(SPECTATOR_LABEL.instantiate())
+	add_child(watching)
+	watching.show_player(1, 3)
+	var labels: Array[Label] = [
+		menu.get_node("%Version"), card.get_node("%Hint"), watching.get_node("Left")
+	]
+	labels.append_array([card.find_child("Abilities", true, false), watching.get_node("Player")])
+	var english: Array[String] = _texts(labels)
+	GameConfig.change_setting(&"language", "es")
+	(menu.get_node("%SettingsScreen") as SettingsScreen).closed.emit()
+	card._process(0.0)
+	watching._process(0.0)
+	var spanish: Array[String] = _texts(labels)
+	for index: int in labels.size():
+		assert_str(english[index]).is_not_empty()
+		assert_str(spanish[index]).is_not_equal(english[index])
+
+
 ## Esc goes back to the menu of the match, and only the next one closes it.
 func test_over_the_match_esc_closes_only_the_settings() -> void:
 	var menu: MatchMenu = auto_free(MATCH_MENU.instantiate())
@@ -119,6 +149,13 @@ func _create_screen() -> SettingsScreen:
 	add_child(screen)
 	screen.open()
 	return screen
+
+
+func _texts(labels: Array[Label]) -> Array[String]:
+	var texts: Array[String] = []
+	for label: Label in labels:
+		texts.append(label.text)
+	return texts
 
 
 func _row(screen: SettingsScreen, id: StringName) -> SettingRow:
