@@ -23,7 +23,10 @@ class Entry:
 
 
 static func read() -> Array[Entry]:
-	return parse(FileAccess.get_file_as_string(PATH))
+	var text: String = FileAccess.get_file_as_string(PATH)
+	if text.is_empty():
+		push_error("[credits] %s: %s" % [PATH, error_string(FileAccess.get_open_error())])
+	return parse(text)
 
 
 ## The assets have one more cell, the first one, with their file.
