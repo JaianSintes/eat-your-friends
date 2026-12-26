@@ -32,6 +32,34 @@ func test_the_saw_is_heard_while_somebody_saws() -> void:
 		assert_bool(_is_heard(session, SoundLibrary.SAW)).is_false()
 
 
+## The host does not say any more that who saws lets go.
+func test_the_saw_stops_when_the_match_ends() -> void:
+	var sessions: Array[Node] = await _create_match(2, {TaskDraw.GRATE: [PLACE]})
+	_press(sessions[1], _object(sessions[1], &"grate"))
+	await _wait_for_the_host()
+	for session: Node in sessions:
+		assert_bool(_is_heard(session, SoundLibrary.SAW)).is_true()
+		var interaction: InteractionLink = session.get("interaction")
+		interaction.finish()
+	await _wait_for_the_host()
+	for session: Node in sessions:
+		assert_bool(_is_heard(session, SoundLibrary.SAW)).is_false()
+
+
+## The panel does it, and not the fuse too.
+func test_the_fuse_in_its_panel_sounds_once() -> void:
+	var panel: Vector3 = Vector3(1.0, 0.0, -1.0)
+	var sessions: Array[Node] = await _create_match(
+		2, {TaskDraw.FUSE_ITEM: [PLACE], TaskDraw.FUSE_PANEL: [panel]}
+	)
+	get_tree().node_added.connect(_on_node_added)
+	_tasks(sessions[1]).notify_task_completed(TaskBoard.FUSE, [1])
+	await get_tree().process_frame
+	get_tree().node_added.disconnect(_on_node_added)
+	assert_array(_heard).is_equal([SOUNDS.find(SoundLibrary.TASK_DONE)])
+	assert_vector(_places[0]).is_equal(panel)
+
+
 func test_a_completed_task_is_heard_from_its_place() -> void:
 	var sessions: Array[Node] = await _create_match(2, {TaskDraw.GRATE: [PLACE]})
 	_tasks(sessions[1]).notify_task_completed(&"grate", [1])

@@ -39,6 +39,21 @@ func test_creating_a_lobby_shows_that_it_is_connecting() -> void:
 	await _check_connecting()
 
 
+## To leave on purpose is not one. Not with the signal: the SceneRouter would open another menu.
+func test_only_what_goes_wrong_is_an_error() -> void:
+	var errors: Array[StringName] = []
+	var note: Callable = func(reason_key: StringName) -> void: errors.append(reason_key)
+	EventBus.error_reported.connect(note)
+	_menu.call("_report", SessionLink.LEFT)
+	assert_array(errors).is_empty()
+	assert_str((_menu.get_node("%Message") as Label).text).is_empty()
+	_menu.call("_report", NetSession.NO_STEAM)
+	EventBus.error_reported.disconnect(note)
+	var key: String = MainMenu.key_of(NetSession.NO_STEAM)
+	assert_array(errors).is_equal([StringName(key)])
+	assert_str((_menu.get_node("%Message") as Label).text).is_equal(key)
+
+
 func test_how_to_play_shows_both_cards_and_comes_back() -> void:
 	var cards: Control = _menu.get_node("%Cards")
 	(_menu.get_node("%HowToPlay") as Button).pressed.emit()
