@@ -51,6 +51,6 @@ func start(body: PlayerBase) -> void:
 
 ## As far as its steps.
 func _play(id: StringName) -> void:
-	var metres: float = Footsteps.reach(_body is Chef, _body.is_crouched, 0.0, _body.data)
+	var metres: float = Footsteps.reach(_body is Chef, _body.is_crouched, false)
 	var gain: float = Footsteps.own_gain(_body)
 	PlacedSound.play_at(self, global_position, SOUNDS.find(id), metres, gain)
