@@ -13,9 +13,10 @@ const STEPS: int = LOOP_BEATS * 2
 ## Seconds of the song before its first beat.
 const FIRST_BEAT: float = 0.087
 const LOUDNESS: float = 0.5
-## In hertz, one for each step. 0 is a silence.
-const TENSION: Array[float] = [110.0, 110.0, 0.0, 110.0, 110.0, 0.0, 131.0, 0.0]
-const HUNGER: Array[float] = [55.0, 0.0, 0.0, 55.0, 0.0, 0.0, 65.4, 0.0]
+## In hertz, one for each step. 0 is a silence. The song is in C and goes from C to G and to F: a G
+## and a C fit in almost all of it.
+const TENSION: Array[float] = [98.0, 98.0, 0.0, 98.0, 98.0, 0.0, 130.8, 0.0]
+const HUNGER: Array[float] = [49.0, 0.0, 0.0, 49.0, 0.0, 0.0, 65.4, 0.0]
 
 
 static func create(song: AudioStream) -> AudioStreamSynchronized:
