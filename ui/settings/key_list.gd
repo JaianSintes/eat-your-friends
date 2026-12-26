@@ -9,6 +9,9 @@ const TITLES: Dictionary[int, String] = {
 	KeyBindings.Role.SPECTATOR: "UI_SETTINGS_KEYS_SPECTATOR",
 }
 
+## Of the letters, in pixels of 1920 x 1080.
+const TITLE_SIZE: int = 46
+
 var _rows: Array[KeyRow] = []
 
 
@@ -18,7 +21,7 @@ func _init() -> void:
 	for roles: int in TITLES:
 		var title: Label = Label.new()
 		title.text = TITLES[roles]
-		title.theme_type_variation = &"HeaderMedium"
+		title.add_theme_font_size_override("font_size", TITLE_SIZE)
 		add_child(title)
 		for action: StringName in KeyBindings.ROLES:
 			if _group_of(action) == roles:
