@@ -46,8 +46,42 @@ func test_they_are_heard_as_far_as_the_rules_say() -> void:
 		assert_float(steps.wall_radius).is_equal_approx(steps.radius * factor, 0.001)
 
 
+## By the ears of each one, standing or crouched: the radius is along the floor.
+func test_the_crouched_ones_reach_every_ear() -> void:
+	var body: PlayerBase = _add(INGREDIENT, Vector3.ZERO)
+	_keys(body).direction = AHEAD
+	_keys(body).wants_crouch = true
+	await _wait(50)
+	_keys(body).direction = Vector2.ZERO
+	var steps: Footsteps = _steps(body)
+	var radius: float = GameConfig.balance.footstep_radius_crouch
+	for id: StringName in GameConfig.characters:
+		var data: CharacterData = GameConfig.characters[id]
+		assert_float(data.camera_height).is_less_equal(PlacedSound.BODY_HEIGHT)
+		for height: float in [data.camera_height, data.camera_height_crouched]:
+			var feet: Vector3 = steps.global_position
+			var near: Vector3 = feet + Vector3(radius - 0.1, height, 0.0)
+			var far: Vector3 = feet + Vector3(radius + 0.1, height, 0.0)
+			assert_float(steps.volume_from(near)).is_greater(Attenuation.SILENCE_DB)
+			assert_float(steps.volume_from(far)).is_equal(Attenuation.SILENCE_DB)
+
+
+## Who watches hears it as its own.
+func test_the_ones_of_who_is_watched_are_lower() -> void:
+	var watched: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
+	var other: PlayerBase = _add(INGREDIENT, Vector3(5.0, 0.0, 0.0), false)
+	watched.set_watched(true)
+	for _step: int in 40:
+		for body: PlayerBase in [watched, other]:
+			body.global_position.z -= DATA_SPEED / 60.0
+		await get_tree().physics_frame
+	assert_float(_steps(watched).gain_db).is_equal(Footsteps.OWN_DB)
+	assert_float(_steps(other).gain_db).is_equal(0.0)
+
+
 ## The one of another player moves as the network says.
 func test_another_player_has_steps_too() -> void:
+	_add(CHEF, Vector3(5.0, 0.0, 0.0))
 	var body: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
 	for _step: int in 40:
 		body.global_position.z -= DATA_SPEED / 60.0
@@ -64,11 +98,16 @@ func test_who_does_not_walk_makes_no_steps() -> void:
 	var chef: PlayerBase = _add(CHEF, Vector3(15.0, 0.0, 0.0), false)
 	var carried: PlayerBase = _add(INGREDIENT, Vector3(15.0, 0.0, 1.0), false)
 	carried.captivity.be_carried(chef)
+	var marinating: PlayerBase = _add(INGREDIENT, Vector3(20.0, 0.0, 0.0), false)
+	marinating.captivity.be_placed(Vector3(20.0, 0.0, 0.0))
 	for _step: int in 40:
-		for body: PlayerBase in [lying, flying, chef]:
+		# The chef carries it in its arms, so on its own it would never touch the floor.
+		carried.captivity.set_process(false)
+		carried.global_position.y = 0.0
+		for body: PlayerBase in [lying, flying, chef, carried, marinating]:
 			body.global_position.z -= DATA_SPEED / 60.0
 		await get_tree().physics_frame
-	for body: PlayerBase in [still, lying, flying, carried]:
+	for body: PlayerBase in [still, lying, flying, carried, marinating]:
 		assert_float(_steps(body).radius).is_equal(0.0)
 	assert_float(_steps(chef).radius).is_greater(0.0)
 

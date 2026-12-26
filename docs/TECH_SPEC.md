@@ -93,6 +93,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── balance/           balance_config.tres
 │   ├── characters/        chef, mushroom, potato, carrot, steak
 │   ├── abilities/         camouflage, roll, vision, dash, smell
+│   ├── sounds/            sounds.tres, con el sonido de cada cosa
 │   └── localization/      translations.csv
 ├── assets/
 │   ├── art/  audio/  fonts/  shaders/
@@ -443,7 +444,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 4. Si un muro (capa `world_walls`) corta la línea entre emisor y oyente, se usan los radios a través de paredes y un filtro paso bajo de 1500 Hz.
 5. La oclusión se comprueba 10 veces por segundo y se suaviza en 0,15 s.
 
-`Occlusion` (`core/utils/`) decide si hay muro y cuánto queda del cambio. Una puerta abierta (`Gate.is_open`) no cuenta, aunque la línea toque lo que queda de ella: la persiana de la salida no sube hasta arriba. El filtro de `AudioStreamPlayer3D` no sirve: depende de su volumen y de cerca no hace nada. Por eso cada voz con sitio tiene su propio bus, `MuffledBus`, con el filtro y con salida a `Voice`, que desaparece con ella. Los efectos con sitio son `PlacedSound`, que hace lo mismo con salida a `SFX` y solo tiene bus mientras suena.
+`Occlusion` (`core/utils/`) decide si hay muro y cuánto queda del cambio. Una puerta abierta (`Gate.is_open`) no cuenta, aunque la línea toque lo que queda de ella: la persiana de la salida no sube hasta arriba. El filtro de `AudioStreamPlayer3D` no sirve: depende de su volumen y de cerca no hace nada. Por eso cada voz con sitio tiene su propio bus, `MuffledBus`, con el filtro y con salida a `Voice`, que desaparece con ella. Los efectos con sitio son `PlacedSound`, que hace lo mismo con salida a `SFX` y solo tiene bus mientras suena, salvo los que se repiten sin parar, como los pasos, que lo conservan. Sus radios se miden por el suelo: de la diferencia de altura entre el sonido y los ojos de quien oye se descuentan 2 m, los de un cuerpo de pie (`PlacedSound.BODY_HEIGHT`). Si no, el chef no oiría nunca unos pasos agachados.
 
 ### 8.3 Buses
 
