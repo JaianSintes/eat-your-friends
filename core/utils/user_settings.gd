@@ -90,11 +90,14 @@ func accepts(id: StringName, value: Variant) -> bool:
 func load_from(path: String) -> PackedStringArray:
 	if not FileAccess.file_exists(path):
 		return []
+	var problems: PackedStringArray = []
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(path) != OK or not _is_known(file):
-		DirAccess.copy_absolute(path, path + OLD_SUFFIX)
-		return ["%s cannot be read: the default settings are used" % path]
-	var problems: PackedStringArray = []
+		problems.append("%s cannot be read: the default settings are used" % path)
+		var error: Error = DirAccess.copy_absolute(path, path + OLD_SUFFIX)
+		if error != OK:
+			problems.append("%s has no copy: %s" % [path, error_string(error)])
+		return problems
 	for id: StringName in names():
 		if not file.has_section_key(VALUES, id):
 			continue

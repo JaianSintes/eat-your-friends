@@ -39,6 +39,40 @@ func test_the_picture_and_the_language_change_at_once() -> void:
 	assert_str(TranslationServer.get_locale()).is_equal("es")
 
 
+## The settings can be opened in the middle of a match.
+func test_the_quality_reaches_the_flashlights_that_already_exist() -> void:
+	var player: PlayerBase = auto_free(PLAYER.instantiate())
+	add_child(player)
+	var light: SpotLight3D = player.get_node("Head/Flashlight")
+	for quality: String in ["high", "low", "medium", "low", "high"]:
+		GameConfig.change_setting(&"quality", quality)
+		assert_bool(light.shadow_enabled).is_equal(quality != "low")
+
+
+func test_the_chosen_language_wins_over_the_one_of_steam() -> void:
+	var config: Node = auto_free(CONFIG.new())
+	add_child(config)
+	config.call("use_language_of_steam", "spanish")
+	assert_str(TranslationServer.get_locale()).is_equal("es")
+	config.call("change_setting", &"language", "en")
+	config.call("use_language_of_steam", "latam")
+	assert_str(TranslationServer.get_locale()).is_equal("en")
+	config.call("change_setting", &"language", "")
+	assert_str(TranslationServer.get_locale()).is_equal("es")
+
+
+## The size is only of the window mode, and without a screen there is no room for it.
+func test_the_window_takes_the_chosen_mode() -> void:
+	var window: Window = auto_free(Window.new())
+	var settings: UserSettings = UserSettings.new()
+	for mode: UserSettings.WindowMode in SettingsEffects.MODES:
+		if mode != UserSettings.WindowMode.WINDOWED:
+			settings.window_mode = mode
+			SettingsEffects.apply_window(settings, window)
+			assert_int(window.mode).is_equal(SettingsEffects.MODES[mode])
+	assert_int(SettingsEffects.MODES.size()).is_equal(UserSettings.WindowMode.size())
+
+
 func test_a_wrong_value_changes_nothing() -> void:
 	assert_bool(GameConfig.change_setting(&"max_fps", 61)).is_false()
 	assert_int(Engine.max_fps).is_equal(0)
