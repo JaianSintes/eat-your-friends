@@ -29,6 +29,8 @@ func _init(action: StringName) -> void:
 	_warning.modulate = WARNING
 	_warning.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_warning.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# With several, only the start fits.
+	_warning.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_warning)
 
 
@@ -67,6 +69,7 @@ func show_key() -> void:
 	for other: StringName in KeyBindings.find_conflicts(_action):
 		others.append(tr(NAME_KEY % String(other).to_upper()))
 	_warning.text = "" if others.is_empty() else tr("UI_SETTINGS_SAME_KEY") % ", ".join(others)
+	_warning.tooltip_text = _warning.text
 
 
 func _on_toggled(is_waiting: bool) -> void:

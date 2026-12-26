@@ -229,8 +229,15 @@ func test_only_a_click_out_of_the_menu_closes_it() -> void:
 	_click(MOUSE_BUTTON_WHEEL_DOWN, Vector2.ONE)
 	_click(MOUSE_BUTTON_LEFT, middle)
 	assert_bool(_menu_of(scene).visible).is_true()
-	_click(MOUSE_BUTTON_LEFT, Vector2.ONE)
+	# With the press the mouse is still free, so an action of that button does nothing.
+	_click(MOUSE_BUTTON_LEFT, Vector2.ONE, [true])
+	assert_bool(_menu_of(scene).visible).is_true()
+	_click(MOUSE_BUTTON_LEFT, Vector2.ONE, [false])
 	assert_bool(_menu_of(scene).visible).is_false()
+	# Letting go of a button that was held before opening it is not a click.
+	scene.call("_set_menu_open", true)
+	_click(MOUSE_BUTTON_LEFT, Vector2.ONE, [false])
+	assert_bool(_menu_of(scene).visible).is_true()
 	NetSession.voice.volumes = PlayerVolumes.new()
 
 
@@ -245,8 +252,8 @@ func test_the_volumes_stay_after_the_match() -> void:
 	NetSession.voice.volumes = PlayerVolumes.new()
 
 
-func _click(button: MouseButton, place: Vector2) -> void:
-	for is_pressed: bool in [true, false]:
+func _click(button: MouseButton, place: Vector2, steps: Array[bool] = [true, false]) -> void:
+	for is_pressed: bool in steps:
 		var event: InputEventMouseButton = InputEventMouseButton.new()
 		event.button_index = button
 		event.position = place
