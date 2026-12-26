@@ -176,6 +176,23 @@ func test_an_action_takes_the_next_key() -> void:
 	assert_bool(_key_button(screen, &"jump").button_pressed).is_false()
 
 
+## The same keys that press a button of the interface: letting them go does not press it again.
+func test_the_keys_of_the_interface_can_be_chosen_too() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	for key: Key in [KEY_ENTER, KEY_SPACE]:
+		_press(screen, &"grab", key)
+		assert_int(KeyBindings.code_of(&"grab")).is_equal(key)
+		assert_bool(_key_button(screen, &"grab").button_pressed).is_false()
+
+
+func test_without_a_row_waiting_no_key_changes_anything() -> void:
+	var screen: SettingsScreen = _create_screen()
+	_show_controls(screen)
+	_type(KEY_K)
+	assert_dict(GameConfig.settings.keys).is_empty()
+
+
 func test_esc_leaves_the_key_as_it_was() -> void:
 	var screen: SettingsScreen = _create_screen()
 	_show_controls(screen)
@@ -214,12 +231,21 @@ func _show_controls(screen: SettingsScreen) -> void:
 	tabs.current_tab = SettingsScreen.TABS.keys().find(&"UI_SETTINGS_CONTROLS")
 
 
+## By the way of the real events, so that any other row that listens is noticed.
 func _press(screen: SettingsScreen, action: StringName, key: Key) -> void:
-	_key_button(screen, action).button_pressed = true
-	var event: InputEventKey = InputEventKey.new()
-	event.physical_keycode = key
-	event.pressed = true
-	(_key_button(screen, action).get_parent() as KeyRow)._input(event)
+	_key_button(screen, action).grab_focus()
+	_type(KEY_ENTER)
+	assert_bool(_key_button(screen, action).button_pressed).is_true()
+	_type(key)
+
+
+func _type(key: Key) -> void:
+	for is_pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = is_pressed
+		get_viewport().push_input(event)
 
 
 func _key_button(screen: SettingsScreen, action: StringName) -> Button:
