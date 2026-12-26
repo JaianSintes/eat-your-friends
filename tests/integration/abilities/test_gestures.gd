@@ -49,6 +49,22 @@ func test_a_captive_is_seen() -> void:
 	assert_array(await _watch(sessions, 1, 90)).is_equal([LookMoves.RESCUED, LookMoves.IDLE])
 
 
+## As the match does it, that also ends its ability: disguised or not, it is seen grabbed.
+func test_who_the_chef_grabs_is_seen() -> void:
+	var characters: Array[StringName] = [GameConfig.CHEF, &"mushroom"]
+	var places: Array[Vector3] = [Vector3(1.0, 0.0, -5.5), Vector3.ZERO]
+	for is_disguised: bool in [false, true]:
+		var sessions: Array[Node] = await _create_cast(characters, places)
+		if is_disguised:
+			_use(sessions[1])
+			await _wait(20)
+		_services(sessions[0]).capture.notify_ingredient_grabbed.rpc(_id(sessions[1]), 1)
+		var seen: Array[StringName] = await _watch(sessions, 1, 60)
+		assert_array(seen).contains([LookMoves.GRABBED, LookMoves.CARRIED])
+		assert_array(seen).not_contains([LookMoves.PLANT])
+		await _close(sessions)
+
+
 func test_who_uses_something_is_seen() -> void:
 	var sessions: Array[Node] = await _create_pair(&"mushroom", 1, FAR, &"potato")
 	var shown: PlayerBase = _bodies[sessions[0]][_id(sessions[1])]

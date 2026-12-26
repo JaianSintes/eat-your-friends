@@ -6,6 +6,8 @@ const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
 const FRAME: float = 1.0 / 60.0
 ## Radians, of all the bones together: nobody sees less.
 const CLOSE: float = 0.02
+## Degrees of a bone in one frame. An abrupt change turned some of them almost 40.
+const JUMP: float = 14.0
 
 
 ## As the game does. To ask for the same one again would blend it with itself.
@@ -23,19 +25,40 @@ func test_asked_for_in_every_frame_it_goes_on() -> void:
 		assert_float(_distance(asked, left)).is_less(CLOSE)
 
 
-## Whatever its rate, it takes the same to go from one to another.
+## Whatever its rate, it takes the same to go from one to another. It is slow at first: who
+## starts to walk or stops does it little by little.
 func test_a_slow_step_starts_as_soon_as_a_fast_one() -> void:
-	for rate: float in [0.25, 1.0, 1.5]:
+	for last_rate: float in [0.25, 1.0, 1.5]:
 		var changed: CharacterLook = _create(MUSHROOM)
+		# Nobody sees it, so it chooses nothing on its own.
+		changed.hide()
 		changed.play(LookMoves.IDLE)
-		_player(changed).advance(0.5)
-		changed.play(LookMoves.WALK, rate)
+		_pass(changed, 0.5)
 		var steps: int = ceili(CharacterLook.BLEND / FRAME)
 		for step: int in steps + 1:
 			if step == steps - 3:
 				assert_float(_distance(changed, _walking(changed))).is_greater(CLOSE)
-			_player(changed).advance(FRAME)
+			changed.play(LookMoves.WALK, lerpf(0.1, last_rate, float(step) / steps))
+			_pass(changed, FRAME)
 		assert_float(_distance(changed, _walking(changed))).is_less(CLOSE)
+
+
+## From standing to walking, and from walking to a limp body, that does not move any more.
+func test_no_change_is_a_jump() -> void:
+	var look: CharacterLook = _create(MUSHROOM)
+	_pass(look, 0.5)
+	var last: Array[Quaternion] = _posture(look)
+	for frame: int in 120:
+		if frame < 60:
+			look.position.z -= MUSHROOM.walk_speed * FRAME
+		look.set_limp(frame >= 60)
+		_pass(look, FRAME)
+		var now: Array[Quaternion] = _posture(look)
+		for bone: int in now.size():
+			assert_float(rad_to_deg(last[bone].angle_to(now[bone]))).is_less(JUMP)
+		last = now
+	_pass(look, FRAME)
+	assert_array(_posture(look)).is_equal(last)
 
 
 ## Another one that has always walked, in the same moment of its step.
@@ -44,6 +67,20 @@ func _walking(look: CharacterLook) -> CharacterLook:
 	_player(other).play(LookMoves.WALK)
 	_player(other).seek(_player(look).current_animation_position, true)
 	return other
+
+
+## That time, for it and for its animation.
+func _pass(look: CharacterLook, seconds: float) -> void:
+	look._process(seconds)
+	_player(look).advance(seconds)
+
+
+func _posture(look: CharacterLook) -> Array[Quaternion]:
+	var bones: Skeleton3D = look.find_children("*", "Skeleton3D", true, false)[0]
+	var posture: Array[Quaternion] = []
+	for bone: int in bones.get_bone_count():
+		posture.append(bones.get_bone_pose_rotation(bone))
+	return posture
 
 
 func _player(look: CharacterLook) -> AnimationPlayer:

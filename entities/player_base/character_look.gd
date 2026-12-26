@@ -36,6 +36,9 @@ var _turn: float = 0.0
 var _from: Transform3D = Transform3D.IDENTITY
 var _changing: float = 0.0
 var _is_cooked: bool = false
+## How fast its animation goes, and the seconds left of the change to it.
+var _rate: float = 1.0
+var _blending: float = 0.0
 var _speed: float = 0.0
 var _rise: float = 0.0
 var _last_place: Vector3 = Vector3.ZERO
@@ -129,11 +132,17 @@ func do_once(animation_name: StringName) -> void:
 func play(animation_name: StringName, rate: float = 1.0) -> void:
 	if _animations == null or not _animations.has_animation(animation_name):
 		return
-	_animations.speed_scale = rate
+	_rate = rate
 	# To ask for the same one again would blend it with itself.
 	if _animations.assigned_animation != animation_name:
-		# The engine slows down the change too.
-		_animations.play(animation_name, BLEND * rate)
+		_animations.play(animation_name, BLEND)
+		_blending = BLEND
+	_set_rate()
+
+
+## The engine makes the change faster or slower too, so it waits until it has ended.
+func _set_rate() -> void:
+	_animations.speed_scale = _rate if is_zero_approx(_blending) else 1.0
 
 
 func animation() -> StringName:
@@ -144,6 +153,7 @@ func _process(delta: float) -> void:
 	var step: Vector3 = global_position - _last_place
 	_last_place = global_position
 	_changing = maxf(_changing - delta, 0.0)
+	_blending = maxf(_blending - delta, 0.0)
 	if _is_lying:
 		_roll(step)
 	else:
