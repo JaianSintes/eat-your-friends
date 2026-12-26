@@ -29,6 +29,8 @@ const QUALITIES: Array[StringName] = [&"low", &"medium", &"high"]
 var debug_allow_small_matches: bool = true
 ## Setting of the player: radians for each pixel of the mouse. The settings screen comes in M7.
 var mouse_sensitivity: float = 0.0025
+## Setting of the player: the camera turns with the body that rolls.
+var does_view_roll: bool = true
 ## Settings of the player: if not, the microphone is open and sends what is over the threshold.
 var is_push_to_talk: bool = false
 var voice_threshold_db: float = -45.0

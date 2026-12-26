@@ -201,7 +201,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 **Patata — Rodar (`Roll`).** Se tira de costado y rueda como máximo 2 s o hasta chocar.
 - La dirección se fija al activarla: la del movimiento o, si está quieta, hacia delante.
 - En llano rueda despacio y sirve de poco. En pendientes de 5° o más acelera, pero casi no se controla.
-- La cámara **no gira** con el cuerpo, para no marear. Cuando tenga su animación, en M6, seguirá la vista de quien rueda (`B3-D65`).
+- La cámara **da vueltas con el cuerpo** (`B3-D65`), como mucho una por segundo, y al terminar se endereza. Hacia dónde mira el jugador no cambia. Un ajuste de M7 permitirá quitarlo a quien se maree.
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
@@ -210,7 +210,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
 
-**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan. Durante esos 1,5 s no pueden hacer nada, sueltan el fusible y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
+**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan, con los ojos cerrados y los brazos y las piernas sueltos (`B3-D67`). Durante esos 1,5 s no pueden hacer nada, sueltan el fusible y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
 
 ---
 
@@ -253,7 +253,7 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 | 2 · Hambre (`hungry`) | 6 min | Olfato: enfriamiento de 20 s y radio de 13 m, también para el sonido que avisa |
 | 3 · Hambre voraz (`ravenous`) | 12 min | Olfato: enfriamiento de 12 s y atraviesa muros hasta 6 m, también para el sonido que avisa. Velocidad de 7,0 m/s |
 
-**Señal de cambio de fase** (`B3-D36`): un rugido de tripas que se oye en todo el mapa y, desde entonces, el chef echa más vapor. No hay barra ni texto.
+**Señal de cambio de fase** (`B3-D36`): el chef echa más vapor desde entonces. No hay barra ni texto. El rugido de tripas, que se oiría en todo el mapa, no suena por ahora (`B4-D37`).
 
 ### 5.5 Qué sabe el chef
 
@@ -331,7 +331,7 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 ### 7.3 La salida (`Exit`)
 
 - Es la **puerta de la zona de carga**, en el callejón. Tiene cuatro luces, una por tarea, que se encienden al completarlas (`B3-D31`).
-- Se abre al completar las 4 tareas, durante **30 s**, con una alarma que oye todo el mundo, incluido el chef. Después se cierra para siempre.
+- Se abre al completar las 4 tareas, durante **30 s**. Todos lo saben por la cuenta atrás, incluido el chef; la alarma no suena por ahora (`B4-D37`). Después se cierra para siempre.
 - Quien la cruza escapa, gana y pasa a espectador.
 - El hueco mide **4 m o más de ancho**, para que el chef no pueda taparlo con su cuerpo.
 
@@ -388,7 +388,7 @@ Minimalista. Muestra solo:
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
-**Último superviviente** (`B7-D07`): recibe un aviso con sonido, ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s.
+**Último superviviente** (`B7-D07`): recibe un aviso, sin sonido por ahora (`B4-D37`), ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s.
 
 ### 8.3 Explicar el juego en 30 segundos (`B1-D12`)
 
@@ -406,7 +406,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Menú principal | Crear sala, unirse, cómo se juega, ajustes, créditos, salir |
 | Sala (`Lobby`) | Lista de jugadores, casilla «Quiero ser chef», los 4 ingredientes con su habilidad (los ya elegidos aparecen bloqueados), botón Listo e invitar. El anfitrión puede empezar con 4 o 5 listos y expulsar jugadores. La voz de la sala es global, sin proximidad |
 | Resultados | Una fila por jugador: *Escapó*, *Sobrevivió*, *Cocinado* o *Desconectado*, y si ganó. Chef: *¡Menudo banquete!* si gana o *Se quedó con hambre* si no. Cada fila dice también el personaje. Si se va el chef, no hay filas: solo el motivo (`B7-D16`). Vuelve a la sala a los 20 s o cuando lo decide el anfitrión |
-| Ajustes | Volumen de los 5 buses, dispositivo y modo de micrófono, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
+| Ajustes | Volumen de los 5 buses, dispositivo y modo de micrófono, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), que la cámara gire al rodar, agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
 | Menú en partida | Volver, ajustes, volumen y silencio por jugador, abandonar |
 
 ### 8.5 Espectador
@@ -434,6 +434,8 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Pasos del chef | — | 12 m de pie, 2 m agachado |
 | Olfato | — | Radio de revelado de la fase: 10 / 13 / 13 m |
 | Serrar la reja | — | 12 m |
+| Agarrar, macerar, rescatar, derribar, habilidades y tarea completada (`B4-D36`) | — | 12 m |
+| Saltar, Camuflaje, fusible, palanca e interruptores (`B4-D36`) | — | 6 m |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela.
 
@@ -516,6 +518,8 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Partida | Alarma de salida, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
+
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente.
 
 ### 11.3 Selección de audio
 

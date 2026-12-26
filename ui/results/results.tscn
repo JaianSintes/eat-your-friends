@@ -60,7 +60,7 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Back" type="Button" parent="Center/Panel/Margin/Content"]
+[node name="Back" type="Button" parent="Center/Panel/Margin/Content" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_RESULTS_BACK"

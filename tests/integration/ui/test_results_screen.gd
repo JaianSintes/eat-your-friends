@@ -7,6 +7,12 @@ const CAST: Dictionary[int, StringName] = {1: &"chef", 7: &"potato", 9: &"steak"
 var _screen: ResultsScreen
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 func before_test() -> void:
 	TranslationServer.set_locale("es")
 	NetSession.ending.prepare(CAST, func(id: int) -> String: return "Ana" if id == 7 else "")

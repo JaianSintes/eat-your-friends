@@ -25,7 +25,11 @@ const BESIDE: float = 0.7
 const SIDES: int = 8
 
 ## Who carries it, or NOBODY.
-var carrier_id: int = NOBODY
+var carrier_id: int = NOBODY:
+	set(value):
+		_show_in_hand(carrier_id, false)
+		carrier_id = value
+		_show_in_hand(carrier_id, true)
 
 var _origin: Transform3D
 ## Last place of the feet of who carries it.
@@ -57,7 +61,7 @@ func _process(_delta: float) -> void:
 	var shown: Transform3D = body.global_transform
 	if body.is_physics_interpolated():
 		shown = body.get_global_transform_interpolated()
-	global_transform = shown * body.head().transform * Transform3D(Basis.IDENTITY, IN_HAND)
+	global_transform = shown * body.eyes() * Transform3D(Basis.IDENTITY, IN_HAND)
 
 
 func _physics_process(delta: float) -> void:
@@ -86,7 +90,8 @@ func put(place: Vector3) -> void:
 
 ## It stays in its panel.
 func complete() -> void:
-	super()
+	# Its panel already sounds.
+	is_completed = true
 	carrier_id = NOBODY
 	hide()
 	_interactable.collision_layer = 0
@@ -103,6 +108,12 @@ func _on_used(player_id: int) -> void:
 func _on_lost(player_id: int) -> void:
 	if player_id != NOBODY and player_id == carrier_id:
 		fell.emit(player_id, _find_landing(_feet))
+
+
+func _show_in_hand(player_id: int, is_there: bool) -> void:
+	var body: PlayerBase = find_player.call(player_id) if player_id != NOBODY else null
+	if body != null:
+		body.hands.is_holding = is_there
 
 
 ## The floor or the furniture under that place. Without any, the same place.

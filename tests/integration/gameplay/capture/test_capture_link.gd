@@ -43,7 +43,7 @@ func test_what_the_host_ignores_goes_to_the_log() -> void:
 	assert_str(lines.text).contains("cannot place anybody: %s" % CaptureLink.NOT_THE_CHEF)
 	OS.remove_logger(lines)
 	for reason: StringName in [
-		CaptureLink.NOT_THE_CHEF, CaptureLink.NOBODY_THERE, CaptureLink.WAITING
+		CaptureLink.NOT_THE_CHEF, GrabRules.NOBODY_THERE, CaptureLink.WAITING
 	]:
 		assert_str(lines.text).contains(reason)
 
@@ -113,6 +113,25 @@ func test_a_miss_makes_the_chef_wait() -> void:
 		_now += 0.02
 	_ask(sessions[1], target_id)
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
+
+
+## In every machine, also in the one of the chef.
+func test_everybody_sees_a_miss() -> void:
+	var sessions: Array[Node] = await _create_match(1)
+	var chef: PlayerBase = _bodies[_id(sessions[1])]
+	for session: Node in sessions:
+		chef.visual.moves.do_once(&"", 0.0)
+		_service(session).notify_grab_missed()
+		chef.visual.moves.advance(0.01, 0.0, 0.0)
+		assert_str(chef.visual.moves.animation).is_equal(LookMoves.MISS)
+	chef.visual.moves.do_once(&"", 0.0)
+	_ask(sessions[1], CaptureLink.NOBODY)
+	await _wait_for_the_host()
+	chef.visual.moves.advance(0.01, 0.0, 0.0)
+	assert_str(chef.visual.moves.animation).is_equal(LookMoves.MISS)
+	# Out of a match there is no chef.
+	_service(sessions[2]).finish()
+	_service(sessions[2]).notify_grab_missed()
 
 
 func test_the_host_ignores_who_cannot_grab() -> void:
