@@ -12,6 +12,12 @@ var _player: PlayerBase
 var _locale: String
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 func before_test() -> void:
 	_locale = TranslationServer.get_locale()
 	_player = auto_free(PLAYER.instantiate())
