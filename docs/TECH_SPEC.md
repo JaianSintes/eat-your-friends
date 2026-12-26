@@ -231,7 +231,7 @@ En `gameplay/exit/` (`B3-D54`):
 - **`FinaleLink`** la aplica en el anfitrión. `notify_last_survivor` llega a todos; `notify_places`, solo al chef; y `notify_pulse`, solo al último.
 - El chef las ve con `Silhouettes`, en su propia escena: siluetas quietas, visibles a través de los muros (`B3-D55`).
 - `Countdowns` (`ui/hud/`) muestra las dos cuentas atrás. Solo las enseña: el final lo decide el anfitrión.
-- Sus sonidos son provisionales, hechos por código con `Tone`, hasta M6.
+- Quien es revelado oye el sonido que eligió el autor. El aviso del último superviviente, por ahora, no suena (`B4-D37`).
 
 ### 5.9 Hambre
 
