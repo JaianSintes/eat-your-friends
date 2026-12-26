@@ -42,6 +42,8 @@ var abilities: Dictionary[StringName, AbilityData] = {}
 ## default ones, and leave the window as it is.
 var _settings_path: String = ""
 var _system_locale: String = ""
+## The limit that the process starts with: the tools give one to the instances. 0 is none.
+var _starting_max_fps: int = 0
 var _has_changes: bool = false
 
 
@@ -49,6 +51,7 @@ func _ready() -> void:
 	for problem: String in load_texts(DATA_FOLDER) + load_data(DATA_FOLDER):
 		push_error("[config] %s" % problem)
 	_system_locale = TranslationServer.get_locale()
+	_starting_max_fps = Engine.max_fps
 	if SteamService.is_wanted():
 		_settings_path = UserSettings.PATH
 	start_settings(_settings_path)
@@ -173,7 +176,7 @@ func _apply(id: StringName) -> void:
 	elif id == &"quality":
 		use_quality(settings.quality)
 	elif id == &"max_fps":
-		Engine.max_fps = settings.max_fps
+		Engine.max_fps = settings.max_fps if settings.max_fps > 0 else _starting_max_fps
 	elif id in SettingsEffects.WINDOW and not _settings_path.is_empty():
 		SettingsEffects.apply_window(settings, get_window())
 

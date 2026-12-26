@@ -32,9 +32,17 @@ static func apply_window(settings: UserSettings, window: Window) -> void:
 	# The size and the place of a window are the ones of what is inside its frame.
 	var frame: Vector2i = window.get_size_with_decorations() - window.size
 	var corner: Vector2i = window.position - window.get_position_with_decorations()
-	window.size = fit(settings.resolution, room.size - frame)
-	var margin: Vector2 = Vector2(room.size - window.size - frame) * 0.5
-	window.position = room.position + Vector2i(margin) + corner
+	var place: Rect2i = place_in(room, settings.resolution, frame, corner)
+	window.size = place.size
+	window.position = place.position
+
+
+## Where what is inside the window goes, so that all of its frame is in the room and centred.
+## `corner` is the part of the frame over it and to its left.
+static func place_in(room: Rect2i, size: Vector2i, frame: Vector2i, corner: Vector2i) -> Rect2i:
+	var inside: Vector2i = fit(size, room.size - frame)
+	var margin: Vector2 = Vector2(room.size - inside - frame) * 0.5
+	return Rect2i(room.position + Vector2i(margin) + corner, inside)
 
 
 ## The size with its proportions, as big as there is room for.
