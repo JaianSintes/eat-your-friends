@@ -14,10 +14,18 @@ const ALARM_SECONDS: float = 4.0
 
 var is_open: bool = false
 
+var _alarm: AudioStreamPlayer
+
 @onready var _shutter: Node3D = $ExitDoor
 @onready var _gate: Gate = $ExitDoor/Gate
 @onready var _lights: Node3D = $Lights
 @onready var _crossing: Area3D = $Crossing
+
+
+## Out of the match nobody hears it.
+func _exit_tree() -> void:
+	if is_instance_valid(_alarm):
+		_alarm.queue_free()
 
 
 func light_up(index: int) -> void:
@@ -31,7 +39,7 @@ func open() -> void:
 	is_open = true
 	_shutter.position.y = OPENING
 	_gate.open()
-	AudioManager.play(Tone.create(NOTES, NOTE_SECONDS, true), ALARM_SECONDS)
+	_alarm = AudioManager.play(Tone.create(NOTES, NOTE_SECONDS, true), ALARM_SECONDS)
 
 
 func close() -> void:
