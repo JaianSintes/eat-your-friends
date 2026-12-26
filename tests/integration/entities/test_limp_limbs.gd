@@ -9,6 +9,9 @@ const PLAYERS: Array[CharacterData] = [
 ]
 ## Bones may bend a bit against the floor, but a hand does not go through it.
 const MARGIN: float = 0.02
+## Metres from the middle of the body to a wall. The network shows it a bit into it, and only then
+## do the limbs reach.
+const WALL: float = 0.2
 
 var _look: CharacterLook
 var _skeleton: Skeleton3D
@@ -45,6 +48,28 @@ func test_they_do_not_go_through_the_floor() -> void:
 			await _frames(1)
 			for joints: PackedVector3Array in _drawn:
 				assert_float(joints[2].y).is_greater(-MARGIN)
+
+
+## The Dash throws it against a wall: the body stops, and the limbs go on.
+func test_they_do_not_go_through_a_wall() -> void:
+	for data: CharacterData in PLAYERS:
+		_start(data, 0.0)
+		var wall: GreyBlock = auto_free(GreyBlock.new())
+		wall.size = Vector3(20.0, 5.0, 1.0)
+		wall.position = Vector3(0.0, 0.0, -WALL - 0.5)
+		add_child(wall)
+		_look.position.z = 2.0
+		await _frames(2)
+		_look.set_lying(true)
+		_look.set_limp(true)
+		var deepest: float = 0.0
+		for _frame: int in 60:
+			_look.position.z = move_toward(_look.position.z, 0.0, 0.1)
+			await _frames(1)
+			for joints: PackedVector3Array in _drawn:
+				deepest = maxf(deepest, -WALL - joints[2].z)
+		assert_float(deepest).override_failure_message(data.resource_path).is_less(MARGIN)
+		wall.free()
 
 
 ## The eyes close, and afterwards everything is again as the animation says, little by little.
