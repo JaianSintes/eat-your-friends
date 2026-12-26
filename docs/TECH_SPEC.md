@@ -295,7 +295,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `smell_started` / `smell_revealed` | — / ingredientes |
 | `player_joined` / `player_left` | jugador |
 | `player_speaking_changed` | jugador, habla o no |
-| `settings_changed` | sección |
+| `settings_changed` | ajuste |
 | `error_reported` | clave de texto |
 
 ---
@@ -471,7 +471,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 
 - Un único archivo, `user://settings.cfg`, con un número de versión del formato.
 - Si falta, está dañado o es de una versión desconocida, se usan los valores por defecto y se conserva una copia del archivo anterior.
-- `UserSettings` (`core/utils/`) los tiene todos: cada variable suya es un ajuste, con su valor por defecto y sus límites. Un valor fuera de ellos vuelve al de por defecto sin tocar los demás.
+- `UserSettings` (`core/utils/`) los tiene todos: cada variable suya es un ajuste, con su valor por defecto y sus límites. Un valor fuera de ellos vuelve al de por defecto sin tocar los demás. El campo de visión por defecto es el de `data/`: el ajuste solo lo sustituye si el jugador elige otro.
 - Se cambian con `GameConfig.change_setting`, que los aplica al momento (`SettingsEffects`) y los guarda un segundo después, o al cerrar. Los que no necesitan aplicarse, como la sensibilidad, los lee quien los usa.
 - Las pruebas, las capturas y las instancias locales (`--no-steam` o sin ventana) usan siempre los valores por defecto, no escriben el archivo y dejan la ventana como la pidió la herramienta.
 - Se empieza a pantalla completa. La resolución solo cuenta en modo ventana: en los otros es la de la pantalla (`B7-D22`).

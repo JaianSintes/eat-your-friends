@@ -45,6 +45,9 @@ func show_value() -> void:
 	var value: Variant = GameConfig.settings.get(_id)
 	if _control is HSlider:
 		var number: float = value
+		if _id == &"field_of_view":
+			# Until the player chooses, it is the one of the game.
+			number = GameConfig.field_of_view(GameConfig.characters[GameConfig.INGREDIENT])
 		(_control as HSlider).set_value_no_signal(number)
 		_value.text = describe(_id, number)
 	elif _control is OptionButton:
