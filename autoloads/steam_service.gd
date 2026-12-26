@@ -131,7 +131,11 @@ func invite_to_lobby(lobby_id: int) -> bool:
 
 ## Where the player chooses its microphone, among other things.
 func open_settings() -> void:
-	Steam.activateGameOverlay("Settings")
+	if Steam.isOverlayEnabled():
+		Steam.activateGameOverlay("Settings")
+	else:
+		# In its own window.
+		OS.shell_open("steam://open/settings")
 
 
 ## Opens the microphone. Meanwhile, Steam lowers its own voice chat.
