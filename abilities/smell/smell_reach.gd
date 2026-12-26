@@ -3,7 +3,7 @@ extends RefCounted
 ## How far the smell of the chef gets (GDD §5.3): through furniture and disguises, and not
 ## through walls until it is ravenous. The same for the trails that it finds and for who hears it.
 
-## Metres over the floor of the smell that somebody leaves, more or less in the middle of a body.
+## Metres over the floor of the smell that somebody leaves: almost at the head of an ingredient.
 const SCENT_HEIGHT: float = 0.8
 
 

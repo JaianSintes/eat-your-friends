@@ -62,6 +62,13 @@ func test_only_the_places_that_it_reaches_are_in_it() -> void:
 	# The order and the side of the others do not change.
 	assert_vector(near[0]).is_equal(all[0])
 	assert_vector(near[-1]).is_equal(all[-1])
+	# One cut in the middle, and none at the ends.
+	assert_int(near.count(ScentTrail.GAP)).is_equal(1)
+	var cut: int = near.find(ScentTrail.GAP)
+	assert_float(near[cut - 1].z).is_less(72.0)
+	assert_float(near[cut + 1].z).is_greater(98.0)
+	var is_far: Callable = func(place: Vector3) -> bool: return place.z > 80.0 and place.z < 90.0
+	assert_int(_trail.blurred(30.0, 28.0, 0.0, is_far).count(ScentTrail.GAP)).is_equal(0)
 	var nowhere: Callable = func(_place: Vector3) -> bool: return false
 	assert_array(_trail.blurred(30.0, 28.0, 0.0, nowhere)).is_empty()
 

@@ -170,8 +170,12 @@ func _are_trails(
 	return (
 		lengths.size() == player_ids.size()
 		and total == places.size()
-		and Array(places).all(func(place: Vector3) -> bool: return place.is_finite())
+		and Array(places).all(_can_be_in_a_trail)
 	)
+
+
+func _can_be_in_a_trail(place: Vector3) -> bool:
+	return place.is_finite() or place == ScentTrail.GAP
 
 
 ## Why that player cannot smell now, or empty.
