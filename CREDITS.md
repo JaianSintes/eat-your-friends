@@ -19,7 +19,7 @@ Every third-party asset in `assets/` is listed here with its file path. The cred
 | `assets/audio/sfx/sfx_land_01.wav` | sfx100v2_hit_01 | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-sfx-2 |
 | `assets/audio/sfx/sfx_lever_01.wav` | sfx100v2_switch_01 | rubberduck | CC0 1.0 | https://opengameart.org/content/100-cc0-sfx-2 |
 | `assets/audio/sfx/sfx_saw_01.wav` | saw | rubberduck | CC0 1.0 | https://opengameart.org/content/30-cc0-sfx-loops |
-| `assets/audio/sfx/sfx_scare_01.wav` | penguin_RIP 02 | ouren | CC-BY 3.0 | https://opengameart.org/content/penguin-sfx |
+| `assets/audio/sfx/sfx_scare_01.wav` | penguin_RIP 02 | ouren | CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Changed: cut, mono, other volume | https://opengameart.org/content/penguin-sfx |
 | `assets/audio/sfx/sfx_switch_01.wav` | switch2 | Kenney | CC0 1.0 | https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks |
 | `assets/audio/sfx/sfx_task_done_01.wav` | confirmation_002 | Kenney | CC0 1.0 | https://opengameart.org/content/interface-sounds |
 | `assets/audio/sfx/sfx_ui_accept_01.wav` | click1 | Kenney | CC0 1.0 | https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks |

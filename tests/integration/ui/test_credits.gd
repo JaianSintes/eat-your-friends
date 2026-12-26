@@ -27,6 +27,17 @@ func test_nobody_is_missing() -> void:
 	assert_int(rows).is_greater(10)
 
 
+## The licence itself asks for its link and for saying what has been changed.
+func test_who_shares_with_cc_by_has_the_whole_attribution() -> void:
+	var count: int = 0
+	for entry: Credits.Entry in Credits.read():
+		if entry.licence.begins_with("CC-BY"):
+			count += 1
+			assert_str(entry.licence).contains("https://creativecommons.org/licenses/by/")
+			assert_str(entry.licence).contains("hanged")
+	assert_int(count).is_greater(0)
+
+
 func test_the_software_goes_apart() -> void:
 	var text: String = (
 		"| `a.wav` | One | Ana | CC-BY 4.0 | https://a.org |\n\n"
