@@ -49,6 +49,18 @@ func test_it_says_the_key_and_then_the_wait() -> void:
 	assert_str(_text_in("es")).is_equal("Olfato: 12 s")
 
 
+func test_it_says_that_there_is_no_trail() -> void:
+	_label.watch(_services.smell, _services.capture)
+	_services.smell.cooldown_left = 30.0
+	EventBus.smell_revealed.emit(PackedInt32Array([CARROT_ID]))
+	assert_str(_text_in("en")).is_equal("Smell: 30 s")
+	EventBus.smell_revealed.emit(PackedInt32Array())
+	assert_str(_text_in("en")).is_equal("No trail around here")
+	assert_str(_text_in("es")).is_equal("No hay ningún rastro cerca")
+	_label._process(GameConfig.balance.smell_reveal_duration)
+	assert_str(_text_in("en")).is_equal("Smell: 30 s")
+
+
 func test_it_is_hidden_with_somebody_in_its_arms_and_at_the_end() -> void:
 	_label.watch(_services.smell, _services.capture)
 	_label._process(0.0)
