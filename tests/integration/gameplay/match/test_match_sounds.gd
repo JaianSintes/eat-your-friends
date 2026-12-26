@@ -7,6 +7,8 @@ const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.
 const PLAYER: int = 7
 
 var _library: SoundLibrary = load(SoundLibrary.PATH)
+## Some tests lend a sound to the ones that are silent.
+var _chosen: Dictionary[StringName, AudioStream] = _library.streams.duplicate()
 var _sounds: MatchSounds
 var _chef: Chef
 var _ingredient: PlayerBase
@@ -32,6 +34,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	AudioManager.stop_sounds()
+	_library.streams.assign(_chosen)
 
 
 func test_each_event_sounds_from_its_place() -> void:
@@ -45,7 +48,6 @@ func test_each_event_sounds_from_its_place() -> void:
 	_library.streams[SoundLibrary.CHEF_MISS] = _library.find(SoundLibrary.CHEF_GRAB)
 	EventBus.grab_missed.emit()
 	_check([[SoundLibrary.CHEF_MISS, _chef, far]])
-	_library.streams.erase(SoundLibrary.CHEF_MISS)
 	EventBus.marinating_started.emit(PLAYER, 0, 90.0)
 	_check([[SoundLibrary.MARINATE, _ingredient, far], [SoundLibrary.CHEF_LAUGH, _chef, far]])
 	EventBus.ingredient_rescued.emit(PLAYER, 8)
@@ -85,7 +87,6 @@ func test_the_hunger_roars_in_the_whole_map() -> void:
 		assert_array(AudioManager.playing()).is_empty()
 		EventBus.hunger_phase_changed.emit(phase)
 		_check_everywhere(id)
-		_library.streams.erase(id)
 
 
 func test_the_end_is_different_for_who_wins() -> void:
