@@ -190,7 +190,7 @@ func test_the_steak_is_cooked_in_two_times() -> void:
 	for scene: PackedScene in [STEAK.half_cooked_model, STEAK.cooked_model, STEAK.cooked_model]:
 		look.set_cooked()
 		assert_bool(look.is_cooked()).is_true()
-		assert_str(look.get_child(0).scene_file_path).is_equal(scene.resource_path)
+		assert_str(look.get_child(-1).scene_file_path).is_equal(scene.resource_path)
 
 
 func _models() -> Array[PackedScene]:
