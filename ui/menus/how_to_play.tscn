@@ -25,8 +25,8 @@ layout_mode = 2
 theme_override_constants/separation = 28
 
 [node name="Title" type="Label" parent="Center/Content"]
+theme_type_variation = &"ScreenTitle"
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
 text = "UI_MENU_HOW_TO_PLAY"
 horizontal_alignment = 1
 

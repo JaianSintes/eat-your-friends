@@ -21,22 +21,22 @@ mouse_filter = 2
 theme_override_constants/separation = 28
 
 [node name="Title" type="Label" parent="Margin/Content"]
+theme_type_variation = &"ScreenTitle"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
 horizontal_alignment = 1
 
 [node name="Text" type="Label" parent="Margin/Content"]
+theme_type_variation = &"SmallText"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/paragraph_spacing = 16
-theme_override_font_sizes/font_size = 30
 autowrap_mode = 3
 
 [node name="Abilities" type="Label" parent="Margin/Content"]
+theme_type_variation = &"SmallText"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/paragraph_spacing = 16
-theme_override_font_sizes/font_size = 30
 autowrap_mode = 3
 auto_translate_mode = 2

@@ -40,12 +40,13 @@ custom_minimum_size = Vector2(1200, 0)
 theme_override_constants/separation = 20
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Main"]
+theme_type_variation = &"ScreenTitle"
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
 text = "UI_MATCH_MENU_TITLE"
 horizontal_alignment = 1
 
 [node name="Voices" type="Label" parent="Center/Panel/Margin/Main"]
+theme_type_variation = &"SectionTitle"
 layout_mode = 2
 text = "UI_MENU_VOICES"
 
@@ -67,11 +68,13 @@ layout_mode = 2
 text = "UI_MENU_BACK"
 
 [node name="Settings" type="Button" parent="Center/Panel/Margin/Main"]
+theme_type_variation = &"QuietButton"
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MENU_SETTINGS"
 
 [node name="Leave" type="Button" parent="Center/Panel/Margin/Main"]
+theme_type_variation = &"QuietButton"
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MATCH_LEAVE"
@@ -95,6 +98,7 @@ layout_mode = 2
 text = "UI_MENU_STAY"
 
 [node name="End" type="Button" parent="Center/Panel/Margin/Confirmation"]
+theme_type_variation = &"QuietButton"
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MENU_END"

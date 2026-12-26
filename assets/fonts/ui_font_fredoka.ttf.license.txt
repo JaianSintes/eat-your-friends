@@ -1,0 +1,9 @@
+title: Fredoka
+author: Milena Brandão, Hafontia (The Fredoka Project Authors)
+source_url: https://github.com/google/fonts/tree/main/ofl/fredoka
+license: SIL Open Font License 1.1
+license_url: https://openfontlicense.org
+origin: third_party
+downloaded_on: 2026-12-26
+modifications: none
+ai_tool: none

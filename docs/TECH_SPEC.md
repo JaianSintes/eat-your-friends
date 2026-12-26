@@ -517,6 +517,9 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 ### 9.4 Interfaz
 
 - Nodos Control con **un único Theme** (`ui/theme/`). Diseño sobre 1920 × 1080, escalado a otras resoluciones. En otros formatos la interfaz no debe romperse, aunque no se optimiza.
+- **Las escenas no llevan colores, fuentes ni tamaños propios**, solo separaciones: eligen un estilo del Theme con `theme_type_variation` (`GameTitle`, `ScreenTitle`, `SectionTitle`, `SmallText`, `NoteText`; `HudText`, `HudGood`, `HudWarning`; `QuietButton`, `ChoiceButton`). Una prueba lo comprueba.
+- El Theme no nombra la fuente: se genera al importar, como los textos, y un clon limpio empezaría con errores. La pone `GameConfig` al arrancar; en el editor se ve la del motor.
+- `MenuBackground` es el fondo de los menús y de la sala.
 - `CreditsScreen` lee `CREDITS.md`, así que siempre dicen lo mismo. Ese archivo y los textos de las licencias no son recursos: se exportan porque están en el `include_filter` de `export_presets.cfg`, y una prueba lo comprueba.
 - La interfaz lee el estado y escucha el EventBus. **No contiene reglas ni emite RPC**: llama a `NetSession` y emite señales.
 

@@ -10,7 +10,6 @@ const TITLES: Dictionary[int, String] = {
 }
 
 ## Of the letters, in pixels of 1920 x 1080.
-const TITLE_SIZE: int = 46
 
 var _rows: Array[KeyRow] = []
 
@@ -21,13 +20,14 @@ func _init() -> void:
 	for roles: int in TITLES:
 		var title: Label = Label.new()
 		title.text = TITLES[roles]
-		title.add_theme_font_size_override("font_size", TITLE_SIZE)
+		title.theme_type_variation = &"SectionTitle"
 		add_child(title)
 		for action: StringName in KeyBindings.ROLES:
 			if _group_of(action) == roles:
 				_add_row(action)
 	var reset: Button = Button.new()
 	reset.name = "Reset"
+	reset.theme_type_variation = &"QuietButton"
 	reset.text = "UI_SETTINGS_DEFAULT_KEYS"
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	reset.pressed.connect(_on_reset_pressed)

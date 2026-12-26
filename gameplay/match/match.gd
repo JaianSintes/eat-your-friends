@@ -19,6 +19,7 @@ var _is_click_outside: bool = false
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
 @onready var _countdowns: Countdowns = %Countdowns
 @onready var _ability_label: AbilityLabel = %AbilityLabel
+@onready var _stamina: StaminaBar = %StaminaBar
 @onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _music: MatchMusic = $Music
@@ -121,6 +122,7 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		else:
 			player.ability_pressed.connect(NetSession.services.abilities.press)
 			_ability_label.watch(player, NetSession.services.abilities)
+			_stamina.watch(player)
 	_voice.place(player_id, player.head())
 
 
@@ -188,6 +190,7 @@ func _on_match_over() -> void:
 	NetSession.services.stop()
 	_countdowns.stop()
 	_ability_label.stop()
+	_stamina.stop()
 	_smell_label.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false

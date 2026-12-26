@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://gameplay/match/match_music.gd" id="16"]
 
 [ext_resource type="Script" path="res://gameplay/match/match_sounds.gd" id="17"]
+[ext_resource type="PackedScene" path="res://ui/hud/stamina_bar.tscn" id="18"]
 
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
@@ -75,6 +76,7 @@ script = ExtResource("17")
 [node name="Leave" type="Button" parent="Interface" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 visible = false
+theme_type_variation = &"QuietButton"
 offset_left = 32.0
 offset_top = 32.0
 offset_right = 432.0
@@ -91,6 +93,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="AbilityLabel" parent="Interface" instance=ExtResource("11")]
+unique_name_in_owner = true
+
+[node name="StaminaBar" parent="Interface" instance=ExtResource("18")]
 unique_name_in_owner = true
 
 [node name="SmellLabel" parent="Interface" instance=ExtResource("12")]
