@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/menus/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/menus/how_to_play.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/settings/settings_screen.tscn" id="3"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -57,6 +58,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MENU_HOW_TO_PLAY"
 
+[node name="Settings" type="Button" parent="Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "UI_MENU_SETTINGS"
+
 [node name="Quit" type="Button" parent="Center/Options" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
@@ -89,6 +95,11 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 24
 
 [node name="Cards" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="SettingsScreen" parent="." instance=ExtResource("3")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

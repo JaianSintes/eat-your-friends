@@ -112,3 +112,37 @@ UI_REASON_HOST_LEFT,The connection with the host was closed.,Se ha cerrado la co
 UI_REASON_HOST_LOST,The connection with the host was lost.,Se ha perdido la conexión con el anfitrión.
 UI_REASON_NO_STEAM,Steam is not running. Open it and start the game again.,Steam no está abierto. Ábrelo y vuelve a iniciar el juego.
 UI_REASON_CHEF_LEFT,The chef has left. Nobody wins.,El chef se ha ido. No gana nadie.
+UI_MENU_SETTINGS,Settings,Ajustes
+UI_SETTINGS_GAME,Game,Juego
+UI_SETTINGS_PICTURE,Picture,Imagen
+UI_SETTINGS_SOUND,Sound,Sonido
+UI_SETTINGS_VOICE,Voice,Voz
+UI_SETTINGS_MICROPHONE,"Speak: with the microphone open, the others hear you when the bar goes over the threshold. Steam records your voice, so the microphone is chosen in the voice settings of Steam.","Habla: con el micrófono abierto, los demás te oyen cuando la barra pasa del umbral. Tu voz la graba Steam, así que el micrófono se elige en los ajustes de voz de Steam."
+UI_SETTINGS_CHOOSE_MICROPHONE,Open the settings of Steam,Abrir los ajustes de Steam
+UI_SETTING_LANGUAGE,Language,Idioma
+UI_SETTING_MOUSE_SENSITIVITY,Mouse sensitivity,Sensibilidad del ratón
+UI_SETTING_IS_VERTICAL_INVERTED,Invert the vertical axis,Invertir el eje vertical
+UI_SETTING_FIELD_OF_VIEW,Field of view of the ingredients,Campo de visión de los ingredientes
+UI_SETTING_DOES_VIEW_ROLL,The camera turns when rolling,La cámara gira al rodar
+UI_SETTING_QUALITY,Quality,Calidad
+UI_SETTING_WINDOW_MODE,Window mode,Modo de ventana
+UI_SETTING_RESOLUTION,Size of the window,Tamaño de la ventana
+UI_SETTING_MAX_FPS,Limit of frames per second,Límite de fotogramas por segundo
+UI_SETTING_MASTER_VOLUME,Everything,Todo
+UI_SETTING_MUSIC_VOLUME,Music,Música
+UI_SETTING_SFX_VOLUME,Sound effects,Efectos de sonido
+UI_SETTING_VOICE_VOLUME,Voices,Voces
+UI_SETTING_UI_VOLUME,Interface,Interfaz
+UI_SETTING_IS_PUSH_TO_TALK,Hold a key to talk,Mantener una tecla para hablar
+UI_SETTING_VOICE_THRESHOLD_DB,Threshold of the open microphone,Umbral del micrófono abierto
+UI_CHOICE_LANGUAGE_NONE,The one of Steam,El de Steam
+UI_CHOICE_LANGUAGE_EN,English,English
+UI_CHOICE_LANGUAGE_ES,Español,Español
+UI_CHOICE_QUALITY_LOW,Low,Baja
+UI_CHOICE_QUALITY_MEDIUM,Medium,Media
+UI_CHOICE_QUALITY_HIGH,High,Alta
+UI_CHOICE_WINDOW_MODE_WINDOWED,Window,Ventana
+UI_CHOICE_WINDOW_MODE_FULLSCREEN,Full screen,Pantalla completa
+UI_CHOICE_WINDOW_MODE_EXCLUSIVE,Exclusive full screen,Pantalla completa exclusiva
+UI_CHOICE_MAX_FPS_NONE,No limit,Sin límite
+UI_SETTINGS_LEVEL,Your microphone,Tu micrófono

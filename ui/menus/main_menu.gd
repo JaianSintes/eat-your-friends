@@ -11,11 +11,13 @@ const SOUND_END: float = 0.1
 @onready var _join: Button = %Join
 @onready var _cancel: Button = %Cancel
 @onready var _how_to_play: Button = %HowToPlay
+@onready var _settings: Button = %Settings
 @onready var _quit: Button = %Quit
 @onready var _message: Label = %Message
 @onready var _version: Label = %Version
 @onready var _options: Control = %Center
 @onready var _cards: HowToPlay = %Cards
+@onready var _settings_screen: SettingsScreen = %SettingsScreen
 
 
 func _ready() -> void:
@@ -23,12 +25,14 @@ func _ready() -> void:
 	_join.pressed.connect(_on_join_pressed)
 	_code.text_submitted.connect(_on_join_pressed.unbind(1))
 	_cancel.pressed.connect(NetSession.leave)
-	_how_to_play.pressed.connect(_on_how_to_play_pressed)
-	_cards.closed.connect(_on_cards_closed)
+	_how_to_play.pressed.connect(_open.bind(_cards.open))
+	_cards.closed.connect(_close.bind(_cards, _how_to_play))
+	_settings.pressed.connect(_open.bind(_settings_screen.open))
+	_settings_screen.closed.connect(_close.bind(_settings_screen, _settings))
 	_quit.pressed.connect(_on_quit_pressed)
 	NetSession.attempt_started.connect(_on_attempt_started)
 	NetSession.session_ended.connect(_report)
-	_version.text = tr("UI_MENU_VERSION") % NetSession.version
+	_show_version()
 	_report(SceneRouter.take_reason())
 	if _message.text.is_empty() and not NetSession.can_play():
 		_show_reason(NetSession.NO_STEAM)
@@ -44,17 +48,23 @@ func _on_join_pressed() -> void:
 	NetSession.join_lobby(_code.text)
 
 
-func _on_how_to_play_pressed() -> void:
+func _open(open_screen: Callable) -> void:
 	_options.hide()
 	_version.hide()
-	_cards.open()
+	open_screen.call()
 
 
-func _on_cards_closed() -> void:
-	_cards.hide()
+func _close(screen: Control, opener: Button) -> void:
+	screen.hide()
 	_options.show()
+	# The language can be another one now.
+	_show_version()
+	opener.grab_focus()
+
+
+func _show_version() -> void:
+	_version.text = tr("UI_MENU_VERSION") % NetSession.version
 	_version.show()
-	_how_to_play.grab_focus()
 
 
 ## A sound that is still on when the engine closes is an error for it.
