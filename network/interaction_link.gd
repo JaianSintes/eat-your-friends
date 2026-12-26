@@ -46,7 +46,10 @@ func begin(level: Node, find_player: Callable) -> void:
 		push_error("[net] the id '%s' of %s is empty or repeated" % [object.id, object.name])
 
 
+## In every machine, because the host will not say any more who lets go.
 func finish() -> void:
+	for object: Interactable in _find_objects():
+		object.let_everybody_go()
 	_level = null
 	_holds = HoldTable.new()
 	_points.clear()
@@ -144,10 +147,17 @@ func _tell_used(object_id: StringName, user_id: int) -> void:
 
 
 func _find_object(object_id: StringName) -> Interactable:
-	if not is_instance_valid(_level) or not _level.is_inside_tree():
-		return null
-	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
-		var object: Interactable = node
-		if object.id == object_id and _level.is_ancestor_of(object):
+	for object: Interactable in _find_objects():
+		if object.id == object_id:
 			return object
 	return null
+
+
+## The ones of the level.
+func _find_objects() -> Array[Interactable]:
+	var found: Array[Interactable] = []
+	if is_instance_valid(_level) and _level.is_inside_tree():
+		for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+			if _level.is_ancestor_of(node):
+				found.append(node as Interactable)
+	return found

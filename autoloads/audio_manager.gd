@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_child(_music)
 	set_process(false)
 	get_tree().node_added.connect(_on_node_added)
+	EventBus.error_reported.connect(_on_error_reported.unbind(1))
 
 
 func _process(delta: float) -> void:
@@ -115,6 +116,10 @@ func _on_pressed(button: BaseButton) -> void:
 	var is_no: bool = button.is_in_group(CANCEL_BUTTONS)
 	var id: StringName = SoundLibrary.UI_CANCEL if is_no else SoundLibrary.UI_ACCEPT
 	play(LIBRARY.find(id), 0.0, INTERFACE)
+
+
+func _on_error_reported() -> void:
+	play(LIBRARY.find(SoundLibrary.UI_ERROR), 0.0, INTERFACE)
 
 
 func _follow(layer: Layer, wanted: float, delta: float) -> void:

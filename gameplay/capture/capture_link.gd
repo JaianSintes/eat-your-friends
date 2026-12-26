@@ -12,7 +12,6 @@ const NOT_PLAYING: StringName = &"not_playing"
 const NOT_THE_CHEF: StringName = &"not_the_chef"
 const CARRYING: StringName = &"carrying"
 const WAITING: StringName = &"waiting"
-const NOBODY_THERE: StringName = &"nobody_there"
 const NOT_CARRYING: StringName = &"not_carrying"
 const NO_POST: StringName = &"no_post"
 
@@ -107,12 +106,15 @@ func request_grab(target_id: int, yaw: float) -> void:
 	if not rejection.is_empty():
 		print("[capture] ignored the grab of %d: %s" % [player_id, rejection])
 		return
-	var problem: StringName = _find_miss(chef, target_id, yaw)
+	var target: PlayerBase = _find_player.call(target_id) if rules.is_free(target_id) else null
+	var problem: StringName = GrabRules.find_miss(chef, yaw, target)
 	if problem.is_empty():
 		rules.grab(target_id)
 		return
 	_waits_until = clock.call() + GameConfig.balance.grab_miss_cooldown
 	print("[capture] %d misses: %s" % [player_id, problem])
+	for id: int in _everybody():
+		notify_grab_missed.rpc_id(id)
 
 
 ## The chef leaves the one that it carries in its post.
@@ -128,7 +130,11 @@ func request_place(yaw: float) -> void:
 		return
 	var ingredient_id: int = rules.carried()
 	rules.place()
-	_tell_placed(ingredient_id, _post_of(ingredient_id))
+	var index: int = _post_of(ingredient_id)
+	print("[capture] %d marinates in the post %d" % [ingredient_id, index])
+	var duration: float = GameConfig.balance.marinate_duration
+	for id: int in _everybody():
+		notify_ingredient_placed.rpc_id(id, ingredient_id, index, duration)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -137,9 +143,15 @@ func notify_ingredient_grabbed(player_id: int, captures: int) -> void:
 		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:
-		var chef: PlayerBase = _find_player.call(_characters.find_key(GameConfig.CHEF))
-		ingredient.captivity.be_carried(chef)
+		ingredient.captivity.be_carried(_find_chef())
 	EventBus.ingredient_grabbed.emit(player_id, captures)
+
+
+## It changes nothing: it is only to be noticed. Out of a match there is no chef.
+@rpc("authority", "call_local", "reliable")
+func notify_grab_missed() -> void:
+	if _find_chef() != null:
+		EventBus.grab_missed.emit()
 
 
 ## `post_index` is the place of its post in the order of the level.
@@ -187,6 +199,15 @@ func mark_escaped(player_id: int) -> bool:
 
 func players_in(status: CaptureRules.Status) -> Array[int]:
 	return _statuses.keys().filter(func(id: int) -> bool: return _statuses[id] == status)
+
+
+func _everybody() -> PackedInt32Array:
+	return get_players.call()
+
+
+func _find_chef() -> PlayerBase:
+	var player_id: Variant = _characters.find_key(GameConfig.CHEF)
+	return null if player_id == null else _find_player.call(player_id)
 
 
 ## False if it is not an ingredient. Out of a match nobody is: it can arrive before or after it.
@@ -260,41 +281,19 @@ func _find_rejection(player: PlayerBase) -> StringName:
 	return WAITING if clock.call() < _waits_until else &""
 
 
-func _find_miss(chef: PlayerBase, target_id: int, yaw: float) -> StringName:
-	var target: PlayerBase = _find_player.call(target_id) if rules.is_free(target_id) else null
-	if target == null:
-		return NOBODY_THERE
-	# The chef is shown a bit in the past, but its last place is already known. The target is
-	# used as shown: the chef saw it even later.
-	var place: Vector3 = chef.sync.latest_place()
-	return GrabRules.find_problem(place, yaw, target, GameConfig.balance.grab_latency_margin)
-
-
 func _tell_grabbed(ingredient_id: int, captures: int) -> void:
 	print("[capture] %d is grabbed, capture %d" % [ingredient_id, captures])
-	var players: PackedInt32Array = get_players.call()
-	for player_id: int in players:
+	for player_id: int in _everybody():
 		notify_ingredient_grabbed.rpc_id(player_id, ingredient_id, captures)
-
-
-func _tell_placed(ingredient_id: int, post_index: int) -> void:
-	print("[capture] %d marinates in the post %d" % [ingredient_id, post_index])
-	var players: PackedInt32Array = get_players.call()
-	for player_id: int in players:
-		notify_ingredient_placed.rpc_id(
-			player_id, ingredient_id, post_index, GameConfig.balance.marinate_duration
-		)
 
 
 func _tell_rescued(ingredient_id: int, rescuer_id: int) -> void:
 	print("[capture] %d is rescued by %d" % [ingredient_id, rescuer_id])
-	var players: PackedInt32Array = get_players.call()
-	for player_id: int in players:
+	for player_id: int in _everybody():
 		notify_ingredient_rescued.rpc_id(player_id, ingredient_id, rescuer_id)
 
 
 func _tell_eliminated(ingredient_id: int, reason: StringName) -> void:
 	print("[capture] %d is eliminated: %s" % [ingredient_id, reason])
-	var players: PackedInt32Array = get_players.call()
-	for player_id: int in players:
+	for player_id: int in _everybody():
 		notify_ingredient_eliminated.rpc_id(player_id, ingredient_id, reason)

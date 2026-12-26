@@ -55,6 +55,15 @@ func test_another_player_sounds_too() -> void:
 	assert_array(_heard).not_contains([SOUNDS.find(SoundLibrary.JUMP)])
 
 
+func test_crouched_it_is_heard_as_far_as_its_steps() -> void:
+	var body: PlayerBase = await _add(false)
+	body.set_crouched(true)
+	await _move(body, 0.1, 10)
+	await _wait(2)
+	assert_array(_heard).is_equal([SOUNDS.find(SoundLibrary.JUMP)])
+	assert_float(_last_radius).is_equal(GameConfig.balance.footstep_radius_crouch)
+
+
 ## Neither the network nor a slow machine shows the instant when it touches the floor.
 func test_who_jumps_as_soon_as_it_lands_sounds_twice() -> void:
 	var body: PlayerBase = await _add(false)
