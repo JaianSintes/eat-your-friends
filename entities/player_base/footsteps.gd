@@ -22,7 +22,10 @@ const HIGHEST_PITCH: float = 1.08
 
 var _body: PlayerBase
 var _last_place: Vector3 = Vector3.ZERO
-var _travelled: float = 0.0
+## Share of a step that it has already walked, and how much of it crouched and sprinting.
+var _done: float = 0.0
+var _done_crouched: float = 0.0
+var _done_sprinting: float = 0.0
 var _speed: float = 0.0
 
 
@@ -38,17 +41,23 @@ func _physics_process(delta: float) -> void:
 	step.y = 0.0
 	var metres: float = step.length()
 	if metres > LONGEST or not _can_step():
-		_travelled = 0.0
+		_start_again()
 		_speed = 0.0
 		return
 	_speed = lerpf(_speed, metres / delta, 1.0 - exp(-delta / STEADY))
 	if _speed < SLOWEST:
-		_travelled = 0.0
+		# What it has walked still counts: to stop again and again is not a way to be silent.
 		return
-	_travelled += metres
-	if _travelled >= (CROUCHED_STRIDE if _body.is_crouched else STRIDE):
-		_travelled = 0.0
+	var share: float = metres / (CROUCHED_STRIDE if _body.is_crouched else STRIDE)
+	_done += share
+	if _body.is_crouched:
+		_done_crouched += share
+	elif _speed > (_body.data.walk_speed + _body.data.sprint_speed) * 0.5:
+		_done_sprinting += share
+	# In the air it waits for the floor.
+	if _done >= 1.0 and _is_on_floor():
 		_take_step()
+		_start_again()
 
 
 func start(body: PlayerBase) -> void:
@@ -63,8 +72,8 @@ static func own_gain(body: PlayerBase) -> float:
 	return OWN_DB if listener != null and body.is_ancestor_of(listener) else 0.0
 
 
-## Metres that a step reaches at that speed.
-static func reach(is_chef: bool, is_crouched: bool, speed: float, data: CharacterData) -> float:
+## Metres that a step reaches.
+static func reach(is_chef: bool, is_crouched: bool, is_sprinting: bool) -> float:
 	var balance: BalanceConfig = GameConfig.balance
 	if is_chef:
 		return (
@@ -74,7 +83,6 @@ static func reach(is_chef: bool, is_crouched: bool, speed: float, data: Characte
 		)
 	if is_crouched:
 		return balance.footstep_radius_crouch
-	var is_sprinting: bool = speed > (data.walk_speed + data.sprint_speed) * 0.5
 	return balance.footstep_radius_sprint if is_sprinting else balance.footstep_radius_walk
 
 
@@ -82,12 +90,24 @@ func _can_step() -> bool:
 	return not (_body.captivity.is_active() or _body.visual.is_lying())
 
 
+func _start_again() -> void:
+	_done = 0.0
+	_done_crouched = 0.0
+	_done_sprinting = 0.0
+
+
+## It asks the level, so it is not looked at in every frame.
+func _is_on_floor() -> bool:
+	return _body.probe.is_held_at(_body.global_position)
+
+
+## As most of it was walked: to crouch or to slow down only when the foot goes down does not
+## make it quiet.
 func _take_step() -> void:
-	# It asks the level, so it is not looked at in every frame.
-	if not _body.probe.is_held_at(_body.global_position):
-		return
 	var is_chef: bool = _body is Chef
+	var is_crouched: bool = _done_crouched >= _done * 0.5
+	var is_sprinting: bool = _done_sprinting > _done * 0.5
 	gain_db = own_gain(_body)
 	pitch = randf_range(LOWEST_PITCH, HIGHEST_PITCH)
 	var id: StringName = SoundLibrary.CHEF_STEP if is_chef else SoundLibrary.STEP
-	play(SOUNDS.find(id), reach(is_chef, _body.is_crouched, _speed, _body.data))
+	play(SOUNDS.find(id), reach(is_chef, is_crouched, is_sprinting))
