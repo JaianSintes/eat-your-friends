@@ -3,9 +3,7 @@ extends VBoxContainer
 ## Seconds left of the exit and of the last survivor, only while they count (GDD §8.2). The host
 ## decides when they end: this only shows it.
 
-const WARNING_NOTES: Array[float] = [523.0, 659.0, 784.0]
-const PULSE_NOTES: Array[float] = [196.0, 147.0]
-const NOTE_SECONDS: float = 0.18
+const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 
 var _exit_left: float = 0.0
 var _survivor_left: float = 0.0
@@ -37,19 +35,15 @@ func start_survivor(duration: float, is_me: bool) -> void:
 	_survivor_left = duration
 	_survivor_text = "UI_HUD_LAST_SURVIVOR_ME" if is_me else "UI_HUD_LAST_SURVIVOR"
 	if is_me:
-		_play(WARNING_NOTES)
+		AudioManager.play(SOUNDS.find(SoundLibrary.LAST_SURVIVOR))
 
 
 ## The chef has just got the position of the local player.
 func pulse() -> void:
-	_play(PULSE_NOTES)
+	AudioManager.play(SOUNDS.find(SoundLibrary.REVEALED))
 
 
 ## The match is over.
 func stop() -> void:
 	set_process(false)
 	hide()
-
-
-func _play(notes: Array[float]) -> void:
-	AudioManager.play(Tone.create(notes, NOTE_SECONDS))

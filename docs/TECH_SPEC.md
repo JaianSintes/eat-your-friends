@@ -457,7 +457,9 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - Los sonidos sin sitio (la alarma, los avisos) se piden con `AudioManager.play`.
 - Hasta que el autor elija la música (`B4-D21`), suena un boceto hecho por código (`MusicSketch`), y los efectos son notas (`Tone`).
 - `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre: el elegido, si está en `sounds.tres`, o su boceto. Así los definitivos entran sin tocar código.
-- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene. No los hay en brazos, macerando ni rodando.
+- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene. No los hay en brazos, macerando ni rodando. **Saltos y caídas** (`Leaps`) se deducen igual.
+- **Lo que pasa en la partida** (`MatchSounds`, en la escena de partida) suena con los eventos del bus, así que tampoco viaja nada. Cada tarea (`TaskObject`) hace sus propios sonidos.
+- **Botones:** `AudioManager` hace sonar todos los que entran en el árbol. Los que vuelven atrás o dicen que no están en el grupo `cancel_buttons`.
 
 ---
 

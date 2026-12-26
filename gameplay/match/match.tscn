@@ -27,6 +27,8 @@
 
 [ext_resource type="Script" path="res://gameplay/match/match_music.gd" id="16"]
 
+[ext_resource type="Script" path="res://gameplay/match/match_sounds.gd" id="17"]
+
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
 
@@ -63,11 +65,14 @@ script = ExtResource("3")
 [node name="Music" type="Node" parent="."]
 script = ExtResource("16")
 
+[node name="Sounds" type="Node3D" parent="."]
+script = ExtResource("17")
+
 [node name="Interface" type="CanvasLayer" parent="."]
 
 [node name="Results" parent="Interface" instance=ExtResource("7")]
 
-[node name="Leave" type="Button" parent="Interface"]
+[node name="Leave" type="Button" parent="Interface" groups=["cancel_buttons"]]
 unique_name_in_owner = true
 visible = false
 offset_left = 32.0

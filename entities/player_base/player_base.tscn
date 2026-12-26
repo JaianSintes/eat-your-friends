@@ -19,6 +19,8 @@
 
 [ext_resource type="Script" path="res://entities/player_base/footsteps.gd" id="24"]
 
+[ext_resource type="Script" path="res://entities/player_base/leaps.gd" id="30"]
+
 [node name="PlayerBase" type="CharacterBody3D"]
 script = ExtResource("1")
 data = ExtResource("9")
@@ -42,6 +44,9 @@ shadow_enabled = true
 
 [node name="Footsteps" type="Node3D" parent="."]
 script = ExtResource("24")
+
+[node name="Leaps" type="Node3D" parent="."]
+script = ExtResource("30")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("2")

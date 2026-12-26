@@ -60,3 +60,34 @@ func _heard() -> Array[float]:
 	for layer: AudioManager.Layer in AudioManager.Layer.values():
 		found.append(AudioManager.heard(layer))
 	return found
+
+
+## Without anybody having to remember it.
+func test_the_buttons_sound() -> void:
+	AudioManager.stop_sounds()
+	var library: SoundLibrary = load(SoundLibrary.PATH)
+	var button: Button = auto_free(Button.new())
+	var back: Button = auto_free(Button.new())
+	back.add_to_group(AudioManager.CANCEL_BUTTONS)
+	add_child(button)
+	add_child(back)
+	button.mouse_entered.emit()
+	button.pressed.emit()
+	back.pressed.emit()
+	button.disabled = true
+	button.mouse_entered.emit()
+	var heard: Array[AudioStream] = []
+	for player: AudioStreamPlayer in AudioManager.playing():
+		heard.append(player.stream)
+		assert_str(player.bus).is_equal(AudioManager.INTERFACE)
+	(
+		assert_array(heard)
+		. is_equal(
+			[
+				library.find(SoundLibrary.UI_HOVER),
+				library.find(SoundLibrary.UI_ACCEPT),
+				library.find(SoundLibrary.UI_CANCEL),
+			]
+		)
+	)
+	AudioManager.stop_sounds()
