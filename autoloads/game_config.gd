@@ -22,6 +22,9 @@ const SPANISH: String = "es"
 ## Names of Steam for the Spanish of Spain and of Latin America.
 const SPANISH_IN_STEAM: Array[String] = ["spanish", "latam"]
 
+## The group of the lights that the players carry.
+const FLASHLIGHTS: StringName = &"flashlights"
+
 ## Seconds from a change of the settings until they are saved.
 const SAVE_DELAY: float = 1.0
 
@@ -115,10 +118,11 @@ func load_data(folder: String) -> PackedStringArray:
 	return problems + _load_abilities(folder)
 
 
-## The flashlights that already exist do not change until the next match.
 func use_quality(id: String) -> void:
 	graphics = load("%s/graphics/%s.tres" % [DATA_FOLDER, id])
 	graphics.apply_to(get_viewport())
+	# The new ones take it when they appear.
+	get_tree().set_group(FLASHLIGHTS, &"shadow_enabled", graphics.has_flashlight_shadow)
 
 
 ## Adds the texts of every language and returns the problems found.
