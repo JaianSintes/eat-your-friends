@@ -51,9 +51,6 @@ func test_the_default_values_are_right() -> void:
 	assert_array(UserSettings.names()).contains_exactly_in_any_order(OTHERS.keys())
 	for id: StringName in UserSettings.names():
 		assert_bool(_settings.accepts(id, _settings.get(id))).override_failure_message(id).is_true()
-	# In both places it is the same number.
-	var balance: float = GameConfig.characters[GameConfig.INGREDIENT].fov_horizontal
-	assert_float(_settings.field_of_view).is_equal(balance)
 	assert_array(UserSettings.CHOICES[&"language"].slice(1)).is_equal(GameConfig.LANGUAGES)
 
 

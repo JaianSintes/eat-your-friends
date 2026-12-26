@@ -74,8 +74,15 @@ func test_the_window_takes_the_chosen_mode() -> void:
 
 
 func test_a_wrong_value_changes_nothing() -> void:
+	var heard: Array[StringName] = []
+	var hear: Callable = func(id: StringName) -> void: heard.append(id)
+	EventBus.settings_changed.connect(hear)
+	assert_bool(GameConfig.change_setting(&"max_fps", 30)).is_true()
+	GameConfig.change_setting(&"max_fps", 0)
 	assert_bool(GameConfig.change_setting(&"max_fps", 61)).is_false()
 	assert_int(Engine.max_fps).is_equal(0)
+	EventBus.settings_changed.disconnect(hear)
+	assert_array(heard).is_equal([&"max_fps", &"max_fps"])
 
 
 func test_what_changes_is_saved() -> void:
@@ -94,8 +101,13 @@ func test_what_changes_is_saved() -> void:
 func test_only_the_ingredients_choose_their_field_of_view() -> void:
 	var player: PlayerBase = auto_free(PLAYER.instantiate())
 	var chef: PlayerBase = auto_free(CHEF.instantiate())
+	# Until then it is the one of the data of each one.
+	player.data = player.data.duplicate()
+	player.data.fov_horizontal = 85.0
 	add_child(player)
 	add_child(chef)
+	player._process(0.1)
+	assert_float(_fov(player)).is_equal(85.0)
 	GameConfig.change_setting(&"field_of_view", 100.0)
 	player._process(0.1)
 	chef._process(0.1)
