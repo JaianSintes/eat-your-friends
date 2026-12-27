@@ -25,11 +25,11 @@ UI_LOBBY_MISSING,At least %d players are needed,Hacen falta %d jugadores como m�
 UI_LOBBY_LEAVE,Leave,Salir de la sala
 UI_LOBBY_LOADING,The match is loading…,Cargando la partida…
 UI_LOBBY_NOT_READY,Not ready yet: %s,Aún no están listos: %s
-UI_LOBBY_PRESS_READY,"Press ""Ready"" when you are","Pulsa «Listo» cuando lo estés"
+UI_LOBBY_PRESS_READY,"Press ""Ready"" when you are",Pulsa «Listo» cuando lo estés
 UI_LOBBY_READY,Ready,Listo
 UI_LOBBY_WANT_CHEF,I want to be the chef,Quiero ser chef
 UI_LOBBY_WANTS_CHEF,Wants to be the chef,Quiere ser chef
-UI_LOBBY_EXPEL,Remove,Expulsar
+UI_LOBBY_EXPEL,Kick,Expulsar
 UI_LOBBY_INGREDIENTS,"Your ingredient, if you are not the chef","Tu ingrediente, si no te toca ser chef"
 UI_LOBBY_INGREDIENT,%s · %s,%s · %s
 UI_LOBBY_INGREDIENT_TAKEN,%s · %s (%s),%s · %s (%s)
@@ -52,14 +52,14 @@ INTERACT_RESCUE,Rescue,Rescatar
 INTERACT_FUSE,Take the fuse,Coger el fusible
 INTERACT_FUSE_PANEL,Put the fuse in,Colocar el fusible
 INTERACT_GRATE,Saw the grate,Serrar la reja
-INTERACT_LIFT_LEVER,Hold the lever,Mantener la palanca
+INTERACT_LIFT_LEVER,Pull the lever,Accionar la palanca
 INTERACT_LIFT_MECHANISM,Start the freight lift,Poner en marcha el montacargas
 INTERACT_SWITCH,Press the switch,Pulsar el interruptor
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
 UI_MATCH_MENU_TITLE,Menu,Menú
-UI_MENU_VOICES,Volume of the others,Volumen de los demás
-UI_MENU_ALONE,There is nobody else.,No hay nadie más.
-UI_MENU_SILENCE,Silence,Silenciar
+UI_MENU_VOICES,Volume of the other players,Volumen de los demás
+UI_MENU_ALONE,There is nobody else here.,No hay nadie más aquí.
+UI_MENU_SILENCE,Mute,Silenciar
 UI_MENU_BACK,Back to the match,Volver a la partida
 UI_MENU_HOST_LEAVES,"You are the host: if you leave, the game ends for everybody.","Eres el anfitrión: si te vas, el juego termina para todos."
 UI_MENU_STAY,Stay,Quedarme
@@ -82,11 +82,11 @@ UI_OUTCOME_COOKED,Cooked,Cocinado
 UI_OUTCOME_DISCONNECTED,Disconnected,Desconectado
 UI_OUTCOME_BANQUET,What a feast!,¡Menudo banquete!
 UI_OUTCOME_HUNGRY,Still hungry,Se quedó con hambre
-ABILITY_CAMOUFLAGE_TEXT,"you become an object. Choose it with %s to %s, and do not move.","te conviertes en un objeto. Elígelo con %s a %s y no te muevas."
-ABILITY_DASH_TEXT,"a fast leap forward, that knocks the other ingredients down.","un salto rápido hacia delante, que derriba a los demás ingredientes."
-ABILITY_ROLL_TEXT,"you roll for a moment, or until you hit something. Downhill it is very fast.","ruedas un momento o hasta chocar. Cuesta abajo vas muy deprisa."
-ABILITY_SMELL_TEXT,"stay still for a moment and see where those nearby have been.","quédate quieto un momento y verás por dónde han pasado los de cerca."
-ABILITY_VISION_TEXT,"it shows you through the walls where to go.","te enseña a través de las paredes adónde ir."
+ABILITY_CAMOUFLAGE_TEXT,"you become an object. Choose it with %s to %s, and do not move.",te conviertes en un objeto. Elígelo con %s a %s y no te muevas.
+ABILITY_DASH_TEXT,a fast leap forward that knocks the other ingredients down.,un salto rápido hacia delante que derriba a los demás ingredientes.
+ABILITY_ROLL_TEXT,"you roll for a moment, or until you hit something. Downhill it is very fast.",ruedas un momento o hasta chocar. Cuesta abajo vas muy deprisa.
+ABILITY_SMELL_TEXT,stay still for a moment and see where those nearby have been.,quédate quieto un momento y verás por dónde han pasado los de cerca.
+ABILITY_VISION_TEXT,it shows you through the walls where to go.,te enseña a través de las paredes adónde ir.
 ABILITY_CAMOUFLAGE,Camouflage,Camuflaje
 ABILITY_DASH,Dash,Embestida
 ABILITY_ROLL,Roll,Rodar
@@ -102,14 +102,14 @@ CHARACTER_POTATO,Potato,Patata
 CHARACTER_CARROT,Carrot,Zanahoria
 CHARACTER_STEAK,Steak,Filete
 UI_REASON_SESSION_FULL,The lobby is full.,La sala está llena.
-UI_REASON_EXPELLED,The host has taken you out of the lobby.,El anfitrión te ha sacado de la sala.
+UI_REASON_EXPELLED,The host has kicked you out of the lobby.,El anfitrión te ha expulsado de la sala.
 UI_REASON_VERSION_MISMATCH,The host has another version of the game. You all need the same one.,El anfitrión tiene otra versión del juego. Todos necesitáis la misma.
 UI_REASON_MATCH_IN_PROGRESS,The match has already started.,La partida ya ha empezado.
 UI_REASON_LOBBY_NOT_FOUND,There is no lobby with that code.,No hay ninguna sala con ese código.
 UI_REASON_LOBBY_FAILED,Steam could not create the lobby. Try again.,Steam no ha podido crear la sala. Prueba otra vez.
-UI_REASON_CONNECTION_FAILED,The host does not answer.,El anfitrión no responde.
-UI_REASON_HOST_LEFT,The connection with the host was closed.,Se ha cerrado la conexión con el anfitrión.
-UI_REASON_HOST_LOST,The connection with the host was lost.,Se ha perdido la conexión con el anfitrión.
+UI_REASON_CONNECTION_FAILED,The host is not responding.,El anfitrión no responde.
+UI_REASON_HOST_LEFT,The connection to the host was closed.,Se ha cerrado la conexión con el anfitrión.
+UI_REASON_HOST_LOST,The connection to the host was lost.,Se ha perdido la conexión con el anfitrión.
 UI_REASON_NO_STEAM,Steam is not running. Open it and start the game again.,Steam no está abierto. Ábrelo y vuelve a iniciar el juego.
 UI_REASON_CHEF_LEFT,The chef has left. Nobody wins.,El chef se ha ido. No gana nadie.
 UI_MENU_SETTINGS,Settings,Ajustes
@@ -117,25 +117,25 @@ UI_SETTINGS_GAME,Game,Juego
 UI_SETTINGS_PICTURE,Picture,Imagen
 UI_SETTINGS_SOUND,Sound,Sonido
 UI_SETTINGS_VOICE,Voice,Voz
-UI_SETTINGS_MICROPHONE,"Speak: with the microphone open, the others hear you when the bar goes over the threshold. Steam records your voice, so the microphone is chosen in the voice settings of Steam.","Habla: con el micrófono abierto, los demás te oyen cuando la barra pasa del umbral. Tu voz la graba Steam, así que el micrófono se elige en los ajustes de voz de Steam."
-UI_SETTINGS_CHOOSE_MICROPHONE,Open the settings of Steam,Abrir los ajustes de Steam
+UI_SETTINGS_MICROPHONE,"Speak to test it. With the microphone open, the others hear you when the bar goes past the threshold. Steam records your voice, so choose the microphone in Steam's voice settings.","Habla para probarlo. Con el micrófono abierto, los demás te oyen cuando la barra pasa del umbral. Tu voz la graba Steam: elige el micrófono en sus ajustes de voz."
+UI_SETTINGS_CHOOSE_MICROPHONE,Open Steam settings,Abrir los ajustes de Steam
 UI_SETTING_LANGUAGE,Language,Idioma
 UI_SETTING_MOUSE_SENSITIVITY,Mouse sensitivity,Sensibilidad del ratón
 UI_SETTING_IS_VERTICAL_INVERTED,Invert the vertical axis,Invertir el eje vertical
-UI_SETTING_FIELD_OF_VIEW,Field of view of the ingredients,Campo de visión de los ingredientes
-UI_SETTING_DOES_VIEW_ROLL,The camera turns when rolling,La cámara gira al rodar
+UI_SETTING_FIELD_OF_VIEW,Field of view (ingredients),Campo de visión (ingredientes)
+UI_SETTING_DOES_VIEW_ROLL,The camera spins when rolling,La cámara gira al rodar
 UI_SETTING_QUALITY,Quality,Calidad
 UI_SETTING_WINDOW_MODE,Window mode,Modo de ventana
-UI_SETTING_RESOLUTION,Size of the window,Tamaño de la ventana
-UI_SETTING_MAX_FPS,Limit of frames per second,Límite de fotogramas por segundo
-UI_SETTING_MASTER_VOLUME,Everything,Todo
+UI_SETTING_RESOLUTION,Window size,Tamaño de la ventana
+UI_SETTING_MAX_FPS,Frame rate limit,Límite de imágenes por segundo
+UI_SETTING_MASTER_VOLUME,Master volume,Volumen general
 UI_SETTING_MUSIC_VOLUME,Music,Música
 UI_SETTING_SFX_VOLUME,Sound effects,Efectos de sonido
 UI_SETTING_VOICE_VOLUME,Voices,Voces
 UI_SETTING_UI_VOLUME,Interface,Interfaz
 UI_SETTING_IS_PUSH_TO_TALK,Hold a key to talk,Mantener una tecla para hablar
-UI_SETTING_VOICE_THRESHOLD_DB,Threshold of the open microphone,Umbral del micrófono abierto
-UI_CHOICE_LANGUAGE_NONE,The one of Steam,El de Steam
+UI_SETTING_VOICE_THRESHOLD_DB,Open microphone threshold,Umbral del micrófono abierto
+UI_CHOICE_LANGUAGE_NONE,Automatic,Automático
 UI_CHOICE_LANGUAGE_EN,English,English
 UI_CHOICE_LANGUAGE_ES,Español,Español
 UI_CHOICE_QUALITY_LOW,Low,Baja
@@ -148,21 +148,21 @@ UI_CHOICE_MAX_FPS_NONE,No limit,Sin límite
 UI_SETTINGS_LEVEL,Your microphone,Tu micrófono
 UI_SETTINGS_CONTROLS,Controls,Controles
 UI_SETTING_IS_CROUCH_TOGGLED,Crouch without holding the key,Agacharse sin mantener la tecla
-UI_SETTINGS_KEYS_PLAYERS,Everybody,Todos
+UI_SETTINGS_KEYS_PLAYERS,Everyone,Todos
 UI_SETTINGS_KEYS_INGREDIENT,Ingredients,Ingredientes
 UI_SETTINGS_KEYS_CHEF,Chef,Chef
 UI_SETTINGS_KEYS_SPECTATOR,Spectators,Espectadores
 UI_SETTINGS_PRESS_KEY,Press a key…,Pulsa una tecla…
-UI_SETTINGS_SAME_KEY,The same as: %s,La misma que: %s
-UI_SETTINGS_DEFAULT_KEYS,Back to the default keys,Volver a las teclas iniciales
+UI_SETTINGS_SAME_KEY,Same key as: %s,Misma tecla que: %s
+UI_SETTINGS_DEFAULT_KEYS,Restore the default keys,Recuperar las teclas iniciales
 UI_ACTION_MOVE_FORWARD,Forward,Adelante
 UI_ACTION_MOVE_BACK,Back,Atrás
 UI_ACTION_MOVE_LEFT,Left,Izquierda
 UI_ACTION_MOVE_RIGHT,Right,Derecha
 UI_ACTION_CROUCH,Crouch,Agacharse
 UI_ACTION_PUSH_TO_TALK,Hold to talk,Mantener para hablar
-UI_ACTION_TOGGLE_MUTE,Silence the microphone,Silenciar el micrófono
-UI_ACTION_CLOSE_CARD,Close the card of the role,Cerrar la ficha del rol
+UI_ACTION_TOGGLE_MUTE,Mute the microphone,Silenciar el micrófono
+UI_ACTION_CLOSE_CARD,Close the role card,Cerrar la ficha del rol
 UI_ACTION_JUMP,Jump,Saltar
 UI_ACTION_SPRINT,Sprint,Esprintar
 UI_ACTION_INTERACT,Use and rescue,Usar y rescatar
@@ -174,8 +174,8 @@ UI_ACTION_DISGUISE_3,Disguise 3,Disfraz 3
 UI_ACTION_DISGUISE_4,Disguise 4,Disfraz 4
 UI_ACTION_GRAB,Grab and place,Agarrar y colocar
 UI_ACTION_SMELL,Smell,Olfato
-UI_ACTION_SPECTATE_NEXT,Follow the next one,Seguir al siguiente
-UI_ACTION_SPECTATE_PREVIOUS,Follow the previous one,Seguir al anterior
+UI_ACTION_SPECTATE_NEXT,Watch the next player,Ver al siguiente jugador
+UI_ACTION_SPECTATE_PREVIOUS,Watch the previous player,Ver al jugador anterior
 UI_KEY_MOUSE_1,Left click,Clic izquierdo
 UI_KEY_MOUSE_2,Right click,Clic derecho
 UI_KEY_MOUSE_3,Middle click,Clic central
@@ -222,6 +222,6 @@ UI_KEY_KP_9,Num 9,Num 9
 UI_KEY_NEXT_TO,Next to %s,Junto a %s
 UI_MENU_CREDITS,Credits,Créditos
 UI_CREDITS_TEAM,A game by the Eat your friends! team,Un juego del equipo de Eat your friends!
-UI_CREDITS_ASSETS,Art and sound of others,Arte y sonido de otros autores
+UI_CREDITS_ASSETS,Art and sound by other authors,Arte y sonido de otros autores
 UI_CREDITS_SOFTWARE,Software,Programas
-UI_CREDITS_LICENCES,Texts of the licences,Textos de las licencias
+UI_CREDITS_LICENCES,License texts,Textos de las licencias

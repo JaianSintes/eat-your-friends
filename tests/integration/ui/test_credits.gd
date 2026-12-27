@@ -6,6 +6,15 @@ const SCREEN: PackedScene = preload("res://ui/credits/credits_screen.tscn")
 const MAIN_MENU: PackedScene = preload("res://ui/menus/main_menu.tscn")
 
 
+class Behind:
+	extends Node
+	var heard: int = 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed("menu"):
+			heard += 1
+
+
 ## The engine needs a moment to let go of a sound, and these can be the last tests.
 func after() -> void:
 	AudioManager.stop_sounds()
@@ -36,6 +45,24 @@ func test_who_shares_with_cc_by_has_the_whole_attribution() -> void:
 			assert_str(entry.licence).contains("https://creativecommons.org/licenses/by/")
 			assert_str(entry.licence).contains("hanged")
 	assert_int(count).is_greater(0)
+
+
+## What is behind does not receive it.
+func test_esc_closes_only_the_credits() -> void:
+	var behind: Behind = auto_free(Behind.new())
+	add_child(behind)
+	var screen: CreditsScreen = SCREEN.instantiate()
+	behind.add_child(screen)
+	screen.closed.connect(screen.hide)
+	screen.open()
+	var esc: InputEventAction = InputEventAction.new()
+	esc.action = &"menu"
+	esc.pressed = true
+	get_viewport().push_input(esc)
+	assert_bool(screen.visible).is_false()
+	assert_int(behind.heard).is_equal(0)
+	get_viewport().push_input(esc)
+	assert_int(behind.heard).is_equal(1)
 
 
 func test_the_software_goes_apart() -> void:
