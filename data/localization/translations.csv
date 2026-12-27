@@ -52,7 +52,7 @@ INTERACT_RESCUE,Rescue,Rescatar
 INTERACT_FUSE,Take the fuse,Coger el fusible
 INTERACT_FUSE_PANEL,Put the fuse in,Colocar el fusible
 INTERACT_GRATE,Saw the grate,Serrar la reja
-INTERACT_LIFT_LEVER,Hold the lever,Mantener la palanca
+INTERACT_LIFT_LEVER,Pull the lever,Accionar la palanca
 INTERACT_LIFT_MECHANISM,Start the freight lift,Poner en marcha el montacargas
 INTERACT_SWITCH,Press the switch,Pulsar el interruptor
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida

@@ -35,6 +35,19 @@ func test_it_says_the_key_in_both_languages() -> void:
 	assert_bool(_prompt.visible).is_true()
 
 
+## Wider than its box, it grows to both sides.
+func test_a_long_text_stays_in_the_middle() -> void:
+	_object.prompt = "INTERACT_LIFT_MECHANISM"
+	_object.hold_time = 1.0
+	_interactor.target = _object
+	for locale: String in GameConfig.LANGUAGES:
+		await _text_in(locale)
+		await await_idle_frame()
+		var middle: float = _prompt.get_viewport_rect().size.x * 0.5
+		assert_float(_prompt.get_global_rect().get_center().x).is_equal_approx(middle, 1.0)
+	assert_float(_prompt.size.x).is_greater(600.0)
+
+
 func test_the_bar_is_only_for_what_is_held() -> void:
 	_interactor.target = _object
 	await await_idle_frame()
