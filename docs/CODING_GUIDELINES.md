@@ -307,6 +307,8 @@ El agente trabaja en sesiones largas **sin esperar al autor** (`B8-D16`). Quien 
 | Falta algo que pide la issue | Casos muy raros, que necesitan varias casualidades a la vez |
 | Se rompe una regla inviolable de `CLAUDE.md` | Trampas que exigen un cliente modificado |
 | CI en rojo, errores nuevos en la consola, o pruebas y comprobaciones debilitadas sin un buen motivo | Estilo y otras mejoras |
+| Una herramienta o una regla deja de funcionar, o deja pasar por accidente un cambio sin revisión o sin CI | |
+| Un documento dice algo falso sobre cómo funciona el juego | |
 
 Los menores que valga la pena arreglar van a la issue fija `Minor review findings`, y se resuelven juntos antes de cerrar el hito.
 
@@ -315,7 +317,7 @@ Los menores que valga la pena arreglar van a la issue fija `Minor review finding
 | Qué cambia el PR | Qué necesita |
 |---|---|
 | Cualquier otra cosa | Una revisión favorable |
-| **La barrera de fusión, los hooks y la CI:** `.claude/agents/`, `.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `tools/git_hooks/`, `tools/lib/`, `tools/godot/load_all.gd`, `tools/merge_pr.py`, `tools/setup.py` y `tools/verify.py`. `tools/instances.py` queda fuera a propósito: `verify.py` lo usa, pero cambia con el juego | **Dos revisiones favorables e independientes** del mismo commit |
+| **La barrera de fusión, los hooks y la CI:** `.claude/agents/`, `.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `tools/git_hooks/`, `tools/lib/`, `tools/godot/load_all.gd`, `tools/merge_pr.py`, `tools/setup.py` y `tools/verify.py`. `tools/instances.py` queda fuera a propósito: `verify.py` lo usa, pero cambia con el juego. A `tools/import_allowlist.txt`, `tools/pyproject.toml`, `tools/uv.lock` y `addons/gdUnit4/`, que también influyen en `verify.py`, les basta una revisión, y el revisor comprueba el motivo | **Dos revisiones favorables e independientes** del mismo commit |
 | **Lo que solo decide el autor:** una decisión CERRADA; una dependencia, un autoload o una carpeta de primer nivel que no estén en `TECH_SPEC.md` §3 y §4, o esas mismas listas; una licencia ámbar; un asset que el autor deba elegir (§10.4 y §10.5) | **Aprobación del autor en una issue**, además de lo anterior |
 
 El revisor publica su informe como comentario y fusiona con squash. No corrige código: devuelve los problemas a quien lo escribió. Tras **cinco rondas rechazadas**, el PR se aparta como borrador, con la etiqueta `needs-author`, y se sigue con otra tarea.
