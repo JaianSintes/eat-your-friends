@@ -2,20 +2,8 @@
 
 [ext_resource type="Script" path="res://gameplay/tasks/freight_lift/lift_lever.gd" id="1"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
-
-[sub_resource type="StandardMaterial3D" id="plate"]
-albedo_color = Color(0.25, 0.3, 0.6, 1)
-
-[sub_resource type="StandardMaterial3D" id="red"]
-albedo_color = Color(0.8, 0.1, 0.1, 1)
-
-[sub_resource type="BoxMesh" id="box"]
-material = SubResource("plate")
-size = Vector3(0.35, 0.7, 0.12)
-
-[sub_resource type="BoxMesh" id="stick"]
-material = SubResource("red")
-size = Vector3(0.07, 0.07, 0.4)
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_lift_lever.glb" id="sm_lift_lever"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_lift_handle.glb" id="sm_lift_handle"]
 
 [sub_resource type="BoxShape3D" id="volume"]
 size = Vector3(0.6, 0.9, 0.5)
@@ -24,16 +12,12 @@ size = Vector3(0.6, 0.9, 0.5)
 script = ExtResource("1")
 task = &"freight_lift"
 
-[node name="Plate" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.39)
-mesh = SubResource("box")
+[node name="Plate" parent="." instance=ExtResource("sm_lift_lever")]
 
 [node name="Handle" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.33)
 
-[node name="Stick" type="MeshInstance3D" parent="Handle"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
-mesh = SubResource("stick")
+[node name="Stick" parent="Handle" instance=ExtResource("sm_lift_handle")]
 
 [node name="Interactable" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.3)
