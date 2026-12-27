@@ -54,7 +54,7 @@ func test_they_do_not_go_through_the_floor() -> void:
 func test_they_do_not_go_through_a_wall() -> void:
 	for data: CharacterData in PLAYERS:
 		_start(data, 0.0)
-		var wall: GreyBlock = auto_free(GreyBlock.new())
+		var wall: LevelBlock = auto_free(LevelBlock.new())
 		wall.size = Vector3(20.0, 5.0, 1.0)
 		wall.position = Vector3(0.0, 0.0, -WALL - 0.5)
 		add_child(wall)
@@ -103,7 +103,7 @@ func test_a_capsule_has_none() -> void:
 
 
 func _start(data: CharacterData, height: float) -> void:
-	var ground: GreyBlock = auto_free(GreyBlock.new())
+	var ground: LevelBlock = auto_free(LevelBlock.new())
 	ground.size = Vector3(20.0, 1.0, 20.0)
 	ground.position.y = -1.0
 	add_child(ground)
