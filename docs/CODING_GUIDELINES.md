@@ -99,7 +99,8 @@ Zonas: `main_kitchen`, `storage`, `cold_room`, `dining_room`, `staff_room`, `loa
 - Todo entra por pull request. Lo fusiona el **agente revisor**, con squash, según §9.5.
 - **Conventional Commits** en inglés: `feat(chef): add smell ability`. Ámbito: la carpeta del sistema (`chef`, `network`, `tasks`, `ui`, `voice`, `data`…).
 - Un commit, un propósito. Nada de archivos sin relación con la tarea.
-- **Una tarea a la vez.** Se permite trabajo en paralelo solo si las issues declaran sus carpetas y no comparten escenas ni recursos.
+- **Un PR en revisión y una issue en desarrollo**, como mucho (`B8-D08`). La segunda no depende de la primera ni comparte con ella escenas o recursos, y su PR no se abre hasta que el otro se fusione o se aparte.
+- Cada issue se hace en su copia, `builds/worktrees/<issue>` (`git worktree`). La carpeta principal se queda limpia y en `main`: desde ella se ejecuta la barrera de fusión.
 - Versiones SemVer 0.x, una etiqueta por hito (`v0.3.0`).
 
 > **La protección de `main` es local** (`B8-D15`). GitHub solo ofrece ramas protegidas en repositorios privados con planes de pago. Hay cuatro barreras: un hook de Claude Code, un hook `pre-push` de Git, las reglas de permisos y `tools/merge_pr.py`. Evitan errores, pero no son un bloqueo del servidor: no actúan en un clon donde no se haya ejecutado `python tools/setup.py`.
@@ -149,6 +150,8 @@ GitHub Actions ejecuta en cada PR, en Linux y sin interfaz:
 3. Pruebas de gdUnit4.
 4. Comprobación de textos: toda clave tiene inglés y español.
 5. Comprobación de licencias: todo archivo de `assets/` tiene su ficha, y todo el que sea de terceros aparece en `CREDITS.md`.
+
+**En `main` no se repiten las pruebas:** la barrera exige que la rama esté al día, así que el código que entra es el que acaba de pasar. Allí solo se guardan las cachés de LFS y de Godot, que aprovechan todos los PR (`cache.yml`).
 
 Todo eso lo hace **un único comando, `python tools/verify.py`**, el mismo en local y en la CI.
 
@@ -253,7 +256,7 @@ Los criterios usan siempre **GIVEN / WHEN / THEN**, con valores medibles. Ejempl
 
 ### 9.1 Definición de terminado
 
-Un PR se puede fusionar si cumple las siete:
+Quien escribe un PR comprueba las siete antes de abrirlo. Qué impide fusionarlo está en §9.5:
 
 1. Cumple todos los criterios de aceptación de la issue.
 2. La CI pasa.
@@ -265,7 +268,7 @@ Un PR se puede fusionar si cumple las siete:
 
 ### 9.2 Cierre de un hito
 
-Se cumple su criterio de `GDD.md` §2.3, pasa la medición de rendimiento (`TECH_SPEC.md` §11.3), se ha hecho el playtest (desde M2) y se crea la etiqueta de versión.
+Se cumple su criterio de `GDD.md` §2.3, está resuelta la issue `Minor review findings`, `verify.py` pasa sobre `main`, pasa la medición de rendimiento (`TECH_SPEC.md` §11.3), se ha hecho el playtest (desde M2) y se crea la etiqueta de versión.
 
 ### 9.3 Cambios de decisiones
 
@@ -295,14 +298,24 @@ El agente trabaja en sesiones largas **sin esperar al autor** (`B8-D16`). Quien 
 **Fusiona si se cumplen todas:**
 
 1. La CI está en verde sobre el último commit. Si no hay CI o no ha terminado, no se fusiona.
-2. Se cumplen los criterios de aceptación y las siete comprobaciones de §9.1.
-3. El revisor no deja ningún problema grave sin resolver.
-4. Tiene las revisiones o la aprobación que pide la tabla siguiente.
+2. El revisor no encuentra ningún problema grave.
+3. Tiene las revisiones o la aprobación que pide la última tabla de este apartado.
+
+| Grave: impide fusionar | Menor: se anota y se fusiona |
+|---|---|
+| Un fallo que notaría un jugador normal | Papeleo: la descripción del PR, evidencias que faltan, la redacción de un documento |
+| Falta algo que pide la issue | Casos muy raros, que necesitan varias casualidades a la vez |
+| Se rompe una regla inviolable de `CLAUDE.md` | Trampas que exigen un cliente modificado |
+| CI en rojo, errores nuevos en la consola, o pruebas y comprobaciones debilitadas sin un buen motivo | Estilo y otras mejoras |
+
+Los menores que valga la pena arreglar van a la issue fija `Minor review findings`, y se resuelven juntos antes de cerrar el hito.
+
+**El revisor no repite `verify.py`:** la CI en verde ya lo demuestra. Solo ejecuta código para confirmar una sospecha concreta. Empieza a la vez que la CI, y espera a que termine antes de decidir.
 
 | Qué cambia el PR | Qué necesita |
 |---|---|
 | Cualquier otra cosa | Una revisión favorable |
-| **Los controles:** `.claude/`, `tools/`, `.github/`, `CLAUDE.md`, `gdlintrc`, este documento, el nivel de los avisos de GDScript, los addons aprobados, o pruebas borradas o desactivadas | **Dos revisiones favorables e independientes** del mismo commit |
+| **La barrera de fusión, los hooks y la CI:** `.claude/agents/`, `.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `tools/git_hooks/`, `tools/merge_pr.py`, `tools/lib/merge_rules.py` y `tools/verify.py` | **Dos revisiones favorables e independientes** del mismo commit |
 | **Lo que solo decide el autor:** una decisión CERRADA; una dependencia, un autoload o una carpeta de primer nivel que no estén en `TECH_SPEC.md` §3 y §4, o esas mismas listas; una licencia ámbar; un asset que el autor deba elegir (§10.4 y §10.5) | **Aprobación del autor en una issue**, además de lo anterior |
 
 El revisor publica su informe como comentario y fusiona con squash. No corrige código: devuelve los problemas a quien lo escribió. Tras **cinco rondas rechazadas**, el PR se aparta como borrador, con la etiqueta `needs-author`, y se sigue con otra tarea.

@@ -96,24 +96,39 @@ class SpecialChanges(unittest.TestCase):
 
     def test_controls_need_two_reviews(self) -> None:
         for path in (
+            ".claude/agents/pr-reviewer.md",
+            ".claude/hooks/guard_commands.py",
             ".claude/settings.json",
-            "tools/verify.py",
             ".github/workflows/ci.yml",
-            "CLAUDE.md",
-            "gdlintrc",
-            "docs/CODING_GUIDELINES.md",
+            "tools/git_hooks/pre-push",
+            "tools/lib/merge_rules.py",
+            "tools/merge_pr.py",
+            "tools/verify.py",
         ):
             with self.subTest(path=path):
                 self.assert_two_reviews(Change(path, old="a", new="b"))
 
+    def test_the_other_rules_and_tools_need_one_review(self) -> None:
+        for path in (
+            ".claude/skills/close-pr/SKILL.md",
+            ".github/PULL_REQUEST_TEMPLATE.md",
+            "CLAUDE.md",
+            "addons/godotsteam/godotsteam.gdextension",
+            "docs/CODING_GUIDELINES.md",
+            "gdlintrc",
+            "tools/instances.py",
+        ):
+            with self.subTest(path=path):
+                self.assert_merges(Change(path, old="a", new="b"))
+
     def test_moving_a_control_away_needs_two_reviews(self) -> None:
-        self.assert_two_reviews(Change("core/utils/x.py", "a", "a", previous_path="tools/x.py"))
+        self.assert_two_reviews(Change("core/utils/x.py", "a", "a", previous_path="tools/verify.py"))
 
     def test_only_unapproved_dependencies_wait(self) -> None:
         for path in ("addons/other/plugin.gd", "addons/other.gdextension", "addons/gdUnit4.gd"):
             with self.subTest(path=path):
                 self.assert_waits(Change(path, new="x"))
-        self.assert_two_reviews(Change("addons/godotsteam/godotsteam.gdextension", new="x"))
+        self.assert_merges(Change("addons/godotsteam/godotsteam.gdextension", new="x"))
 
     def test_approval_of_the_author_does_not_replace_the_reviews(self) -> None:
         change = Change("tools/verify.py", "a", "b")
@@ -208,19 +223,9 @@ class SpecialChanges(unittest.TestCase):
         self.assert_waits(Change(path, initial, closed))
         self.assert_merges(Change(path, initial, ROW.format("2,5 m", "INICIAL")))
 
-    def test_removed_or_disabled_tests_need_two_reviews(self) -> None:
+    def test_removing_a_test_needs_one_review(self) -> None:
         test = "func test_grab_range() -> void:\n\tpass\n"
-        path = "tests/unit/test_grab.gd"
-        self.assert_two_reviews(Change(path, test, None))
-        self.assert_two_reviews(Change(path, test, ""))
-        self.assert_two_reviews(Change(path, test, test.replace("()", "(do_skip := true)")))
-        self.assert_two_reviews(Change("core/test_grab.gd", test, test, previous_path=path))
-        self.assert_merges(Change(path, test, test + test.replace("range", "angle")))
-        self.assert_merges(Change("tests/unit/test_hold.gd", test, test, previous_path=path))
-
-    def test_relaxed_warnings_need_two_reviews(self) -> None:
-        level = "gdscript/warnings/untyped_declaration={}\n"
-        self.assert_two_reviews(Change("project.godot", level.format(2), level.format(0)))
+        self.assert_merges(Change("tests/unit/test_grab.gd", test, None))
 
     def test_share_alike_licence_waits(self) -> None:
         path = "assets/art/sm_pan.glb.license.txt"
