@@ -315,7 +315,7 @@ Los menores que valga la pena arreglar van a la issue fija `Minor review finding
 | Qué cambia el PR | Qué necesita |
 |---|---|
 | Cualquier otra cosa | Una revisión favorable |
-| **La barrera de fusión, los hooks y la CI:** `.claude/agents/`, `.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `tools/git_hooks/`, `tools/merge_pr.py`, `tools/lib/merge_rules.py` y `tools/verify.py` | **Dos revisiones favorables e independientes** del mismo commit |
+| **La barrera de fusión, los hooks y la CI:** `.claude/agents/`, `.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `tools/git_hooks/`, `tools/lib/`, `tools/godot/load_all.gd`, `tools/merge_pr.py`, `tools/setup.py` y `tools/verify.py`. `tools/instances.py` queda fuera a propósito: `verify.py` lo usa, pero cambia con el juego | **Dos revisiones favorables e independientes** del mismo commit |
 | **Lo que solo decide el autor:** una decisión CERRADA; una dependencia, un autoload o una carpeta de primer nivel que no estén en `TECH_SPEC.md` §3 y §4, o esas mismas listas; una licencia ámbar; un asset que el autor deba elegir (§10.4 y §10.5) | **Aprobación del autor en una issue**, además de lo anterior |
 
 El revisor publica su informe como comentario y fusiona con squash. No corrige código: devuelve los problemas a quien lo escribió. Tras **cinco rondas rechazadas**, el PR se aparta como borrador, con la etiqueta `needs-author`, y se sigue con otra tarea.

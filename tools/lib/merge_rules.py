@@ -10,12 +10,20 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
 CI_CHECK = "verify"
-# The merge barrier, the hooks and the CI, which runs tools/verify.py.
-CONTROL_FOLDERS = (".claude/agents/", ".claude/hooks/", ".github/workflows/", "tools/git_hooks/")
+# The merge barrier, the hooks and the CI, with what they are made of: merge_pr.py and
+# verify.py work through tools/lib/, and setup.py activates the Git hooks.
+CONTROL_FOLDERS = (
+    ".claude/agents/",
+    ".claude/hooks/",
+    ".github/workflows/",
+    "tools/git_hooks/",
+    "tools/lib/",
+)
 CONTROL_FILES = (
     ".claude/settings.json",
-    "tools/lib/merge_rules.py",
+    "tools/godot/load_all.gd",
     "tools/merge_pr.py",
+    "tools/setup.py",
     "tools/verify.py",
 )
 TITLE = re.compile(r"(feat|fix|chore|docs|test|refactor|perf|build|ci|style|revert)(\([\w-]+\))?!?: .+")

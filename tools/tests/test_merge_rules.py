@@ -1,3 +1,4 @@
+import re
 import unittest
 from dataclasses import replace
 
@@ -101,8 +102,11 @@ class SpecialChanges(unittest.TestCase):
             ".claude/settings.json",
             ".github/workflows/ci.yml",
             "tools/git_hooks/pre-push",
+            "tools/godot/load_all.gd",
+            "tools/lib/common.py",
             "tools/lib/merge_rules.py",
             "tools/merge_pr.py",
+            "tools/setup.py",
             "tools/verify.py",
         ):
             with self.subTest(path=path):
@@ -231,6 +235,18 @@ class SpecialChanges(unittest.TestCase):
         path = "assets/art/sm_pan.glb.license.txt"
         self.assert_waits(Change(path, new="title: Pan\nlicense: CC-BY-SA 4.0\n"))
         self.assert_merges(Change(path, new="title: Sand\nlicense: CC-BY 4.0\n"))
+
+
+class Workflows(unittest.TestCase):
+    def test_both_save_the_same_caches(self) -> None:
+        """Otherwise the pull requests would not find the caches of main."""
+        folder = ROOT / ".github" / "workflows"
+        shared = re.compile(r"^ +(?:key|path|restore-keys|GODOT_\w+): .+$", re.MULTILINE)
+        ci, cache = (
+            shared.findall((folder / name).read_text(encoding="utf-8")) for name in ("ci.yml", "cache.yml")
+        )
+        self.assertEqual(len(cache), 7)
+        self.assertEqual([line for line in ci if "test_reports" not in line], cache)
 
 
 class PublishedReviews(unittest.TestCase):
