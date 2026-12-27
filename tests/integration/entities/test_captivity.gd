@@ -197,6 +197,18 @@ func test_the_host_accepts_a_released_one_from_its_new_place() -> void:
 		assert_bool(copy.sync.check(state)).is_true()
 
 
+## The chef has another one in its arms when the first one is eliminated in its post.
+func test_the_chef_does_not_seem_to_let_go_of_another_one() -> void:
+	var chef: PlayerBase = _add(CHEF, Vector3.ZERO, false)
+	var first: PlayerBase = _add(INGREDIENT, Vector3(5.0, 0.0, 5.0), false)
+	var second: PlayerBase = _add(INGREDIENT, Vector3(-5.0, 0.0, 5.0), false)
+	first.captivity.be_carried(chef)
+	first.captivity.be_placed(Vector3(3.0, 0.0, 3.0))
+	second.captivity.be_carried(chef)
+	first.captivity.be_out(Captivity.ELIMINATED)
+	assert_bool(chef.visual.moves.is_loaded).is_true()
+
+
 func test_an_eliminated_one_is_not_seen() -> void:
 	var prey: PlayerBase = _add(INGREDIENT, Vector3.ZERO, false)
 	prey.captivity.be_out(Captivity.ELIMINATED)

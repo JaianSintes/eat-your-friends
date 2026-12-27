@@ -151,6 +151,7 @@ func notify_ingredient_grabbed(player_id: int, captures: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func notify_grab_missed() -> void:
 	if _find_chef() != null:
+		_find_chef().visual.do_once(LookMoves.MISS)
 		EventBus.grab_missed.emit()
 
 
