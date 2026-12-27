@@ -259,13 +259,13 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 
 `CharacterLook` es lo que los demás ven de un jugador: el nodo `Visual` de `PlayerBase`. No cambia nada del juego: la cápsula de colisión es otra y no se entera del modelo.
 
-- **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Sin modelo hay una cápsula (`B4-D27`). El origen está en los pies y mira hacia -Z.
-- **Animaciones.** Cada modelo trae `idle`, `walk` y `sprint`, en bucle. Se elige según lo que avanza en cada fotograma, así que vale igual para quien llega por la red. El chef no esprinta: camina más deprisa cuanta más hambre tiene.
+- **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Con `half_cooked_model`, que solo tiene el Filete, el primer rescate pone ese y el segundo, el otro. Sin modelo hay una cápsula (`B4-D27`). El origen está en los pies y mira hacia -Z.
+- **Animaciones.** Cada modelo trae `idle`, `walk` y `sprint`, en bucle; el chef, sin `sprint`. Se elige según lo que avanza en cada fotograma, así que vale igual para quien llega por la red. El chef no esprinta: camina más deprisa cuanta más hambre tiene.
 - **Tumbado.** Quien rueda o ha sido derribado va atravesado en su camino y gira lo mismo que avanza, mire donde mire su jugador. Cada máquina lo calcula con lo que ve avanzar. Tarda 0,2 s en caer y en levantarse, sin saltos.
 - **Cuerpo inerte** (`LimpLimbs`, `B3-D67`). Brazos y piernas de un derribado son palos que cuelgan del cuerpo, caen y chocan con el nivel. Lo calcula cada máquina sobre el esqueleto, después de la animación, y es solo para la vista: no ocupa sitio ni viaja por la red. No son huesos físicos de Godot, que serían diez cuerpos más por derribado.
 - **Material.** Uno para todos, `character_material.tres`: `character_toon` con el contorno en su siguiente pasada (§11.2). El color va en los vértices, y su alfa es la parte del contorno que lleva cada pieza: los ojos, menos que el cuerpo.
 - **Sombra propia** (`B4-D29`). Un personaje no se da sombra a sí mismo, para que la cabeza no le tape la cara, pero sí al suelo y a las paredes, y recibe la de la cocina. En los mapas de sombras, `own_shadow.gdshaderinc` aleja su cuerpo 0,6 m de la luz, sin bajar del suelo. Límites: a menos de esa distancia de una pared, u otro personaje, la sombra que les da sale cortada o no sale; y tumbado o rodando, el cuerpo se aleja menos y aún puede oscurecerse algo la cara. `levels/dev/character_light.tscn` lo enseña con la luz desde seis sitios.
-- **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
+- **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Lo que comparten la Zanahoria y el Filete está en `ingredient.py`. El chef tiene su esqueleto y sus animaciones en `build_chef.py`, y de ese módulo solo usa cómo se hacen y se exportan las mallas. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
 
 ---
 
@@ -576,7 +576,7 @@ El contorno se mantiene en las tres: es la identidad visual. Cada una es un recu
 
 ### 11.3 Medición
 
-Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Los que ya tienen modelo, la Seta y la Patata, son los del juego. Hasta M6, cada uno de los demás es un sustituto con su presupuesto: 20.000 triángulos, esqueleto y textura de 2048 × 2048.
+Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados, una linterna encendida y el vapor del chef en su última fase, en medio de la imagen para que cuente. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Los personajes son los del juego.
 
 `python tools/measure.py --exe <juego exportado>` hace la medición y la compara con los límites. Sin `--exe` usa el proyecto sin exportar. **Hay que medir con el PC libre:** otro proceso pesado a la vez casi dobla el resultado.
 

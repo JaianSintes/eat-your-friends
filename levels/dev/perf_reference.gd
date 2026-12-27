@@ -8,12 +8,6 @@ extends Node3D
 
 const MEASURE: String = "--measure="
 const NO_OUTLINE: String = "--no-outline"
-## Of the stand-ins.
-const COLORS: Dictionary[StringName, Color] = {
-	&"chef": Color("#FFFFFF"),
-	&"carrot": Color("#F0852D"),
-	&"steak": Color("#F29BA8"),
-}
 ## Shaders and shadows are prepared in the first frames: they are not part of the game.
 const WARM_UP: float = 3.0
 ## A lap takes less than the 60 seconds of a measurement.
@@ -24,6 +18,10 @@ const NEAREST: float = 2.0
 const GAP: float = 1.0
 ## To the sides, so that they do not hide each other.
 const SPREAD: float = 0.6
+## Which character has the steam of the chef, and at how many metres from the floor: in the middle
+## of the picture. Over the head of the chef, the nearest one, it would be out of it.
+const STEAMING: int = 2
+const STEAM_HEIGHT: float = 0.9
 const BYTES_PER_MIB: float = 1048576.0
 
 var _duration: float = 0.0
@@ -46,12 +44,8 @@ func _ready() -> void:
 			_duration = argument.trim_prefix(MEASURE).to_float()
 	var has_outline: bool = not arguments.has(NO_OUTLINE)
 	for id: StringName in GameConfig.CHARACTERS:
-		if GameConfig.characters[id].model != null:
-			_add_model(GameConfig.characters[id], has_outline)
-		else:
-			_add_stand_in(COLORS[id], has_outline)
-		if id == GameConfig.CHEF:
-			_add_steam(_characters[-1])
+		_add_character(GameConfig.characters[id], has_outline)
+	_add_steam(_characters[STEAMING])
 	# The same corners as the tour of the instances, as a closed route.
 	for corner: Vector2 in TourInput.CORNERS + PackedVector2Array([TourInput.CORNERS[0]]):
 		_route.add_point(Vector3(corner.x, 0.0, corner.y))
@@ -81,16 +75,7 @@ static func is_requested(arguments: PackedStringArray) -> bool:
 	return false
 
 
-func _add_stand_in(color: Color, has_outline: bool) -> void:
-	var character: PerfCharacter = PerfCharacter.new()
-	character.tint = color
-	character.has_outline = has_outline
-	add_child(character)
-	_characters.append(character)
-	_triangles += character.triangle_count
-
-
-func _add_model(data: CharacterData, has_outline: bool) -> void:
+func _add_character(data: CharacterData, has_outline: bool) -> void:
 	var look: CharacterLook = CharacterLook.new()
 	add_child(look)
 	look.start(data)
@@ -104,11 +89,11 @@ func _add_model(data: CharacterData, has_outline: bool) -> void:
 			_triangles += roundi(indices / 3.0)
 
 
-## As in the last minutes of a match, when there is the most.
-func _add_steam(chef: Node3D) -> void:
+## Of the chef, as in the last minutes of a match, when there is the most.
+func _add_steam(character: Node3D) -> void:
 	var steam: HungerSteam = HungerSteam.new()
-	chef.add_child(steam)
-	steam.position.y = GameConfig.characters[GameConfig.CHEF].camera_height + HungerSteam.HEIGHT
+	character.add_child(steam)
+	steam.position.y = STEAM_HEIGHT
 	steam.show_phase(HungerRules.PHASES.size() - 1)
 
 
@@ -122,8 +107,7 @@ func _move() -> void:
 		_characters[index].look_at_from_position(
 			place + side * SPREAD * (index % 3 - 1),
 			ahead + side * SPREAD * (index % 3 - 1),
-			Vector3.UP,
-			_characters[index] is PerfCharacter
+			Vector3.UP
 		)
 	_camera.position = _place_at(travelled) + Vector3.UP * EYES
 	_camera.look_at(_place_at(travelled + NEAREST + GAP * 2.0) + Vector3.UP * 0.6)

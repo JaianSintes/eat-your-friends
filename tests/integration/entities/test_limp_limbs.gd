@@ -4,9 +4,14 @@ extends GdUnitTestSuite
 const PLAYERS: Array[CharacterData] = [
 	preload("res://data/characters/mushroom.tres"),
 	preload("res://data/characters/potato.tres"),
+	preload("res://data/characters/carrot.tres"),
+	preload("res://data/characters/steak.tres"),
 ]
 ## Bones may bend a bit against the floor, but a hand does not go through it.
 const MARGIN: float = 0.02
+## Metres from the middle of the body to a wall. The network shows it a bit into it, and only then
+## do the limbs reach.
+const WALL: float = 0.2
 
 var _look: CharacterLook
 var _skeleton: Skeleton3D
@@ -45,6 +50,28 @@ func test_they_do_not_go_through_the_floor() -> void:
 				assert_float(joints[2].y).is_greater(-MARGIN)
 
 
+## The Dash throws it against a wall: the body stops, and the limbs go on.
+func test_they_do_not_go_through_a_wall() -> void:
+	for data: CharacterData in PLAYERS:
+		_start(data, 0.0)
+		var wall: GreyBlock = auto_free(GreyBlock.new())
+		wall.size = Vector3(20.0, 5.0, 1.0)
+		wall.position = Vector3(0.0, 0.0, -WALL - 0.5)
+		add_child(wall)
+		_look.position.z = 2.0
+		await _frames(2)
+		_look.set_lying(true)
+		_look.set_limp(true)
+		var deepest: float = 0.0
+		for _frame: int in 60:
+			_look.position.z = move_toward(_look.position.z, 0.0, 0.1)
+			await _frames(1)
+			for joints: PackedVector3Array in _drawn:
+				deepest = maxf(deepest, -WALL - joints[2].z)
+		assert_float(deepest).override_failure_message(data.resource_path).is_less(MARGIN)
+		wall.free()
+
+
 ## The eyes close, and afterwards everything is again as the animation says, little by little.
 func test_the_pose_comes_back_without_a_jump() -> void:
 	_start(PLAYERS[0], 0.0)
@@ -68,7 +95,9 @@ func test_the_pose_comes_back_without_a_jump() -> void:
 func test_a_capsule_has_none() -> void:
 	var look: CharacterLook = auto_free(CharacterLook.new())
 	add_child(look)
-	look.start(preload("res://data/characters/carrot.tres"))
+	var data: CharacterData = PLAYERS[0].duplicate()
+	data.model = null
+	look.start(data)
 	look.set_limp(true)
 	assert_bool(look.is_limp()).is_false()
 

@@ -33,9 +33,10 @@ const ONLY_INGREDIENTS: Array[StringName] = [
 const ONLY_CHEF: Array[StringName] = [&"step_height"]
 
 @export_group("Look")
-## Without them, a capsule: the other characters get theirs in M6. The cooked one is for who has
-## been rescued.
+## Without them, a capsule. The cooked one is for who has been rescued, and the half-cooked one, if
+## there is one, only for the first time.
 @export var model: PackedScene
+@export var half_cooked_model: PackedScene
 @export var cooked_model: PackedScene
 
 @export_group("Movement")
