@@ -41,12 +41,41 @@ func test_a_captive_is_seen() -> void:
 	var places: Array[Vector3] = [Vector3(1.0, 0.0, -5.5), Vector3.ZERO]
 	var sessions: Array[Node] = await _create_cast(characters, places)
 	var shown: PlayerBase = _bodies[sessions[0]][_id(sessions[1])]
+	var chef: PlayerBase = _bodies[sessions[1]][_id(sessions[0])]
+	_body(sessions, 1).captivity.be_carried(chef)
+	assert_array(await _watch(sessions, 0, 60)).is_equal([LookMoves.GRAB, LookMoves.CARRY])
+	_body(sessions, 1).captivity.be_placed(Vector3.UP)
+	assert_array(await _watch(sessions, 0, 90)).is_equal([LookMoves.PLACE, LookMoves.IDLE])
 	shown.captivity.be_carried(_body(sessions, 0))
 	assert_array(await _watch(sessions, 1, 60)).is_equal([LookMoves.GRABBED, LookMoves.CARRIED])
 	shown.captivity.be_placed(Vector3.UP)
 	assert_array(await _watch(sessions, 1, 10)).is_equal([LookMoves.MARINATE])
 	shown.captivity.be_released(Vector3.ZERO)
 	assert_array(await _watch(sessions, 1, 90)).is_equal([LookMoves.RESCUED, LookMoves.IDLE])
+
+
+## Who leaves the session disappears before the others know that it is out of the match.
+func test_the_chef_does_not_go_on_carrying_who_has_left() -> void:
+	var characters: Array[StringName] = [GameConfig.CHEF, &"mushroom", &"potato"]
+	var places: Array[Vector3] = [Vector3(1.0, 0.0, -5.5), Vector3.ZERO, FAR]
+	var sessions: Array[Node] = await _create_cast(characters, places)
+	var prey_id: int = _id(sessions[2])
+	for session: Node in [sessions[0], sessions[1]]:
+		var link: SessionLink = session.get("_link")
+		link.player_left.connect(_remove_body.bind(session))
+	_services(sessions[0]).capture.notify_ingredient_grabbed.rpc(prey_id, 1)
+	assert_array(await _watch(sessions, 0, 60)).is_equal([LookMoves.GRAB, LookMoves.CARRY])
+	sessions[2].call("leave")
+	var seen: Array[StringName] = await _watch(sessions, 0, 90)
+	assert_str(seen[-1]).is_equal(LookMoves.IDLE)
+
+
+func test_the_chef_that_smells_or_misses_is_seen() -> void:
+	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, FAR)
+	_services(sessions[0]).capture.notify_grab_missed()
+	assert_array(await _watch(sessions, 1, 60)).is_equal([LookMoves.MISS, LookMoves.IDLE])
+	_services(sessions[1]).smell.press()
+	assert_array(await _watch(sessions, 1, 60)).contains([LookMoves.SMELL])
 
 
 func test_the_vision_is_seen() -> void:
@@ -93,3 +122,10 @@ func _watch(sessions: Array[Node], player: int, steps: int) -> Array[StringName]
 		if seen.is_empty() or seen[-1] != now:
 			seen.append(now)
 	return seen
+
+
+## As the match does it.
+func _remove_body(player_id: int, session: Node) -> void:
+	var body: PlayerBase = _bodies[session][player_id]
+	body.queue_free()
+	_bodies[session].erase(player_id)

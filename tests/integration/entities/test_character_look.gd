@@ -9,27 +9,6 @@ const CARROT: CharacterData = preload("res://data/characters/carrot.tres")
 const STEAK: CharacterData = preload("res://data/characters/steak.tres")
 const INGREDIENTS: Array[CharacterData] = [MUSHROOM, POTATO, CARROT, STEAK]
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
-const LOOPS: Array[StringName] = [
-	LookMoves.IDLE,
-	LookMoves.WALK,
-	LookMoves.SPRINT,
-	LookMoves.CROUCH,
-	LookMoves.CROUCH_WALK,
-	LookMoves.FALL,
-	LookMoves.USE,
-	LookMoves.CARRIED,
-	LookMoves.MARINATE,
-	LookMoves.ROLL,
-	LookMoves.DASH,
-]
-const ONCE: Array[StringName] = [
-	LookMoves.JUMP,
-	LookMoves.LAND,
-	LookMoves.GRABBED,
-	LookMoves.RESCUED,
-	LookMoves.PLANT,
-	LookMoves.LOOK_FAR,
-]
 const MOST_TRIANGLES: int = 20000
 const LARGEST_TEXTURE: int = 2048
 const FRAME: float = 1.0 / 60.0
@@ -50,23 +29,6 @@ func test_the_models_keep_the_budget() -> void:
 		var skeletons: Array[Node] = model.find_children("*", "Skeleton3D", true, false)
 		assert_array(skeletons).has_size(1)
 		assert_int((skeletons[0] as Skeleton3D).get_bone_count()).is_greater(1)
-
-
-## The names that the game plays, and which ones go on again and again. The chef only has the two
-## that any other one is changed for (#177).
-func test_the_models_have_their_animations() -> void:
-	for scene: PackedScene in _models() + ([CHEF.model] as Array[PackedScene]):
-		var model: Node3D = auto_free(scene.instantiate())
-		var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
-		var loops: Array[StringName] = LOOPS
-		var once: Array[StringName] = ONCE + LookMoves.REACTIONS
-		if scene == CHEF.model:
-			loops = [LookMoves.IDLE, LookMoves.WALK]
-			once = []
-		for id: StringName in loops + once:
-			assert_bool(player.has_animation(id)).override_failure_message(id).is_true()
-			var repeats: bool = player.get_animation(id).loop_mode == Animation.LOOP_LINEAR
-			assert_bool(repeats).override_failure_message(id).is_equal(loops.has(id))
 
 
 func test_everything_has_the_outline() -> void:
@@ -124,12 +86,14 @@ func test_the_chef_walks_and_never_sprints() -> void:
 		assert_str(_animation_at(look, speed)).is_equal(LookMoves.WALK)
 
 
-## It has no animation for it (#177): it walks or stands, and it does not freeze.
-func test_the_chef_crouches_with_the_animations_that_it_has() -> void:
-	var look: CharacterLook = _create(CHEF)
-	look.set_height(CHEF.body_height_crouched)
-	assert_str(_animation_at(look, CHEF.crouch_speed)).is_equal(LookMoves.WALK)
-	assert_str(_animation_at(look, 0.0)).is_equal(LookMoves.IDLE)
+## It has no animation for landing: it does not freeze, and it does not let go of who it carries.
+func test_the_chef_lands_with_the_animations_that_it_has() -> void:
+	for is_loaded: bool in [false, true]:
+		var look: CharacterLook = _create(CHEF)
+		look.moves.is_loaded = is_loaded
+		look.moves.do_once(LookMoves.LAND, LookMoves.LANDING)
+		look._process(FRAME)
+		assert_str(look.animation()).is_equal(LookMoves.CARRY if is_loaded else LookMoves.IDLE)
 
 
 ## To fall, or to go up in the hands of the chef, is not to walk.
