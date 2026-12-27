@@ -49,6 +49,7 @@ func begin(level: Node, find_player: Callable) -> void:
 ## In every machine, because the host will not say any more who lets go.
 func finish() -> void:
 	for object: Interactable in _find_objects():
+		_show_using(object.users, false)
 		object.let_everybody_go()
 	_level = null
 	_holds = HoldTable.new()

@@ -3,7 +3,6 @@ extends GridContainer
 ## A row for each player of the lobby: its name, what it has chosen and, for the host, the
 ## button to take it out.
 
-const SPEAKING_COLOR: Color = Color(0.45, 0.9, 0.45)
 ## So that what goes after a name is always seen.
 const MAX_NAME_LENGTH: int = 16
 
@@ -108,4 +107,4 @@ func _color(player_id: int) -> void:
 	if _rows.has(player_id):
 		var is_speaking: bool = _speaking.get(player_id, false)
 		var label: Label = _rows[player_id][0]
-		label.modulate = SPEAKING_COLOR if is_speaking else Color.WHITE
+		label.theme_type_variation = &"GoodText" if is_speaking else &""

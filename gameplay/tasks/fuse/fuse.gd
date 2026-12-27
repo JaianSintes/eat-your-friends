@@ -12,6 +12,8 @@ signal taken(player_id: int)
 signal fell(player_id: int, place: Vector3)
 
 const NOBODY: int = 0
+## The one of the kitchen, but always in front, like the hand that holds it (`hands_material.tres`).
+const IN_OWN_HAND: Material = preload("res://gameplay/tasks/fuse/fuse_in_hand_material.tres")
 ## Group of the areas where it cannot stay: getting there needs another task.
 const FORBIDDEN: StringName = &"no_items"
 ## From the eyes of who carries it: a bit to the right and down, so that it sees it too.
@@ -112,8 +114,11 @@ func _on_lost(player_id: int) -> void:
 
 func _show_in_hand(player_id: int, is_there: bool) -> void:
 	var body: PlayerBase = find_player.call(player_id) if player_id != NOBODY else null
-	if body != null:
-		body.interactor.is_carrying_item = is_there
+	if body == null:
+		return
+	body.interactor.is_carrying_item = is_there
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = IN_OWN_HAND if is_there and body.is_local else null
 
 
 ## The floor or the furniture under that place. Without any, the same place.

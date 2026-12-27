@@ -1,19 +1,21 @@
 class_name MicrophoneIcon
 extends Control
 ## Whether the own microphone is open, waits for its key, speaks or is silenced. Drawn here,
-## without an image, and with a dark edge so that it is seen over anything.
+## without an image, and with a dark edge so that it is seen over anything. Its shapes overlap, so
+## no colour is translucent.
 
 enum Look { OPEN, CLOSED, SPEAKING, SILENCED }
 
-const COLORS: Dictionary[Look, Color] = {
-	Look.OPEN: Color(0.75, 0.75, 0.75),
-	Look.CLOSED: Color(0.75, 0.75, 0.75, 0.35),
-	Look.SPEAKING: Color(0.45, 0.9, 0.45),
-	Look.SILENCED: Color(0.95, 0.35, 0.3),
+## In the theme, with its colours.
+const TYPE: StringName = &"MicrophoneIcon"
+const COLORS: Dictionary[Look, StringName] = {
+	Look.OPEN: &"open",
+	Look.CLOSED: &"closed",
+	Look.SPEAKING: &"speaking",
+	Look.SILENCED: &"silenced",
 }
 const LINE: float = 0.08
 const EDGE: float = 0.05
-const EDGE_COLOR: Color = Color(0.106, 0.145, 0.224)
 
 var look: Look = Look.OPEN
 
@@ -32,9 +34,8 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var color: Color = COLORS[look]
-	_draw_shape(Color(EDGE_COLOR, color.a), EDGE * size.y)
-	_draw_shape(color, 0.0)
+	_draw_shape(get_theme_color(&"edge", TYPE), EDGE * size.y)
+	_draw_shape(get_theme_color(COLORS[look], TYPE), 0.0)
 
 
 ## In parts of its own size, so that it can have any. `edge` is added on each side.

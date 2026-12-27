@@ -37,12 +37,13 @@ func after_test() -> void:
 
 func test_who_speaks_is_still_highlighted_when_somebody_leaves() -> void:
 	EventBus.player_speaking_changed.emit(SessionLink.HOST_ID, true)
-	assert_that(_color_of(SessionLink.HOST_ID)).is_equal(PlayerRows.SPEAKING_COLOR)
+	var highlight: Color = _color_of(SessionLink.HOST_ID)
+	assert_that(highlight).is_not_equal(_color_of(GUEST))
 	_roster.remove(GUEST)
 	EventBus.player_left.emit(GUEST)
-	assert_that(_color_of(SessionLink.HOST_ID)).is_equal(PlayerRows.SPEAKING_COLOR)
+	assert_that(_color_of(SessionLink.HOST_ID)).is_equal(highlight)
 	EventBus.player_speaking_changed.emit(SessionLink.HOST_ID, false)
-	assert_that(_color_of(SessionLink.HOST_ID)).is_equal(Color.WHITE)
+	assert_that(_color_of(SessionLink.HOST_ID)).is_not_equal(highlight)
 
 
 func test_the_way_of_speaking_is_chosen_here() -> void:
@@ -292,4 +293,4 @@ func _width_of(label: Label) -> float:
 func _color_of(player_id: int) -> Color:
 	var rows: Dictionary[int, Array] = _lobby.get_node("%Players").get("_rows")
 	var label: Label = rows[player_id][0]
-	return label.modulate
+	return label.get_theme_color(&"font_color")

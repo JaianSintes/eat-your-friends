@@ -110,4 +110,10 @@ func _open(id: String) -> Control:
 		(screen as RoleScreen).show_character(GameConfig.INGREDIENT)
 	elif screen is MatchMenu:
 		(screen as MatchMenu).open()
+	elif screen is ResultsScreen:
+		# One of each: with more rows than players, it is higher than ever.
+		var outcomes: Dictionary[int, StringName] = {}
+		for outcome: StringName in MatchOutcome.ALL:
+			outcomes[SessionLink.HOST_ID + outcomes.size()] = outcome
+		(screen as ResultsScreen)._show_outcomes(outcomes)
 	return screen

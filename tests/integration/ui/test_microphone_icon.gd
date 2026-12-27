@@ -30,3 +30,12 @@ func test_it_is_dim_while_it_waits_for_the_key() -> void:
 	GameConfig.settings.is_push_to_talk = true
 	icon._process(0.0)
 	assert_int(icon.look).is_equal(MicrophoneIcon.Look.CLOSED)
+
+
+## Its shapes overlap: translucent, they would look like a stain.
+func test_its_colours_are_in_the_theme_and_hide_what_is_behind() -> void:
+	var icon: MicrophoneIcon = auto_free(MicrophoneIcon.new())
+	add_child(icon)
+	for id: StringName in MicrophoneIcon.COLORS.values() + [&"edge"]:
+		assert_bool(icon.has_theme_color(id, MicrophoneIcon.TYPE)).is_true()
+		assert_float(icon.get_theme_color(id, MicrophoneIcon.TYPE).a).is_equal(1.0)
