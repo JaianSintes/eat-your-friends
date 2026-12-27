@@ -20,10 +20,17 @@ const PLANT: StringName = &"plant"
 const ROLL: StringName = &"roll"
 const LOOK_FAR: StringName = &"look_far"
 const DASH: StringName = &"dash"
+## Only of the chef.
+const GRAB: StringName = &"grab"
+const MISS: StringName = &"miss"
+const CARRY: StringName = &"carry"
+const CARRY_WALK: StringName = &"carry_walk"
+const PLACE: StringName = &"place"
+const SMELL: StringName = &"smell"
 ## What it does when it gets bored of standing there.
 const REACTIONS: Array[StringName] = [&"bored", &"dance"]
 ## They go on while it walks or is carried. The others end as soon as it does something else.
-const UNSTOPPABLE: Array[StringName] = [GRABBED, RESCUED, PLANT]
+const UNSTOPPABLE: Array[StringName] = [GRABBED, RESCUED, PLANT, GRAB, MISS]
 
 ## Metres per second. Slower than this, it stands.
 const SLOWEST: float = 0.3
@@ -41,6 +48,8 @@ var deed: StringName = &""
 var is_crouched: bool = false
 var is_rolling: bool = false
 var is_airborne: bool = false
+## It has somebody in its arms, and it does not let go: neither crouched nor in the air.
+var is_loaded: bool = false
 ## The one to play, and how fast.
 var animation: StringName = IDLE
 var rate: float = 1.0
@@ -76,10 +85,10 @@ func advance(delta: float, speed: float, rise: float) -> void:
 	_waiting = _waiting + delta if animation == IDLE else 0.0
 
 
-## For a model that has not the one that was chosen.
+## For a model that has not the one that was chosen: the chef has nothing for jumping or landing.
 func choose_plain(speed: float) -> void:
-	animation = IDLE if speed <= SLOWEST else WALK
-	rate = 1.0 if speed <= SLOWEST else speed / _walk_speed()
+	rate = 1.0
+	animation = _choose_on_foot(speed)
 
 
 ## It is time for a reaction. Who asks says how long it lasts, with `do_once`.
@@ -94,22 +103,28 @@ func _choose(speed: float, rise: float) -> StringName:
 		return _once
 	if not deed.is_empty():
 		return deed
-	if is_airborne:
+	if is_airborne and not is_loaded:
 		return JUMP if rise > SLOWEST_RISE else FALL
-	if speed <= SLOWEST:
-		return CROUCH if is_crouched else IDLE
-	return _choose_step(speed)
+	return _choose_on_foot(speed)
+
+
+func _choose_on_foot(speed: float) -> StringName:
+	if speed > SLOWEST:
+		return _choose_step(speed)
+	if is_loaded:
+		return CARRY
+	return CROUCH if is_crouched else IDLE
 
 
 func _choose_step(speed: float) -> StringName:
-	if is_crouched:
+	if is_crouched and not is_loaded:
 		rate = speed / _data.crouch_speed
 		return CROUCH_WALK
 	if _does_sprint() and speed > (_walk_speed() + _data.sprint_speed) * 0.5:
 		rate = speed / _data.sprint_speed
 		return SPRINT
 	rate = speed / _walk_speed()
-	return WALK
+	return CARRY_WALK if is_loaded else WALK
 
 
 func _does_sprint() -> bool:
