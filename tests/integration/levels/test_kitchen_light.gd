@@ -1,6 +1,7 @@
 class_name TestKitchenLight
 extends GdUnitTestSuite
-## The storage is the only dark zone of the kitchen (GDD §8.1).
+## The storage is the only dark zone of the kitchen (GDD §8.1), and the light is calculated
+## beforehand (TECH_SPEC §11.2).
 
 const KITCHEN: PackedScene = preload("res://levels/kitchen/kitchen.tscn")
 const DARK: StringName = &"storage"
@@ -23,7 +24,7 @@ func before() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	_space = _level.get_world_3d().direct_space_state
-	_lamps = _level.find_children("*", "OmniLight3D", true, false)
+	_lamps = _level.find_children("Lamp*", "OmniLight3D", true, false)
 
 
 func test_every_other_zone_is_lit_in_all_its_corners() -> void:
@@ -42,9 +43,51 @@ func test_the_storage_is_dark_but_not_black() -> void:
 			var lit: Array = points.filter(_is_lit)
 			assert_int(points.size()).is_greater(0)
 			assert_int(lit.size()).is_less(int(points.size() * LIT_SHARE))
-	# With 0.07 the author did not need the flashlight. With 0.007 a player beside you is hardly seen.
-	var world: WorldEnvironment = _level.get_node("Environment")
-	assert_float(world.environment.ambient_light_energy).is_between(0.01, 0.02)
+	# What there is without the lamps. With 0.03 a player beside you is seen, and little more.
+	for glow: OmniLight3D in _level.find_children("Glow*", "OmniLight3D", true, false):
+		assert_float(glow.light_energy).is_between(0.01, 0.05)
+
+
+## If this fails, run `python tools/bake_light.py`.
+func test_the_light_is_the_one_of_this_level() -> void:
+	var light: LevelLight = _level.get_node("Lightmap")
+	assert_str(light.fingerprint()).is_equal(light.baked_from)
+
+
+func test_the_light_does_not_change_in_the_game() -> void:
+	for light: Light3D in _level.find_children("*", "Light3D", true, false):
+		assert_int(light.light_bake_mode).override_failure_message(light.name).is_equal(
+			Light3D.BAKE_STATIC
+		)
+
+
+## All that is seen of the level has light, but for what the mushroom can look like: that has the
+## light of the characters, so that it is not given away.
+func test_everything_that_is_seen_has_light() -> void:
+	var light: LevelLight = _level.get_node("Lightmap")
+	var with_light: Dictionary[Node, bool] = {}
+	for index: int in light.light_data.get_user_count():
+		with_light[light.get_node(light.light_data.get_user_path(index))] = true
+	for zone: Node in _level.get_children():
+		for block: Node in zone.get_children():
+			if block is LevelBlock:
+				var is_lookalike: bool = block.is_in_group(&"disguise_lookalike")
+				for mesh: MeshInstance3D in _meshes(block):
+					if mesh.is_visible_in_tree():
+						(
+							assert_bool(with_light.has(mesh))
+							. override_failure_message(str(mesh.get_path()))
+							. is_equal(not is_lookalike)
+						)
+
+
+func _meshes(parent: Node) -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
+	for child: Node in parent.get_children(true):
+		if child is MeshInstance3D:
+			meshes.append(child)
+		meshes.append_array(_meshes(child))
+	return meshes
 
 
 func _free_points(zone: LevelZone) -> Array[Vector3]:

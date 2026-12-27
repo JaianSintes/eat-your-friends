@@ -1,41 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_crate.glb" id="crate"]
-
-[sub_resource type="StandardMaterial3D" id="rock"]
-albedo_color = Color(0.5, 0.5, 0.5, 1)
-
-[sub_resource type="BoxMesh" id="rock_box"]
-material = SubResource("rock")
-size = Vector3(0.8, 0.7, 0.7)
-
-[sub_resource type="StandardMaterial3D" id="pot"]
-albedo_color = Color(0.75, 0.35, 0.2, 1)
-
-[sub_resource type="BoxMesh" id="pot_box"]
-material = SubResource("pot")
-size = Vector3(0.7, 0.8, 0.7)
-
-[sub_resource type="StandardMaterial3D" id="bin"]
-albedo_color = Color(0.2, 0.35, 0.3, 1)
-
-[sub_resource type="BoxMesh" id="bin_box"]
-material = SubResource("bin")
-size = Vector3(0.7, 1, 0.7)
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/rock.tscn" id="rock"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="flower_pot"]
+[ext_resource type="PackedScene" path="res://levels/kitchen/objects/bin.tscn" id="bin"]
 
 [node name="Disguises" type="Node3D"]
 
-[node name="Rock" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
-mesh = SubResource("rock_box")
+[node name="Rock" parent="." instance=ExtResource("rock")]
+transform = Transform3D(0.8, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
 
 [node name="Crate" parent="." instance=ExtResource("crate")]
 transform = Transform3D(0.9, 0, 0, 0, 0.95, 0, 0, 0, 0.9, 0, 0, 0)
 
-[node name="Pot" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("pot_box")
+[node name="Pot" parent="." instance=ExtResource("flower_pot")]
+transform = Transform3D(0.7, 0, 0, 0, 0.8, 0, 0, 0, 0.7, 0, 0, 0)
 
-[node name="Bin" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-mesh = SubResource("bin_box")
+[node name="Bin" parent="." instance=ExtResource("bin")]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 0.7, 0, 0, 0)

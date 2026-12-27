@@ -185,8 +185,7 @@ func test_wrong_options_change_nothing() -> void:
 	assert_float(_services(sessions[0]).abilities.cooldowns.left_of(_id(sessions[1]))).is_equal(0.0)
 
 
-## The same model, or the same box, and the same size as the objects of the kitchen that look like
-## them.
+## The same scene and the same size as the objects of the kitchen that look like them.
 func test_the_disguises_are_like_the_objects_of_the_kitchen() -> void:
 	var kitchen: Node3D = auto_free(KITCHEN.instantiate())
 	var disguises: Node3D = auto_free(Camouflage.DISGUISES.instantiate())
@@ -197,18 +196,10 @@ func test_the_disguises_are_like_the_objects_of_the_kitchen() -> void:
 		var kind: StringName = str(block.name).rstrip("0123456789")
 		seen[kind] = true
 		var disguise: Node3D = disguises.get_node(str(kind))
-		if not block.models.is_empty():
-			assert_int(block.models.size()).is_equal(1)
-			assert_str(disguise.scene_file_path).is_equal(block.models[0].resource_path)
-			assert_vector(disguise.scale).is_equal_approx(block.size, Vector3.ONE * 0.001)
-			assert_vector(disguise.position).is_equal(Vector3.ZERO)
-			continue
-		var box: BoxMesh = (disguise as MeshInstance3D).mesh
-		assert_vector(box.size).is_equal_approx(block.size, Vector3.ONE * 0.001)
-		assert_float(disguise.position.y).is_equal_approx(block.size.y * 0.5, 0.001)
-		assert_that((box.material as StandardMaterial3D).albedo_color).is_equal(
-			(block.material as StandardMaterial3D).albedo_color
-		)
+		assert_int(block.models.size()).is_equal(1)
+		assert_str(disguise.scene_file_path).is_equal(block.models[0].resource_path)
+		assert_vector(disguise.scale).is_equal_approx(block.size, Vector3.ONE * 0.001)
+		assert_vector(disguise.position).is_equal(Vector3.ZERO)
 	assert_array(seen.keys()).contains_exactly_in_any_order(NAMES)
 
 
