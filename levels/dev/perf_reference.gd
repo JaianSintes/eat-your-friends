@@ -1,8 +1,7 @@
 class_name PerfReference
 extends Node3D
 ## Performance scene of TECH_SPEC §11.3: the camera goes round the whole kitchen with a
-## flashlight that is on, behind five characters: the ones that have a model, and stand-ins with
-## the same budget for the others.
+## flashlight that is on, behind the five characters.
 ##
 ## tools/measure.py runs it with --measure=<seconds>. --no-outline shows what the outline costs.
 
