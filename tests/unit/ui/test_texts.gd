@@ -89,8 +89,11 @@ func test_every_ability_has_its_texts() -> void:
 func test_every_text_is_used() -> void:
 	var written: Dictionary[String, bool] = {}
 	var pattern: RegEx = RegEx.create_from_string("[A-Z]+(?:_[A-Z0-9]+)+")
+	# Who only names it in a comment does not use it.
+	var comment: RegEx = RegEx.create_from_string("(?m)^\\s*#.*$")
 	for path: String in _files(EVERYWHERE):
-		for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
+		var code: String = comment.sub(FileAccess.get_file_as_string(path), "", true)
+		for found: RegExMatch in pattern.search_all(code):
 			written[found.get_string()] = true
 	var built: Array[String] = _built_keys()
 	for key: String in _keys().slice(1):
