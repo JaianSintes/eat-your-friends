@@ -12,6 +12,7 @@ const MARGIN: float = 0.02
 ## Metres from the middle of the body to a wall. The network shows it a bit into it, and only then
 ## do the limbs reach.
 const WALL: float = 0.2
+const FRAME: float = 1.0 / 60.0
 
 var _look: CharacterLook
 var _skeleton: Skeleton3D
@@ -26,13 +27,22 @@ func test_they_hang_and_keep_their_length() -> void:
 		var standing: Array[PackedVector3Array] = _drawn.duplicate(true)
 		_look.set_lying(true)
 		_look.set_limp(true)
-		await _frames(90)
+		await _seconds(1.5)
 		for limb: int in _drawn.size():
 			for joint: int in 2:
 				var length: float = standing[limb][joint].distance_to(standing[limb][joint + 1])
 				var now: float = _drawn[limb][joint].distance_to(_drawn[limb][joint + 1])
 				assert_float(now).is_equal_approx(length, 0.001)
 			assert_float(_drawn[limb][2].y).is_less(_drawn[limb][0].y)
+
+
+## The frame after a long one would throw them away.
+func test_after_a_long_frame_they_go_on_at_their_speed() -> void:
+	const LONG: float = LimpLimbs.LONGEST_FRAME
+	for frames: int in [4, 8, 12, 20]:
+		var steady: float = _speed_after(frames, FRAME)
+		assert_float(steady).is_greater(0.5)
+		assert_float(_speed_after(frames, LONG)).is_less(steady * 1.5)
 
 
 func test_they_do_not_go_through_the_floor() -> void:
@@ -124,6 +134,34 @@ func _on_skeleton_updated() -> void:
 			var pose: Transform3D = _skeleton.get_bone_global_pose(_skeleton.find_bone(bone_name))
 			joints.append(_skeleton.global_transform * pose.origin)
 		_drawn.append(joints)
+
+
+## Metres per second of the fastest end of a limb, in the frame that comes after one that lasts
+## `delta`.
+func _speed_after(frames: int, delta: float) -> float:
+	_start(PLAYERS[1], 5.0)
+	_look.set_process(false)
+	_look.set_lying(true)
+	_look._process(CharacterLook.GET_UP)
+	_look.set_limp(true)
+	var limbs: LimpLimbs = _skeleton.find_children("*", "LimpLimbs", true, false)[0]
+	for frame: int in frames + 1:
+		limbs._process_modification_with_delta(delta if frame == frames else FRAME)
+	var last: Array[PackedVector3Array] = limbs._now.duplicate(true)
+	limbs._process_modification_with_delta(FRAME)
+	var speed: float = 0.0
+	for limb: int in last.size():
+		speed = maxf(speed, limbs._now[limb][1].distance_to(last[limb][1]) / FRAME)
+	_look.free()
+	return speed
+
+
+## A number of frames would be more or less time in each computer.
+func _seconds(duration: float) -> void:
+	var passed: float = 0.0
+	while passed < duration:
+		await get_tree().process_frame
+		passed += minf(get_process_delta_time(), LimpLimbs.LONGEST_FRAME)
 
 
 func _frames(count: int) -> void:
