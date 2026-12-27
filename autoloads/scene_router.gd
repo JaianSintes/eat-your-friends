@@ -8,6 +8,7 @@ const MATCH: String = "res://gameplay/match/match.tscn"
 ## What the scripts of the match preload, and the scripts that take longest. Without this, all
 ## of it would load in one go, with the script of the match.
 const HIDDEN_IN_THE_MATCH: Array[String] = [
+	"res://entities/player_base/round_shadow.tscn",
 	"res://entities/player_base/player_base.tscn",
 	"res://entities/chef/chef.tscn",
 	"res://abilities/camouflage/disguises.tscn",

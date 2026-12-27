@@ -77,6 +77,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | Hacer las 4 tareas y escapar con 5 instancias, sin ventanas (1 min) | `python tools/instances.py 5 --latency 150 --jitter 20 --tasks` |
 | Jugar la misma partida que `--match` usando las 4 habilidades y el Olfato, sin ventanas (menos de 1 min) | `python tools/instances.py 5 --latency 150 --jitter 20 --abilities` |
 | Elegir en la sala y jugar 2 partidas seguidas con 5 instancias, sin ventanas (1 min) | `python tools/instances.py 5 --latency 150 --jitter 20 --rounds 2` |
+| Recalcular la luz de la cocina, después de cambiar el nivel o sus lámparas. Abre el editor un momento (1 min) | `python tools/bake_light.py` |
 | Exportar para Windows a `builds/windows/` y comprobar que arranca (`--debug` para depuración) | `python tools/export.py` |
 
 - **Skills:** `work-session` para una sesión larga sin supervisión, `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.

@@ -481,7 +481,7 @@ Combinación de dos vías:
 - Los personajes se hacen en Blender porque comparten esqueleto y extremidades. No es realista encontrarlos ya hechos.
 - **Piloto de arte** (`B4-D23`, INICIAL): antes de cerrar M4 se lleva **un ingrediente completo**, la Seta con su variante cocinada, desde Blender hasta el juego: modelo, esqueleto, tres animaciones y contorno. Sirve para descubrir pronto si el agente llega a la calidad necesaria, en vez de en M6.
 - El autor aprueba el aspecto de cada personaje. Las reglas de licencias e IA están en `CODING_GUIDELINES.md` §10.
-- **La cocina** (`B4-D39`, `B4-D40`): muebles de KayKit Restaurant Bits. Los que no trae son cajas de color hasta que el autor apruebe los nuestros (#185), y también las mesas del comedor: las del paquete están abiertas por debajo y no llenarían su colisión. Cada zona se reconoce por su suelo y sus muros: comedor en madera y rojo, cocina con baldosa de damero y azulejo verde, cámara frigorífica en azul claro, sala de personal en azul y crema, almacén en madera y callejón de ladrillo.
+- **La cocina** (`B4-D39`, `B4-D40`): muebles de KayKit Restaurant Bits. Los que no trae son cajas de color hasta que el autor apruebe los nuestros (#185), y también las mesas del comedor: las del paquete están abiertas por debajo y no llenarían su colisión. La puerta de la salida es otra caja. Cada zona se reconoce por su suelo y sus muros: comedor en madera y rojo, cocina con baldosa de damero y azulejo verde, cámara frigorífica en azul claro, sala de personal en azul y crema, almacén en madera y callejón de ladrillo.
 - **Los disfraces de la Seta** se ven igual, y con el mismo tamaño, que las rocas, cajas, macetas y cubos de la cocina.
 
 ### 10.4 Presupuesto por asset

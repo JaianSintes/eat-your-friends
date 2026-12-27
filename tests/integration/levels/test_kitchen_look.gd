@@ -11,9 +11,10 @@ const FLAT: float = 0.13
 const TOLERANCE: float = 0.02
 ## Of the way out: small balls on the wall, over the door.
 const BULBS: StringName = &"Lights"
-## Boxes until the author approves the pieces that the pack does not have (#185).
+## Boxes until the author approves the pieces that the pack does not have (#185). The ones that the
+## mushroom can look like are boxes too, in `levels/kitchen/objects/`.
 const WAITING: Array[String] = [
-	"Bench", "Bin", "Container", "Desk", "ExitDoor", "Lockers", "Pot", "Rock", "Shelf", "Table"
+	"Bench", "Container", "Desk", "ExitDoor", "Lockers", "Shelf", "Table"
 ]
 
 var _level: Node3D
@@ -82,7 +83,7 @@ func test_all_the_furniture_shares_its_material() -> void:
 		if block.models.is_empty():
 			continue
 		for mesh: MeshInstance3D in _meshes(block):
-			if mesh.is_visible_in_tree():
+			if mesh.is_visible_in_tree() and not mesh.mesh is BoxMesh:
 				assert_int(mesh.mesh.get_surface_count()).is_equal(1)
 				assert_object(mesh.get_active_material(0)).is_same(FURNITURE)
 

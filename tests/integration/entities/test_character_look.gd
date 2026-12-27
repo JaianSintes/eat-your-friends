@@ -143,7 +143,7 @@ func test_the_steak_is_cooked_in_two_times() -> void:
 	for scene: PackedScene in [STEAK.half_cooked_model, STEAK.cooked_model, STEAK.cooked_model]:
 		look.set_cooked()
 		assert_bool(look.is_cooked()).is_true()
-		assert_str(look.get_child(0).scene_file_path).is_equal(scene.resource_path)
+		assert_str(look.get_child(-1).scene_file_path).is_equal(scene.resource_path)
 
 
 ## Who is hidden is still hidden when its look changes.
@@ -175,7 +175,7 @@ func test_without_a_model_it_is_a_capsule() -> void:
 func test_it_rolls_as_much_as_it_goes() -> void:
 	for data: CharacterData in INGREDIENTS + ([CHEF] as Array[CharacterData]):
 		var look: CharacterLook = _create(data)
-		var model: Node3D = look.get_child(0)
+		var model: Node3D = look.get_child(-1)
 		_lie(look, true)
 		assert_float(absf(model.global_basis.y.normalized().x)).is_equal_approx(1.0, 0.001)
 		var way: Vector3 = Vector3.RIGHT
@@ -206,7 +206,7 @@ func test_it_rolls_as_much_as_it_goes() -> void:
 ## It falls and gets up little by little.
 func test_the_posture_changes_without_a_jump() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
-	var model: Node3D = look.get_child(0)
+	var model: Node3D = look.get_child(-1)
 	for value: bool in [true, false]:
 		var last: Vector3 = model.basis.y
 		look.set_lying(value)
@@ -219,7 +219,7 @@ func test_the_posture_changes_without_a_jump() -> void:
 
 ## Of the body, that is where it turns.
 func _middle_of(look: CharacterLook) -> Vector3:
-	var model: Node3D = look.get_child(0)
+	var model: Node3D = look.get_child(-1)
 	var from_origin: float = 0.0 if model is MeshInstance3D else look.get("_data").body_height * 0.5
 	return model.global_position + model.global_basis.y.normalized() * from_origin - look.position
 
