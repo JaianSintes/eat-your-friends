@@ -15,7 +15,7 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 }
 
 ## The theme of the interface names no font, for the same reason as the texts.
-const FONT: String = "res://assets/fonts/ui_font_fredoka.ttf"
+const FONT: String = "res://assets/fonts/ui_font_grandstander.ttf"
 ## One of the styles of the theme for each thickness of the font.
 const FONT_USERS: Array[StringName] = [&"Label", &"ScreenTitle"]
 ## Generated on import. In the project settings they would be asked for before that, and a

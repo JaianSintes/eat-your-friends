@@ -36,6 +36,7 @@ theme_override_constants/separation = 24
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
+theme_type_variation = &"ScreenTitle"
 text = "UI_MENU_CREDITS"
 horizontal_alignment = 1
 
@@ -67,6 +68,7 @@ wrap_mode = 1
 [node name="ShowLicences" type="Button" parent="Center/Panel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"QuietButton"
 toggle_mode = true
 text = "UI_CREDITS_LICENCES"
 

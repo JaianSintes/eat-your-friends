@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 const SCREENS: Array[String] = [
 	"menus/main_menu",
 	"menus/how_to_play",
+	"credits/credits_screen",
 	"menus/match_menu",
 	"settings/settings_screen",
 	"lobby/lobby",
@@ -72,7 +73,7 @@ func test_everything_is_written_with_the_font_of_the_game() -> void:
 
 ## Colours, fonts and sizes are only in the theme: a scene can only separate things.
 func test_no_scene_has_a_look_of_its_own() -> void:
-	for folder: String in ["hud", "lobby", "menus", "results", "settings"]:
+	for folder: String in ["credits", "hud", "lobby", "menus", "results", "settings"]:
 		for file: String in DirAccess.get_files_at("res://ui/%s" % folder):
 			if file.ends_with(".tscn"):
 				var text: String = FileAccess.get_file_as_string("res://ui/%s/%s" % [folder, file])

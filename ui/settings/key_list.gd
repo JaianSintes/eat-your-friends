@@ -9,8 +9,6 @@ const TITLES: Dictionary[int, String] = {
 	KeyBindings.Role.SPECTATOR: "UI_SETTINGS_KEYS_SPECTATOR",
 }
 
-## Of the letters, in pixels of 1920 x 1080.
-
 var _rows: Array[KeyRow] = []
 
 
