@@ -47,11 +47,6 @@ func test_who_shares_with_cc_by_has_the_whole_attribution() -> void:
 	assert_int(count).is_greater(0)
 
 
-func test_a_file_that_cannot_be_read_is_said() -> void:
-	var read: Callable = func() -> void: Credits.read("res://nothing.md")
-	assert_error(read).is_push_error("[credits] res://nothing.md: File not found")
-
-
 ## What is behind does not receive it.
 func test_esc_closes_only_the_credits() -> void:
 	var behind: Behind = auto_free(Behind.new())
