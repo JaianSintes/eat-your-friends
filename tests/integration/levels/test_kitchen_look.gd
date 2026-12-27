@@ -6,9 +6,7 @@ extends GdUnitTestSuite
 const KITCHEN: PackedScene = preload("res://levels/kitchen/kitchen.tscn")
 const WALLS: ShaderMaterial = preload("res://levels/kitchen/materials/mat_walls.tres")
 const FURNITURE: Material = preload("res://assets/art/restaurant_bits/mat_kitchen.tres")
-## Nobody gets there, not even with a jump from a counter.
-const OUT_OF_REACH: float = 2.4
-## What is lower does not go more than this out of a wall or a counter.
+## What does not stop the players does not go more than this out of a wall or a counter.
 const FLAT: float = 0.13
 const TOLERANCE: float = 0.02
 ## Boxes until the author approves the pieces that the pack does not have (#185).
@@ -59,19 +57,17 @@ func test_the_models_fill_their_collision() -> void:
 		)
 
 
-## Nothing stops the players there, so they cannot find it in their way.
+## Nothing stops the players there. The head of who jumps from a counter gets almost to the ceiling,
+## so there is no height out of reach.
 func test_the_decoration_is_not_in_the_way() -> void:
 	for decor: Node in _level.find_children("Decor", "Node3D", true, false):
 		for thing: Node3D in decor.get_children():
-			if str(thing.name).ends_with("Frame"):
-				continue
 			for mesh: MeshInstance3D in _meshes(thing):
 				var box: AABB = _box_of(mesh, _level)
-				var is_flat: bool = box.size[box.get_shortest_axis_index()] < FLAT
 				(
-					assert_bool(is_flat or box.position.y > OUT_OF_REACH)
+					assert_float(box.size[box.get_shortest_axis_index()])
 					. override_failure_message(str(thing.get_path()))
-					. is_true()
+					. is_less(FLAT)
 				)
 
 
