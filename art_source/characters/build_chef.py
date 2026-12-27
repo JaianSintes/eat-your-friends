@@ -15,7 +15,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ingredient import (  # noqa: E402
-    Character, ball, lathe, limb_weights, mirror, oval, patch, run, smooth, tube, wave,
+    Character, ball, ease, lathe, limb_weights, mirror, oval, patch, run, smooth, tube, wave,
 )
 
 WHITE, BLACK, CLOTH, FOLD = "FFFFFF", "17120F", "F1EBDF", "BDB6AA"
@@ -66,11 +66,6 @@ def bones() -> list:
             (f"foot_{tag}", f"lower_leg_{tag}", leg[2], leg[2] + Vector((0, 0.15, 0))),
         ]
     return found
-
-
-def ease(t: float) -> float:
-    t = min(1.0, max(0.0, t))
-    return t * t * (3 - 2 * t)
 
 
 def belly(v, angle):
@@ -272,13 +267,21 @@ def arm(pose, side: int, upper, lower, hand=None) -> None:
         before = whole
 
 
+def mix(a, b, t: float):
+    return Vector(a).lerp(Vector(b), t)
+
+
 # The arms, as the ways of their three parts.
 REST = (Vector((0.42, 0.10, -0.90)), Vector((0.12, 0.30, -0.95)), Vector((0.0, 0.25, -0.97)))
+HOLD = (Vector((0.02, 0.80, -0.60)), Vector((-0.12, 0.98, -0.12)), Vector((-0.45, 0.88, -0.10)))
+CLAWS = (Vector((0.60, 0.62, 0.10)), Vector((0.10, 0.75, 0.66)), Vector((-0.20, 0.90, -0.40)))
+OPEN = (Vector((0.95, 0.30, 0.15)), Vector((0.62, 0.72, 0.30)), Vector((0.30, 0.90, 0.30)))
+SHUT = (Vector((0.10, 0.95, -0.30)), Vector((-0.45, 0.88, -0.10)), Vector((-0.80, 0.58, -0.10)))
 
 
-def arms(pose, ways) -> None:
+def arms(pose, a, b=None, t: float = 0.0) -> None:
     for side in (-1, 1):
-        arm(pose, side, *ways)
+        arm(pose, side, *(mix(x, y, t) for x, y in zip(a, b or a)))
 
 
 def blink(pose, t: float, when: float) -> None:
@@ -333,10 +336,158 @@ def walk(pose, t: float) -> None:
         arm(pose, side, (0.50, 0.75 * swing, -0.80), (0.10, 0.55 + 0.75 * swing, -0.60 + 0.35 * swing))
 
 
+def sneak(pose, t: float) -> None:
+    """Claws up, as a monster of cartoons. A cook of that size cannot hide."""
+    for side, shift in ((-1, 0.0), (1, 0.5)):
+        lift = 0.12 * wave(t, 2, shift)
+        arm(pose, side, CLAWS[0] + Vector((0, 0, lift)), CLAWS[1] + Vector((0, 0, lift)), CLAWS[2])
+    pose.turn("head", x=9)
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.move(f"brow_{tag}", z=-0.012)
+
+
+def crouch(pose, t: float) -> None:
+    pose.turn("body", x=-9, z=7 * wave(t))
+    pose.stretch("body", 1 + 0.012 * wave(t, 2))
+    sneak(pose, t)
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_leg_{tag}", x=26, y=-side * 7)
+        pose.turn(f"lower_leg_{tag}", x=-44)
+        pose.turn(f"foot_{tag}", x=18)
+
+
+def crouch_walk(pose, t: float) -> None:
+    stomp(pose, t, 30, 82)
+    bounce = abs(wave(t, 1, 0.25))
+    pose.move("body", z=0.050 * bounce)
+    pose.turn("body", x=-11, y=6 * wave(t, 1, 0.25), z=6 * wave(t))
+    pose.turn("hat", x=5 * wave(t, 2, 0.05))
+    sneak(pose, t)
+
+
+def grab(pose, t: float) -> None:
+    """Open, and shut."""
+    reach = ease(t / 0.35)
+    close = ease((t - 0.35) / 0.25)
+    pose.turn("body", x=-16 * reach + 6 * close)
+    pose.turn("chest", x=-10 * reach)
+    pose.turn("head", x=14 * reach)
+    pose.turn("hat", x=-10 * reach + 14 * close)
+    pose.turn("upper_leg_r", x=26 * reach)
+    pose.turn("upper_leg_l", x=-18 * reach)
+    whiskers(pose, 14 * reach)
+    if t < 0.35:
+        arms(pose, REST, OPEN, reach)
+    else:
+        arms(pose, OPEN, HOLD, close)
+
+
+def miss(pose, t: float) -> None:
+    """It hugs the air, falls forward a bit, and looks at its hands."""
+    reach, shut = ease(t / 0.16), ease((t - 0.14) / 0.12)
+    lost, back = ease((t - 0.34) / 0.16), ease((t - 0.86) / 0.14)
+    lean = reach * (1 - lost)
+    pose.turn("body", x=-24 * lean - 3 * lost * (1 - back))
+    pose.turn("chest", x=-12 * lean)
+    pose.turn("head", x=16 * lean - 22 * lost * (1 - back), z=12 * wave(t, 3) * lost * (1 - back))
+    pose.turn("hat", x=22 * math.sin(math.pi * min(1.0, t / 0.5)))
+    pose.turn("upper_leg_r", x=30 * lean)
+    pose.turn("upper_leg_l", x=-24 * lean)
+    whiskers(pose, -16 * lost * (1 - back))
+    for tag in "lr":
+        pose.move(f"brow_{tag}", z=0.022 * lost * (1 - back))
+    look = (Vector((0.35, 0.60, -0.70)), Vector((-0.15, 0.90, 0.35)), Vector((0.10, 0.75, 0.65)))
+    if t < 0.14:
+        arms(pose, REST, OPEN, reach)
+    elif t < 0.34:
+        arms(pose, OPEN, SHUT, shut)
+    elif t < 0.86:
+        arms(pose, SHUT, look, lost)
+    else:
+        arms(pose, look, REST, back)
+
+
+def carry(pose, t: float) -> None:
+    """What it holds fights, and it laughs."""
+    laugh = abs(wave(t, 3))
+    pose.turn("body", x=5, y=2.5 * wave(t))
+    pose.stretch("body", 1 + 0.016 * laugh)
+    pose.turn("head", x=5 + 3 * laugh, y=4 * wave(t))
+    pose.turn("hat", y=5 * wave(t, 1, -0.1))
+    whiskers(pose, 8 * laugh)
+    shake = 0.05 * wave(t, 2)
+    for side in (-1, 1):
+        arm(pose, side, *(way + Vector((0, 0, shake * side)) for way in HOLD))
+
+
+def carry_walk(pose, t: float) -> None:
+    march(pose, t)
+    pose.turn("body", x=4, y=5 * wave(t, 1, 0.25), z=3 * wave(t))
+    pose.turn("chest")
+    pose.turn("head", x=4, z=-3 * wave(t))
+    shake = 0.05 * wave(t, 2, 0.1)
+    for side in (-1, 1):
+        arm(pose, side, *(way + Vector((0, 0, shake)) for way in HOLD))
+
+
+def place(pose, t: float) -> None:
+    """It leaves it there and dusts its hands."""
+    down, clean = ease(t / 0.25), ease((t - 0.30) / 0.15)
+    end = ease((t - 0.85) / 0.15)
+    pose.turn("body", x=-18 * down * (1 - clean))
+    pose.turn("chest", x=-10 * down * (1 - clean) + 5 * clean * (1 - end))
+    pose.turn("head", x=10 * down * (1 - clean) - 6 * clean * (1 - end))
+    pose.turn("hat", x=8 * wave(t, 2) * (1 - end))
+    whiskers(pose, 12 * clean * (1 - end))
+    low = (Vector((0.15, 0.75, -0.75)), Vector((-0.05, 0.90, -0.45)), Vector((-0.2, 0.90, -0.30)))
+    if t < 0.30:
+        arms(pose, HOLD, low, down)
+        return
+    rub = 0.30 * wave((t - 0.45) / 0.40, 3) * (1 - end)
+    for side in (-1, 1):
+        dust = (Vector((0.42, 0.62, -0.62)), Vector((-0.62, 0.72, 0.22 + rub * side)), Vector((-0.62, 0.60, 0.45 + rub * side)))
+        arm(pose, side, *(mix(mix(a, b, clean), c, end) for a, b, c in zip(low, dust, REST)))
+
+
+def smell(pose, t: float) -> None:
+    """Its nose goes up, and it fills itself with air."""
+    sniff = abs(wave(t, 4))
+    pose.stretch("body", 1.02 + 0.035 * sniff)
+    pose.turn("chest", x=9 + 3 * sniff)
+    pose.turn("head", x=17 + 5 * sniff, z=30 * wave(t))
+    pose.turn("hat", x=-9 - 5 * sniff)
+    whiskers(pose, 13 * sniff)
+    pose.move("chest", z=0.012 * sniff)
+    for tag in "lr":
+        pose.rig.pose.bones[f"eye_{tag}"].scale = (1, 0.25, 1)
+    back = (Vector((0.62, -0.42, -0.72)), Vector((0.30, -0.10, -0.95)), Vector((0.55, 0.10, -0.75)))
+    arms(pose, back, REST, 0.25 * sniff)
+
+
+def fall(pose, t: float) -> None:
+    pose.turn("body", x=6, y=5 * wave(t))
+    pose.turn("head", x=-10)
+    pose.turn("hat", x=10 + 6 * wave(t, 2))
+    whiskers(pose, 24)
+    for side, tag, shift in ((-1, "l", 0.0), (1, "r", 0.35)):
+        arm(pose, side, (0.95, 0.35 * wave(t, 1, shift), 0.35), (0.70, 0.4 * wave(t, 1, shift + 0.2), 0.75))
+        pose.turn(f"upper_leg_{tag}", x=14 + 24 * wave(t, 1, shift * 1.43), y=-side * 8)
+        pose.turn(f"lower_leg_{tag}", x=-36 + 16 * wave(t, 1, shift * 1.43 + 0.25))
+
+
 # Name, function, frames, and whether it repeats.
 ANIMATIONS = (
     ("idle", idle, 90, True),
     ("walk", walk, 18, True),
+    ("crouch", crouch, 90, True),
+    ("crouch_walk", crouch_walk, 26, True),
+    ("fall", fall, 20, True),
+    ("grab", grab, 11, False),
+    ("miss", miss, 24, False),
+    ("carry", carry, 60, True),
+    ("carry_walk", carry_walk, 18, True),
+    ("place", place, 36, False),
+    ("smell", smell, 60, True),
 )
 
 run(build, (("sk_chef", 1.0),), True, bones(), ANIMATIONS)
