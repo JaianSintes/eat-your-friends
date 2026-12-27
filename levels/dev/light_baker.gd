@@ -33,8 +33,14 @@ func _ready() -> void:
 	selection.call(&"add_node", light)
 	_editor().call(&"edit_node", light)
 	await _wait()
+	var before: int = FileAccess.get_modified_time(RESULT)
 	_press_the_button()
 	await _wait()
+	if FileAccess.get_modified_time(RESULT) == before:
+		# Nothing is saved: with the new fingerprint, the old light would look like the right one.
+		push_error("The light has not been calculated")
+		get_tree().quit()
+		return
 	_set_owner(level, null)
 	light.light_data = load(RESULT)
 	light.set(&"baked_from", light.call(&"fingerprint"))

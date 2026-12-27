@@ -8,10 +8,11 @@ extends LightmapGI
 @export var baked_from: String
 
 
-## Changes with everything that changes the light: the pieces, where they are, and the lamps.
+## Changes with everything that changes the light: the pieces, where they are, the lamps, and how it
+## is calculated.
 func fingerprint() -> String:
 	var level: Node = get_parent()
-	var lines: PackedStringArray = []
+	var lines: PackedStringArray = [_options()]
 	for node: Node in level.find_children("*", "Node3D", true, false):
 		var thing: Node3D = node
 		var line: String = ""
@@ -19,12 +20,14 @@ func fingerprint() -> String:
 			var block: LevelBlock = thing
 			line = "%s %d" % [_numbers([block.size]), block.quarters]
 			line += _file_of(block.material)
+			if block.material is BaseMaterial3D:
+				line += " " + (block.material as BaseMaterial3D).albedo_color.to_html()
 			for model: PackedScene in block.models:
 				line += _file_of(model)
 		elif thing is Light3D:
 			var light: Light3D = thing
 			line = "%s %s" % [light.light_color.to_html(), light.light_bake_mode]
-			line += " %.3f" % light.light_energy
+			line += " %.3f %s" % [light.light_energy, light.shadow_enabled]
 			if light is OmniLight3D:
 				var lamp: OmniLight3D = light
 				line += " %.3f %.3f" % [lamp.omni_range, lamp.omni_attenuation]
@@ -39,12 +42,23 @@ func fingerprint() -> String:
 	return "\n".join(lines).md5_text()
 
 
+func _options() -> String:
+	var line: String = "%d %d %.3f" % [quality, bounces, bounce_indirect_energy]
+	line += " %.3f %d %d" % [texel_scale, max_texture_size, environment_mode]
+	return line + " %s %s %s %.4f" % [directional, interior, use_denoiser, bias]
+
+
 func _file_of(resource: Resource) -> String:
 	if resource == null:
 		return ""
 	var path: String = resource.resource_path
-	# The models are binary. A text file may have other line endings in another computer.
-	return " %s" % (FileAccess.get_md5(path) if path.ends_with(".glb") else path)
+	if path.ends_with(".glb"):
+		return " %s" % FileAccess.get_md5(path)
+	# What is inside a scene has no file of its own.
+	if path.contains("::"):
+		return " in_the_scene"
+	# A text file may have other line endings in another computer.
+	return " %s" % FileAccess.get_file_as_string(path).replace("\r", "").md5_text()
 
 
 func _numbers(vectors: Array[Vector3]) -> String:

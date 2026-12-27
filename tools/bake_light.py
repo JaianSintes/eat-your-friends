@@ -16,6 +16,8 @@ from lib import common
 
 SCENE = "res://levels/dev/light_baker.tscn"
 TIME_LIMIT = 600
+# The editor writes these files again, without their comments or with the values by default.
+REWRITTEN = ("project.godot", "entities/player_base/character_material.tres")
 
 
 def baked_meshes(output: str) -> int:
@@ -30,13 +32,12 @@ def main() -> int:
     common.declare_extensions()
     base = [common.godot(), "--path", "."]
     common.run([*base, "--headless", "--import"], 300)
-    # The editor writes this file again without its comments.
-    settings = common.ROOT / "project.godot"
-    before = settings.read_bytes()
+    before = {name: (common.ROOT / name).read_bytes() for name in REWRITTEN}
     try:
         result = common.run([*base, "--editor", SCENE, "--", "--bake-light"], TIME_LIMIT)
     finally:
-        settings.write_bytes(before)
+        for name, content in before.items():
+            (common.ROOT / name).write_bytes(content)
     meshes = baked_meshes(result.output)
     if not meshes:
         print(result.output)
