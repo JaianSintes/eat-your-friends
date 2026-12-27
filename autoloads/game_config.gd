@@ -14,6 +14,10 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 	&"steak": &"dash",
 }
 
+## The theme of the interface names no font, for the same reason as the texts.
+const FONT: String = "res://assets/fonts/ui_font_grandstander.ttf"
+## One of the styles of the theme for each thickness of the font.
+const FONT_USERS: Array[StringName] = [&"Label", &"ScreenTitle"]
 ## Generated on import. In the project settings they would be asked for before that, and a
 ## clean clone would start with errors.
 const TEXTS: String = "localization/translations.%s.translation"
@@ -50,6 +54,7 @@ var _has_changes: bool = false
 func _ready() -> void:
 	for problem: String in load_texts(DATA_FOLDER) + load_data(DATA_FOLDER):
 		push_error("[config] %s" % problem)
+	_load_font()
 	_system_locale = TranslationServer.get_locale()
 	_starting_max_fps = Engine.max_fps
 	if SteamService.is_wanted():
@@ -163,6 +168,16 @@ func use_language_of_steam(language: String) -> void:
 	if language in SPANISH_IN_STEAM:
 		_system_locale = SPANISH
 		_apply(&"language")
+
+
+func _load_font() -> void:
+	var font: Font = _load_resource(FONT) as Font
+	if font == null:
+		push_error("[config] %s is missing" % FONT)
+		return
+	var theme: Theme = ThemeDB.get_project_theme()
+	for user: StringName in FONT_USERS:
+		(theme.get_font(&"font", user) as FontVariation).base_font = font
 
 
 func _apply(id: StringName) -> void:

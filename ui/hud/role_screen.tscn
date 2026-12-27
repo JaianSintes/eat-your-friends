@@ -32,6 +32,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Hint" type="Label" parent="Center/Content"]
+theme_type_variation = &"HudText"
 unique_name_in_owner = true
 layout_mode = 2
 text = "UI_MATCH_WAITING"

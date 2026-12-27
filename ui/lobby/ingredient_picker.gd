@@ -19,6 +19,7 @@ func _ready() -> void:
 		# Already translated, and it can have the name of somebody.
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.toggle_mode = true
+		button.theme_type_variation = &"ChoiceButton"
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_on_pressed.bind(ingredient))
 		add_child(button)

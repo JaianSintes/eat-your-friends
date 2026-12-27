@@ -35,8 +35,8 @@ layout_mode = 2
 theme_override_constants/separation = 24
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/Content"]
+theme_type_variation = &"ScreenTitle"
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
 text = "UI_MENU_SETTINGS"
 horizontal_alignment = 1
 
@@ -67,12 +67,14 @@ size_flags_vertical = 4
 show_percentage = false
 
 [node name="Hint" type="Label" parent="Center/Panel/Margin/Content/Microphone"]
+theme_type_variation = &"SmallText"
 custom_minimum_size = Vector2(1240, 0)
 layout_mode = 2
 text = "UI_SETTINGS_MICROPHONE"
 autowrap_mode = 3
 
 [node name="Choose" type="Button" parent="Center/Panel/Margin/Content/Microphone"]
+theme_type_variation = &"QuietButton"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0

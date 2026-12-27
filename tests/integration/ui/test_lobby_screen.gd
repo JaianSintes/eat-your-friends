@@ -205,7 +205,7 @@ func test_a_full_lobby_fits_in_both_languages() -> void:
 	for index: int in [8, 9, 10]:
 		_roster.add(index, "W".repeat(JoinRules.MAX_NAME_LENGTH))
 		NetSession.choices.current.want_chef(index, true)
-	var content: Control = _lobby.get_node("Center/Content")
+	var content: Control = _lobby.get_node("Center/Panel")
 	var width: float = ProjectSettings.get_setting("display/window/size/viewport_width")
 	var height: float = ProjectSettings.get_setting("display/window/size/viewport_height")
 	for locale: String in ["en", "es"]:
