@@ -9,6 +9,8 @@ const FURNITURE: Material = preload("res://assets/art/restaurant_bits/mat_kitche
 ## What does not stop the players does not go more than this out of a wall or a counter.
 const FLAT: float = 0.13
 const TOLERANCE: float = 0.02
+## Of the way out: small balls on the wall, over the door.
+const BULBS: StringName = &"Lights"
 ## Boxes until the author approves the pieces that the pack does not have (#185). The ones that the
 ## mushroom can look like are boxes too, in `levels/kitchen/objects/`.
 const WAITING: Array[String] = [
@@ -61,15 +63,18 @@ func test_the_models_fill_their_collision() -> void:
 ## Nothing stops the players there. The head of who jumps from a counter gets almost to the ceiling,
 ## so there is no height out of reach.
 func test_the_decoration_is_not_in_the_way() -> void:
-	for decor: Node in _level.find_children("Decor", "Node3D", true, false):
-		for thing: Node3D in decor.get_children():
-			for mesh: MeshInstance3D in _meshes(thing):
-				var box: AABB = _box_of(mesh, _level)
-				(
-					assert_float(box.size[box.get_shortest_axis_index()])
-					. override_failure_message(str(thing.get_path()))
-					. is_less(FLAT)
-				)
+	var seen: int = 0
+	for mesh: MeshInstance3D in _meshes(_level):
+		if _is_solid(mesh) or mesh.get_parent().name == BULBS:
+			continue
+		seen += 1
+		var box: AABB = _box_of(mesh, _level)
+		(
+			assert_float(box.size[box.get_shortest_axis_index()])
+			. override_failure_message(str(mesh.get_path()))
+			. is_less(FLAT)
+		)
+	assert_int(seen).is_greater(0)
 
 
 ## With only one, everything is drawn together.
@@ -101,6 +106,16 @@ func test_the_walls_know_where_the_zones_are() -> void:
 			inside += 1
 			assert_str(look_of.get_or_add(looks[index], zone.id)).is_equal(zone.id)
 	assert_int(inside).is_equal(areas.size())
+
+
+## Whether it is a part of something that stops the players.
+func _is_solid(mesh: MeshInstance3D) -> bool:
+	var parent: Node = mesh.get_parent()
+	while parent != _level:
+		if parent is StaticBody3D:
+			return true
+		parent = parent.get_parent()
+	return false
 
 
 func _blocks() -> Array[LevelBlock]:

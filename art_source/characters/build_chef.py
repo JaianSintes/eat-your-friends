@@ -94,7 +94,6 @@ def add_clothes(who: Character):
     jacket, faces = lathe(smooth(JACKET, 3), SEGMENTS, belly)
     who.add(jacket, faces, CLOTH, torso)
     surface = BVHTree.FromPolygons(jacket, faces)
-    ahead = Vector((0, 1, 0))
     # The fold of the jacket, and two lines of buttons.
     heights = [0.985 + 0.045 * i for i in range(10)]
     fold = [Vector((0.105 - 0.02 * (z - 0.98), 0, z)) for z in heights]

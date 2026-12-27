@@ -1,6 +1,7 @@
-"""What the four ingredients share: how their meshes are made, the limbs, the skeleton and the
-animations (B4-D28). Each `build_<ingredient>.py` makes its body and its face. The chef only uses
-how the meshes are made and how all of it is exported.
+"""What the ingredients share: how their meshes are made, the limbs, the skeleton and the animations
+(B4-D28). Each `build_<ingredient>.py` makes its body and its face. The mushroom and the potato have
+their own copy of it until #178. The chef only uses how the meshes are made and how all of it is
+exported.
 
 Metres, looking to +Y in Blender, which is the forward of the game (-Z) after the export.
 """
