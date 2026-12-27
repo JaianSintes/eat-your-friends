@@ -1,6 +1,6 @@
 extends Node3D
-## Every character that has a model, raw and cooked, standing, walking and sprinting: to see how
-## they look and to approve them. The left and right arrows turn them.
+## Every character that has a model, raw and after each rescue, standing, walking and sprinting: to
+## see how they look and to approve them. The left and right arrows turn them.
 
 const TURN_SPEED: float = 2.0
 ## Metres from one to the next, and from a character to the one below.
@@ -19,16 +19,16 @@ func _ready() -> void:
 		var data: CharacterData = GameConfig.characters[id]
 		if data.model == null:
 			continue
-		for column: int in MOVES.size() * 2:
-			var is_cooked: bool = column >= MOVES.size()
+		var rescues: int = 1 if data.half_cooked_model == null else 2
+		for column: int in MOVES.size() * (rescues + 1):
 			var look: CharacterLook = CharacterLook.new()
 			add_child(look)
 			look.start(data)
-			if is_cooked:
+			for _rescue: int in floori(float(column) / MOVES.size()):
 				look.set_cooked()
 			look.set_process(false)
 			look.play(MOVES[column % MOVES.size()])
-			look.position = Vector3((column - MOVES.size() + 0.5) * SPACE, -row * ROW, 0.0)
+			look.position = Vector3((column - MOVES.size() - 1) * SPACE, -row * ROW, 0.0)
 			look.rotation.y = ANGLE
 			_models.append(look)
 		row += 1

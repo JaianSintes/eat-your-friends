@@ -6,8 +6,9 @@ const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
 const POTATO: CharacterData = preload("res://data/characters/potato.tres")
 const CHEF: CharacterData = preload("res://data/characters/chef.tres")
 const CARROT: CharacterData = preload("res://data/characters/carrot.tres")
+const STEAK: CharacterData = preload("res://data/characters/steak.tres")
 ## The ones that have a model.
-const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO]
+const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO, CARROT, STEAK]
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const MOST_TRIANGLES: int = 20000
 const LARGEST_TEXTURE: int = 2048
@@ -133,6 +134,15 @@ func test_it_is_as_high_as_its_body() -> void:
 		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
 
 
+## Once for each rescue (GDD §6.3).
+func test_the_steak_is_cooked_in_two_times() -> void:
+	var look: CharacterLook = _create(STEAK)
+	for scene: PackedScene in [STEAK.half_cooked_model, STEAK.cooked_model, STEAK.cooked_model]:
+		look.set_cooked()
+		assert_bool(look.is_cooked()).is_true()
+		assert_str(look.get_child(0).scene_file_path).is_equal(scene.resource_path)
+
+
 ## Who is hidden is still hidden when its look changes.
 func test_a_hidden_one_stays_hidden() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
@@ -143,13 +153,13 @@ func test_a_hidden_one_stays_hidden() -> void:
 	assert_bool(look.is_shown()).is_true()
 
 
-## The others have a capsule until M6. It stands on its feet and lies on its side.
+## The chef has a capsule until it gets its model. It stands on its feet and lies on its side.
 func test_without_a_model_it_is_a_capsule() -> void:
-	var look: CharacterLook = _create(CARROT)
+	var look: CharacterLook = _create(CHEF)
 	var capsule: MeshInstance3D = look.meshes()[0]
-	assert_float(capsule.position.y).is_equal_approx(CARROT.body_height * 0.5, 0.001)
+	assert_float(capsule.position.y).is_equal_approx(CHEF.body_height * 0.5, 0.001)
 	_lie(look, true)
-	assert_float(capsule.position.y).is_equal_approx(CARROT.body_radius, 0.001)
+	assert_float(capsule.position.y).is_equal_approx(CHEF.body_radius, 0.001)
 	_lie(look, false)
 	look.set_cooked()
 	var material: StandardMaterial3D = capsule.material_override
@@ -158,7 +168,7 @@ func test_without_a_model_it_is_a_capsule() -> void:
 
 ## Lying, it is across its way, whatever its player looks at, and it turns as a wheel would.
 func test_it_rolls_as_much_as_it_goes() -> void:
-	for data: CharacterData in [MUSHROOM, POTATO, CARROT]:
+	for data: CharacterData in MODELLED + ([CHEF] as Array[CharacterData]):
 		var look: CharacterLook = _create(data)
 		var model: Node3D = look.get_child(0)
 		_lie(look, true)
@@ -193,8 +203,8 @@ func test_the_posture_changes_without_a_jump() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
 	var model: Node3D = look.get_child(0)
 	for value: bool in [true, false]:
-		look.set_lying(value)
 		var last: Vector3 = model.basis.y
+		look.set_lying(value)
 		for _frame: int in ceili(CharacterLook.GET_UP / FRAME) + 1:
 			look._process(FRAME)
 			assert_float(model.basis.y.angle_to(last)).is_less(0.25)
@@ -213,6 +223,8 @@ func _models() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = []
 	for data: CharacterData in MODELLED:
 		scenes.append_array([data.model, data.cooked_model])
+		if data.half_cooked_model != null:
+			scenes.append(data.half_cooked_model)
 	return scenes
 
 
