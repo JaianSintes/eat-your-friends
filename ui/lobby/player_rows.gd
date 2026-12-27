@@ -94,6 +94,7 @@ func _create_expel(player_id: int) -> Control:
 		return Control.new()
 	var button: Button = Button.new()
 	button.text = "UI_LOBBY_EXPEL"
+	button.theme_type_variation = &"QuietButton"
 	button.pressed.connect(NetSession.choices.expel.bind(player_id))
 	return button
 

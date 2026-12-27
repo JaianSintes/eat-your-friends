@@ -1,0 +1,9 @@
+title: Grandstander
+author: Tyler Finck, ETC (The Grandstander Project Authors)
+source_url: https://github.com/google/fonts/tree/main/ofl/grandstander
+license: SIL Open Font License 1.1
+license_url: https://openfontlicense.org
+origin: third_party
+downloaded_on: 2026-12-26
+modifications: none, only the name of the file
+ai_tool: none

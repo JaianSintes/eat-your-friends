@@ -1,7 +1,6 @@
 class_name AbilityLabel
 extends VBoxContainer
-## The ability of the local player: its key, or how long it has to wait. Provisional, until the
-## HUD of M7.
+## The ability of the local player: its key, or how long it has to wait.
 
 const ACTION: StringName = &"ability"
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)

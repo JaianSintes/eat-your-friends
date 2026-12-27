@@ -27,6 +27,7 @@ Every third-party asset in `assets/` is listed here with its file path. The cred
 | `assets/audio/sfx/sfx_ui_cancel_01.wav` | click3 | Kenney | CC0 1.0 | https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks |
 | `assets/audio/sfx/sfx_ui_hover_01.wav` | rollover2 | Kenney | CC0 1.0 | https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks |
 | `assets/audio/sfx/sfx_victory_01.wav` | jingles_SAX07 | Kenney | CC0 1.0 | https://opengameart.org/content/85-short-music-jingles |
+| `assets/fonts/` | Grandstander | Tyler Finck, ETC | SIL Open Font License 1.1 | https://github.com/google/fonts/tree/main/ofl/grandstander |
 
 ## Software
 

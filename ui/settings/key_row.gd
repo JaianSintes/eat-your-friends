@@ -22,6 +22,7 @@ func _init(action: StringName) -> void:
 	add_child(label)
 	_button.custom_minimum_size.x = SettingRow.CONTROL_WIDTH * 0.5
 	_button.toggle_mode = true
+	_button.theme_type_variation = &"ChoiceButton"
 	_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_button.toggled.connect(_on_toggled)
 	add_child(_button)

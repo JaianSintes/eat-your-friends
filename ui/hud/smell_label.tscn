@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/hud/smell_label.gd" id="1"]
 
 [node name="SmellLabel" type="Label"]
+theme_type_variation = &"HudText"
 auto_translate_mode = 2
 anchors_preset = 3
 anchor_left = 1.0
@@ -15,8 +16,6 @@ offset_right = -32.0
 offset_bottom = -32.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 12
 horizontal_alignment = 2
 vertical_alignment = 2
 script = ExtResource("1")
