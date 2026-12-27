@@ -38,6 +38,8 @@ const ONLY_CHEF: Array[StringName] = [&"step_height"]
 @export var model: PackedScene
 @export var half_cooked_model: PackedScene
 @export var cooked_model: PackedScene
+## What its player sees of itself.
+@export var hands: PackedScene
 
 @export_group("Movement")
 @export var walk_speed: float
