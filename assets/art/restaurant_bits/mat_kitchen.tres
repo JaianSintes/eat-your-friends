@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/restaurant_bits/tex_kitchen.png" id="1"]
+
+[resource]
+resource_name = "kitchen"
+albedo_texture = ExtResource("1")
+metallic_specular = 0.2
+roughness = 0.9

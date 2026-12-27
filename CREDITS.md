@@ -4,6 +4,7 @@ Every third-party asset in `assets/` is listed here with its file path. The cred
 
 | File | Title | Author | Licence | Source |
 |---|---|---|---|---|
+| `assets/art/restaurant_bits/` | KayKit: Restaurant Bits (1.0) | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0 |
 | `assets/audio/music/mus_match_base.ogg` | The Fridge is Hungry | congusbongus | CC0 1.0 | https://opengameart.org/content/the-fridge-is-hungry |
 | `assets/audio/sfx/sfx_ability_camouflage_01.wav` | drop_002 | Kenney | CC0 1.0 | https://opengameart.org/content/interface-sounds |
 | `assets/audio/sfx/sfx_ability_failed_01.wav` | bong_001 | Kenney | CC0 1.0 | https://opengameart.org/content/interface-sounds |

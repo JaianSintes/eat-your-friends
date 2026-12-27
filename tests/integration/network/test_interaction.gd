@@ -141,7 +141,7 @@ func test_the_host_ignores_what_cannot_be() -> void:
 	await _wait_for_the_host(sessions)
 	body.position.z = 0.0
 	# Through a wall.
-	var wall: GreyBlock = GreyBlock.new()
+	var wall: LevelBlock = LevelBlock.new()
 	wall.size = Vector3(2.0, 2.0, 0.1)
 	wall.position.z = -0.8
 	add_child(wall)
@@ -224,7 +224,7 @@ func _create_match(count: int, hold_time: float = 0.0) -> Array[Node]:
 
 ## A real player of that client. Its requests take DELAY to leave, in the same order.
 func _create_delayed_player(session: Node) -> FixedInput:
-	var ground: GreyBlock = auto_free(GreyBlock.new())
+	var ground: LevelBlock = auto_free(LevelBlock.new())
 	ground.size = Vector3(20.0, 1.0, 20.0)
 	ground.position.y = -1.0
 	add_child(ground)

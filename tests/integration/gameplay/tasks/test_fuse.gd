@@ -143,7 +143,7 @@ func test_where_nobody_can_reach_it_goes_back() -> void:
 
 func test_where_nobody_fits_it_goes_back() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
-	var shelf: GreyBlock = auto_free(GreyBlock.new())
+	var shelf: LevelBlock = auto_free(LevelBlock.new())
 	shelf.position = Vector3(3.0, 0.3, 3.0)
 	add_child(shelf)
 	await _wait_for_the_host()
@@ -157,7 +157,7 @@ func test_beside_a_counter_it_stays_unless_it_is_enclosed() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
 	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-		var counter: GreyBlock = auto_free(GreyBlock.new())
+		var counter: LevelBlock = auto_free(LevelBlock.new())
 		counter.size = Vector3(0.5, 0.9, 0.5)
 		counter.position = place + side * 0.45
 		add_child(counter)
@@ -174,7 +174,7 @@ func test_between_thin_walls_it_goes_back() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
 	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-		var wall: GreyBlock = auto_free(GreyBlock.new())
+		var wall: LevelBlock = auto_free(LevelBlock.new())
 		wall.size = Vector3(0.05, 0.9, 0.4) if side.z == 0.0 else Vector3(0.4, 0.9, 0.05)
 		wall.position = place + side * 0.175
 		add_child(wall)
@@ -188,7 +188,7 @@ func test_between_thin_walls_it_goes_back() -> void:
 func test_a_side_in_a_closed_place_does_not_count() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
-	var shelf: GreyBlock = auto_free(GreyBlock.new())
+	var shelf: LevelBlock = auto_free(LevelBlock.new())
 	shelf.size = Vector3(0.1, 0.1, 0.1)
 	shelf.position = place + Vector3.UP * 0.5
 	add_child(shelf)
