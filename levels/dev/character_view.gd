@@ -11,10 +11,10 @@ const ROW: float = 1.25
 const ANGLE: float = PI + 0.4
 ## Where the chef stands and walks. It is almost as high as two rows.
 const CHEF_PLACES: Dictionary[StringName, Vector3] = {
-	CharacterLook.IDLE: Vector3(-5.8, -1.25, 0.0),
-	CharacterLook.WALK: Vector3(-5.8, -3.75, 0.0),
+	LookMoves.IDLE: Vector3(-5.8, -1.25, 0.0),
+	LookMoves.WALK: Vector3(-5.8, -3.75, 0.0),
 }
-const MOVES: Array[StringName] = [CharacterLook.IDLE, CharacterLook.WALK, CharacterLook.SPRINT]
+const MOVES: Array[StringName] = [LookMoves.IDLE, LookMoves.WALK, LookMoves.SPRINT]
 
 var _models: Array[Node3D] = []
 

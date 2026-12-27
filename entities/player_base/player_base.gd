@@ -102,6 +102,8 @@ func _process(delta: float) -> void:
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
 		_view.advance(delta, _is_rolling(), velocity, data.body_radius)
 		_camera.basis = _view.turn_in(_head.basis)
+	elif visual.is_visible_in_tree():
+		Gestures.show(self)
 
 
 func _physics_process(delta: float) -> void:

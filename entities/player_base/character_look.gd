@@ -7,11 +7,6 @@ const MATERIAL: ShaderMaterial = preload("res://entities/player_base/character_m
 const ROUND_SHADOW: PackedScene = preload("res://entities/player_base/round_shadow.tscn")
 ## Of who has been rescued and has no cooked model yet.
 const COOKED_COLOUR: Color = Color(0.85, 0.5, 0.15)
-const IDLE: StringName = &"idle"
-const WALK: StringName = &"walk"
-const SPRINT: StringName = &"sprint"
-## Metres per second. Slower than this, it stands.
-const SLOWEST: float = 0.3
 ## Seconds from one animation to another.
 const BLEND: float = 0.15
 ## Seconds that it takes to believe a change of speed: the network moves the others in jerks.
@@ -22,6 +17,9 @@ const GET_UP: float = 0.2
 const LONGEST_ROLL: float = 1.5
 ## Metres in one frame. With less, where it goes is not clear.
 const SHORTEST_ROLL: float = 0.001
+
+## What it does, for its animation.
+var moves: LookMoves
 
 var _data: CharacterData
 var _model: Node3D
@@ -40,12 +38,17 @@ var _turn: float = 0.0
 var _from: Transform3D = Transform3D.IDENTITY
 var _changing: float = 0.0
 var _is_cooked: bool = false
+## How fast its animation goes, and the seconds left of the change to it.
+var _rate: float = 1.0
+var _blending: float = 0.0
 var _speed: float = 0.0
+var _rise: float = 0.0
 var _last_place: Vector3 = Vector3.ZERO
 
 
 func start(data: CharacterData) -> void:
 	_data = data
+	moves = LookMoves.new(data)
 	_height = data.body_height
 	_shadow = ROUND_SHADOW.instantiate()
 	_shadow.fit(data.body_radius)
@@ -55,19 +58,21 @@ func start(data: CharacterData) -> void:
 
 ## Height of the body in its current posture.
 func set_height(height: float) -> void:
+	if not is_equal_approx(height, _height) and not _is_lying:
+		_change_from_here()
 	_height = height
+	moves.is_crouched = height < _data.body_height
 	_place()
 
 
 ## On its side, for the Roll and for who has been knocked down: across its way, and it turns as
-## much as it advances. Provisional, until M6.
+## much as it advances.
 func set_lying(value: bool) -> void:
 	if value and not _is_lying:
 		_heading = global_rotation.y
 		_turn = 0.0
 	if value != _is_lying:
-		_from = _model.transform
-		_changing = GET_UP
+		_change_from_here()
 	_is_lying = value
 	_place()
 
@@ -128,13 +133,26 @@ func is_cooked() -> bool:
 	return _is_cooked
 
 
+## Something that is seen once: an ability, or that it is free again.
+func do_once(animation_name: StringName) -> void:
+	if _animations != null and _animations.has_animation(animation_name):
+		moves.do_once(animation_name, _animations.get_animation(animation_name).length)
+
+
 func play(animation_name: StringName, rate: float = 1.0) -> void:
-	if _animations == null:
+	if _animations == null or not _animations.has_animation(animation_name):
 		return
-	_animations.speed_scale = rate
+	_rate = rate
 	# To ask for the same one again would blend it with itself.
 	if _animations.assigned_animation != animation_name:
 		_animations.play(animation_name, BLEND)
+		_blending = BLEND
+	_set_rate()
+
+
+## The engine makes the change faster or slower too, so it waits until it has ended.
+func _set_rate() -> void:
+	_animations.speed_scale = _rate if is_zero_approx(_blending) else 1.0
 
 
 func animation() -> StringName:
@@ -145,17 +163,24 @@ func _process(delta: float) -> void:
 	var step: Vector3 = global_position - _last_place
 	_last_place = global_position
 	_changing = maxf(_changing - delta, 0.0)
+	_blending = maxf(_blending - delta, 0.0)
 	if _is_lying:
 		_roll(step)
 	else:
 		_place()
-	if _animations == null or not is_visible_in_tree() or is_zero_approx(delta):
+	if not is_visible_in_tree():
+		moves.forget_once()
 		return
+	if is_zero_approx(delta):
+		return
+	var rise: float = step.y / delta
 	step.y = 0.0
 	# A jump to another place is not a run.
 	var speed: float = minf(step.length() / delta, GameConfig.fastest_speed())
-	_speed = lerpf(_speed, speed, 1.0 - exp(-delta / STEADY))
-	_animate()
+	var weight: float = 1.0 - exp(-delta / STEADY)
+	_speed = lerpf(_speed, speed, weight)
+	_rise = lerpf(_rise, rise, weight)
+	_animate(delta)
 
 
 ## The body looks where its player looks, but it rolls where it goes.
@@ -168,24 +193,25 @@ func _roll(step: Vector3) -> void:
 	_place()
 
 
-func _animate() -> void:
+func _animate(delta: float) -> void:
 	if is_limp():
-		play(IDLE, 0.0)
+		moves.forget_once()
+		play(LookMoves.IDLE, 0.0)
 		return
-	var name_of_it: StringName = IDLE
-	var rate: float = 1.0
-	# The chef does not sprint, and its speed is not in its data (GDD §5.1).
-	var does_sprint: bool = _data.sprint_speed > 0.0
-	var walk_speed: float = (
-		_data.walk_speed if does_sprint else GameConfig.balance.chef_speed_by_phase[0]
-	)
-	if does_sprint and _speed > (walk_speed + _data.sprint_speed) * 0.5:
-		name_of_it = SPRINT
-		rate = _speed / _data.sprint_speed
-	elif _speed > SLOWEST:
-		name_of_it = WALK
-		rate = _speed / walk_speed
-	play(name_of_it, rate)
+	moves.is_rolling = _is_lying
+	moves.advance(delta, _speed, _rise)
+	if moves.is_bored():
+		var reaction: StringName = LookMoves.REACTIONS.pick_random()
+		do_once(reaction)
+	if _animations != null and not _animations.has_animation(moves.animation):
+		moves.choose_plain(_speed)
+	play(moves.animation, moves.rate)
+
+
+## Little by little, from the posture of now to the next one.
+func _change_from_here() -> void:
+	_from = _model.transform
+	_changing = GET_UP
 
 
 func _put_on(scene: PackedScene) -> void:
