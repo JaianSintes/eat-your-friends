@@ -20,3 +20,21 @@ func test_it_stays_in_the_same_place_of_the_view() -> void:
 		fuse._process(0.0)
 		var seen: Vector3 = camera.global_transform.affine_inverse() * fuse.global_position
 		assert_vector(seen).is_equal_approx(Fuse.IN_HAND, Vector3.ONE * 0.01)
+
+
+## The own hand is always drawn, and a wall would leave it closed on nothing.
+func test_only_the_own_one_is_in_front_of_the_walls() -> void:
+	var sessions: Array[Node] = await _create_match(2, PLACES)
+	var id: int = _id(sessions[1])
+	var body: PlayerBase = _bodies[id]
+	var fuse: Fuse = _object(sessions[1], &"fuse").get_parent()
+	var mesh: MeshInstance3D = fuse.find_children("*", "MeshInstance3D", true, false)[0]
+	assert_bool((Fuse.IN_OWN_HAND as BaseMaterial3D).use_z_clip_scale).is_true()
+	for is_local: bool in [false, true]:
+		body.is_local = is_local
+		fuse.carrier_id = id
+		assert_bool(body.interactor.is_carrying_item).is_true()
+		assert_bool(mesh.material_override == Fuse.IN_OWN_HAND).is_equal(is_local)
+		fuse.carrier_id = Fuse.NOBODY
+		assert_bool(body.interactor.is_carrying_item).is_false()
+		assert_object(mesh.material_override).is_null()
