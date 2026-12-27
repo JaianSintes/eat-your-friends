@@ -490,4 +490,5 @@ ANIMATIONS = (
     ("smell", smell, 60, True),
 )
 
-run(build, (("sk_chef", 1.0),), True, bones(), ANIMATIONS)
+if __name__ == "__main__":
+    run(build, (("sk_chef", 1.0),), True, bones(), ANIMATIONS)

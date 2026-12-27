@@ -12,6 +12,8 @@ var player_id: int = 0
 var is_active: bool = true
 ## It holds the key on an object, as the host says. The others are seen like that too.
 var is_using: bool = false
+## It has the fuse in its hand, which says it.
+var is_carrying_item: bool = false
 ## What can be used now, or null.
 var target: Interactable
 
