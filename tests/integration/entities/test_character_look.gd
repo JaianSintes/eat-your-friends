@@ -6,8 +6,8 @@ const MUSHROOM: CharacterData = preload("res://data/characters/mushroom.tres")
 const POTATO: CharacterData = preload("res://data/characters/potato.tres")
 const CHEF: CharacterData = preload("res://data/characters/chef.tres")
 const CARROT: CharacterData = preload("res://data/characters/carrot.tres")
-## The ones that have a model.
-const MODELLED: Array[CharacterData] = [MUSHROOM, POTATO]
+const STEAK: CharacterData = preload("res://data/characters/steak.tres")
+const INGREDIENTS: Array[CharacterData] = [MUSHROOM, POTATO, CARROT, STEAK]
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const LOOPS: Array[StringName] = [
 	LookMoves.IDLE,
@@ -36,7 +36,7 @@ const FRAME: float = 1.0 / 60.0
 
 
 func test_the_models_keep_the_budget() -> void:
-	for scene: PackedScene in _models():
+	for scene: PackedScene in _models() + ([CHEF.model] as Array[PackedScene]):
 		var model: Node3D = auto_free(scene.instantiate())
 		var triangles: int = 0
 		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -52,22 +52,31 @@ func test_the_models_keep_the_budget() -> void:
 		assert_int((skeletons[0] as Skeleton3D).get_bone_count()).is_greater(1)
 
 
-## The names that the game plays, and which ones go on again and again.
+## The names that the game plays, and which ones go on again and again. The chef only has the two
+## that any other one is changed for (#177).
 func test_the_models_have_their_animations() -> void:
-	for scene: PackedScene in _models():
+	for scene: PackedScene in _models() + ([CHEF.model] as Array[PackedScene]):
 		var model: Node3D = auto_free(scene.instantiate())
 		var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
-		for id: StringName in LOOPS + ONCE + LookMoves.REACTIONS:
+		var loops: Array[StringName] = LOOPS
+		var once: Array[StringName] = ONCE + LookMoves.REACTIONS
+		if scene == CHEF.model:
+			loops = [LookMoves.IDLE, LookMoves.WALK]
+			once = []
+		for id: StringName in loops + once:
 			assert_bool(player.has_animation(id)).override_failure_message(id).is_true()
 			var repeats: bool = player.get_animation(id).loop_mode == Animation.LOOP_LINEAR
-			assert_bool(repeats).override_failure_message(id).is_equal(LOOPS.has(id))
+			assert_bool(repeats).override_failure_message(id).is_equal(loops.has(id))
 
 
 func test_everything_has_the_outline() -> void:
-	for data: CharacterData in MODELLED:
+	for data: CharacterData in INGREDIENTS + ([CHEF] as Array[CharacterData]):
 		var look: CharacterLook = _create(data)
 		for is_cooked: bool in [false, true]:
 			if is_cooked:
+				# The chef has no cooked look, and nobody rescues it.
+				if data == CHEF:
+					break
 				look.set_cooked()
 			assert_array(look.meshes()).is_not_empty()
 			for mesh: MeshInstance3D in look.meshes():
@@ -107,14 +116,20 @@ func test_the_same_animation_is_not_asked_for_again() -> void:
 	assert_float(player.current_animation_position).is_equal_approx(place + 0.1, 0.001)
 
 
-## It has no speed in its data: it changes with its hunger. Any model does, to see it.
+## It has no speed in its data: it changes with its hunger.
 func test_the_chef_walks_and_never_sprints() -> void:
-	var data: CharacterData = CHEF.duplicate()
-	data.model = MUSHROOM.model
-	var look: CharacterLook = _create(data)
+	var look: CharacterLook = _create(CHEF)
 	assert_str(_animation_at(look, 0.0)).is_equal(LookMoves.IDLE)
 	for speed: float in GameConfig.balance.chef_speed_by_phase:
 		assert_str(_animation_at(look, speed)).is_equal(LookMoves.WALK)
+
+
+## It has no animation for it (#177): it walks or stands, and it does not freeze.
+func test_the_chef_crouches_with_the_animations_that_it_has() -> void:
+	var look: CharacterLook = _create(CHEF)
+	look.set_height(CHEF.body_height_crouched)
+	assert_str(_animation_at(look, CHEF.crouch_speed)).is_equal(LookMoves.WALK)
+	assert_str(_animation_at(look, 0.0)).is_equal(LookMoves.IDLE)
 
 
 ## To fall, or to go up in the hands of the chef, is not to walk.
@@ -133,7 +148,7 @@ func test_a_jump_to_another_place_is_not_a_run() -> void:
 
 ## It gets smaller and golden, and its body in the game is the same.
 func test_the_cooked_one_is_smaller_and_collides_the_same() -> void:
-	for data: CharacterData in MODELLED:
+	for data: CharacterData in INGREDIENTS:
 		var player: PlayerBase = auto_free(PLAYER.instantiate())
 		player.data = data
 		add_child(player)
@@ -146,7 +161,7 @@ func test_the_cooked_one_is_smaller_and_collides_the_same() -> void:
 
 
 func test_it_is_as_high_as_its_body() -> void:
-	for data: CharacterData in MODELLED:
+	for data: CharacterData in INGREDIENTS + ([CHEF] as Array[CharacterData]):
 		var look: CharacterLook = _create(data)
 		var height: float = data.body_height
 		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
@@ -154,6 +169,15 @@ func test_it_is_as_high_as_its_body() -> void:
 		look._process(CharacterLook.GET_UP)
 		height = data.body_height_crouched
 		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
+
+
+## Once for each rescue (GDD §6.3).
+func test_the_steak_is_cooked_in_two_times() -> void:
+	var look: CharacterLook = _create(STEAK)
+	for scene: PackedScene in [STEAK.half_cooked_model, STEAK.cooked_model, STEAK.cooked_model]:
+		look.set_cooked()
+		assert_bool(look.is_cooked()).is_true()
+		assert_str(look.get_child(-1).scene_file_path).is_equal(scene.resource_path)
 
 
 ## Who is hidden is still hidden when its look changes.
@@ -166,13 +190,15 @@ func test_a_hidden_one_stays_hidden() -> void:
 	assert_bool(look.is_shown()).is_true()
 
 
-## The others have a capsule until M6. It stands on its feet and lies on its side.
+## It stands on its feet and lies on its side.
 func test_without_a_model_it_is_a_capsule() -> void:
-	var look: CharacterLook = _create(CARROT)
+	var data: CharacterData = CHEF.duplicate()
+	data.model = null
+	var look: CharacterLook = _create(data)
 	var capsule: MeshInstance3D = look.meshes()[0]
-	assert_float(capsule.position.y).is_equal_approx(CARROT.body_height * 0.5, 0.001)
+	assert_float(capsule.position.y).is_equal_approx(CHEF.body_height * 0.5, 0.001)
 	_lie(look, true)
-	assert_float(capsule.position.y).is_equal_approx(CARROT.body_radius, 0.001)
+	assert_float(capsule.position.y).is_equal_approx(CHEF.body_radius, 0.001)
 	_lie(look, false)
 	look.set_cooked()
 	var material: StandardMaterial3D = capsule.material_override
@@ -181,9 +207,9 @@ func test_without_a_model_it_is_a_capsule() -> void:
 
 ## Lying, it is across its way, whatever its player looks at, and it turns as a wheel would.
 func test_it_rolls_as_much_as_it_goes() -> void:
-	for data: CharacterData in [MUSHROOM, POTATO, CARROT]:
+	for data: CharacterData in INGREDIENTS + ([CHEF] as Array[CharacterData]):
 		var look: CharacterLook = _create(data)
-		var model: Node3D = look.get_child(0)
+		var model: Node3D = look.get_child(-1)
 		_lie(look, true)
 		assert_float(absf(model.global_basis.y.normalized().x)).is_equal_approx(1.0, 0.001)
 		var way: Vector3 = Vector3.RIGHT
@@ -214,10 +240,10 @@ func test_it_rolls_as_much_as_it_goes() -> void:
 ## It falls and gets up little by little.
 func test_the_posture_changes_without_a_jump() -> void:
 	var look: CharacterLook = _create(MUSHROOM)
-	var model: Node3D = look.get_child(0)
+	var model: Node3D = look.get_child(-1)
 	for value: bool in [true, false]:
-		look.set_lying(value)
 		var last: Vector3 = model.basis.y
+		look.set_lying(value)
 		for _frame: int in ceili(CharacterLook.GET_UP / FRAME) + 1:
 			look._process(FRAME)
 			assert_float(model.basis.y.angle_to(last)).is_less(0.25)
@@ -227,15 +253,17 @@ func test_the_posture_changes_without_a_jump() -> void:
 
 ## Of the body, that is where it turns.
 func _middle_of(look: CharacterLook) -> Vector3:
-	var model: Node3D = look.get_child(0)
+	var model: Node3D = look.get_child(-1)
 	var from_origin: float = 0.0 if model is MeshInstance3D else look.get("_data").body_height * 0.5
 	return model.global_position + model.global_basis.y.normalized() * from_origin - look.position
 
 
 func _models() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = []
-	for data: CharacterData in MODELLED:
+	for data: CharacterData in INGREDIENTS:
 		scenes.append_array([data.model, data.cooked_model])
+		if data.half_cooked_model != null:
+			scenes.append(data.half_cooked_model)
 	return scenes
 
 

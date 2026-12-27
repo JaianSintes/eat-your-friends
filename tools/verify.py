@@ -111,7 +111,7 @@ def judge_import(imported: common.Run, loaded: common.Run) -> Result:
     problems += [f"import_allowlist.txt: matches nothing: {line}" for line in allowlist.unused()]
     for name, result in (("import", imported), ("load", loaded)):
         if result.timed_out:
-            problems.append(f"{name}: time limit exceeded")
+            problems.append(f"{name}: {result.limit_message()}")
         elif result.code != 0:
             problems.append(f"{name}: exit code {result.code}")
     # Without this line the check never ran, whatever the exit code says.
@@ -142,7 +142,7 @@ def run_tests() -> Result:
     result = common.run(command, TEST_TIMEOUT, folder)
     problems: list[str] = []
     if result.timed_out:
-        problems.append("time limit exceeded")
+        problems.append(result.limit_message())
     elif result.code != 0:
         problems.append(f"gdUnit4 exit code {result.code}")
     problems += errors_during_tests(result.output)

@@ -21,4 +21,4 @@ static func _find_deed(body: PlayerBase) -> StringName:
 			return LookMoves.MARINATE
 	if body.ability is Dash and body.ability.is_active:
 		return LookMoves.DASH
-	return LookMoves.USE if body.is_using else &""
+	return LookMoves.USE if body.interactor.is_using else &""

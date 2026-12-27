@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+COPIES = ("builds", "worktrees")
 sys.path.insert(0, str(ROOT / "tools"))
 
 from lib import common  # noqa: E402
@@ -17,7 +18,11 @@ def main() -> int:
     path = Path(event.get("tool_input", {}).get("file_path", "")).resolve()
     if path.suffix != ".gd" or not path.is_file() or not path.is_relative_to(ROOT):
         return 0
-    if path.relative_to(ROOT).parts[0] == "addons":
+    parts = path.relative_to(ROOT).parts
+    # The copies of the project for each task are inside the main one.
+    if parts[:2] == COPIES:
+        parts = parts[3:]
+    if parts[0] == "addons":
         return 0
     messages: list[str] = []
     try:

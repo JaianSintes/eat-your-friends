@@ -36,7 +36,7 @@ func _ready() -> void:
 	# The callbacks cannot stop with the game paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
-	if can_start(DisplayServer.get_name(), OS.get_cmdline_user_args()):
+	if is_wanted():
 		start()
 
 
@@ -50,7 +50,11 @@ func _exit_tree() -> void:
 		Steam.steamShutdown()
 
 
-## Whether this process must use Steam: not in tests, CI or local instances.
+## Whether somebody plays in this process: not in tests, CI or local instances.
+func is_wanted() -> bool:
+	return can_start(DisplayServer.get_name(), OS.get_cmdline_user_args())
+
+
 static func can_start(display: String, arguments: PackedStringArray) -> bool:
 	return display != HEADLESS and not arguments.has(NO_STEAM_ARGUMENT)
 
@@ -123,6 +127,15 @@ func invite_to_lobby(lobby_id: int) -> bool:
 		return false
 	Steam.activateGameOverlayInviteDialog(lobby_id)
 	return true
+
+
+## Where the player chooses its microphone, among other things.
+func open_settings() -> void:
+	if Steam.isOverlayEnabled():
+		Steam.activateGameOverlay("Settings")
+	else:
+		# In its own window.
+		OS.shell_open("steam://open/settings")
 
 
 ## Opens the microphone. Meanwhile, Steam lowers its own voice chat.

@@ -20,8 +20,6 @@ var is_crouched: bool = false
 var can_move: bool = true
 ## It looks like an object: it only looks around and speaks.
 var is_disguised: bool = false
-## It holds the key on an object, as the host says.
-var is_using: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
 var intent: PlayerIntent = PlayerIntent.new()
@@ -43,6 +41,8 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
+@onready var _footsteps: Footsteps = $Footsteps
+@onready var _leaps: Leaps = $Leaps
 @onready var _collision: CollisionShape3D = $Collision
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -60,8 +60,9 @@ func _ready() -> void:
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
 	visual.start(data)
-	_camera.fov = data.fov_horizontal
+	_camera.fov = GameConfig.field_of_view(data)
 	_flashlight.spot_range = data.flashlight_range
+	_flashlight.shadow_enabled = GameConfig.graphics.has_flashlight_shadow
 	# The engine measures from the centre to the edge.
 	_flashlight.spot_angle = data.flashlight_angle * 0.5
 	collision_layer = CollisionLayers.INGREDIENTS
@@ -85,6 +86,8 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 		# It moves in every frame, not in the physics steps.
 		physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	sync.start(self, link)
+	_footsteps.start(self)
+	_leaps.start(self)
 
 
 func _process(delta: float) -> void:
@@ -92,6 +95,7 @@ func _process(delta: float) -> void:
 	var range_of_camera: float = data.camera_height - data.camera_height_crouched
 	var step: float = range_of_camera * delta / CROUCH_TIME
 	_head.position.y = move_toward(_head.position.y, height, step)
+	_camera.fov = GameConfig.field_of_view(data)
 	if is_local:
 		# The camera turns at once with the mouse, not in the next physics step. The head is not
 		# interpolated for this reason; its place still is, because it is the one of the body.
@@ -245,6 +249,8 @@ func teleport(place: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_takeoff = Vector3.ZERO
 	reset_physics_interpolation()
+	_footsteps.start_again()
+	_leaps.start_again()
 
 
 func state_at(time: float) -> MovementState:

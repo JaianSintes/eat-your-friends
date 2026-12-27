@@ -7,9 +7,8 @@ extends Node3D
 ## not go in, not even crouched.
 const OPENING: float = 1.3
 const LIT: Color = Color(0.3, 1.0, 0.35)
-## Provisional alarm, until M6. It has no place: everybody hears it, the chef too.
-const NOTES: Array[float] = [880.0, 660.0]
-const NOTE_SECONDS: float = 0.25
+const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
+## The alarm has no place: everybody hears it, the chef too.
 const ALARM_SECONDS: float = 4.0
 
 var is_open: bool = false
@@ -39,7 +38,7 @@ func open() -> void:
 	is_open = true
 	_shutter.position.y = OPENING
 	_gate.open()
-	_alarm = AudioManager.play(Tone.create(NOTES, NOTE_SECONDS, true), ALARM_SECONDS)
+	_alarm = AudioManager.play(SOUNDS.find(SoundLibrary.EXIT_ALARM), ALARM_SECONDS)
 
 
 func close() -> void:

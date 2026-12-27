@@ -10,6 +10,12 @@ var _roster: SessionRoster
 var _allowed_few: bool = GameConfig.debug_allow_small_matches
 
 
+## The engine needs a moment to let go of a sound, and these can be the last tests.
+func after() -> void:
+	AudioManager.stop_sounds()
+	await get_tree().create_timer(0.1).timeout
+
+
 ## A session without a network: a real one would change the scene.
 func before_test() -> void:
 	_link = NetSession.get("_link")
@@ -26,7 +32,7 @@ func after_test() -> void:
 	_link.set("_roster", null)
 	NetSession.choices.current = LobbyChoices.new()
 	GameConfig.debug_allow_small_matches = _allowed_few
-	GameConfig.is_push_to_talk = false
+	GameConfig.settings.is_push_to_talk = false
 
 
 func test_who_speaks_is_still_highlighted_when_somebody_leaves() -> void:
@@ -42,10 +48,10 @@ func test_who_speaks_is_still_highlighted_when_somebody_leaves() -> void:
 func test_the_way_of_speaking_is_chosen_here() -> void:
 	var choice: Button = _lobby.get_node("%PushToTalk")
 	choice.button_pressed = true
-	assert_bool(GameConfig.is_push_to_talk).is_true()
-	assert_str(choice.text).is_equal("UI_LOBBY_PUSH_TO_TALK")
+	assert_bool(GameConfig.settings.is_push_to_talk).is_true()
+	assert_str(choice.text).is_equal(tr("UI_LOBBY_PUSH_TO_TALK") % "V")
 	choice.button_pressed = false
-	assert_bool(GameConfig.is_push_to_talk).is_false()
+	assert_bool(GameConfig.settings.is_push_to_talk).is_false()
 	assert_str(choice.text).is_equal("UI_LOBBY_OPEN_MICROPHONE")
 
 

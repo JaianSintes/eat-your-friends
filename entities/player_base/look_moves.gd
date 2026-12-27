@@ -76,6 +76,12 @@ func advance(delta: float, speed: float, rise: float) -> void:
 	_waiting = _waiting + delta if animation == IDLE else 0.0
 
 
+## For a model that has not the one that was chosen.
+func choose_plain(speed: float) -> void:
+	animation = IDLE if speed <= SLOWEST else WALK
+	rate = 1.0 if speed <= SLOWEST else speed / _walk_speed()
+
+
 ## It is time for a reaction. Who asks says how long it lasts, with `do_once`.
 func is_bored() -> bool:
 	return _waiting >= PATIENCE
@@ -99,16 +105,20 @@ func _choose_step(speed: float) -> StringName:
 	if is_crouched:
 		rate = speed / _data.crouch_speed
 		return CROUCH_WALK
-	# The chef does not sprint, and its speed is not in its data (GDD §5.1).
-	var does_sprint: bool = _data.sprint_speed > 0.0
-	var walk_speed: float = (
-		_data.walk_speed if does_sprint else GameConfig.balance.chef_speed_by_phase[0]
-	)
-	if does_sprint and speed > (walk_speed + _data.sprint_speed) * 0.5:
+	if _does_sprint() and speed > (_walk_speed() + _data.sprint_speed) * 0.5:
 		rate = speed / _data.sprint_speed
 		return SPRINT
-	rate = speed / walk_speed
+	rate = speed / _walk_speed()
 	return WALK
+
+
+func _does_sprint() -> bool:
+	return _data.sprint_speed > 0.0
+
+
+## The chef does not sprint, and its speed is not in its data (GDD §5.1).
+func _walk_speed() -> float:
+	return _data.walk_speed if _does_sprint() else GameConfig.balance.chef_speed_by_phase[0]
 
 
 func _follow_flight(delta: float) -> void:

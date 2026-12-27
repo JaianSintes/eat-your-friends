@@ -20,7 +20,7 @@ var turn: Quaternion = Quaternion.IDENTITY
 func advance(delta: float, is_rolling: bool, velocity: Vector3, radius: float) -> void:
 	# With the computer busy, the engine says that some frames last less than nothing.
 	delta = maxf(delta, 0.0)
-	if not is_rolling or not GameConfig.does_view_roll:
+	if not is_rolling or not GameConfig.settings.does_view_roll:
 		var left: float = apart()
 		var step: float = STRAIGHTENING * delta
 		turn = Quaternion.IDENTITY if left <= step else turn.slerp(Quaternion.IDENTITY, step / left)

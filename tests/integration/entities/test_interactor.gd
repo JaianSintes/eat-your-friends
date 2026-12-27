@@ -17,7 +17,7 @@ func before_test() -> void:
 	_asked.clear()
 	_presses.clear()
 	_releases.clear()
-	var ground: GreyBlock = auto_free(GreyBlock.new())
+	var ground: LevelBlock = auto_free(LevelBlock.new())
 	ground.size = Vector3(20.0, 1.0, 20.0)
 	ground.position.y = -1.0
 	add_child(ground)
@@ -53,7 +53,7 @@ func test_it_points_only_at_what_is_in_front_and_close() -> void:
 
 func test_a_wall_or_a_piece_of_furniture_hides_it() -> void:
 	for layer: int in [CollisionLayers.WORLD_WALLS, CollisionLayers.WORLD_PROPS]:
-		var block: GreyBlock = GreyBlock.new()
+		var block: LevelBlock = LevelBlock.new()
 		block.size = Vector3(2.0, 2.0, 0.1)
 		block.position.z = -0.8
 		block.collision_layer = layer

@@ -86,7 +86,7 @@ func test_it_goes_through_a_gap() -> void:
 		assert_float(body.global_position.y).is_equal_approx(0.0, 0.01)
 		assert_bool(body.is_crouched).is_false()
 		# Standing up does not lift the body that rolls.
-		var model: Node3D = body.visual.get_child(0)
+		var model: Node3D = body.visual.get_child(-1)
 		var middle: Vector3 = model.transform * (Vector3.UP * body.data.body_height * 0.5)
 		assert_float(middle.y).is_equal_approx(body.data.body_radius, 0.001)
 		assert_int(_corrections(sessions)).is_equal(0)
@@ -96,7 +96,7 @@ func test_it_goes_through_a_gap() -> void:
 ## Head over heels, only for who rolls. The head does not: it is where it looks and speaks from.
 func test_the_camera_turns_with_the_body_and_ends_straight() -> void:
 	for does_turn: bool in [true, false]:
-		GameConfig.does_view_roll = does_turn
+		GameConfig.settings.does_view_roll = does_turn
 		var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
 		var id: int = _id(sessions[1])
 		_use(sessions[1])
@@ -113,7 +113,7 @@ func test_the_camera_turns_with_the_body_and_ends_straight() -> void:
 		var own: Camera3D = _body(sessions, 1).head().get_node("Camera")
 		assert_bool(own.basis.is_equal_approx(Basis.IDENTITY)).is_true()
 		await _close(sessions)
-	GameConfig.does_view_roll = true
+	GameConfig.settings.does_view_roll = true
 
 
 ## The answer of the host takes a while with a real connection.
@@ -189,8 +189,8 @@ func _lies_down(session: Node, player_id: int) -> bool:
 
 ## It goes down from the origin, forward. The floor would cover it.
 func _add_ramp() -> void:
-	(find_children("*", "GreyBlock", false, false)[0] as GreyBlock).position.y = -20.0
-	var ramp: GreyBlock = auto_free(GreyBlock.new())
+	(find_children("*", "LevelBlock", false, false)[0] as LevelBlock).position.y = -20.0
+	var ramp: LevelBlock = auto_free(LevelBlock.new())
 	ramp.size = Vector3(6.0, 1.0, 40.0)
 	add_child(ramp)
 	ramp.rotation.x = -deg_to_rad(RAMP_DEGREES)

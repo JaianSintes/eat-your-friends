@@ -109,7 +109,7 @@ func _id(session: Node) -> int:
 
 
 func _add_box(size: Vector3, place: Vector3) -> void:
-	var box: GreyBlock = auto_free(GreyBlock.new())
+	var box: LevelBlock = auto_free(LevelBlock.new())
 	box.size = size
 	box.position = place - Vector3.UP * size.y * 0.5
 	add_child(box)

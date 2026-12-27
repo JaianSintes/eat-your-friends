@@ -3,6 +3,7 @@ extends MovingAbilityTestSuite
 ## What a machine shows of what the others do (GDD §10.2), without any message for it.
 
 const FAR: Vector3 = Vector3(9.0, 0.0, 9.0)
+const POST: PackedScene = preload("res://gameplay/capture/station_post.tscn")
 
 
 func test_a_jump_is_seen() -> void:
@@ -19,7 +20,6 @@ func test_a_jump_is_seen() -> void:
 func test_a_dash_is_seen() -> void:
 	for user: int in 2:
 		var sessions: Array[Node] = await _create_pair(&"steak", user, FAR)
-		# It has no model yet: what counts is what it would play.
 		_use(sessions[user])
 		assert_array(await _watch(sessions, user, 40)).contains([LookMoves.DASH])
 		await _close(sessions)
@@ -49,6 +49,15 @@ func test_a_captive_is_seen() -> void:
 	assert_array(await _watch(sessions, 1, 90)).is_equal([LookMoves.RESCUED, LookMoves.IDLE])
 
 
+func test_the_vision_is_seen() -> void:
+	var sessions: Array[Node] = await _create_pair(&"carrot", 1, FAR, &"potato")
+	# There has to be something to look at.
+	var post: Node3D = auto_free(POST.instantiate())
+	add_child(post)
+	_services(sessions[0]).abilities.notify_ability_activated.rpc(_id(sessions[1]), 0)
+	assert_array(await _watch(sessions, 1, 10)).contains([LookMoves.LOOK_FAR])
+
+
 ## As the match does it, that also ends its ability: disguised or not, it is seen grabbed.
 func test_who_the_chef_grabs_is_seen() -> void:
 	var characters: Array[StringName] = [GameConfig.CHEF, &"mushroom"]
@@ -68,9 +77,9 @@ func test_who_the_chef_grabs_is_seen() -> void:
 func test_who_uses_something_is_seen() -> void:
 	var sessions: Array[Node] = await _create_pair(&"mushroom", 1, FAR, &"potato")
 	var shown: PlayerBase = _bodies[sessions[0]][_id(sessions[1])]
-	shown.is_using = true
+	shown.interactor.is_using = true
 	assert_array(await _watch(sessions, 1, 10)).is_equal([LookMoves.USE])
-	shown.is_using = false
+	shown.interactor.is_using = false
 	assert_array(await _watch(sessions, 1, 10)).is_equal([LookMoves.IDLE])
 
 

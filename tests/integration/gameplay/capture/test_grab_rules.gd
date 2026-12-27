@@ -67,7 +67,7 @@ func test_it_reaches_the_height_of_the_table() -> void:
 
 func test_a_wall_protects_and_furniture_does_not() -> void:
 	var target: PlayerBase = await _add(Vector3.FORWARD * 1.5)
-	var block: GreyBlock = await _add_block(1.5)
+	var block: LevelBlock = await _add_block(1.5)
 	assert_str(GrabRules.find_problem(Vector3.ZERO, 0.0, target)).is_equal(GrabRules.BEHIND_A_WALL)
 	block.collision_layer = CollisionLayers.WORLD_PROPS
 	await _steps()
@@ -103,8 +103,8 @@ func _add(place: Vector3) -> PlayerBase:
 
 
 ## Between the chef and the ingredient, from the floor.
-func _add_block(height: float) -> GreyBlock:
-	var block: GreyBlock = auto_free(GreyBlock.new())
+func _add_block(height: float) -> LevelBlock:
+	var block: LevelBlock = auto_free(LevelBlock.new())
 	block.size = Vector3(2.0, height, 0.1)
 	block.position.z = -0.8
 	add_child(block)

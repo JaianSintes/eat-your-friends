@@ -88,11 +88,13 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   └── dev/               Escena de rendimiento y salas de prueba
 ├── network/               Transporte, sala, sincronización, validación
 ├── voice/                 Captura, reproducción y oclusión de la voz
-├── ui/                    menus/  lobby/  hud/  results/  settings/  theme/
+├── ui/                    menus/  lobby/  hud/  results/  settings/  credits/  theme/
 ├── data/
 │   ├── balance/           balance_config.tres
+│   ├── graphics/          low, medium, high
 │   ├── characters/        chef, mushroom, potato, carrot, steak
 │   ├── abilities/         camouflage, roll, vision, dash, smell
+│   ├── sounds/            sounds.tres, con el sonido de cada cosa
 │   └── localization/      translations.csv
 ├── assets/
 │   ├── art/  audio/  fonts/  shaders/
@@ -195,7 +197,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras macera su ingrediente. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
-  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera.
+  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera. El anfitrión cuenta el fallo a todos con `notify_grab_missed`, solo para que se note.
 
 ### 5.6 Tareas
 
@@ -222,7 +224,7 @@ En `gameplay/exit/` (`B3-D54`):
 - **`ExitDoor`** es la puerta del nivel. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias.
 - El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
 - Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
-- La alarma es provisional, hecha por código, hasta los sonidos de M6.
+- La alarma está preparada, pero no tiene sonido por ahora (`B4-D37`).
 
 ### 5.8 Último superviviente
 
@@ -230,7 +232,7 @@ En `gameplay/exit/` (`B3-D54`):
 - **`FinaleLink`** la aplica en el anfitrión. `notify_last_survivor` llega a todos; `notify_places`, solo al chef; y `notify_pulse`, solo al último.
 - El chef las ve con `Silhouettes`, en su propia escena: siluetas quietas, visibles a través de los muros (`B3-D55`).
 - `Countdowns` (`ui/hud/`) muestra las dos cuentas atrás. Solo las enseña: el final lo decide el anfitrión.
-- Sus sonidos son provisionales, hechos por código con `Tone`, hasta M6.
+- Quien es revelado oye el sonido que eligió el autor. El aviso del último superviviente, por ahora, no suena (`B4-D37`).
 
 ### 5.9 Hambre
 
@@ -257,13 +259,13 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 
 `CharacterLook` es lo que los demás ven de un jugador: el nodo `Visual` de `PlayerBase`. No cambia nada del juego: la cápsula de colisión es otra y no se entera del modelo.
 
-- **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Sin modelo hay una cápsula (`B4-D27`). El origen está en los pies y mira hacia -Z.
-- **Animaciones.** `LookMoves` elige cuál se ve, como regla pura, con la velocidad, la postura y lo que hace el jugador. Esto último lo pone `Gestures` en cada fotograma, solo para los cuerpos de los demás, con lo que esa máquina ya sabe: no hay ningún mensaje para las animaciones. Lo que pasa una vez (agarrado, rescatado, mirar lejos) se pide con `CharacterLook.do_once`. El cambio de una a otra dura siempre lo mismo (`CharacterLook.BLEND`): mientras tanto, la nueva va a su velocidad normal, porque el motor también acelera o frena el cambio. El chef no esprinta: camina más deprisa cuanta más hambre tiene.
+- **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Con `half_cooked_model`, que solo tiene el Filete, el primer rescate pone ese y el segundo, el otro. Sin modelo hay una cápsula (`B4-D27`). El origen está en los pies y mira hacia -Z.
+- **Animaciones.** `LookMoves` elige cuál se ve, como regla pura, con la velocidad, la postura y lo que hace el jugador. Esto último lo pone `Gestures` en cada fotograma, solo para los cuerpos de los demás, con lo que esa máquina ya sabe: no hay ningún mensaje para las animaciones. Lo que pasa una vez (agarrado, rescatado, mirar lejos) se pide con `CharacterLook.do_once`. El cambio de una a otra dura siempre lo mismo (`CharacterLook.BLEND`): mientras tanto, la nueva va a su velocidad normal, porque el motor también acelera o frena el cambio. Un modelo que no tiene la que toca anda o está quieto: es el caso del chef, que hasta la #177 solo trae esas dos. El chef no esprinta: camina más deprisa cuanta más hambre tiene.
 - **Tumbado.** Quien rueda o ha sido derribado va atravesado en su camino y gira lo mismo que avanza, mire donde mire su jugador. Cada máquina lo calcula con lo que ve avanzar. Tarda 0,2 s en caer y en levantarse, sin saltos.
 - **Cuerpo inerte** (`LimpLimbs`, `B3-D67`). Brazos y piernas de un derribado son palos que cuelgan del cuerpo, caen y chocan con el nivel. Lo calcula cada máquina sobre el esqueleto, después de la animación, y es solo para la vista: no ocupa sitio ni viaja por la red. No son huesos físicos de Godot, que serían diez cuerpos más por derribado.
 - **Material.** Uno para todos, `character_material.tres`: `character_toon` con el contorno en su siguiente pasada (§11.2). El color va en los vértices, y su alfa es la parte del contorno que lleva cada pieza: los ojos, menos que el cuerpo.
 - **Sombra propia** (`B4-D29`). Un personaje no se da sombra a sí mismo, para que la cabeza no le tape la cara, pero sí al suelo y a las paredes, y recibe la de la cocina. En los mapas de sombras, `own_shadow.gdshaderinc` aleja su cuerpo 0,6 m de la luz, sin bajar del suelo. Límites: a menos de esa distancia de una pared, u otro personaje, la sombra que les da sale cortada o no sale; y tumbado o rodando, el cuerpo se aleja menos y aún puede oscurecerse algo la cara. `levels/dev/character_light.tscn` lo enseña con la luz desde seis sitios.
-- **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Lo que comparten los cuatro ingredientes (extremidades, esqueleto y animaciones) está en `ingredient.py`: si cambia, hay que volver a crear todos. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
+- **De dónde sale.** `art_source/characters/build_<personaje>.py` crea el `.blend` y el `.glb` desde cero con `blender --background --factory-startup --python <script>`. Lo que comparten los cuatro ingredientes (extremidades, esqueleto y animaciones) está en `ingredient.py`: si cambia, hay que volver a crear todos. El chef tiene su esqueleto y sus animaciones en `build_chef.py`, y de ese módulo solo usa cómo se hacen y se exportan las mallas. Un cambio de aspecto se hace en el script. `levels/dev/character_view.tscn` los enseña todos, y las flechas los giran.
 
 ---
 
@@ -278,6 +280,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `match_aborted` | motivo |
 | `role_assigned` | jugador, rol, ingrediente |
 | `ingredient_grabbed` | ingrediente, número de capturas |
+| `grab_missed` | — |
 | `marinating_started` | ingrediente, puesto, duración |
 | `ingredient_rescued` | ingrediente, rescatador |
 | `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (nadie lo rescató), `nobody_free` (no queda nadie libre) o `disconnected` |
@@ -293,7 +296,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `smell_started` / `smell_revealed` | — / ingredientes |
 | `player_joined` / `player_left` | jugador |
 | `player_speaking_changed` | jugador, habla o no |
-| `settings_changed` | sección |
+| `settings_changed` | ajuste |
 | `error_reported` | clave de texto |
 
 ---
@@ -431,7 +434,7 @@ Detalles (`B5-D32`, INICIAL):
 - Paquetes de 50 ms, de 1200 bytes como máximo para que la red no los divida, por el canal 2. Los numera quien habla, y uno atrasado se descarta.
 - Con el micrófono abierto, se envía mientras el volumen supere `voice_threshold_db` (−45 dB) y 0,4 s más, para no cortar palabras. Con pulsar para hablar, **el micrófono permanece cerrado** hasta que se pulsa la tecla.
 - Quien escucha espera 0,1 s antes de empezar a reproducir, para absorber retrasos, y descarta lo que acumule más de 0,5 s.
-- Sin pantalla de ajustes hasta M7, el modo se elige con un botón de la sala, que dice cuál está activo. La sala marca en verde a quien habla.
+- El modo se elige en los ajustes o con un botón de la sala, que dice cuál está activo. **El micrófono se elige en Steam**, que es quien graba: los ajustes abren los suyos (`B7-D23`). `MicrophoneMeter` enseña el nivel sin enviar nada. Solo uno a la vez puede leer lo que graba Steam: si hay un `VoiceChat`, le pregunta a él. La sala marca en verde a quien habla.
 
 ### 8.2 Atenuación y oclusión
 
@@ -443,7 +446,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 4. Si un muro (capa `world_walls`) corta la línea entre emisor y oyente, se usan los radios a través de paredes y un filtro paso bajo de 1500 Hz.
 5. La oclusión se comprueba 10 veces por segundo y se suaviza en 0,15 s.
 
-`Occlusion` (`core/utils/`) decide si hay muro y cuánto queda del cambio. Una puerta abierta (`Gate.is_open`) no cuenta, aunque la línea toque lo que queda de ella: la persiana de la salida no sube hasta arriba. El filtro de `AudioStreamPlayer3D` no sirve: depende de su volumen y de cerca no hace nada. Por eso cada voz con sitio tiene su propio bus, `MuffledBus`, con el filtro y con salida a `Voice`, que desaparece con ella. Los efectos con sitio son `PlacedSound`, que hace lo mismo con salida a `SFX` y solo tiene bus mientras suena.
+`Occlusion` (`core/utils/`) decide si hay muro y cuánto queda del cambio. Una puerta abierta (`Gate.is_open`) no cuenta, aunque la línea toque lo que queda de ella: la persiana de la salida no sube hasta arriba. El filtro de `AudioStreamPlayer3D` no sirve: depende de su volumen y de cerca no hace nada. Por eso cada voz con sitio tiene su propio bus, `MuffledBus`, con el filtro y con salida a `Voice`, que desaparece con ella. Los efectos con sitio son `PlacedSound`, que hace lo mismo con salida a `SFX` y solo tiene bus mientras suena, salvo los que se repiten sin parar, como los pasos, que lo conservan. Sus radios se miden por el suelo: de la diferencia de altura entre el sonido y los ojos de quien oye se descuentan 2 m, los de un cuerpo de pie (`PlacedSound.BODY_HEIGHT`). Si no, el chef no oiría nunca unos pasos agachados.
 
 ### 8.3 Buses
 
@@ -454,7 +457,12 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - `AudioManager` tiene las tres capas de `GDD.md` §11.1 en un solo `AudioStreamSynchronized`, así que nunca se desfasan. `tension` y `hunger`, de 0 a 1, dicen cuánto suena cada una, y tardan 1 s en entrar o en irse del todo.
 - `MatchMusic`, en la escena de partida, calcula la tensión en cada fotograma con el cuerpo cuyos oídos tiene el jugador: el suyo o el de quien sigue. Si es el del chef, es 0.
 - Los sonidos sin sitio (la alarma, los avisos) se piden con `AudioManager.play`.
-- Hasta que el autor elija la música (`B4-D21`), suena un boceto hecho por código (`MusicSketch`), y los efectos son notas (`Tone`).
+- `MusicSketch` monta las tres capas: la base es la pieza que eligió el autor, y la tensión y el hambre son provisionales, hechas por código con su tempo. Duran 8 pulsaciones y caben un número entero de veces en la pieza (376), así que siguen juntas al repetirse.
+- `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre. Los que callan a propósito están en su lista `silent`, y entonces `find` devuelve `null` y no suena nada. Para darles sonido basta con pasarlos a `streams` en `sounds.tres`. Los hechos con código salen de `art_source/audio/make_sounds.py`.
+- **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene: en el aire, espera a caer. Quien salta nada más caer toca el suelo un instante que la red puede no enseñar, así que subir después de haber bajado también cuenta como caer. Pararse no borra lo ya andado hasta pasados 0,7 s, y un paso solo es agachado si se ha andado entero así; si no, suena como se ha andado la mayor parte: ni soltar la tecla cada poco, ni alternar la postura, ni frenar un instante sirven para no hacer ruido. Salen de 0,5 m de altura, para que un bordillo no los apague. No los hay en brazos, macerando ni rodando. **Saltos y caídas** (`Leaps`) se deducen igual.
+- **Lo que pasa en la partida** (`MatchSounds`, en la escena de partida) suena con los eventos del bus. Solo viaja un mensaje para esto, el del agarre fallado, porque lo decide el anfitrión. Cada tarea (`TaskObject`) hace sus propios sonidos.
+- **Saltar y caer** solo suena en los ingredientes: el chef no salta y sube los escalones solo. Hay salto cuando el cuerpo se separa 0,25 m del suelo, y la caída solo es discreta si ha estado agachado todo el vuelo. Los cuatro comparten los sonidos: para tener uno por ingrediente (`GDD.md` §11.2) hará falta un nombre por cada uno en `SoundLibrary`.
+- **Botones:** `AudioManager` hace sonar todos los que entran en el árbol. Los que vuelven atrás o dicen que no están en el grupo `cancel_buttons`.
 
 ---
 
@@ -464,6 +472,11 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 
 - Un único archivo, `user://settings.cfg`, con un número de versión del formato.
 - Si falta, está dañado o es de una versión desconocida, se usan los valores por defecto y se conserva una copia del archivo anterior.
+- `UserSettings` (`core/utils/`) los tiene todos: cada variable suya es un ajuste, con su valor por defecto y sus límites. Un valor fuera de ellos vuelve al de por defecto sin tocar los demás. El campo de visión por defecto es el de `data/`: el ajuste solo lo sustituye si el jugador elige otro.
+- Se cambian con `GameConfig.change_setting`, que los aplica al momento (`SettingsEffects`) y los guarda un segundo después, o al cerrar. Los que no necesitan aplicarse, como la sensibilidad, los lee quien los usa.
+- Las pruebas, las capturas y las instancias locales (`--no-steam` o sin ventana) usan siempre los valores por defecto, no escriben el archivo y dejan la ventana como la pidió la herramienta. Sin un límite de FPS elegido, queda el de la línea de comandos: `tools/instances.py` pone uno.
+- Se empieza a pantalla completa. La resolución solo cuenta en modo ventana: en los otros es la de la pantalla (`B7-D22`).
+- `SettingsScreen` (`ui/settings/`) crea sus filas (`SettingRow`) a partir de esos mismos datos: una casilla, un control deslizante o una lista. Se abre desde el menú principal y desde el de la partida. Una prueba comprueba que no falta ninguno.
 - Se guardan solo ajustes. No hay partidas guardadas, estadísticas ni Steam Cloud en el MVP.
 
 ### 9.2 Acciones y teclas por defecto (`B7-D10`)
@@ -488,6 +501,12 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 
 Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` comparten la E sin chocar**. El detector de conflictos solo avisa si dos acciones **del mismo rol** comparten tecla. Todas son remapeables salvo `menu`.
 
+- `KeyBindings` (`core/utils/`) sabe quién usa cada acción, qué teclas valen y cuáles chocan. Las teclas por defecto están en los ajustes del proyecto; en los del jugador solo se guardan las cambiadas (`keys`), así que una versión nueva puede traer otras.
+- Valen las teclas físicas de la lista de `KeyNames`, iguales en cualquier teclado, y los cinco botones del ratón. No valen Esc, la tecla de Windows, Impr Pant, las de volumen y multimedia ni la rueda, que no se puede mantener.
+- Los choques se avisan en las dos acciones, pero no se impiden (`B7-D24`).
+- **Todo texto que nombre una tecla la pide a `KeyBindings.name_of`**, que la da en el idioma del jugador y con lo que lleva escrito en su teclado. Las que solo ponen un acento se nombran por la de al lado («Junto a Ñ»), porque el motor no dice cuál es.
+- `crouch` se mantiene o se alterna, según el ajuste `is_crouch_toggled`. Alternado, abrir el menú no levanta al personaje.
+
 ### 9.3 Localización
 
 - `data/localization/translations.csv`, con las columnas `keys`, `en`, `es`. Inglés como idioma base.
@@ -498,6 +517,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 ### 9.4 Interfaz
 
 - Nodos Control con **un único Theme** (`ui/theme/`). Diseño sobre 1920 × 1080, escalado a otras resoluciones. En otros formatos la interfaz no debe romperse, aunque no se optimiza.
+- `CreditsScreen` lee `CREDITS.md`, así que siempre dicen lo mismo. Ese archivo y los textos de las licencias no son recursos: se exportan porque están en el `include_filter` de `export_presets.cfg`, y una prueba lo comprueba.
 - La interfaz lee el estado y escucha el EventBus. **No contiene reglas ni emite RPC**: llama a `NetSession` y emite señales.
 
 ### 9.5 Registro
@@ -542,8 +562,10 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 ### 11.2 Técnica
 
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
-- **Luz provisional hasta M6** (`B4-D25`): la luz ambiental es mínima en todo el nivel y cada zona, menos el almacén, tiene lámparas. Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba. Solo entra luz por sus puertas. El almacén debe pedir la linterna: sin ella solo se adivinan las siluetas cercanas (#108). No se usa `ReflectionProbe` para oscurecer: en Godot 4.7.2 deja texturas sin liberar al salir y las herramientas lo dan por error.
-- **Luz desde M6:** precalculada en el entorno. Sombras dinámicas solo para la linterna y en el almacén. Los personajes llevan una sombra circular simple.
+- **Luz** (`B4-D41`): precalculada con `LightmapGI` en toda la cocina. **Después de cambiar el nivel o sus lámparas hay que ejecutar `python tools/bake_light.py`**: abre el editor, la calcula en menos de un minuto y lo cierra. `LevelLight` guarda una huella del nivel, y una prueba falla si ya no coincide. Si el editor no llega a calcularla, la herramienta falla y no guarda nada.
+- **Quién no la lleva precalculada:** los personajes, los fusibles y los objetos que la Seta puede imitar. Los iluminan las lámparas en tiempo real y las sondas de luz. Un objeto y su disfraz son la misma escena de `levels/kitchen/objects/`: si uno llevara la luz calculada y el otro no, se distinguirían.
+- **El almacén** es la única zona oscura. Lo que queda sin linterna son sus cinco luces `Glow`, muy débiles, para que se adivinen las siluetas cercanas (#108). Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba.
+- **Sombras:** dinámicas solo para la linterna, para las lámparas que alcanzan el almacén y para la luna, que alumbra el callejón. Los personajes llevan una sombra redonda, `RoundShadow`, que cae sobre lo que tienen bajo los pies.
 - **Calidades:**
 
 | | Baja | Media | Alta |
@@ -552,11 +574,11 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 | Antialias | No | MSAA 2× | MSAA 4× |
 | Sombra de la linterna | No | Sí | Sí, alta resolución |
 
-El contorno se mantiene en las tres: es la identidad visual.
+El contorno se mantiene en las tres: es la identidad visual. Cada una es un recurso de `data/graphics/`, y `GameConfig.use_quality()` la aplica. Se empieza en Alta.
 
 ### 11.3 Medición
 
-Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados y una linterna encendida. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Los que ya tienen modelo, la Seta y la Patata, son los del juego. Hasta M6, cada uno de los demás es un sustituto con su presupuesto: 20.000 triángulos, esqueleto y textura de 2048 × 2048.
+Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes animados, una linterna encendida y el vapor del chef en su última fase, en medio de la imagen para que cuente. Se mide al cerrar cada hito, con build exportada, 60 s de recorrido automático y tras cargar. Se anotan la media, el 1 % de fotogramas más lentos, RAM y VRAM. En el PC del autor el límite es de 5 ms por fotograma (`B5-D23`). Si no cumple, el hito no se cierra. La cámara da vueltas a la cocina detrás de los personajes, por la misma ruta que `tour_input.gd`. Los personajes son los del juego.
 
 `python tools/measure.py --exe <juego exportado>` hace la medición y la compara con los límites. Sin `--exe` usa el proyecto sin exportar. **Hay que medir con el PC libre:** otro proceso pesado a la vez casi dobla el resultado.
 
@@ -571,7 +593,7 @@ Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes a
 
 Las de M4 y M5 se hicieron con otras cuatro ventanas del juego abiertas, no con el PC libre: son una cota, y sin ellas no deberían salir peor. La RAM es el máximo de toda la medición: los 728 MiB de M5 fueron un pico que no se repitió, y en pasadas de 15 s las dos versiones se quedaron en 462-464 MiB.
 
-El juego exportado ocupa 110 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
+El juego exportado ocupa 110 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. Las mediciones hasta M5 son con la luz provisional, en tiempo real. Todavía no hay texturas reales ni red: el margen se irá gastando.
 
 ---
 

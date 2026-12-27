@@ -253,7 +253,7 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 | 2 · Hambre (`hungry`) | 6 min | Olfato: enfriamiento de 20 s y radio de 13 m, también para el sonido que avisa |
 | 3 · Hambre voraz (`ravenous`) | 12 min | Olfato: enfriamiento de 12 s y atraviesa muros hasta 6 m, también para el sonido que avisa. Velocidad de 7,0 m/s |
 
-**Señal de cambio de fase** (`B3-D36`): un rugido de tripas que se oye en todo el mapa y, desde entonces, el chef echa más vapor. No hay barra ni texto.
+**Señal de cambio de fase** (`B3-D36`): el chef echa más vapor por la cabeza desde entonces: poco en la fase 1, bastante en la 2 y mucho en la 3 (`B3-D68`). Él no ve el suyo. No hay barra ni texto. El rugido de tripas, que se oiría en todo el mapa, no suena por ahora (`B4-D37`).
 
 ### 5.5 Qué sabe el chef
 
@@ -270,7 +270,7 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 3. **Colocación.** En la estación, el chef pulsa la tecla de agarre en el puesto de ese ingrediente. Es instantáneo. Tiene que alcanzarlo como a un ingrediente (§5.2) y, si llega a varios puestos, cuenta el más cercano al centro de su mirada (`B3-D47`).
 4. **Macerado (`Marinating`).** 90 s. Si nadie lo rescata, queda eliminado.
 5. **Rescate.** Otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero. El rescatado aparece en el suelo, delante del puesto (`B3-D48`).
-6. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Hasta M6 es un color provisional, igual para todos.
+6. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Cada ingrediente tiene el suyo (§6.3).
 
 **Reglas complementarias** (`B3-D33`):
 
@@ -331,7 +331,7 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 ### 7.3 La salida (`Exit`)
 
 - Es la **puerta de la zona de carga**, en el callejón. Tiene cuatro luces, una por tarea, que se encienden al completarlas (`B3-D31`).
-- Se abre al completar las 4 tareas, durante **30 s**, con una alarma que oye todo el mundo, incluido el chef. Después se cierra para siempre.
+- Se abre al completar las 4 tareas, durante **30 s**. Todos lo saben por la cuenta atrás, incluido el chef; la alarma no suena por ahora (`B4-D37`). Después se cierra para siempre.
 - Quien la cruza escapa, gana y pasa a espectador.
 - El hueco mide **4 m o más de ancho**, para que el chef no pueda taparlo con su cuerpo.
 
@@ -388,7 +388,7 @@ Minimalista. Muestra solo:
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
-**Último superviviente** (`B7-D07`): recibe un aviso con sonido, ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s.
+**Último superviviente** (`B7-D07`): recibe un aviso, sin sonido por ahora (`B4-D37`), ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s.
 
 ### 8.3 Explicar el juego en 30 segundos (`B1-D12`)
 
@@ -406,7 +406,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Menú principal | Crear sala, unirse, cómo se juega, ajustes, créditos, salir |
 | Sala (`Lobby`) | Lista de jugadores, casilla «Quiero ser chef», los 4 ingredientes con su habilidad (los ya elegidos aparecen bloqueados), botón Listo e invitar. El anfitrión puede empezar con 4 o 5 listos y expulsar jugadores. La voz de la sala es global, sin proximidad |
 | Resultados | Una fila por jugador: *Escapó*, *Sobrevivió*, *Cocinado* o *Desconectado*, y si ganó. Chef: *¡Menudo banquete!* si gana o *Se quedó con hambre* si no. Cada fila dice también el personaje. Si se va el chef, no hay filas: solo el motivo (`B7-D16`). Vuelve a la sala a los 20 s o cuando lo decide el anfitrión |
-| Ajustes | Volumen de los 5 buses, dispositivo y modo de micrófono, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), que la cámara gire al rodar, agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
+| Ajustes | Volumen de los 5 buses, modo de micrófono y acceso a los ajustes de Steam para elegirlo, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), que la cámara gire al rodar, agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
 | Menú en partida | Volver, ajustes, volumen y silencio por jugador, abandonar |
 
 ### 8.5 Espectador
@@ -434,6 +434,9 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Pasos del chef | — | 12 m de pie, 2 m agachado |
 | Olfato | — | Radio de revelado de la fase: 10 / 13 / 13 m |
 | Serrar la reja | — | 12 m |
+| Agarrar, fallar, macerar, rescatar, derribar, habilidades y tarea completada (`B4-D36`) | — | 12 m |
+| Saltar, Camuflaje, fusible, palanca, trampilla e interruptores (`B4-D36`) | — | 6 m |
+| Saltar agachado (`B4-D36`) | — | 2 m |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela.
 
@@ -478,6 +481,8 @@ Combinación de dos vías:
 - Los personajes se hacen en Blender porque comparten esqueleto y extremidades. No es realista encontrarlos ya hechos.
 - **Piloto de arte** (`B4-D23`, INICIAL): antes de cerrar M4 se lleva **un ingrediente completo**, la Seta con su variante cocinada, desde Blender hasta el juego: modelo, esqueleto, tres animaciones y contorno. Sirve para descubrir pronto si el agente llega a la calidad necesaria, en vez de en M6.
 - El autor aprueba el aspecto de cada personaje. Las reglas de licencias e IA están en `CODING_GUIDELINES.md` §10.
+- **La cocina** (`B4-D39`, `B4-D40`): muebles de KayKit Restaurant Bits. Los que no trae son cajas de color hasta que el autor apruebe los nuestros (#185), y también las mesas del comedor: las del paquete están abiertas por debajo y no llenarían su colisión. La puerta de la salida es otra caja. Cada zona se reconoce por su suelo y sus muros: comedor en madera y rojo, cocina con baldosa de damero y azulejo verde, cámara frigorífica en azul claro, sala de personal en azul y crema, almacén en madera y callejón de ladrillo.
+- **Los disfraces de la Seta** se ven igual, y con el mismo tamaño, que las rocas, cajas, macetas y cubos de la cocina.
 
 ### 10.4 Presupuesto por asset
 
@@ -514,6 +519,8 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Partida | Alarma de salida, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
+
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el agarre fallado ni el error de la interfaz, que aún no tienen opciones para elegir (`B4-D43`).
 
 ### 11.3 Selección de audio
 

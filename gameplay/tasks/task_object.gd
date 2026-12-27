@@ -10,6 +10,8 @@ signal progressed(progress: float)
 ## The players were too slow. As with `finished`, only the one of the host counts.
 signal failed
 
+const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
+
 ## Identifier of its task.
 @export var task: StringName
 
@@ -30,11 +32,18 @@ func start() -> void:
 ## The host has said that the task is completed, here or in another of its objects.
 func complete() -> void:
 	is_completed = true
+	_play(SoundLibrary.TASK_DONE, GameConfig.balance.footstep_radius_sprint)
 
 
 ## The host has said that the task goes back to the start.
 func reset() -> void:
 	pass
+
+
+## From its place. As far as somebody who walks, unless it says more.
+func _play(id: StringName, metres: float = GameConfig.balance.footstep_radius_walk) -> void:
+	if is_inside_tree():
+		PlacedSound.play_at(self, global_position, SOUNDS.find(id), metres)
 
 
 func _finish(player_ids: PackedInt32Array) -> void:

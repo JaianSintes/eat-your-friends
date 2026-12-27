@@ -1,0 +1,9 @@
+title: sfx100v2_hit_01
+author: rubberduck
+source_url: https://opengameart.org/content/100-cc0-sfx-2
+license: CC0 1.0
+license_url: https://creativecommons.org/publicdomain/zero/1.0/
+origin: third_party
+downloaded_on: 2026-12-26
+modifications: Mono, 48 kHz, louder or quieter, silence at the end cut
+ai_tool: none

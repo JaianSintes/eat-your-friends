@@ -1,0 +1,104 @@
+class_name MatchSounds
+extends Node3D
+## What everybody hears of what happens in the match (GDD §11.2). Each machine makes the sounds
+## with the events that it already knows: no sound travels. The tasks make their own.
+
+const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
+const CAMOUFLAGE: StringName = &"camouflage"
+## Metres over the feet: about the mouth.
+const MOUTH: float = 0.8
+
+## Gives the PlayerBase of a player, or null.
+var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
+## Gives the chef, or null.
+var _find_chef: Callable = func() -> Chef: return null
+
+
+func _ready() -> void:
+	EventBus.ingredient_grabbed.connect(_on_grabbed.unbind(1))
+	EventBus.grab_missed.connect(_play_from_chef.bind(SoundLibrary.CHEF_MISS))
+	EventBus.marinating_started.connect(_on_marinating_started.unbind(2))
+	EventBus.ingredient_rescued.connect(_on_rescued.unbind(1))
+	EventBus.ingredient_knocked_down.connect(_on_knocked_down)
+	EventBus.ability_activated.connect(_on_ability_activated)
+	EventBus.ability_ended.connect(_on_ability_ended)
+	EventBus.task_item_picked_up.connect(_on_item_picked_up)
+	EventBus.hunger_phase_changed.connect(_on_hunger_phase_changed)
+	EventBus.exit_closed.connect(_play_everywhere.bind(SoundLibrary.EXIT_CLOSED))
+	EventBus.match_finished.connect(_on_match_finished)
+
+
+func begin(find_player: Callable, find_chef: Callable) -> void:
+	_find_player = find_player
+	_find_chef = find_chef
+
+
+func _on_grabbed(player_id: int) -> void:
+	_play_from(player_id, SoundLibrary.GRABBED)
+	_play_from_chef(SoundLibrary.CHEF_GRAB)
+
+
+func _on_marinating_started(player_id: int) -> void:
+	_play_from(player_id, SoundLibrary.MARINATE)
+	_play_from_chef(SoundLibrary.CHEF_LAUGH)
+
+
+func _on_rescued(player_id: int) -> void:
+	_play_from(player_id, SoundLibrary.RESCUED)
+
+
+func _on_knocked_down(player_id: int) -> void:
+	_play_from(player_id, SoundLibrary.SCARE)
+
+
+## The Camouflage is discreet: who does it is hiding.
+func _on_ability_activated(player_id: int, ability: StringName) -> void:
+	var id: StringName = StringName(SoundLibrary.ABILITY % ability)
+	_play_from(player_id, id, ability == CAMOUFLAGE)
+
+
+func _on_ability_ended(player_id: int, ability: StringName) -> void:
+	if ability == CAMOUFLAGE:
+		_play_from(player_id, SoundLibrary.CAMOUFLAGE_END, true)
+
+
+func _on_item_picked_up(_task: StringName, _player_id: int, place: Vector3) -> void:
+	var metres: float = GameConfig.balance.footstep_radius_walk
+	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.FUSE_TAKE), metres)
+
+
+## In the whole map (B3-D36). The first phase is how the match starts.
+func _on_hunger_phase_changed(phase: StringName) -> void:
+	if phase != HungerRules.PHASES[0]:
+		_play_everywhere(StringName(SoundLibrary.CHEF_ROAR % phase))
+
+
+func _on_match_finished(outcomes: Dictionary[int, StringName]) -> void:
+	var outcome: StringName = outcomes.get(multiplayer.get_unique_id(), &"")
+	var has_won: bool = outcome in MatchOutcome.VICTORIES
+	_play_everywhere(SoundLibrary.VICTORY if has_won else SoundLibrary.DEFEAT)
+
+
+func _play_everywhere(id: StringName) -> void:
+	AudioManager.play(SOUNDS.find(id))
+
+
+## As far as somebody who sprints, or as who walks if it is discreet.
+func _play_from(player_id: int, id: StringName, is_discreet: bool = false) -> void:
+	var balance: BalanceConfig = GameConfig.balance
+	var metres: float = (
+		balance.footstep_radius_walk if is_discreet else balance.footstep_radius_sprint
+	)
+	var body: PlayerBase = _find_player.call(player_id)
+	_play_at(body, id, metres)
+
+
+func _play_from_chef(id: StringName) -> void:
+	var chef: Chef = _find_chef.call()
+	_play_at(chef, id, GameConfig.balance.footstep_radius_sprint)
+
+
+func _play_at(body: PlayerBase, id: StringName, metres: float) -> void:
+	if body != null:
+		var place: Vector3 = body.global_position + Vector3.UP * MOUTH
+		PlacedSound.play_at(self, place, SOUNDS.find(id), metres)

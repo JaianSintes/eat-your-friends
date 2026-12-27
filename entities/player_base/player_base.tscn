@@ -17,6 +17,10 @@
 [ext_resource type="Script" path="res://entities/player_base/character_look.gd" id="13"]
 [ext_resource type="Script" path="res://entities/player_base/knockdown.gd" id="22"]
 
+[ext_resource type="Script" path="res://entities/player_base/footsteps.gd" id="24"]
+
+[ext_resource type="Script" path="res://entities/player_base/leaps.gd" id="30"]
+
 [node name="PlayerBase" type="CharacterBody3D"]
 script = ExtResource("1")
 data = ExtResource("9")
@@ -32,11 +36,19 @@ physics_interpolation_mode = 2
 [node name="Camera" type="Camera3D" parent="Head"]
 keep_aspect = 0
 
-[node name="Flashlight" type="SpotLight3D" parent="Head"]
+[node name="Flashlight" type="SpotLight3D" parent="Head" groups=["flashlights"]]
 visible = false
 light_color = Color(1, 0.96, 0.85, 1)
 light_energy = 4.0
 shadow_enabled = true
+
+[node name="Footsteps" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("24")
+
+[node name="Leaps" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("30")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("2")

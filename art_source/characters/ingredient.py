@@ -1,5 +1,6 @@
 """What the four ingredients share: how their meshes are made, the limbs, the skeleton and the
-animations (B4-D28). Each `build_<ingredient>.py` makes its body and its face.
+animations (B4-D28). Each `build_<ingredient>.py` makes its body and its face. The chef only uses
+how the meshes are made and how all of it is exported.
 
 Metres, looking to +Y in Blender, which is the forward of the game (-Z) after the export.
 """
@@ -180,8 +181,8 @@ def smile(width, height):
     return edge
 
 
-def limb_weights(points, names):
-    """Each joint bends a bit before and after its place."""
+def limb_weights(points, names, soft=0.03):
+    """Each joint bends a bit before and after its place: that many metres."""
     lengths = [(b - a).length for a, b in zip(points, points[1:])]
 
     def weight(vertex):
@@ -192,7 +193,7 @@ def limb_weights(points, names):
             if distance < best[0] - 1e-6:
                 best = (distance, i, t)
         _distance, i, t = best
-        along, soft = t * lengths[i], 0.03
+        along = t * lengths[i]
         if i > 0 and along < soft:
             share = 0.5 + 0.5 * along / soft
             return {names[i]: share, names[i - 1]: 1 - share}
@@ -264,14 +265,14 @@ def bones() -> list:
     return found
 
 
-def finish(who: Character, name: str, size: float, turns_faces: bool = False):
+def finish(who: Character, name: str, size: float, skeleton: list, turns_faces: bool = False):
     """The mesh with its skeleton. `turns_faces` if some of its parts can look in."""
     data = bpy.data.armatures.new("Skeleton")
     rig = bpy.data.objects.new("Rig", data)
     bpy.context.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="EDIT")
-    for bone, parent, start, end in bones():
+    for bone, parent, start, end in skeleton:
         made = data.edit_bones.new(bone)
         made.head, made.tail = start * size, end * size
         made.parent = data.edit_bones[parent] if parent else None
@@ -618,11 +619,11 @@ ANIMATIONS = (
 )
 
 
-def animate(rig, size: float) -> None:
+def animate(rig, size: float, animations=ANIMATIONS) -> None:
     """A key in every frame. The game knows by its name that an animation repeats."""
     pose = Pose(rig, size)
     rig.animation_data_create()
-    for name, change, frames, repeats in ANIMATIONS:
+    for name, change, frames, repeats in animations:
         # The import of Godot takes the ending away.
         exported = f"{name}-loop" if repeats else name
         action = bpy.data.actions.new(exported)
@@ -650,14 +651,14 @@ def animate(rig, size: float) -> None:
         bone.matrix_basis = Matrix.Identity(4)
 
 
-def export(build, looks, turns_faces: bool) -> None:
+def export(build, looks, turns_faces: bool, skeleton, animations) -> None:
     """`looks` are the name of the file, the size and what `build` needs."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for name, size, *what in looks:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.context.scene.render.fps = FPS
-        rig, body = finish(build(*what), name, size, turns_faces)
-        animate(rig, size)
+        rig, body = finish(build(*what), name, size, skeleton, turns_faces)
+        animate(rig, size, animations)
         body.data.calc_loop_triangles()
         print(f"MODEL {name}: {len(body.data.loop_triangles)} triangles, {len(rig.data.bones)} bones")
         bpy.ops.wm.save_as_mainfile(filepath=str(HERE / f"{name}.blend"), compress=True)
@@ -672,10 +673,11 @@ def export(build, looks, turns_faces: bool) -> None:
         )
 
 
-def run(build, looks, turns_faces: bool = False) -> None:
-    """Blender ends well even if the script fails, except this way."""
+def run(build, looks, turns_faces: bool = False, skeleton=None, animations=ANIMATIONS) -> None:
+    """Blender ends well even if the script fails, except this way. The chef has its own skeleton
+    and its own animations."""
     try:
-        export(build, looks, turns_faces)
+        export(build, looks, turns_faces, skeleton or bones(), animations)
     except Exception:
         import traceback
 

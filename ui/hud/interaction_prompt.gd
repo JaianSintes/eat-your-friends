@@ -20,18 +20,10 @@ func _process(_delta: float) -> void:
 	if target == null:
 		return
 	var format: String = "UI_HUD_HOLD" if target.hold_time > 0.0 else "UI_HUD_USE"
-	_text.text = tr(format) % [key_name(), tr(target.prompt)]
+	_text.text = tr(format) % [KeyBindings.name_of(ACTION), tr(target.prompt)]
 	_progress.visible = target.hold_time > 0.0
 	_progress.value = _interactor.progress()
 
 
 func watch(interactor: Interactor) -> void:
 	_interactor = interactor
-
-
-static func key_name(action: StringName = ACTION) -> String:
-	for event: InputEvent in InputMap.action_get_events(action):
-		var key: InputEventKey = event as InputEventKey
-		if key != null:
-			return key.as_text_physical_keycode()
-	return ""

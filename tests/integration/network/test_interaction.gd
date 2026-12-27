@@ -42,11 +42,11 @@ func test_holding_takes_its_time_and_everybody_sees_who_does_it() -> void:
 	var sessions: Array[Node] = await _create_match(3, HOLD)
 	_press(sessions[1])
 	assert_bool(await _until(func() -> bool: return _all_have_users(1))).is_true()
-	assert_bool(_bodies[_id(sessions[1])].is_using).is_true()
+	assert_bool(_bodies[_id(sessions[1])].interactor.is_using).is_true()
 	assert_array(_uses).is_empty()
 	assert_bool(await _until(func() -> bool: return _uses.size() == 3)).is_true()
 	assert_bool(await _until(func() -> bool: return _all_have_users(0))).is_true()
-	assert_bool(_bodies[_id(sessions[1])].is_using).is_false()
+	assert_bool(_bodies[_id(sessions[1])].interactor.is_using).is_false()
 
 
 func test_letting_go_before_the_end_uses_nothing() -> void:
@@ -143,7 +143,7 @@ func test_the_host_ignores_what_cannot_be() -> void:
 	await _wait_for_the_host(sessions)
 	body.position.z = 0.0
 	# Through a wall.
-	var wall: GreyBlock = GreyBlock.new()
+	var wall: LevelBlock = LevelBlock.new()
 	wall.size = Vector3(2.0, 2.0, 0.1)
 	wall.position.z = -0.8
 	add_child(wall)
@@ -226,7 +226,7 @@ func _create_match(count: int, hold_time: float = 0.0) -> Array[Node]:
 
 ## A real player of that client. Its requests take DELAY to leave, in the same order.
 func _create_delayed_player(session: Node) -> FixedInput:
-	var ground: GreyBlock = auto_free(GreyBlock.new())
+	var ground: LevelBlock = auto_free(LevelBlock.new())
 	ground.size = Vector3(20.0, 1.0, 20.0)
 	ground.position.y = -1.0
 	add_child(ground)

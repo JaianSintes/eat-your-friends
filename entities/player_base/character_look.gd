@@ -4,6 +4,7 @@ extends Node3D
 ## capsule. The origin is at the feet. It changes nothing of the game.
 
 const MATERIAL: ShaderMaterial = preload("res://entities/player_base/character_material.tres")
+const ROUND_SHADOW: PackedScene = preload("res://entities/player_base/round_shadow.tscn")
 ## Of who has been rescued and has no cooked model yet.
 const COOKED_COLOUR: Color = Color(0.85, 0.5, 0.15)
 ## Seconds from one animation to another.
@@ -23,6 +24,7 @@ var moves: LookMoves
 var _data: CharacterData
 var _model: Node3D
 var _animations: AnimationPlayer
+var _shadow: RoundShadow
 ## Null for a capsule.
 var _limbs: LimpLimbs
 ## Of the capsule and of the models from its origin to the middle of the body.
@@ -48,6 +50,9 @@ func start(data: CharacterData) -> void:
 	_data = data
 	moves = LookMoves.new(data)
 	_height = data.body_height
+	_shadow = ROUND_SHADOW.instantiate()
+	_shadow.fit(data.body_radius)
+	add_child(_shadow)
 	_put_on(data.model)
 
 
@@ -86,6 +91,7 @@ func is_limp() -> bool:
 ## is, and who watches.
 func set_shown(value: bool) -> void:
 	_model.visible = value
+	_shadow.visible = value
 
 
 func is_shown() -> bool:
@@ -96,9 +102,13 @@ func is_lying() -> bool:
 	return _is_lying
 
 
-## Until the end of the match (GDD §6.3).
+## Each time that it is rescued, and until the end of the match (GDD §6.3).
 func set_cooked() -> void:
-	if _is_cooked:
+	if not _is_cooked and _data.half_cooked_model != null:
+		_is_cooked = true
+		_put_on(_data.half_cooked_model)
+		return
+	if _is_cooked and _data.half_cooked_model == null:
 		return
 	_is_cooked = true
 	if _data.cooked_model != null:
@@ -193,6 +203,8 @@ func _animate(delta: float) -> void:
 	if moves.is_bored():
 		var reaction: StringName = LookMoves.REACTIONS.pick_random()
 		do_once(reaction)
+	if _animations != null and not _animations.has_animation(moves.animation):
+		moves.choose_plain(_speed)
 	play(moves.animation, moves.rate)
 
 
@@ -217,6 +229,8 @@ func _put_on(scene: PackedScene) -> void:
 		_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
 		for mesh: MeshInstance3D in meshes():
 			mesh.material_override = MATERIAL
+	for mesh: MeshInstance3D in meshes():
+		mesh.layers = RoundShadow.CHARACTERS
 	_model.visible = was_shown
 	add_child(_model)
 	_place()

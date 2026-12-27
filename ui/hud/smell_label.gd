@@ -27,7 +27,7 @@ func _process(delta: float) -> void:
 	elif _smell.cooldown_left > 0.0:
 		text = tr("UI_HUD_ABILITY_WAIT") % [tr("ABILITY_SMELL"), ceili(_smell.cooldown_left)]
 	else:
-		text = tr("UI_HUD_USE") % [InteractionPrompt.key_name(ACTION), tr("ABILITY_SMELL")]
+		text = tr("UI_HUD_USE") % [KeyBindings.name_of(ACTION), tr("ABILITY_SMELL")]
 
 
 ## Only in the machine of the chef.

@@ -54,7 +54,7 @@ func test_everybody_can_reach_every_marker() -> void:
 	for group: StringName in MINIMUMS:
 		for marker: Node3D in _nodes(group):
 			var place: Vector3 = marker.global_position
-			if marker is GreyBlock:
+			if marker is LevelBlock:
 				# The door is closed: in front of it is enough.
 				place += Vector3.RIGHT
 			(
@@ -148,7 +148,7 @@ func test_only_the_ingredients_pass_through_the_gaps() -> void:
 	assert_array(gaps).is_not_empty()
 	var map: RID = _map_for(_chef, CollisionLayers.WORLD)
 	var start: Vector3 = _nodes(&"spawn_chef")[0].global_position
-	for gap: GreyBlock in gaps:
+	for gap: LevelBlock in gaps:
 		var is_along_x: bool = gap.size.x > gap.size.z
 		var through: Vector3 = Vector3.BACK if is_along_x else Vector3.RIGHT
 		var length: float = minf(gap.size.x, gap.size.z)
@@ -189,7 +189,7 @@ func test_nobody_can_stand_too_high() -> void:
 	var body: CapsuleShape3D = CapsuleShape3D.new()
 	body.radius = _ingredient.body_radius
 	body.height = _ingredient.body_height_crouched
-	for block: GreyBlock in _blocks():
+	for block: LevelBlock in _blocks():
 		var top: float = block.global_position.y + block.size.y * block.global_basis.y.y
 		if top > MAX_STANDING_HEIGHT + _ingredient.jump_height + TOLERANCE:
 			continue
@@ -204,7 +204,7 @@ func test_nobody_can_stand_too_high() -> void:
 func test_counters_and_boxes_are_climbed_with_one_jump() -> void:
 	var counters: Array[Node3D] = _nodes(&"counter")
 	assert_array(counters).is_not_empty()
-	for counter: GreyBlock in counters:
+	for counter: LevelBlock in counters:
 		assert_float(counter.size.y).override_failure_message(counter.name).is_between(
 			0.9 - TOLERANCE, 1.2 + TOLERANCE
 		)
@@ -216,7 +216,7 @@ func test_there_are_ramps_and_they_lead_somewhere() -> void:
 	assert_int(ramps.size()).is_greater_equal(2)
 	var map: RID = _map_for(_ingredient, CollisionLayers.WORLD)
 	var start: Vector3 = _nodes(&"spawn_ingredient")[0].global_position
-	for ramp: GreyBlock in ramps:
+	for ramp: LevelBlock in ramps:
 		var slope: float = rad_to_deg(ramp.global_basis.y.angle_to(Vector3.UP))
 		assert_float(slope).override_failure_message(ramp.name).is_between(5.0, 15.0)
 		var along: Vector3 = ramp.global_basis.x * signf(ramp.global_basis.x.y)
@@ -248,7 +248,7 @@ func test_only_the_furniture_is_not_a_wall() -> void:
 	const WALLS: Array[String] = [
 		"Wall", "Floor", "Ceiling", "Partition", "Door", "Gap", "Stage", "Dock", "Ramp", "ExitDoor"
 	]
-	for block: GreyBlock in _blocks():
+	for block: LevelBlock in _blocks():
 		var is_wall: bool = WALLS.any(
 			func(prefix: String) -> bool: return str(block.name).begins_with(prefix)
 		)
@@ -273,8 +273,8 @@ func _zones() -> Array[LevelZone]:
 	return zones
 
 
-func _blocks() -> Array[GreyBlock]:
-	var blocks: Array[GreyBlock] = []
+func _blocks() -> Array[LevelBlock]:
+	var blocks: Array[LevelBlock] = []
 	blocks.assign(_level.find_children("*", "StaticBody3D", true, false))
 	return blocks
 

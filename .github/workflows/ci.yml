@@ -1,16 +1,16 @@
 name: CI
 
+# Only the pull requests: the barrier asks for a branch up to date with main, so the merge
+# leaves in main the same code that has just passed.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 env:
   GODOT_RELEASE: 4.7.2-stable
@@ -25,7 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The free plan includes 10 GiB of LFS downloads per month.
+      # The free plan includes 10 GiB of LFS downloads per month. The branches start from the
+      # caches that cache.yml saves in main: the keys and the paths are the same in both.
       - name: List LFS files
         run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .git/lfs-files
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

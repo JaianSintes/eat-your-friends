@@ -9,11 +9,19 @@ const DISGUISES: int = 4
 var yaw: float = 0.0
 var pitch: float = 0.0
 
+var _is_crouched: bool = false
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null and is_captured():
-		turn(motion.screen_relative * GameConfig.mouse_sensitivity)
+		turn(angles(motion.screen_relative, GameConfig.settings))
+
+
+## What the mouse turns, in radians.
+static func angles(motion: Vector2, settings: UserSettings) -> Vector2:
+	var way: Vector2 = Vector2(1.0, -1.0 if settings.is_vertical_inverted else 1.0)
+	return motion * way * settings.mouse_sensitivity
 
 
 static func is_captured() -> bool:
@@ -21,13 +29,19 @@ static func is_captured() -> bool:
 
 
 ## Radians to the right and down.
-func turn(angles: Vector2) -> void:
-	yaw = wrapf(yaw - angles.x, -PI, PI)
-	pitch = clampf(pitch - angles.y, -MAX_PITCH, MAX_PITCH)
+func turn(by: Vector2) -> void:
+	yaw = wrapf(yaw - by.x, -PI, PI)
+	pitch = clampf(pitch - by.y, -MAX_PITCH, MAX_PITCH)
 
 
 func read(_delta: float) -> PlayerIntent:
-	return read_keys() if is_captured() else PlayerIntent.new()
+	if is_captured():
+		return read_keys()
+	var intent: PlayerIntent = PlayerIntent.new()
+	# Who has it toggled does not stand up in its hiding place for opening the menu.
+	_is_crouched = _is_crouched and GameConfig.settings.is_crouch_toggled
+	intent.wants_crouch = _is_crouched
+	return intent
 
 
 ## What the keys ask for, also with a menu open.
@@ -35,7 +49,11 @@ func read_keys() -> PlayerIntent:
 	var intent: PlayerIntent = PlayerIntent.new()
 	intent.direction = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
 	intent.wants_sprint = Input.is_action_pressed("sprint")
-	intent.wants_crouch = Input.is_action_pressed("crouch")
+	if not GameConfig.settings.is_crouch_toggled:
+		_is_crouched = Input.is_action_pressed("crouch")
+	elif Input.is_action_just_pressed("crouch"):
+		_is_crouched = not _is_crouched
+	intent.wants_crouch = _is_crouched
 	intent.wants_jump = Input.is_action_just_pressed("jump")
 	intent.wants_interact = Input.is_action_pressed("interact")
 	intent.wants_grab = Input.is_action_just_pressed("grab")

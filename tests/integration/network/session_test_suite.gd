@@ -43,7 +43,7 @@ func _say_ready(sessions: Array[Node]) -> void:
 
 ## The host needs to know where the players can stand.
 func _add_floor() -> void:
-	var ground: GreyBlock = auto_free(GreyBlock.new())
+	var ground: LevelBlock = auto_free(LevelBlock.new())
 	ground.size = Vector3(200.0, 1.0, 200.0)
 	ground.position.y = -1.0
 	add_child(ground)
