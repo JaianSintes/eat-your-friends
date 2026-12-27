@@ -85,8 +85,10 @@ func test_it_goes_through_a_gap() -> void:
 		assert_float(body.global_position.z).is_less(-3.0)
 		assert_float(body.global_position.y).is_equal_approx(0.0, 0.01)
 		assert_bool(body.is_crouched).is_false()
-		# Standing up does not lift the body that rolls.
-		var model: Node3D = body.visual.get_child(-1)
+		# Standing up does not lift the body that rolls, as the other machine sees it.
+		var shown: PlayerBase = _bodies[sessions[1 - user]][_id(sessions[user])]
+		assert_bool(shown.visual.is_lying()).is_true()
+		var model: Node3D = shown.visual.get_child(-1)
 		var middle: Vector3 = model.transform * (Vector3.UP * body.data.body_height * 0.5)
 		assert_float(middle.y).is_equal_approx(body.data.body_radius, 0.001)
 		assert_int(_corrections(sessions)).is_equal(0)

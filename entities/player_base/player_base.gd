@@ -41,6 +41,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
+@onready var hands: OwnHands = $Head/Camera/Hands
 @onready var _footsteps: Footsteps = $Footsteps
 @onready var _leaps: Leaps = $Leaps
 @onready var _collision: CollisionShape3D = $Collision
@@ -80,6 +81,7 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 	visual.visible = not is_local
 	if is_local:
 		_camera.make_current()
+		hands.start(self)
 		_states.start()
 		set_physics_process(true)
 	else:
@@ -179,10 +181,9 @@ func enter_state(state_name: StringName) -> void:
 
 
 func set_crouched(value: bool) -> void:
-	if value == is_crouched:
-		return
-	is_crouched = value
-	_set_height(data.body_height_crouched if value else data.body_height)
+	if value != is_crouched:
+		is_crouched = value
+		_set_height(data.body_height_crouched if value else data.body_height)
 
 
 ## Everybody sees the light, the chef too (B3-D35). Who has no flashlight never turns it on, and
@@ -204,10 +205,8 @@ func set_watched(is_watched: bool) -> void:
 
 ## Whether there is room above to stand up.
 func can_stand() -> bool:
-	if not is_crouched:
-		return true
 	var rise: Vector3 = Vector3.UP * (data.body_height - data.body_height_crouched)
-	return not test_move(global_transform, rise)
+	return not is_crouched or not test_move(global_transform, rise)
 
 
 ## Highest speed in that posture, for the check of the host.
