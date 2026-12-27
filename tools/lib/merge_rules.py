@@ -10,11 +10,24 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
 CI_CHECK = "verify"
-CONTROL_FOLDERS = (".claude/", ".github/", "tools/")
-CONTROL_FILES = ("CLAUDE.md", "gdlintrc", "docs/CODING_GUIDELINES.md")
+# The merge barrier, the hooks and the CI, with what they are made of: merge_pr.py and
+# verify.py work through tools/lib/, and setup.py activates the Git hooks.
+CONTROL_FOLDERS = (
+    ".claude/agents/",
+    ".claude/hooks/",
+    ".github/workflows/",
+    "tools/git_hooks/",
+    "tools/lib/",
+)
+CONTROL_FILES = (
+    ".claude/settings.json",
+    "tools/godot/load_all.gd",
+    "tools/merge_pr.py",
+    "tools/setup.py",
+    "tools/verify.py",
+)
 TITLE = re.compile(r"(feat|fix|chore|docs|test|refactor|perf|build|ci|style|revert)(\([\w-]+\))?!?: .+")
 DECISION = re.compile(r"^\|\s*(B\d+-D\d+)\s*\|")
-TEST_FUNCTION = re.compile(r"^\s*(?:static\s+)?func\s+(test_\w+)", re.MULTILINE)
 MARKER = re.compile(
     r"<!-- merge-barrier sha=(?P<sha>\w+) verdict=(?P<verdict>\w+) serious=(?P<serious>\d+)"
     r" approval=(?P<approval>\d+) reviewer=(?P<reviewer>[\w-]+) -->\Z"
@@ -95,7 +108,7 @@ def decide(pull: PullRequest, review: Review, tech_spec: str | None) -> Decision
         refusals=refusals,
         for_author=([] if pull.approval_issue else matters) + find_author_requests(pull, review),
         approved=matters if pull.approval_issue else [],
-        controls=find_control_changes(pull.changes, tech_spec),
+        controls=find_control_changes(pull.changes),
         has_second_review=bool(other_approvals(pull, review)),
     )
 
@@ -170,19 +183,13 @@ def find_refusals(pull: PullRequest, review: Review) -> list[str]:
     return problems
 
 
-def find_control_changes(changes: tuple[Change, ...], tech_spec: str | None) -> list[str]:
-    """Changes to what watches over the project. They need two independent reviews."""
-    found: list[str] = []
-    addons = approved_addons(tech_spec or "")
-    for path in _paths(changes):
-        if path.startswith(CONTROL_FOLDERS) or path in CONTROL_FILES:
-            found.append(f"changes the controls: {path}")
-        elif _addon(path) in addons:
-            found.append(f"changes an approved dependency: {path}")
-    for change in changes:
-        if change.path == "project.godot" and _warnings(change.old) != _warnings(change.new):
-            found.append("changes the GDScript warning levels")
-    return found + _weakened_tests(changes)
+def find_control_changes(changes: tuple[Change, ...]) -> list[str]:
+    """Changes to what decides the merges. They need two independent reviews."""
+    return [
+        f"changes the controls: {path}"
+        for path in _paths(changes)
+        if path.startswith(CONTROL_FOLDERS) or path in CONTROL_FILES
+    ]
 
 
 def find_author_matters(changes: tuple[Change, ...], tech_spec: str | None) -> list[str]:
@@ -250,10 +257,6 @@ def declared_autoloads(project: str) -> set[str]:
     return set(re.findall(r"^(\w+)=", match.group(1), re.MULTILINE)) if match else set()
 
 
-def _warnings(project: str | None) -> list[str]:
-    return sorted(re.findall(r"^gdscript/warnings/.*$", project or "", re.MULTILINE))
-
-
 def closed_decisions_changed(old: str, new: str) -> list[str]:
     before, after = _decision_rows(old), _decision_rows(new)
     return [
@@ -273,21 +276,3 @@ def _decision_rows(text: str) -> Mapping[str, tuple[str, ...]]:
         if match and len(cells) == 7:
             rows[match.group(1)] = cells
     return rows
-
-
-def _weakened_tests(changes: tuple[Change, ...]) -> list[str]:
-    before: dict[str, int] = {}
-    after: dict[str, int] = {}
-    found: list[str] = []
-    for change in changes:
-        if not any(p.startswith("tests/") for p in (change.path, change.previous_path or "")):
-            continue
-        for name in TEST_FUNCTION.findall(change.old or ""):
-            before[name] = before.get(name, 0) + 1
-        # A test moved out of tests/ no longer runs.
-        for name in TEST_FUNCTION.findall(change.new or "") if change.path.startswith("tests/") else ():
-            after[name] = after.get(name, 0) + 1
-        if (change.new or "").count("do_skip") > (change.old or "").count("do_skip"):
-            found.append(f"disables tests: {change.path}")
-    found += [f"removes the test {n}" for n in sorted(before) if after.get(n, 0) < before[n]]
-    return found

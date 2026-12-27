@@ -328,7 +328,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B8-D05 | CI | Formato, lint y pruebas, obligatorias para fusionar. **Aprobación modificada por B8-D13** | CERRADA | CODING_GUIDELINES §6 | Autor | 2026-12-18 |
 | B8-D06 | Tareas | Una issue por tarea, con criterios | CERRADA | CODING_GUIDELINES §8 | Autor | 2026-12-18 |
 | B8-D07 | Versiones | SemVer 0.x por hito; subida manual | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-18 |
-| B8-D08 | Paralelismo | Una tarea a la vez por defecto | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-18 |
+| B8-D08 | Paralelismo | Como mucho, un PR en revisión y una issue en desarrollo que no dependa de él ni comparta sus escenas, cada una en su copia | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-27 |
 | B8-D09 | Origen de GodotSteam | Repositorio oficial en Codeberg | CERRADA | TECH_SPEC §2 | Autor | 2026-12-18 |
 | B8-D10 | Extensiones de LFS | Lista cerrada; 50 MB por archivo | INICIAL | CODING_GUIDELINES §5.2 | Asistente | 2026-12-22 |
 | B8-D11 | Plantillas | task, decision-change, question, bug y PR | INICIAL | CODING_GUIDELINES §8 | Asistente | 2026-12-22 |
@@ -336,7 +336,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde. **Excepciones modificadas por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
-| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR; los controles exigen dos revisiones independientes. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
+| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR. Solo la barrera de fusión, los hooks y la CI exigen dos revisiones independientes. Solo impiden fusionar los problemas graves; los menores se anotan. El revisor no repite `verify.py`, y en `main` no se repiten las pruebas. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §6 y §9.5 | Autor | 2026-12-27 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 | B8-D19 | Límites del hook de comandos | Se aceptan como límite conocido: hay formas de escribir un comando que no reconoce | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
@@ -348,7 +348,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B9-D01 | Framework | gdUnit4 6.2.3, con gdtoolkit 4.8.0. Comprobados en M0 con Godot 4.7.2 | INICIAL | TECH_SPEC §2 | Autor | 2026-12-22 |
 | B9-D02 | Cobertura | Reglas y datos, automáticas; lo sensorial, a mano | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-18 |
 | B9-D03 | Pruebas de red | Transporte local; Steam real en hitos | CERRADA | TECH_SPEC §7.1 | Autor | 2026-12-18 |
-| B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07** | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-18 |
+| B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07.** Quien escribe el PR comprueba todas; solo impide fusionar lo que B8-D16 considera grave | CERRADA | CODING_GUIDELINES §9.1 y §9.5 | Autor | 2026-12-27 |
 | B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22). **Excepciones del autor, solo para estos hitos:** una partida con la 0.4.0 vale para M2 y M3 (#111), y la del 2026-12-25, para M4 y M5 (#165) | CERRADA | GDD §12 | Autor | 2026-12-18 |
 | B9-D06 | Rendimiento | Escena de referencia en cada hito | CERRADA | TECH_SPEC §11.3 | Autor | 2026-12-18 |
 | B9-D07 | Séptima comprobación | Todo asset nuevo, con ficha y en CREDITS.md | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-22 |
@@ -427,5 +427,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-26 | B4-D37 | La señal de hambre (B3-D36) era un rugido en todo el mapa, la salida se abría con una alarma y el aviso del último superviviente (B7-D07) sonaba | Las tres señales se quedan solo con lo que se ve: el vapor, la cuenta atrás y el texto | El autor: «Los demas que se queden sin sonido. Hay varias cosas que considero no necesitan sonido, y más adelante probablemente revisitemos» (#196) |
 | 2026-12-26 | B5-D15 | Godot 4.8 se reconsidera tras M5 | Seguimos en la 4.7.2 hasta después de la v1.0 | Nada de lo que falta la necesita, y cambiar obligaría a repetir las pruebas de Steam, voz y red (#195) |
 | 2026-12-26 | B8-D16 | Un PR se apartaba tras dos rondas rechazadas (CODING_GUIDELINES §9.5) | Tras cinco | El autor quiere menos interrupciones (#197) |
+| 2026-12-27 | B8-D08 | Una tarea a la vez por defecto | Un PR en revisión y una issue en desarrollo | El agente pasaba cerca de un tercio del tiempo parado, esperando al revisor (#224) |
+| 2026-12-27 | B8-D16, B9-D04 | Dos revisiones para cualquier control, cualquier comprobación incumplida impedía fusionar, y el revisor y `main` repetían la verificación | Dos solo para la barrera, los hooks y la CI; solo impide fusionar lo grave; la verificación no se repite | De 30 segundas revisiones, una encontró algo grave, y la CI de `main` salió verde 99 veces de 99 (#224) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
