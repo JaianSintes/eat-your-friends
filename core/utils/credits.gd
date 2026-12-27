@@ -22,10 +22,10 @@ class Entry:
 	var is_software: bool
 
 
-static func read() -> Array[Entry]:
-	var text: String = FileAccess.get_file_as_string(PATH)
+static func read(path: String = PATH) -> Array[Entry]:
+	var text: String = FileAccess.get_file_as_string(path)
 	if text.is_empty():
-		push_error("[credits] %s: %s" % [PATH, error_string(FileAccess.get_open_error())])
+		push_error("[credits] %s: %s" % [path, error_string(FileAccess.get_open_error())])
 	return parse(text)
 
 
