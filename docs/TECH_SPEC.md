@@ -562,10 +562,10 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 ### 11.2 Técnica
 
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
-- **Luz** (`B4-D41`): precalculada con `LightmapGI` en toda la cocina. **Después de cambiar el nivel o sus lámparas hay que ejecutar `python tools/bake_light.py`**: abre el editor, la calcula en menos de un minuto y lo cierra. `LevelLight` guarda una huella del nivel, y una prueba falla si ya no coincide.
+- **Luz** (`B4-D41`): precalculada con `LightmapGI` en toda la cocina. **Después de cambiar el nivel o sus lámparas hay que ejecutar `python tools/bake_light.py`**: abre el editor, la calcula en menos de un minuto y lo cierra. `LevelLight` guarda una huella del nivel, y una prueba falla si ya no coincide. Si el editor no llega a calcularla, la herramienta falla y no guarda nada.
 - **Quién no la lleva precalculada:** los personajes, los fusibles y los objetos que la Seta puede imitar. Los iluminan las lámparas en tiempo real y las sondas de luz. Un objeto y su disfraz son la misma escena de `levels/kitchen/objects/`: si uno llevara la luz calculada y el otro no, se distinguirían.
 - **El almacén** es la única zona oscura. Lo que queda sin linterna son sus cinco luces `Glow`, muy débiles, para que se adivinen las siluetas cercanas (#108). Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba.
-- **Sombras:** dinámicas solo para la linterna y para las lámparas que alcanzan el almacén. Los personajes llevan una sombra redonda, `RoundShadow`, que cae sobre lo que tienen bajo los pies.
+- **Sombras:** dinámicas solo para la linterna, para las lámparas que alcanzan el almacén y para la luna, que alumbra el callejón. Los personajes llevan una sombra redonda, `RoundShadow`, que cae sobre lo que tienen bajo los pies.
 - **Calidades:**
 
 | | Baja | Media | Alta |
@@ -593,7 +593,7 @@ Escena fija `levels/dev/perf_reference.tscn`: la cocina completa, 5 personajes a
 
 Las de M4 y M5 se hicieron con otras cuatro ventanas del juego abiertas, no con el PC libre: son una cota, y sin ellas no deberían salir peor. La RAM es el máximo de toda la medición: los 728 MiB de M5 fueron un pico que no se repitió, y en pasadas de 15 s las dos versiones se quedaron en 462-464 MiB.
 
-El juego exportado ocupa 110 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. La cocina de M1 incluye lámparas provisionales con sombra (§11.2), que desaparecen con la luz precalculada. Todavía no hay texturas reales ni red: el margen se irá gastando.
+El juego exportado ocupa 110 MiB. En la sala de M0 el contorno costaba 0,1 ms o menos, parecido a la variación entre mediciones. Las mediciones hasta M5 son con la luz provisional, en tiempo real. Todavía no hay texturas reales ni red: el margen se irá gastando.
 
 ---
 

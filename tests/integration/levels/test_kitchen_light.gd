@@ -43,8 +43,10 @@ func test_the_storage_is_dark_but_not_black() -> void:
 			var lit: Array = points.filter(_is_lit)
 			assert_int(points.size()).is_greater(0)
 			assert_int(lit.size()).is_less(int(points.size() * LIT_SHARE))
-	# What there is without the lamps. With 0.03 a player beside you is seen, and little more.
-	for glow: OmniLight3D in _level.find_children("Glow*", "OmniLight3D", true, false):
+	# What there is without the lamps. With 0.03 a player is made out at about 8 m.
+	var glows: Array[Node] = _level.find_children("Glow*", "OmniLight3D", true, false)
+	assert_array(glows).is_not_empty()
+	for glow: OmniLight3D in glows:
 		assert_float(glow.light_energy).is_between(0.01, 0.05)
 
 
@@ -52,6 +54,24 @@ func test_the_storage_is_dark_but_not_black() -> void:
 func test_the_light_is_the_one_of_this_level() -> void:
 	var light: LevelLight = _level.get_node("Lightmap")
 	assert_str(light.fingerprint()).is_equal(light.baked_from)
+
+
+func test_what_changes_the_light_changes_its_fingerprint() -> void:
+	var light: LevelLight = _level.get_node("Lightmap")
+	var lamp: OmniLight3D = _lamps[0]
+	var table: LevelBlock = _level.get_node("DiningRoom/Table1")
+	var colour: Color = (table.material as StandardMaterial3D).albedo_color
+	var original: String = light.fingerprint()
+	lamp.shadow_enabled = not lamp.shadow_enabled
+	assert_str(light.fingerprint()).is_not_equal(original)
+	lamp.shadow_enabled = not lamp.shadow_enabled
+	(table.material as StandardMaterial3D).albedo_color = Color.BLACK
+	assert_str(light.fingerprint()).is_not_equal(original)
+	(table.material as StandardMaterial3D).albedo_color = colour
+	light.bounces += 1
+	assert_str(light.fingerprint()).is_not_equal(original)
+	light.bounces -= 1
+	assert_str(light.fingerprint()).is_equal(original)
 
 
 func test_the_light_does_not_change_in_the_game() -> void:
