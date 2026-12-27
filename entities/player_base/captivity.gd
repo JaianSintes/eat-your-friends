@@ -31,6 +31,12 @@ func _ready() -> void:
 	process_priority = 1
 
 
+## Who leaves the session while it is carried takes no other state: its body disappears first.
+func _exit_tree() -> void:
+	if _state == CARRIED:
+		_show_load(false)
+
+
 func start(body: PlayerBase) -> void:
 	_body = body
 
