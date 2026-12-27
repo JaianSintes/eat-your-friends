@@ -1,7 +1,6 @@
-"""What the ingredients share: how their meshes are made, the limbs, the skeleton and the animations
-(B4-D28). Each `build_<ingredient>.py` makes its body and its face. The mushroom and the potato have
-their own copy of it until #178. The chef only uses how the meshes are made and how all of it is
-exported.
+"""What the four ingredients share: how their meshes are made, the limbs, the skeleton and the
+animations (B4-D28). Each `build_<ingredient>.py` makes its body and its face. The chef only uses
+how the meshes are made and how all of it is exported.
 
 Metres, looking to +Y in Blender, which is the forward of the game (-Z) after the export.
 """
@@ -387,10 +386,236 @@ def sprint(pose: Pose, t: float) -> None:
         pose.turn(f"hand_{tag}", y=-side * 25 * wave(t, 2, shift + 0.4))
 
 
+def sneak(pose: Pose, t: float) -> None:
+    """Hands ahead, as a thief of cartoons."""
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", x=62 + 5 * wave(t, 2, 0.1 * side), y=side * 14)
+        pose.turn(f"lower_arm_{tag}", x=48 + 8 * wave(t, 2, 0.2 * side), y=side * 10)
+        pose.turn(f"hand_{tag}", x=-55)
+
+
+def crouch(pose: Pose, t: float) -> None:
+    pose.turn("body", x=-7, z=11 * wave(t))
+    pose.stretch("body", 1 + 0.015 * wave(t, 2))
+    pose.turn("cap", y=3 * wave(t, 1, -0.1))
+    pose.move("root", z=-0.012)
+    sneak(pose, t)
+    for tag in "lr":
+        pose.turn(f"upper_leg_{tag}", x=30)
+        pose.turn(f"lower_leg_{tag}", x=-52)
+        pose.turn(f"foot_{tag}", x=22)
+
+
+def crouch_walk(pose: Pose, t: float) -> None:
+    """On the tips of its feet."""
+    stride(pose, t, 32, 78)
+    bounce = abs(wave(t, 1, 0.25))
+    pose.move("body", z=0.030 * bounce)
+    pose.turn("body", x=-10, y=6 * wave(t, 1, 0.25), z=7 * wave(t))
+    pose.turn("cap", x=5 * wave(t, 2, 0.05))
+    sneak(pose, t)
+
+
+def ease(t: float) -> float:
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def jump(pose: Pose, t: float) -> None:
+    """The last pose stays until it falls."""
+    up = ease(t / 0.6)
+    pose.stretch("body", 0.84 + 0.30 * up - 0.06 * ease((t - 0.6) / 0.4))
+    pose.turn("cap", x=-9 * up)
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", x=12, y=-side * (10 + 72 * up))
+        pose.turn(f"lower_arm_{tag}", y=-side * 24 * up)
+        pose.turn(f"upper_leg_{tag}", x=(30 if side > 0 else -22) * up)
+        pose.turn(f"lower_leg_{tag}", x=-55 * up)
+        pose.turn(f"foot_{tag}", x=-20 * up)
+
+
+def fall(pose: Pose, t: float) -> None:
+    pose.stretch("body", 1.05 + 0.02 * wave(t, 2))
+    pose.turn("body", x=5, y=5 * wave(t))
+    pose.turn("cap", x=12 + 4 * wave(t, 2))
+    for side, tag, shift in ((-1, "l", 0.0), (1, "r", 0.35)):
+        pose.turn(f"upper_arm_{tag}", x=22 * wave(t, 1, shift), y=-side * (84 + 18 * wave(t, 2, shift)))
+        pose.turn(f"lower_arm_{tag}", y=-side * (20 + 20 * wave(t, 2, shift + 0.2)))
+        pose.turn(f"upper_leg_{tag}", x=16 + 30 * wave(t, 1, shift * 1.43))
+        pose.turn(f"lower_leg_{tag}", x=-42 + 20 * wave(t, 1, shift * 1.43 + 0.25))
+
+
+def land(pose: Pose, t: float) -> None:
+    low = 1 - ease(t)
+    spring = 0.06 * math.sin(math.pi * ease(t)) * t
+    pose.stretch("body", 1 - 0.24 * low + spring)
+    pose.move("root", z=-0.012 * low)
+    pose.turn("cap", x=-10 * low)
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", x=-14 * low, y=-side * 46 * low)
+        pose.turn(f"upper_leg_{tag}", x=30 * low, y=-side * 10 * low)
+        pose.turn(f"lower_leg_{tag}", x=-50 * low)
+        pose.turn(f"foot_{tag}", x=20 * low)
+
+
+def use(pose: Pose, t: float) -> None:
+    """Both hands at work."""
+    pose.turn("body", x=-9 + 2 * wave(t, 2), z=4 * wave(t))
+    pose.stretch("body", 1 + 0.02 * wave(t, 2, 0.25))
+    pose.turn("cap", x=3 * wave(t, 2, -0.1))
+    for side, tag, shift in ((-1, "l", 0.0), (1, "r", 0.5)):
+        pose.turn(f"upper_arm_{tag}", x=74 + 16 * wave(t, 1, shift), y=side * 16)
+        pose.turn(f"lower_arm_{tag}", x=26 - 18 * wave(t, 1, shift), y=side * 12)
+        pose.turn(f"hand_{tag}", x=16 * wave(t, 1, shift + 0.2))
+
+
+def grabbed(pose: Pose, t: float) -> None:
+    """All of it opens at once."""
+    shock = math.sin(math.pi * min(1.0, t * 1.4)) if t < 0.72 else 0.0
+    open_by = ease(t / 0.25)
+    pose.stretch("body", 1 + 0.15 * shock)
+    pose.turn("cap", x=-14 * shock)
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", y=-side * 88 * open_by)
+        pose.turn(f"lower_arm_{tag}", y=-side * 18 * open_by)
+        pose.turn(f"upper_leg_{tag}", x=10 * open_by, y=-side * 26 * open_by)
+        pose.turn(f"lower_leg_{tag}", x=-20 * open_by)
+        pose.rig.pose.bones[f"eye_{tag}"].scale = (1 + 0.16 * shock, 1 + 0.16 * shock, 1)
+
+
+def carried(pose: Pose, t: float) -> None:
+    """It fights, with little hope."""
+    pose.turn("body", x=6 * wave(t, 2), y=9 * wave(t), z=8 * wave(t, 1, 0.25))
+    pose.stretch("body", 1 + 0.03 * wave(t, 2, 0.25))
+    pose.turn("cap", x=6 * wave(t, 2, -0.15), y=-9 * wave(t, 1, -0.12))
+    for side, tag, shift in ((-1, "l", 0.0), (1, "r", 0.5)):
+        pose.turn(f"upper_arm_{tag}", x=24 * wave(t, 2, shift), y=-side * (76 + 18 * wave(t, 2, shift + 0.25)))
+        pose.turn(f"lower_arm_{tag}", x=20 * wave(t, 2, shift + 0.2), y=-side * 22)
+        pose.turn(f"upper_leg_{tag}", x=14 + 46 * wave(t, 2, shift))
+        pose.turn(f"lower_leg_{tag}", x=-46 - 32 * wave(t, 2, shift + 0.25))
+
+
+def marinate(pose: Pose, t: float) -> None:
+    """It hugs itself, shakes and sighs once."""
+    sigh = ease((t - 0.55) / 0.15) * (1 - ease((t - 0.75) / 0.2))
+    pose.turn("body", x=-6 - 5 * sigh, y=2.4 * wave(t, 12) * (1 - sigh))
+    pose.stretch("body", 0.97 + 0.05 * sigh)
+    pose.turn("cap", x=-4 * sigh, y=2 * wave(t, 12, -0.1))
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", x=52 + 4 * sigh, y=side * 26)
+        pose.turn(f"lower_arm_{tag}", x=30, y=side * 58)
+        pose.turn(f"upper_leg_{tag}", y=side * 7)
+        closed = max(sigh * 0.85, 1 - abs(t - 0.28) / 0.03, 0.0)
+        pose.rig.pose.bones[f"eye_{tag}"].scale = (1, 1 - 0.9 * closed, 1)
+
+
+def rescued(pose: Pose, t: float) -> None:
+    """Two hops with its arms up."""
+    hop = abs(math.sin(math.tau * t))
+    end = 1 - ease((t - 0.85) / 0.15)
+    pose.move("root", z=0.10 * hop)
+    pose.stretch("body", 0.90 + 0.18 * hop + 0.10 * (1 - end))
+    pose.turn("cap", x=8 * wave(t, 2, -0.1))
+    for side, tag, shift in ((-1, "l", 0.0), (1, "r", 0.5)):
+        pose.turn(f"upper_arm_{tag}", y=-side * (92 + 12 * wave(t, 4, shift)) * end)
+        pose.turn(f"lower_arm_{tag}", y=-side * (16 + 18 * wave(t, 4, shift + 0.2)) * end)
+        pose.turn(f"upper_leg_{tag}", x=20 * hop, y=-side * 14 * hop)
+        pose.turn(f"lower_leg_{tag}", x=-40 * hop)
+
+
+def plant(pose: Pose, t: float) -> None:
+    """From an object of the kitchen to itself again."""
+    out = 1 - (1 - min(1.0, t / 0.55)) ** 3
+    pose.stretch("body", 0.55 + 0.45 * out + 0.16 * math.sin(math.pi * min(1.0, t / 0.8)) * out)
+    pose.turn("cap", x=12 * math.sin(math.tau * t) * (1 - t))
+    open_by = math.sin(math.pi * min(1.0, t))
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", y=-side * 70 * open_by)
+        pose.turn(f"lower_arm_{tag}", y=-side * 26 * open_by)
+
+
+def roll(pose: Pose, t: float) -> None:
+    """A ball: only the hands and the shoes come out."""
+    pose.stretch("body", 0.96)
+    for side, tag, shift in ((-1, "l", 0.0), (1, "r", 0.5)):
+        pose.turn(f"upper_arm_{tag}", x=58 + 5 * wave(t, 1, shift), y=side * 24)
+        pose.turn(f"lower_arm_{tag}", x=46, y=side * 34)
+        pose.turn(f"upper_leg_{tag}", x=84 + 6 * wave(t, 1, shift))
+        pose.turn(f"lower_leg_{tag}", x=-96)
+
+
+def look_far(pose: Pose, t: float) -> None:
+    """A hand over the eyes, from one side to the other."""
+    there = ease(t / 0.15) * (1 - ease((t - 0.85) / 0.15))
+    pose.turn("body", x=-9 * there, z=24 * wave(t) * there)
+    pose.stretch("body", 1 + 0.05 * there)
+    pose.turn("upper_arm_r", x=58 * there, y=-64 * there)
+    pose.turn("lower_arm_r", x=30 * there, y=66 * there)
+    pose.turn("hand_r", y=40 * there)
+    pose.turn("upper_arm_l", x=-10 * there, y=8 * there)
+    pose.turn("lower_arm_l", x=20 * there)
+
+
+def dash(pose: Pose, t: float) -> None:
+    """Head first."""
+    stride(pose, t, 66, 70)
+    pose.move("body", z=0.02 * abs(wave(t, 1, 0.25)))
+    pose.stretch("body", 1.08)
+    pose.turn("body", x=-32)
+    pose.turn("cap", x=14)
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", x=-74 + 6 * wave(t, 2), y=-side * 16)
+        pose.turn(f"lower_arm_{tag}", x=-14)
+
+
+def bored(pose: Pose, t: float) -> None:
+    """Hands on its hips and a foot that says how long this takes."""
+    there = ease(t / 0.12) * (1 - ease((t - 0.88) / 0.12))
+    pose.turn("body", y=4 * there, z=(20 * wave(t * 0.999, 1, 0.0)) * there)
+    pose.turn("cap", y=-4 * there)
+    for side, tag in ((-1, "l"), (1, "r")):
+        pose.turn(f"upper_arm_{tag}", x=-12 * there, y=-side * 14 * there)
+        pose.turn(f"lower_arm_{tag}", x=12 * there, y=side * 82 * there)
+    pose.turn("foot_r", x=26 * max(0.0, wave(t, 7)) * there)
+
+
+def dance(pose: Pose, t: float) -> None:
+    """Nobody is looking."""
+    there = ease(t / 0.10) * (1 - ease((t - 0.90) / 0.10))
+    beat = wave(t, 4)
+    pose.turn("body", y=11 * beat * there, z=10 * wave(t, 2) * there)
+    pose.stretch("body", 1 + 0.06 * wave(t, 8) * there)
+    pose.move("body", x=0.022 * beat * there)
+    pose.turn("cap", y=-10 * wave(t, 4, -0.12) * there)
+    for side, tag, shift in ((-1, "l", 0.0), (1, "r", 0.5)):
+        lift = 0.5 + 0.5 * wave(t, 4, shift)
+        pose.turn(f"upper_arm_{tag}", x=10 * there, y=-side * (24 + 66 * lift) * there)
+        pose.turn(f"lower_arm_{tag}", y=-side * 40 * lift * there)
+        pose.turn(f"upper_leg_{tag}", x=26 * max(0.0, wave(t, 2, shift)) * there)
+        pose.turn(f"lower_leg_{tag}", x=-44 * max(0.0, wave(t, 2, shift)) * there)
+
+
+# Name, function, frames, and whether it repeats.
 ANIMATIONS = (
     ("idle", idle, 90, True),
     ("walk", walk, 24, True),
     ("sprint", sprint, 16, True),
+    ("crouch", crouch, 90, True),
+    ("crouch_walk", crouch_walk, 28, True),
+    ("jump", jump, 8, False),
+    ("fall", fall, 20, True),
+    ("land", land, 8, False),
+    ("use", use, 18, True),
+    ("grabbed", grabbed, 14, False),
+    ("carried", carried, 24, True),
+    ("marinate", marinate, 90, True),
+    ("rescued", rescued, 30, False),
+    ("plant", plant, 14, False),
+    ("roll", roll, 20, True),
+    ("look_far", look_far, 48, False),
+    ("dash", dash, 10, True),
+    ("bored", bored, 75, False),
+    ("dance", dance, 72, False),
 )
 
 

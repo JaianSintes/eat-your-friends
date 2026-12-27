@@ -10,6 +10,8 @@ signal released
 var player_id: int = 0
 ## Without it nothing can be used.
 var is_active: bool = true
+## It holds the key on an object, as the host says. The others are seen like that too.
+var is_using: bool = false
 ## What can be used now, or null.
 var target: Interactable
 

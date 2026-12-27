@@ -39,8 +39,14 @@ func is_active() -> bool:
 	return not _state.is_empty()
 
 
+## Name of its state, or empty while it is free.
+func state_name() -> StringName:
+	return _state
+
+
 func be_carried(carrier: PlayerBase) -> void:
 	_enter(CARRIED)
+	_body.visual.do_once(LookMoves.GRABBED)
 	_carrier = carrier
 	set_process(true)
 	_process(0.0)
@@ -68,6 +74,7 @@ func be_released(place: Vector3) -> void:
 	_body.sync.restart(place)
 	_body.enter_state(FREE)
 	_body.visual.set_cooked()
+	_body.visual.do_once(LookMoves.RESCUED)
 
 
 func _process(_delta: float) -> void:

@@ -114,6 +114,8 @@ func notify_users(
 ) -> void:
 	var object: Interactable = _find_object(object_id)
 	if object != null:
+		_show_using(object.users, false)
+		_show_using(users, true)
 		object.set_users(users, presses, done)
 
 
@@ -121,7 +123,18 @@ func notify_users(
 func notify_used(object_id: StringName, player_id: int) -> void:
 	var object: Interactable = _find_object(object_id)
 	if object != null:
+		var player: PlayerBase = _find_player.call(player_id)
+		if player != null:
+			player.visual.do_once(LookMoves.USE)
 		object.announce_use(player_id)
+
+
+## For the others to see who works.
+func _show_using(player_ids: PackedInt32Array, is_using: bool) -> void:
+	for player_id: int in player_ids:
+		var player: PlayerBase = _find_player.call(player_id)
+		if player != null:
+			player.interactor.is_using = is_using
 
 
 func _tell_users(object_id: StringName) -> void:
