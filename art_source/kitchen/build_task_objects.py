@@ -16,7 +16,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from piece import (  # noqa: E402
-    BLACK, BLUE, CREAM, DARK, EARTH, GOLD, GREY, ORANGE, RED, STEEL, WHITE, Piece,
+    BLACK, BLUE, CREAM, DARK, EARTH, GOLD, GREY, ORANGE, RED, STEEL, Piece,
 )
 
 
