@@ -32,6 +32,9 @@ const LONGEST_FRAME: float = 0.05
 ## Of each limb, in the level: its middle joint and its end, now and in the last frame.
 var _now: Array[PackedVector3Array] = []
 var _last: Array[PackedVector3Array] = []
+## Seconds of the last frame, or 0.0 before the first one. How far a joint went says nothing
+## without it.
+var _last_delta: float = 0.0
 var _is_limp: bool = false
 
 
@@ -44,6 +47,7 @@ func set_limp(value: bool) -> void:
 	_is_limp = value
 	if value:
 		_now.clear()
+		_last_delta = 0.0
 		influence = 1.0
 		active = true
 
@@ -75,6 +79,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		_advance(index, joints, delta)
 		_turn(skeleton, bones[0], bones[1], _now[index][0])
 		_turn(skeleton, bones[1], bones[2], _now[index][1])
+	_last_delta = delta
 	for eye: StringName in EYES:
 		var bone: int = skeleton.find_bone(eye)
 		if bone != -1:
@@ -91,6 +96,8 @@ func _find_bones(skeleton: Skeleton3D, names: Array) -> PackedInt32Array:
 ## They go on as they went, they fall, and then they stay at their distance and out of the level.
 func _advance(index: int, joints: PackedVector3Array, delta: float) -> void:
 	var kept: float = pow(KEPT, delta)
+	if _last_delta > 0.0:
+		kept *= delta / _last_delta
 	var moved: PackedVector3Array = [joints[0]]
 	for joint: int in 2:
 		var now: Vector3 = _now[index][joint]
