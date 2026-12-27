@@ -7,6 +7,8 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
@@ -29,6 +31,12 @@ class Run:
     code: int
     output: str
     timed_out: bool = False
+    # Seconds without writing anything until the end: minutes mean that it had stopped, and not
+    # that it was slow.
+    silent_for: float = 0.0
+
+    def limit_message(self) -> str:
+        return f"time limit exceeded, {self.silent_for:.0f} s after the last thing it wrote"
 
 
 def launch(
@@ -48,14 +56,33 @@ def launch(
 
 def run(command: list[str], timeout: float, env: dict[str, str] | None = None) -> Run:
     """Run a command, merge its output and never wait longer than `timeout` seconds."""
+    end = time.monotonic() + timeout
     process = launch(command, subprocess.PIPE, env)
-    try:
-        raw, _ = process.communicate(timeout=timeout)
-        return Run(process.returncode, clean(raw))
-    except subprocess.TimeoutExpired:
-        kill_tree(process)
-        raw, _ = process.communicate()
-        return Run(-1, clean(raw), timed_out=True)
+    pieces: list[bytes] = []
+    last = time.monotonic()
+
+    def read() -> None:
+        nonlocal last
+        while piece := os.read(process.stdout.fileno(), 65536):
+            pieces.append(piece)
+            last = time.monotonic()
+
+    with process.stdout:
+        reader = threading.Thread(target=read, daemon=True)
+        reader.start()
+        try:
+            reader.join(timeout)
+            process.wait(max(end - time.monotonic(), 0.0))
+            timed_out = reader.is_alive()
+        except subprocess.TimeoutExpired:
+            timed_out = True
+        silent_for = time.monotonic() - last
+        if timed_out:
+            kill_tree(process)
+        reader.join()
+        process.wait()
+    code = -1 if timed_out else process.returncode
+    return Run(code, clean(b"".join(pieces)), timed_out, silent_for)
 
 
 def clean(raw: bytes) -> str:

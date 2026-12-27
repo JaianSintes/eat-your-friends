@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -62,3 +63,26 @@ class CheckEnd(unittest.TestCase):
     def test_a_game_that_does_not_close(self) -> None:
         result = common.Run(-1, "", timed_out=True)
         self.assertEqual(common.check_end(result), ["the game did not close on time"])
+
+
+class RunWithLimit(unittest.TestCase):
+    def python(self, code: str, timeout: float) -> common.Run:
+        return common.run([sys.executable, "-u", "-c", code], timeout)
+
+    def test_it_gives_everything_that_was_written_and_the_code(self) -> None:
+        code = "import sys; print('a' * 300000); print('b', file=sys.stderr); sys.exit(3)"
+        result = self.python(code, 30)
+        self.assertEqual((result.code, result.timed_out), (3, False))
+        self.assertEqual(result.output, "a" * 300000 + "\nb\n")
+
+    def test_one_that_stops_is_cut_and_says_for_how_long(self) -> None:
+        result = self.python("import time; print('here'); time.sleep(60)", 3)
+        self.assertEqual((result.code, result.timed_out, result.output), (-1, True, "here\n"))
+        self.assertGreater(result.silent_for, 1.5)
+        self.assertIn(f"{result.silent_for:.0f} s after", result.limit_message())
+
+    def test_one_that_is_only_slow_was_not_silent(self) -> None:
+        code = "import time\nwhile True: print('step'); time.sleep(0.05)"
+        result = self.python(code, 3)
+        self.assertTrue(result.timed_out)
+        self.assertLess(result.silent_for, 1.5)
