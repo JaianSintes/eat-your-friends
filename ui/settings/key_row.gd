@@ -6,7 +6,6 @@ extends HBoxContainer
 signal changed
 
 const NAME_KEY: String = "UI_ACTION_%s"
-const WARNING: Color = Color(1.0, 0.75, 0.3)
 
 var _action: StringName
 var _button: Button = Button.new()
@@ -27,7 +26,7 @@ func _init(action: StringName) -> void:
 	_button.toggled.connect(_on_toggled)
 	add_child(_button)
 	_warning.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_warning.modulate = WARNING
+	_warning.theme_type_variation = &"WarningText"
 	_warning.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_warning.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	# With several, only the start fits.

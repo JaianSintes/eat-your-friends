@@ -196,10 +196,15 @@ func test_the_chef_cannot_use_the_objects() -> void:
 
 
 func test_out_of_the_match_nothing_can_be_used() -> void:
-	var sessions: Array[Node] = await _create_match(2)
-	_service(sessions[0]).finish()
+	var sessions: Array[Node] = await _create_match(2, HOLD * 100.0)
+	_press(sessions[1])
+	assert_bool(await _until(func() -> bool: return _all_have_users(1))).is_true()
+	for session: Node in sessions:
+		_service(session).finish()
+	assert_bool(_bodies[_id(sessions[1])].interactor.is_using).is_false()
 	_press(sessions[1])
 	await _wait_for_the_host(sessions)
+	assert_bool(_all_have_users(0)).is_true()
 	assert_array(_uses).is_empty()
 
 

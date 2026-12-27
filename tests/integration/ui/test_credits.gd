@@ -85,7 +85,9 @@ func test_the_licences_can_be_read() -> void:
 	(screen.get_node("%ShowLicences") as Button).button_pressed = true
 	var licences: TextEdit = screen.get_node("%Licences")
 	assert_bool(licences.visible).is_true()
-	for part: String in ["Juan Linietsky", "GodotSteam", "FreeType"]:
+	for part: String in [
+		"Juan Linietsky", "GodotSteam", "Grandstander Project Authors", "FreeType"
+	]:
 		assert_str(licences.text).contains(part)
 
 

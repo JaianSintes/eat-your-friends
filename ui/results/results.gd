@@ -2,7 +2,6 @@ class_name ResultsScreen
 extends Control
 ## How the match has ended: a row for each player and the way back to the lobby (GDD §8.4).
 
-const WINNER_COLOR: Color = Color(0.45, 0.9, 0.45)
 const OUTCOME_KEY: String = "UI_OUTCOME_%s"
 
 var _remaining: float = 0.0
@@ -67,5 +66,5 @@ func _add_cell(text: String, has_won: bool) -> void:
 	# Already translated, and a name is not a key.
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = text
-	label.modulate = WINNER_COLOR if has_won else Color.WHITE
+	label.theme_type_variation = &"GoodText" if has_won else &""
 	_rows.add_child(label)

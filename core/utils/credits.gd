@@ -8,6 +8,7 @@ const SOFTWARE: String = "## Software"
 ## The ones that have to go with the game and that the engine does not know.
 const LICENCES: Dictionary[String, String] = {
 	"GodotSteam": "res://addons/godotsteam/license.md",
+	"Grandstander": "res://assets/fonts/LICENSE_OFL.txt",
 }
 const CELLS: int = 4
 

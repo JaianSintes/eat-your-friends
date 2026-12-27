@@ -13,6 +13,8 @@ const MARGIN: float = 0.02
 ## do the limbs reach.
 const WALL: float = 0.2
 const FRAME: float = 1.0 / 60.0
+## Seconds until they have fallen.
+const HANGING: float = 1.5
 
 var _look: CharacterLook
 var _skeleton: Skeleton3D
@@ -23,11 +25,15 @@ var _drawn: Array[PackedVector3Array] = []
 func test_they_hang_and_keep_their_length() -> void:
 	for data: CharacterData in PLAYERS:
 		_start(data, 5.0)
-		await _frames(2)
+		_on_skeleton_updated()
 		var standing: Array[PackedVector3Array] = _drawn.duplicate(true)
 		_look.set_lying(true)
 		_look.set_limp(true)
-		await _seconds(1.5)
+		var limbs: LimpLimbs = _find_limbs()
+		for _frame: int in ceili(HANGING / FRAME):
+			_look._process(FRAME)
+			limbs._process_modification_with_delta(FRAME)
+		_on_skeleton_updated()
 		for limb: int in _drawn.size():
 			for joint: int in 2:
 				var length: float = standing[limb][joint].distance_to(standing[limb][joint + 1])
@@ -90,7 +96,7 @@ func test_the_pose_comes_back_without_a_jump() -> void:
 	await _frames(60)
 	_look.set_limp(false)
 	var last: Array[PackedVector3Array] = _drawn.duplicate(true)
-	var limbs: LimpLimbs = _skeleton.find_children("*", "LimpLimbs", true, false)[0]
+	var limbs: LimpLimbs = _find_limbs()
 	var frames: int = 0
 	while limbs.active and frames < 600:
 		await _frames(1)
@@ -144,7 +150,7 @@ func _speed_after(frames: int, delta: float) -> float:
 	_look.set_lying(true)
 	_look._process(CharacterLook.GET_UP)
 	_look.set_limp(true)
-	var limbs: LimpLimbs = _skeleton.find_children("*", "LimpLimbs", true, false)[0]
+	var limbs: LimpLimbs = _find_limbs()
 	for frame: int in frames + 1:
 		limbs._process_modification_with_delta(delta if frame == frames else FRAME)
 	var last: Array[PackedVector3Array] = limbs._now.duplicate(true)
@@ -156,12 +162,8 @@ func _speed_after(frames: int, delta: float) -> float:
 	return speed
 
 
-## A number of frames would be more or less time in each computer.
-func _seconds(duration: float) -> void:
-	var passed: float = 0.0
-	while passed < duration:
-		await get_tree().process_frame
-		passed += minf(get_process_delta_time(), LimpLimbs.LONGEST_FRAME)
+func _find_limbs() -> LimpLimbs:
+	return _skeleton.find_children("*", "LimpLimbs", true, false)[0]
 
 
 func _frames(count: int) -> void:

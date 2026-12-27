@@ -55,7 +55,8 @@ func be_carried(carrier: PlayerBase) -> void:
 	_body.visual.do_once(LookMoves.GRABBED)
 	_carrier = carrier
 	_show_load(true)
-	carrier.visual.do_once(LookMoves.GRAB)
+	if is_instance_valid(carrier):
+		carrier.visual.do_once(LookMoves.GRAB)
 	set_process(true)
 	_process(0.0)
 
