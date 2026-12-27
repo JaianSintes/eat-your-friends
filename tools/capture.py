@@ -58,7 +58,7 @@ def main() -> int:
     log.write_text(f"{imported.output}\n{result.output}", encoding="utf-8")
     problems, _ = split_problems(result.output, Allowlist())
     if result.timed_out:
-        problems.append("time limit exceeded")
+        problems.append(result.limit_message())
     elif result.code != 0:
         problems.append(f"exit code {result.code}")
     if "CAPTURE_DONE" not in result.output:

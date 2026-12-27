@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import shutil
@@ -31,8 +32,8 @@ class Run:
     code: int
     output: str
     timed_out: bool = False
-    # Seconds without writing anything until the end: minutes mean that it had stopped, and not
-    # that it was slow.
+    # Seconds without writing anything until the end. Minutes are a strong hint that it had
+    # stopped, and not that it was slow.
     silent_for: float = 0.0
 
     def limit_message(self) -> str:
@@ -96,7 +97,9 @@ def kill_tree(process: subprocess.Popen[bytes]) -> None:
             ["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True, check=False
         )
     else:
-        os.killpg(process.pid, 9)
+        # It can end by itself just before.
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(process.pid, 9)
 
 
 def godot() -> str:
