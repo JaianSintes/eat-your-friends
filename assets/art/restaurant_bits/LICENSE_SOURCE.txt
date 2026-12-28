@@ -5,5 +5,5 @@ license: CC0 1.0
 license_url: https://creativecommons.org/publicdomain/zero/1.0/
 origin: third_party
 downloaded_on: 2026-12-26
-modifications: joined in one mesh, scaled to a box of one metre and with one material for all; crates stacked (art_source/kitchen/build_kitchen.py)
+modifications: joined in one mesh, scaled to a box of one metre and with one material for all; crates stacked; the dining table and the racks are ours, with plates and crates of the pack (art_source/kitchen/build_kitchen.py)
 ai_tool: Blender 5.3 with Claude Code

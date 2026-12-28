@@ -2,6 +2,7 @@ class_name TestFuseInHand
 extends TaskTestSuite
 ## Where who carries the fuse sees it (GDD §7.1).
 
+const KITCHEN: Material = preload("res://assets/art/restaurant_bits/mat_kitchen.tres")
 const PLACES: Dictionary[StringName, Array] = {
 	TaskDraw.FUSE_ITEM: [Vector3(0.0, 0.0, -1.0)], TaskDraw.FUSE_PANEL: [Vector3(1.0, 0.0, -1.0)]
 }
@@ -38,3 +39,15 @@ func test_only_the_own_one_is_in_front_of_the_walls() -> void:
 		fuse.carrier_id = Fuse.NOBODY
 		assert_bool(body.interactor.is_carrying_item).is_false()
 		assert_object(mesh.material_override).is_null()
+
+
+## In the hand it looks like the one on the floor.
+func test_its_material_is_the_one_of_the_kitchen() -> void:
+	const ONLY_IN_HAND: Array[String] = ["use_z_clip_scale", "z_clip_scale"]
+	for property: Dictionary in KITCHEN.get_property_list():
+		var id: String = property["name"]
+		if property["usage"] & PROPERTY_USAGE_STORAGE and not id.begins_with("resource_"):
+			if not ONLY_IN_HAND.has(id):
+				assert_that(Fuse.IN_OWN_HAND.get(id)).override_failure_message(id).is_equal(
+					KITCHEN.get(id)
+				)
