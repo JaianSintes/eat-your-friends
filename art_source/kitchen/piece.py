@@ -3,6 +3,7 @@ of the kitchen (`tex_kitchen.png`).
 """
 
 import math
+import random
 from pathlib import Path
 
 import bmesh
@@ -15,7 +16,7 @@ BLACK, DARK, GREY, STEEL, WHITE = (0, 0), (1, 0), (2, 0), (3, 0), (4, 0)
 WOOD, BROWN, EARTH = (5, 0), (6, 0), (7, 0)
 BLUE, RED, TEAL, PEACH, CREAM = (0, 1), (1, 1), (2, 1), (3, 1), (4, 1)
 SAND, GOLD, STONE = (5, 1), (6, 1), (7, 1)
-ORANGE = (4, 2)
+GREEN, ORANGE = (1, 2), (4, 2)
 
 
 class Piece:
@@ -45,9 +46,12 @@ class Piece:
         place = Matrix.Translation(Vector(base) + Vector((0, 0, height / 2)))
         self.add(part, place @ Matrix.Diagonal((1, squeeze, 1, 1)), color)
 
-    def ball(self, center, size, color) -> None:
+    def ball(self, center, size, color, roughness: float = 0.0, detail: int = 2, seed: int = 0) -> None:
         part = bmesh.new()
-        bmesh.ops.create_icosphere(part, subdivisions=2, radius=0.5)
+        bmesh.ops.create_icosphere(part, subdivisions=detail, radius=0.5)
+        chance = random.Random(seed)
+        for vertex in part.verts:
+            vertex.co *= 1.0 + chance.uniform(-roughness, roughness)
         self.add(part, Matrix.Translation(Vector(center)) @ Matrix.Diagonal((*size, 1)), color)
 
     def add(self, part, matrix: Matrix, color) -> None:

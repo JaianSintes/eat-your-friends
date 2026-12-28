@@ -60,14 +60,13 @@ func test_what_changes_the_light_changes_its_fingerprint() -> void:
 	var light: LevelLight = _level.get_node("Lightmap")
 	var lamp: OmniLight3D = _lamps[0]
 	var table: LevelBlock = _level.get_node("DiningRoom/Table1")
-	var colour: Color = (table.material as StandardMaterial3D).albedo_color
 	var original: String = light.fingerprint()
 	lamp.shadow_enabled = not lamp.shadow_enabled
 	assert_str(light.fingerprint()).is_not_equal(original)
 	lamp.shadow_enabled = not lamp.shadow_enabled
-	(table.material as StandardMaterial3D).albedo_color = Color.BLACK
+	table.quarters += 1
 	assert_str(light.fingerprint()).is_not_equal(original)
-	(table.material as StandardMaterial3D).albedo_color = colour
+	table.quarters -= 1
 	light.bounces += 1
 	assert_str(light.fingerprint()).is_not_equal(original)
 	light.bounces -= 1

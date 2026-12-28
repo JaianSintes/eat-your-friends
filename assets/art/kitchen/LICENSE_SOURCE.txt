@@ -1,9 +1,9 @@
-title: Objects of the tasks of the kitchen
+title: Furniture and objects of the tasks of the kitchen
 author: Eat your friends! team
 source_url: none
 license: Original work of this project
 license_url: none
 origin: original_ai
-downloaded_on: 2026-12-26
+downloaded_on: 2026-12-28
 modifications: none. They use the texture of KayKit: Restaurant Bits (CC0), in assets/art/restaurant_bits
-ai_tool: Blender 5.3 with Claude Code (art_source/kitchen/build_task_objects.py)
+ai_tool: Blender 5.3 with Claude Code (art_source/kitchen/build_kitchen.py and build_task_objects.py)
