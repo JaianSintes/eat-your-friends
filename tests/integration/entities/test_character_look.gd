@@ -154,21 +154,6 @@ func test_a_hidden_one_stays_hidden() -> void:
 	assert_bool(look.is_shown()).is_true()
 
 
-## It stands on its feet and lies on its side.
-func test_without_a_model_it_is_a_capsule() -> void:
-	var data: CharacterData = CHEF.duplicate()
-	data.model = null
-	var look: CharacterLook = _create(data)
-	var capsule: MeshInstance3D = look.meshes()[0]
-	assert_float(capsule.position.y).is_equal_approx(CHEF.body_height * 0.5, 0.001)
-	_lie(look, true)
-	assert_float(capsule.position.y).is_equal_approx(CHEF.body_radius, 0.001)
-	_lie(look, false)
-	look.set_cooked()
-	var material: StandardMaterial3D = capsule.material_override
-	assert_object(material.albedo_color).is_equal(CharacterLook.COOKED_COLOUR)
-
-
 ## Lying, it is across its way, whatever its player looks at, and it turns as a wheel would.
 func test_it_rolls_as_much_as_it_goes() -> void:
 	for data: CharacterData in INGREDIENTS + ([CHEF] as Array[CharacterData]):

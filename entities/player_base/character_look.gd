@@ -1,12 +1,10 @@
 class_name CharacterLook
 extends Node3D
-## What the others see of a player: its model with its animations or, until it has one (M6), a
-## capsule. The origin is at the feet. It changes nothing of the game.
+## What the others see of a player: its model with its animations. The origin is at the
+## feet. It changes nothing of the game.
 
 const MATERIAL: ShaderMaterial = preload("res://entities/player_base/character_material.tres")
 const ROUND_SHADOW: PackedScene = preload("res://entities/player_base/round_shadow.tscn")
-## Of who has been rescued and has no cooked model yet.
-const COOKED_COLOUR: Color = Color(0.85, 0.5, 0.15)
 ## Seconds from one animation to another.
 const BLEND: float = 0.15
 ## Seconds that it takes to believe a change of speed: the network moves the others in jerks.
@@ -25,10 +23,7 @@ var _data: CharacterData
 var _model: Node3D
 var _animations: AnimationPlayer
 var _shadow: RoundShadow
-## Null for a capsule.
 var _limbs: LimpLimbs
-## Of the capsule and of the models from its origin to the middle of the body.
-var _origin_to_middle: float = 0.0
 var _height: float = 0.0
 var _is_lying: bool = false
 ## Lying: where it goes, as an angle of the level, and how much it has turned.
@@ -79,12 +74,11 @@ func set_lying(value: bool) -> void:
 
 ## Its arms and legs hang loose, and its eyes are closed.
 func set_limp(value: bool) -> void:
-	if _limbs != null:
-		_limbs.set_limp(value)
+	_limbs.set_limp(value)
 
 
 func is_limp() -> bool:
-	return _limbs != null and _limbs.is_limp()
+	return _limbs.is_limp()
 
 
 ## Whether there is anything to see. The `visible` of this node says other things: whose body it
@@ -111,19 +105,11 @@ func set_cooked() -> void:
 	if _is_cooked and _data.half_cooked_model == null:
 		return
 	_is_cooked = true
-	if _data.cooked_model != null:
-		_put_on(_data.cooked_model)
-		return
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = COOKED_COLOUR
-	for mesh: MeshInstance3D in meshes():
-		mesh.material_override = material
+	_put_on(_data.cooked_model)
 
 
 func meshes() -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
-	if _model is MeshInstance3D:
-		found.append(_model)
 	for mesh: Node in _model.find_children("*", "MeshInstance3D", true, false):
 		found.append(mesh as MeshInstance3D)
 	return found
@@ -135,12 +121,12 @@ func is_cooked() -> bool:
 
 ## Something that is seen once: an ability, or that it is free again.
 func do_once(animation_name: StringName) -> void:
-	if _animations != null and _animations.has_animation(animation_name):
+	if _animations.has_animation(animation_name):
 		moves.do_once(animation_name, _animations.get_animation(animation_name).length)
 
 
 func play(animation_name: StringName, rate: float = 1.0) -> void:
-	if _animations == null or not _animations.has_animation(animation_name):
+	if not _animations.has_animation(animation_name):
 		return
 	_rate = rate
 	# To ask for the same one again would blend it with itself.
@@ -156,7 +142,7 @@ func _set_rate() -> void:
 
 
 func animation() -> StringName:
-	return _animations.assigned_animation if _animations != null else &""
+	return _animations.assigned_animation
 
 
 func _process(delta: float) -> void:
@@ -203,7 +189,7 @@ func _animate(delta: float) -> void:
 	if moves.is_bored():
 		var reaction: StringName = LookMoves.REACTIONS.pick_random()
 		do_once(reaction)
-	if _animations != null and not _animations.has_animation(moves.animation):
+	if not _animations.has_animation(moves.animation):
 		moves.choose_plain(_speed)
 	play(moves.animation, moves.rate)
 
@@ -219,40 +205,22 @@ func _put_on(scene: PackedScene) -> void:
 	if _model != null:
 		remove_child(_model)
 		_model.queue_free()
-	_model = scene.instantiate() if scene != null else _create_capsule()
-	_origin_to_middle = 0.5 if scene != null else 0.0
-	_animations = null
-	_limbs = null
-	if scene != null:
-		_limbs = LimpLimbs.new()
-		_model.find_children("*", "Skeleton3D", true, false)[0].add_child(_limbs)
-		_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
-		for mesh: MeshInstance3D in meshes():
-			mesh.material_override = MATERIAL
+	_model = scene.instantiate()
+	_limbs = LimpLimbs.new()
+	_model.find_children("*", "Skeleton3D", true, false)[0].add_child(_limbs)
+	_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	for mesh: MeshInstance3D in meshes():
+		mesh.material_override = MATERIAL
 		mesh.layers = RoundShadow.CHARACTERS
 	_model.visible = was_shown
 	add_child(_model)
 	_place()
 
 
-func _create_capsule() -> MeshInstance3D:
-	var capsule: CapsuleMesh = CapsuleMesh.new()
-	capsule.radius = _data.body_radius
-	var instance: MeshInstance3D = MeshInstance3D.new()
-	instance.mesh = capsule
-	return instance
-
-
 func _place() -> void:
 	# Lying, it is as long as it was tall.
 	var length: float = _data.body_height if _is_lying else _height
-	var stretch: float = 1.0
-	if _model is MeshInstance3D:
-		((_model as MeshInstance3D).mesh as CapsuleMesh).height = length
-	else:
-		stretch = length / _data.body_height
-	var to_middle: float = length * _origin_to_middle
+	var stretch: float = length / _data.body_height
 	var posture: Basis = Basis.IDENTITY
 	if _is_lying:
 		posture = Basis(Vector3.UP, _heading - global_rotation.y)
@@ -260,7 +228,7 @@ func _place() -> void:
 	var middle: float = _data.body_radius if _is_lying else length * 0.5
 	var place: Transform3D = Transform3D(
 		posture * Basis.from_scale(Vector3(1.0, stretch, 1.0)),
-		Vector3.UP * middle - posture * Vector3.UP * to_middle
+		Vector3.UP * middle - posture * Vector3.UP * length * 0.5
 	)
 	_model.transform = place
 	if _changing > 0.0:

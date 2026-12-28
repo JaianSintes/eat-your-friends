@@ -31,10 +31,12 @@ const ONLY_INGREDIENTS: Array[StringName] = [
 	&"captures_to_eliminate",
 ]
 const ONLY_CHEF: Array[StringName] = [&"step_height"]
+const MODELS: Array[StringName] = [&"model", &"hands"]
+const ONLY_INGREDIENTS_MODELS: Array[StringName] = [&"cooked_model"]
 
 @export_group("Look")
-## Without them, a capsule. The cooked one is for who has been rescued, and the half-cooked one, if
-## there is one, only for the first time.
+## The cooked one is for who has been rescued, and the half-cooked one, if there is one, only for
+## the first time. Nobody rescues the chef.
 @export var model: PackedScene
 @export var half_cooked_model: PackedScene
 @export var cooked_model: PackedScene
@@ -90,6 +92,9 @@ func find_problems(is_chef: bool) -> PackedStringArray:
 		problems.append("body_height_crouched must be less than body_height")
 	if camera_height >= body_height or camera_height_crouched >= body_height_crouched:
 		problems.append("the camera must be inside the body")
+	for field: StringName in MODELS + ([] if is_chef else ONLY_INGREDIENTS_MODELS):
+		if get(field) == null:
+			problems.append("%s is missing" % field)
 	return problems
 
 

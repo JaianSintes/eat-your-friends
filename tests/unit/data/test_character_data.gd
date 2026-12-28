@@ -71,6 +71,16 @@ func test_a_camera_outside_the_body_is_reported() -> void:
 	assert_array(chef.find_problems(true)).has_size(1)
 
 
+func test_a_character_without_its_models_is_reported() -> void:
+	for field: String in ["model", "hands", "cooked_model"]:
+		for id: String in ["potato", "chef"]:
+			var character: CharacterData = _load(id).duplicate()
+			character.set(field, null)
+			# Nobody rescues the chef, so it is never cooked.
+			var is_needed: bool = id != "chef" or field != "cooked_model"
+			assert_int(character.find_problems(id == "chef").size()).is_equal(int(is_needed))
+
+
 func _assert_missing_fields_are_reported(id: String, is_chef: bool) -> void:
 	for field: String in DocumentTable.exported_fields(_load(id)):
 		var character: CharacterData = _load(id).duplicate()

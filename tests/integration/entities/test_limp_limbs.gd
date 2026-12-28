@@ -107,17 +107,6 @@ func test_the_pose_comes_back_without_a_jump() -> void:
 	assert_bool(limbs.active).is_false()
 
 
-## A capsule has no limbs, and it can be knocked down too.
-func test_a_capsule_has_none() -> void:
-	var look: CharacterLook = auto_free(CharacterLook.new())
-	add_child(look)
-	var data: CharacterData = PLAYERS[0].duplicate()
-	data.model = null
-	look.start(data)
-	look.set_limp(true)
-	assert_bool(look.is_limp()).is_false()
-
-
 func _start(data: CharacterData, height: float) -> void:
 	var ground: LevelBlock = auto_free(LevelBlock.new())
 	ground.size = Vector3(20.0, 1.0, 20.0)
