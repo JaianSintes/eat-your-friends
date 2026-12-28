@@ -9,9 +9,12 @@
 [ext_resource type="Material" path="res://levels/kitchen/materials/mat_walls.tres" id="mat_walls"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/bin.tscn" id="bin"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="flower_pot"]
-
-[sub_resource type="StandardMaterial3D" id="counter"]
-albedo_color = Color(0.75, 0.55, 0.35, 1)
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_clock.glb" id="sm_clock"]
+[ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_dining_table.glb" id="sm_dining_table"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_door_frame.glb" id="sm_door_frame"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_gap_frame.glb" id="sm_gap_frame"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_lamp.glb" id="sm_lamp"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_picture.glb" id="sm_picture"]
 
 [sub_resource type="BoxShape3D" id="zone1"]
 size = Vector3(17, 3.5, 15)
@@ -66,7 +69,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.4, 0.9, 1.4)
-material = SubResource("counter")
+models = Array[PackedScene]([ExtResource("sm_dining_table")])
 
 [node name="Table2" type="StaticBody3D" parent="." groups=["counter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 6.4)
@@ -74,7 +77,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.4, 0.9, 1.4)
-material = SubResource("counter")
+models = Array[PackedScene]([ExtResource("sm_dining_table")])
 
 [node name="Table3" type="StaticBody3D" parent="." groups=["counter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 12.3)
@@ -82,7 +85,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.4, 0.9, 1.4)
-material = SubResource("counter")
+models = Array[PackedScene]([ExtResource("sm_dining_table")])
 
 [node name="Table4" type="StaticBody3D" parent="." groups=["counter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, 12.3)
@@ -90,7 +93,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.4, 0.9, 1.4)
-material = SubResource("counter")
+models = Array[PackedScene]([ExtResource("sm_dining_table")])
 
 [node name="Table5" type="StaticBody3D" parent="." groups=["counter"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0, 1.5)
@@ -98,7 +101,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.4, 0.9, 1.4)
-material = SubResource("counter")
+models = Array[PackedScene]([ExtResource("sm_dining_table")])
 
 [node name="Pot1" type="StaticBody3D" parent="." groups=["disguise_lookalike"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, 14.3)
@@ -314,3 +317,83 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 9)
 
 [node name="Switch3" type="Marker3D" parent="." groups=["task_switch"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.6, 0.6, 1)
+
+[node name="Lamp1Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.833, 3.05, 3.75)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp2Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.833, 3.05, 11.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp3Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.05, 3.75)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp4Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.05, 11.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp5Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.167, 3.05, 3.75)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp6Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.167, 3.05, 11.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Picture1" parent="Decor" instance=ExtResource("sm_picture")]
+transform = Transform3D(1.4, 0, 0, 0, 1.1, 0, 0, 0, 0.07, 3.2, 1.5, 0.18)
+
+[node name="Picture2" parent="Decor" instance=ExtResource("sm_picture")]
+transform = Transform3D(1.1, 0, 0, 0, 0.9, 0, 0, 0, 0.07, 8.6, 1.5, 0.18)
+
+[node name="Picture3" parent="Decor" instance=ExtResource("sm_picture")]
+transform = Transform3D(0, 0, 0.07, 0, 1.1, 0, -1.4, 0, 0, 0.18, 1.5, 6.8)
+
+[node name="Picture4" parent="Decor" instance=ExtResource("sm_picture")]
+transform = Transform3D(0, 0, 0.07, 0, 0.9, 0, -1.1, 0, 0, 0.18, 1.5, 11.2)
+
+[node name="Picture5" parent="Decor" instance=ExtResource("sm_picture")]
+transform = Transform3D(-1.4, 0, 0, 0, 1.1, 0, 0, 0, -0.07, 5.2, 1.5, 14.82)
+
+[node name="Clock" parent="Decor" instance=ExtResource("sm_clock")]
+transform = Transform3D(-0.7, 0, 0, 0, 0.7, 0, 0, 0, -0.08, 12.4, 1.75, 14.82)
+
+[node name="DoorToKitchenNorthFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17, 0, 5)
+
+[node name="DoorToKitchenSouthFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17, 0, 13.5)
+
+[node name="DoorToStaffRoomFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 15)
+
+[node name="Gap1Frame" parent="Decor" instance=ExtResource("sm_gap_frame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0, 15)

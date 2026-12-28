@@ -10,9 +10,7 @@
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/bin.tscn" id="bin"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="flower_pot"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/rock.tscn" id="rock"]
-
-[sub_resource type="StandardMaterial3D" id="shelf"]
-albedo_color = Color(0.45, 0.5, 0.6, 1)
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_container.glb" id="sm_container"]
 
 [sub_resource type="BoxShape3D" id="zone1"]
 size = Vector3(45, 3.5, 12)
@@ -67,7 +65,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(3.5, 2.2, 1.8)
-material = SubResource("shelf")
+models = Array[PackedScene]([ExtResource("sm_container")])
 
 [node name="Container2" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 7)
@@ -75,7 +73,8 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 size = Vector3(1.8, 2.2, 3.5)
-material = SubResource("shelf")
+models = Array[PackedScene]([ExtResource("sm_container")])
+quarters = 1
 
 [node name="Bin1" type="StaticBody3D" parent="." groups=["disguise_lookalike"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 11.2)
