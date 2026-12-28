@@ -1,6 +1,6 @@
 class_name TestKitchenLook
 extends GdUnitTestSuite
-## What is seen in the level: it has no boxes that nobody expects, and is where the collisions are
+## What is seen in the level: it has no boxes without a look, and is where the collisions are
 ## (GDD §8.1).
 
 const KITCHEN: PackedScene = preload("res://levels/kitchen/kitchen.tscn")
@@ -11,11 +11,9 @@ const FLAT: float = 0.13
 const TOLERANCE: float = 0.02
 ## Of the way out: small balls on the wall, over the door.
 const BULBS: StringName = &"Lights"
-## Boxes until the author approves the pieces that the pack does not have (#185). The ones that the
-## mushroom can look like are boxes too, in `levels/kitchen/objects/`.
-const WAITING: Array[String] = [
-	"Bench", "Container", "Desk", "ExitDoor", "Lockers", "Shelf", "Table"
-]
+## Around the doors and the gaps, so they are as thick as the wall and go out of its two sides.
+const FRAMES: String = "*Frame"
+const WALL: float = 0.3
 
 var _level: Node3D
 
@@ -29,11 +27,10 @@ func after() -> void:
 	_level.free()
 
 
-func test_there_are_no_other_boxes() -> void:
+func test_there_are_no_boxes_without_a_look() -> void:
 	for block: LevelBlock in _blocks():
 		var is_dressed: bool = not block.models.is_empty() or block.material is ShaderMaterial
-		var is_waiting: bool = WAITING.has(str(block.name).rstrip("0123456789"))
-		assert_bool(is_dressed).override_failure_message(block.name).is_equal(not is_waiting)
+		assert_bool(is_dressed).override_failure_message(block.name).is_true()
 
 
 ## Players stop where they see the piece. Only the taps go out of it, by the top.
@@ -69,10 +66,11 @@ func test_the_decoration_is_not_in_the_way() -> void:
 			continue
 		seen += 1
 		var box: AABB = _box_of(mesh, _level)
+		var is_frame: bool = mesh.get_parent().name.match(FRAMES)
 		(
 			assert_float(box.size[box.get_shortest_axis_index()])
 			. override_failure_message(str(mesh.get_path()))
-			. is_less(FLAT)
+			. is_less(WALL + FLAT * 2.0 if is_frame else FLAT)
 		)
 	assert_int(seen).is_greater(0)
 

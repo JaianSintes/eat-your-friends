@@ -20,8 +20,8 @@ func fingerprint() -> String:
 			var block: LevelBlock = thing
 			line = "%s %d" % [_numbers([block.size]), block.quarters]
 			line += _file_of(block.material)
-			if block.material is BaseMaterial3D:
-				line += " " + (block.material as BaseMaterial3D).albedo_color.to_html()
+			if block.material is ShaderMaterial:
+				line += _file_of((block.material as ShaderMaterial).shader)
 			for model: PackedScene in block.models:
 				line += _file_of(model)
 		elif thing is Light3D:
@@ -54,11 +54,17 @@ func _file_of(resource: Resource) -> String:
 	var path: String = resource.resource_path
 	if path.ends_with(".glb"):
 		return " %s" % FileAccess.get_md5(path)
-	# What is inside a scene has no file of its own.
-	if path.contains("::"):
-		return " in_the_scene"
+	return " %s" % _read(path).md5_text()
+
+
+## With what it includes, if it is a shader.
+func _read(path: String) -> String:
 	# A text file may have other line endings in another computer.
-	return " %s" % FileAccess.get_file_as_string(path).replace("\r", "").md5_text()
+	var text: String = FileAccess.get_file_as_string(path).replace("\r", "")
+	for line: String in text.split("\n"):
+		if line.begins_with("#include "):
+			text += _read(line.get_slice('"', 1))
+	return text
 
 
 func _numbers(vectors: Array[Vector3]) -> String:

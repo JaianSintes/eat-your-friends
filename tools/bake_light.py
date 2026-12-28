@@ -17,7 +17,12 @@ from lib import common
 SCENE = "res://levels/dev/light_baker.tscn"
 TIME_LIMIT = 600
 # The editor writes these files again, without their comments or with the values by default.
-REWRITTEN = ("project.godot", "entities/player_base/character_material.tres")
+REWRITTEN = (
+    "project.godot",
+    "entities/player_base/character_material.tres",
+    "entities/player_base/hands_material.tres",
+    "ui/theme/main_theme.tres",
+)
 
 
 def baked_meshes(output: str) -> int:

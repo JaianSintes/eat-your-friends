@@ -19,6 +19,11 @@
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/bin.tscn" id="bin"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="flower_pot"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/rock.tscn" id="rock"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_clock.glb" id="sm_clock"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_door_frame.glb" id="sm_door_frame"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_door_frame_wide.glb" id="sm_door_frame_wide"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_gap_frame.glb" id="sm_gap_frame"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_lamp.glb" id="sm_lamp"]
 
 [sub_resource type="BoxShape3D" id="zone1"]
 size = Vector3(17, 3.5, 15)
@@ -584,6 +589,110 @@ size = Vector3(0.6, 0.8, 1.5)
 models = Array[PackedScene]([ExtResource("sm_cabinet")])
 quarters = 3
 
+[node name="Lamp1Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 3.05, 18.75)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp2Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 3.05, 26.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp3Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 3.05, 21)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp4Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 3.05, 26.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp5Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.833, 3.05, 3.75)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp6Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.833, 3.05, 11.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp7Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.05, 3.75)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp8Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.05, 11.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp9Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.167, 3.05, 3.75)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp10Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.167, 3.05, 11.25)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp11Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3.05, 15.6)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp12Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 3.05, 14)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
+[node name="Lamp13Shade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.05, 16.8)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+size = Vector3(0.68, 0.45, 0.68)
+models = Array[PackedScene]([ExtResource("sm_lamp")])
+
 [node name="Decor" type="Node3D" parent="."]
 
 [node name="PanOnStove1" parent="Decor" instance=ExtResource("sm_pan")]
@@ -594,3 +703,21 @@ transform = Transform3D(0.62, 0, 0, 0, 0.09, 0, 0, 0, 1.05, 7, 0.95, 0.8)
 
 [node name="Board" parent="Decor" instance=ExtResource("sm_board")]
 transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 0.6, 5.1, 0.95, 0.72)
+
+[node name="Clock" parent="Decor" instance=ExtResource("sm_clock")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.08, 8.8, 2.2, 0.18)
+
+[node name="DoorToColdRoomFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17, 0, 5.5)
+
+[node name="Gap3Frame" parent="Decor" instance=ExtResource("sm_gap_frame")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17, 0, 13)
+
+[node name="DoorToStorageFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 15)
+
+[node name="DoorToAnnexFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 15)
+
+[node name="DoorToAlleyFrame" parent="Decor" instance=ExtResource("sm_door_frame_wide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 30)
