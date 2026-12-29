@@ -57,7 +57,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 
 ## How far the animation takes that foot from where it stands.
 func _swing(skeleton: Skeleton3D, side: int) -> Vector3:
-	var foot: int = _find_bones(skeleton, LEGS[side])[2]
+	var foot: int = Bones.find(skeleton, LEGS[side])[2]
 	var way: Vector3 = (
 		skeleton.get_bone_global_pose(foot).origin - skeleton.get_bone_global_rest(foot).origin
 	)
@@ -81,7 +81,7 @@ func _lower_body(skeleton: Skeleton3D) -> void:
 
 ## The legs hang from the root: they go down with the body.
 func _place_leg(skeleton: Skeleton3D, side: int, swing: Vector3) -> void:
-	var limb: PackedInt32Array = _find_bones(skeleton, LEGS[side])
+	var limb: PackedInt32Array = Bones.find(skeleton, LEGS[side])
 	var body: int = skeleton.find_bone(BODY)
 	var hip: Transform3D = skeleton.get_bone_global_pose(limb[0])
 	hip.origin = (
@@ -98,19 +98,12 @@ func _place_leg(skeleton: Skeleton3D, side: int, swing: Vector3) -> void:
 
 
 func _place_arm(skeleton: Skeleton3D, side: int, swing: Vector3) -> void:
-	var limb: PackedInt32Array = _find_bones(skeleton, ARMS[side])
+	var limb: PackedInt32Array = Bones.find(skeleton, ARMS[side])
 	Bones.reach(skeleton, limb, _mirror(pose.hand, side) + swing, _mirror(pose.elbow, side))
 	var hand: Transform3D = skeleton.get_bone_global_pose(limb[2])
 	var fingers: Vector3 = _mirror(pose.fingers, side).normalized()
 	hand.basis = Basis(Quaternion(hand.basis.y.normalized(), fingers)) * hand.basis
 	skeleton.set_bone_global_pose(limb[2], hand)
-
-
-func _find_bones(skeleton: Skeleton3D, names: Array) -> PackedInt32Array:
-	var bones: PackedInt32Array = []
-	for bone_name: StringName in names:
-		bones.append(skeleton.find_bone(bone_name))
-	return bones
 
 
 ## The poses are written for the right side.

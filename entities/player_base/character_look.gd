@@ -239,7 +239,7 @@ func _animate(delta: float) -> void:
 		return
 	moves.is_rolling = _is_lying
 	moves.advance(delta, _speed, _rise)
-	_squat.is_walking = moves.animation == LookMoves.CROUCH_WALK
+	_squat.is_walking = LookMoves.STEPS.has(moves.animation)
 	if moves.is_bored():
 		var reaction: StringName = LookMoves.REACTIONS.pick_random()
 		do_once(reaction)

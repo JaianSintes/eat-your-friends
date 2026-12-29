@@ -3,6 +3,14 @@ extends RefCounted
 ## What the poses made with code share. Places are in the space of the skeleton.
 
 
+## The numbers of those bones, with -1 for the ones that the skeleton does not have.
+static func find(skeleton: Skeleton3D, names: Array) -> PackedInt32Array:
+	var bones: PackedInt32Array = []
+	for bone_name: StringName in names:
+		bones.append(skeleton.find_bone(bone_name))
+	return bones
+
+
 ## Turns a bone until its child is in that direction.
 static func aim(skeleton: Skeleton3D, bone: int, child: int, target: Vector3) -> void:
 	var pose: Transform3D = skeleton.get_bone_global_pose(bone)

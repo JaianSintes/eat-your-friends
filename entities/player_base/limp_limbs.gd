@@ -66,7 +66,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var skeleton: Skeleton3D = get_skeleton()
 	var is_first: bool = _now.is_empty()
 	for index: int in LIMBS.size():
-		var bones: PackedInt32Array = _find_bones(skeleton, LIMBS[index])
+		var bones: PackedInt32Array = Bones.find(skeleton, LIMBS[index])
 		if bones.has(-1):
 			return
 		var joints: PackedVector3Array = []
@@ -85,13 +85,6 @@ func _process_modification_with_delta(delta: float) -> void:
 		var bone: int = skeleton.find_bone(eye)
 		if bone != -1:
 			skeleton.set_bone_pose_scale(bone, Vector3(1.0, CLOSED, 1.0))
-
-
-func _find_bones(skeleton: Skeleton3D, names: Array) -> PackedInt32Array:
-	var bones: PackedInt32Array = []
-	for bone_name: StringName in names:
-		bones.append(skeleton.find_bone(bone_name))
-	return bones
 
 
 ## They go on as they went, they fall, and then they stay at their distance and out of the level.
