@@ -37,11 +37,20 @@ func test_who_sees_with_its_eyes_does_not_see_it() -> void:
 
 
 func test_it_goes_down_with_who_crouches() -> void:
-	_chef.steam._process(0.0)
-	var standing: float = _chef.steam.position.y
-	_chef.head().position.y -= 0.5
-	_chef.steam._process(0.0)
-	assert_float(_chef.steam.position.y).is_equal_approx(standing - 0.5, 0.001)
+	await _wait(5)
+	var standing: Vector3 = _chef.steam.position
+	assert_float(standing.y).is_between(_chef.data.camera_height, _chef.data.body_height + 0.1)
+	_chef.set_crouched(true)
+	await _wait(30)
+	assert_float(_chef.steam.position.y).is_less(standing.y - 0.3)
+	# Its head goes forward too.
+	assert_float(_chef.steam.position.z).is_less(-0.2)
+
+
+func _wait(frames: int) -> void:
+	for _frame: int in frames:
+		await get_tree().physics_frame
+		await get_tree().process_frame
 
 
 ## How many puffs there are, how big they are and how fast they go.

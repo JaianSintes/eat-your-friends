@@ -16,7 +16,7 @@
 [ext_resource type="Script" path="res://entities/player_base/captivity.gd" id="12"]
 [ext_resource type="Script" path="res://entities/player_base/character_look.gd" id="13"]
 [ext_resource type="Script" path="res://entities/player_base/knockdown.gd" id="22"]
-[ext_resource type="Script" path="res://entities/player_base/own_hands.gd" id="23"]
+[ext_resource type="Script" path="res://entities/player_base/own_view.gd" id="23"]
 [ext_resource type="Script" path="res://entities/player_base/footsteps.gd" id="24"]
 
 [ext_resource type="Script" path="res://entities/player_base/leaps.gd" id="30"]
@@ -28,16 +28,17 @@ data = ExtResource("9")
 [node name="Collision" type="CollisionShape3D" parent="."]
 
 [node name="Visual" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 script = ExtResource("13")
+
+[node name="OwnView" type="Node" parent="."]
+script = ExtResource("23")
 
 [node name="Head" type="Node3D" parent="."]
 physics_interpolation_mode = 2
 
 [node name="Camera" type="Camera3D" parent="Head"]
 keep_aspect = 0
-
-[node name="Hands" type="Node3D" parent="Head/Camera"]
-script = ExtResource("23")
 
 [node name="Flashlight" type="SpotLight3D" parent="Head" groups=["flashlights"]]
 visible = false

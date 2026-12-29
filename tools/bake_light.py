@@ -20,7 +20,6 @@ TIME_LIMIT = 600
 REWRITTEN = (
     "project.godot",
     "entities/player_base/character_material.tres",
-    "entities/player_base/hands_material.tres",
     "ui/theme/main_theme.tres",
 )
 

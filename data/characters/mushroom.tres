@@ -3,12 +3,10 @@
 [ext_resource type="Script" path="res://data/characters/character_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_mushroom_raw.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_mushroom_cooked.glb" id="3"]
-[ext_resource type="PackedScene" path="res://assets/art/characters/sk_hands_gloves.glb" id="9"]
 [ext_resource type="Resource" path="res://entities/player_base/squats/mushroom.tres" id="12"]
 
 [resource]
 script = ExtResource("1")
-hands = ExtResource("9")
 model = ExtResource("2")
 squat = ExtResource("12")
 cooked_model = ExtResource("3")

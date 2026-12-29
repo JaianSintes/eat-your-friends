@@ -73,7 +73,7 @@ func test_a_camera_outside_the_body_is_reported() -> void:
 
 
 func test_a_character_without_its_models_is_reported() -> void:
-	for field: String in ["model", "hands", "cooked_model"]:
+	for field: String in ["model", "squat", "cooked_model"]:
 		for id: String in ["potato", "chef"]:
 			var character: CharacterData = _load(id).duplicate()
 			character.set(field, null)

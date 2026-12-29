@@ -19,9 +19,6 @@ const COLOR: Color = Color(1.0, 1.0, 1.0, 0.6)
 ## Part of the speed of the chef that the puffs keep: running, they stay behind as in a train.
 const DRAG: float = 0.6
 
-## The eyes of the chef: it crouches, and the steam goes down with it.
-var head: Node3D
-
 var _moves: ParticleProcessMaterial = ParticleProcessMaterial.new()
 
 
@@ -47,11 +44,6 @@ func _ready() -> void:
 	quad.material = puff
 	draw_pass_1 = quad
 	show_phase(0)
-
-
-func _process(_delta: float) -> void:
-	if head != null:
-		position.y = head.position.y + HEIGHT
 
 
 ## From 0, as in `HungerRules.PHASES`.

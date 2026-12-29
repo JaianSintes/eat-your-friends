@@ -29,6 +29,29 @@ static func reach(
 	aim(skeleton, limb[1], limb[2], target)
 
 
+## The same for an arm of rubber: if the place is too far, it gets longer.
+static func stretch(
+	skeleton: Skeleton3D, limb: PackedInt32Array, target: Vector3, side: Vector3
+) -> void:
+	reach(skeleton, limb, target, side)
+	var poses: Array[Transform3D] = []
+	for bone: int in limb:
+		poses.append(skeleton.get_bone_global_pose(bone))
+	var length: float = (
+		poses[0].origin.distance_to(poses[1].origin) + poses[1].origin.distance_to(poses[2].origin)
+	)
+	var factor: float = poses[0].origin.distance_to(target) / length
+	if factor <= 1.0:
+		return
+	var longer: Basis = Basis.from_scale(Vector3(1.0, factor, 1.0))
+	for index: int in limb.size():
+		var pose: Transform3D = poses[index]
+		pose.origin = poses[0].origin + (pose.origin - poses[0].origin) * factor
+		if index < 2:
+			pose.basis *= longer
+		skeleton.set_bone_global_pose(limb[index], pose)
+
+
 ## Where the elbow or the knee is, between two places.
 static func find_joint(
 	start: Vector3, target: Vector3, upper: float, lower: float, side: Vector3

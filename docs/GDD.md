@@ -211,7 +211,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 **Patata — Rodar (`Roll`).** Se tira de costado y rueda como máximo 2 s o hasta chocar.
 - La dirección se fija al activarla: la del movimiento o, si está quieta, hacia delante.
 - En llano rueda despacio y sirve de poco. En pendientes de 5° o más acelera, pero casi no se controla.
-- La cámara **da vueltas con el cuerpo** (`B3-D65`), como mucho una por segundo, y al terminar se endereza. Hacia dónde mira el jugador no cambia. Un ajuste de M7 permitirá quitarlo a quien se maree.
+- La cámara **da las mismas vueltas que el cuerpo** (`B3-D65`), sin límite, y al terminar se endereza. Lo mismo al ser derribado. Hacia dónde mira el jugador no cambia. Un ajuste lo quita a quien se maree.
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
@@ -485,7 +485,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 - **Ingredientes:** esqueleto compartido. Cada uno es un **cuerpo casi rígido con cara, y brazos y piernas idénticos para los cuatro** (`B4-D11`). Solo cambia el cuerpo, así que las animaciones se hacen una vez.
 - **Agachados** (`B4-D44`): los ingredientes van en cuclillas, casi a ras de suelo, con las piernas abiertas y las manos apoyadas. El chef va encorvado. Nadie se aplasta.
 - 9 aspectos de ingrediente: 4 normales y 5 cocinados. Más 4 disfraces para la Seta.
-- **Primera persona** (`B4-D12`): solo se ven las manos. Un modelo de manos con guantes para los cuatro ingredientes y otro para el chef. No se ve el cuerpo al mirar abajo.
+- **Primera persona** (`B4-D12`): la cámara va en la cabeza del mismo cuerpo que ven los demás, siempre y también para el chef. La sigue al andar, saltar, agacharse, rodar, ser derribado, agarrado o llevado en brazos, y macerando. Al mirar abajo se ven los brazos y los pies propios, y el chef, también su panza. La cabeza propia no se ve: taparía la vista.
 
 **Animaciones mínimas:**
 
@@ -501,7 +501,7 @@ Combinación de dos vías:
 | Vía | Para qué |
 |---|---|
 | **Assets de terceros** con licencia permitida | Entorno, muebles, objetos, texturas, música y efectos |
-| **Blender con un agente de IA** | Los cuatro ingredientes y sus variantes cocinadas, el chef, las manos y lo que no se encuentre |
+| **Blender con un agente de IA** | Los cuatro ingredientes y sus variantes cocinadas, el chef y lo que no se encuentre |
 
 - Los personajes se hacen en Blender porque comparten esqueleto y extremidades. No es realista encontrarlos ya hechos.
 - **Piloto de arte** (`B4-D23`, INICIAL): antes de cerrar M4 se lleva **un ingrediente completo**, la Seta con su variante cocinada, desde Blender hasta el juego: modelo, esqueleto, tres animaciones y contorno. Sirve para descubrir pronto si el agente llega a la calidad necesaria, en vez de en M6.
