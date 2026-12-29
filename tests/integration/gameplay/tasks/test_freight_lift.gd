@@ -9,7 +9,6 @@ const LIFT: Vector3 = Vector3(10.0, 0.0, 0.0)
 const PLACES: Dictionary[StringName, Array] = {
 	TaskDraw.LIFT_LEVER: [Vector3(0.0, 0.0, -1.0)], TaskDraw.LIFT: [LIFT]
 }
-const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 ## In front of the mechanism, next to the hatch, on its line and out.
 const WORKING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.3)
 const LEAVING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.6)

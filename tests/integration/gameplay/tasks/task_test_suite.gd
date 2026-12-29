@@ -4,6 +4,8 @@ extends SessionTestSuite
 ## of the other: only the bodies of the host are checked.
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
+const NOBODY: int = -1
 
 ## Tasks completed, as [task, players], and progress, as [task, progress], in all the machines.
 var _completed: Array[Array] = []
@@ -13,6 +15,8 @@ var _levels: Dictionary[Node, Node3D] = {}
 var _presses: int = 0
 ## Who is each one. Who is not here is an ingredient.
 var _cast: Dictionary[int, StringName] = {}
+## Which of the sessions is the chef, or NOBODY.
+var _chef_index: int = NOBODY
 ## The objects of the match, besides the ones of the tasks.
 var _spots: Array[ItemSpot] = []
 
@@ -24,6 +28,7 @@ func before_test() -> void:
 	_bodies.clear()
 	_levels.clear()
 	_cast.clear()
+	_chef_index = NOBODY
 	_spots.clear()
 	EventBus.task_completed.connect(_note_completed)
 	EventBus.task_progressed.connect(_note_progress)
@@ -39,8 +44,11 @@ func after_test() -> void:
 ## 4.7.2, a constant dictionary keeps them as an Array inside, and reading them can crash.
 func _create_match(count: int, places: Dictionary[StringName, Array]) -> Array[Node]:
 	var sessions: Array[Node] = await _create_sessions(count)
+	if _chef_index != NOBODY:
+		_cast[_id(sessions[_chef_index])] = GameConfig.CHEF
 	for session: Node in sessions:
-		var body: PlayerBase = PLAYER.instantiate()
+		var is_the_chef: bool = _cast.get(_id(session)) == GameConfig.CHEF
+		var body: PlayerBase = (CHEF if is_the_chef else PLAYER).instantiate()
 		sessions[0].add_child(body)
 		body.set_physics_process(false)
 		body.sync.set("_body", body)

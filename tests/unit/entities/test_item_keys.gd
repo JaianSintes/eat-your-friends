@@ -110,6 +110,18 @@ func test_with_its_hands_busy_the_charge_is_lost() -> void:
 	assert_array(_asked).is_equal([[&"charge"], [&"charge"]])
 
 
+## Opening the menu is not letting go of the key.
+func test_a_menu_does_not_throw_what_was_charged() -> void:
+	_keys.pockets.add(7)
+	_update()
+	_hold_throw(0.5)
+	_intent = PlayerIntent.new()
+	_intent.is_interrupted = true
+	_update()
+	assert_array(_asked).is_equal([[&"charge"]])
+	assert_float(_keys.charge()).is_equal(ItemKeys.NOT_CHARGING)
+
+
 func test_with_its_hands_busy_nothing_is_asked_for() -> void:
 	_keys.pockets.add(7)
 	_intent.wants_drop = true

@@ -136,7 +136,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D38 | Objeto caído | Cae al perderlo; vuelve a su origen a los 5 s si es inaccesible | INICIAL | GDD §7.1 | Asistente | 2026-12-22 |
 | B3-D39 | Información de tareas | Nadie tiene una lista de las tareas, tampoco el chef: cada uno explora y descubre qué hacer | CERRADA | GDD §5.5 | Autor | 2026-12-25 |
 | B3-D40 | Choque entre ingredientes | No chocan entre sí | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
-| B3-D41 | Detalles de habilidades | Disfraz con 1-4, velocidades de Rodar y empuje de Embestida. [C] El disfraz se elige en una rueda con Q | INICIAL | GDD §4.3, An. A, CONTENIDO §13.1 | Asistente | 2026-12-22 |
+| B3-D41 | Detalles de habilidades | Disfraz con las teclas 6 a 9 (`B7-D10`), velocidades de Rodar y empuje de Embestida. [C] El disfraz se elige en una rueda con Q | INICIAL | GDD §4.3, An. A, CONTENIDO §13.1 | Asistente | 2026-12-22 |
 | B3-D42 | Pasos del chef | 12 m de pie, 2 m agachado | INICIAL | GDD §9 | Asistente | 2026-12-22 |
 | B3-D43 | Resistencia agotada | Hay que soltar la tecla de esprintar para volver a hacerlo | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D44 | Control en el aire | `air_control` es la parte de la velocidad que obedece a las teclas; el resto es la del despegue | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |

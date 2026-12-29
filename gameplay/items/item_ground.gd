@@ -39,7 +39,7 @@ func find_room(from: Vector3, way: Vector3) -> Vector3:
 
 ## An ingredient can be there, or next to it with nothing in between, as beside a counter.
 func can_be_reached(place: Vector3) -> bool:
-	if place.y > GameConfig.balance.max_standing_height or _is_forbidden(place):
+	if place.y > GameConfig.balance.max_standing_height + SKIN or _is_forbidden(place):
 		return false
 	if _can_stand_at(place):
 		return true

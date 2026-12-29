@@ -6,7 +6,7 @@ extends VBoxContainer
 const USUAL: StringName = &"HudText"
 const MARKED: StringName = &"HudGood"
 
-var _keys: ItemKeys
+var _player: PlayerBase
 var _board: ItemBoard
 var _lines: Array[Label] = []
 
@@ -18,10 +18,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_keys) or _keys.pockets == null:
-		hide()
+	# Who is captured carries nothing, and who is out of the match sees it from another player.
+	visible = is_instance_valid(_player) and not _player.captivity.is_active()
+	if not visible:
 		return
-	var pockets: Pockets = _keys.pockets
+	var keys: ItemKeys = _player.item_keys
+	var pockets: Pockets = keys.pockets
 	for slot: int in _lines.size():
 		var item: Item = _board.find(pockets.at(slot))
 		var number: int = slot + 1
@@ -31,26 +33,25 @@ func _process(_delta: float) -> void:
 			else tr("UI_HUD_SLOT") % [number, tr(ItemData.name_key_of(item.id))]
 		)
 		_lines[slot].theme_type_variation = MARKED if slot == pockets.active else USUAL
-	_charge.modulate.a = 0.0 if _keys.charge() == ItemKeys.NOT_CHARGING else 1.0
-	_charge.value = maxf(_keys.charge(), 0.0)
+	_charge.modulate.a = 0.0 if keys.charge() == ItemKeys.NOT_CHARGING else 1.0
+	_charge.value = maxf(keys.charge(), 0.0)
 
 
-func watch(keys: ItemKeys, board: ItemBoard) -> void:
-	_keys = keys
+## Without slots there is nothing to see.
+func watch(player: PlayerBase, board: ItemBoard) -> void:
+	_player = player
 	_board = board
 	for line: Label in _lines:
 		line.queue_free()
 	_lines.clear()
-	if keys.pockets == null:
-		return
-	for _slot: int in keys.pockets.size():
+	for _slot: int in player.item_keys.pockets.size():
 		var line: Label = Label.new()
 		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		add_child(line)
 		_lines.append(line)
-	show()
 
 
+## The match is over.
 func stop() -> void:
-	_keys = null
+	_player = null

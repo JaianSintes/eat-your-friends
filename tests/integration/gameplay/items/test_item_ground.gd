@@ -51,6 +51,17 @@ func test_over_the_highest_place_it_cannot() -> void:
 	assert_bool(_ground().can_be_reached(PLACE + Vector3.UP * (height + 0.1))).is_false()
 
 
+## The top of the shelves is exactly at that height, and the engine is not exact.
+func test_on_the_highest_place_it_can() -> void:
+	var height: float = GameConfig.balance.max_standing_height
+	_add_block(Vector3(3.0, height, 3.0), PLACE)
+	await _wait()
+	var landing: Vector3 = _ground().find_landing(PLACE + Vector3.UP * (height + 0.5))
+	assert_float(landing.y).is_equal_approx(height, 0.01)
+	for error: float in [0.0, 0.001]:
+		assert_bool(_ground().can_be_reached(landing + Vector3.UP * error)).is_true()
+
+
 ## The centre of who carried it was over the edge: there it touches the counter.
 func test_beside_a_counter_it_can_unless_it_is_enclosed() -> void:
 	for side: Vector3 in SIDES:

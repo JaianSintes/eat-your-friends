@@ -105,6 +105,18 @@ func test_the_keys_of_the_slots_reach_the_character() -> void:
 		assert_vector(Vector2i(intent.slot, intent.slot_step)).is_equal(expected[action])
 
 
+## Without the mouse captured, a key that was held is not let go: it is interrupted.
+func test_with_a_menu_open_what_was_held_is_interrupted() -> void:
+	var input: PlayerInput = auto_free(PlayerInput.new())
+	Input.action_press("throw_item")
+	assert_bool(input.read_keys().is_interrupted).is_false()
+	var intent: PlayerIntent = input.read(0.0)
+	Input.action_release("throw_item")
+	assert_bool(PlayerInput.is_captured()).is_false()
+	assert_bool(intent.holds_throw).is_false()
+	assert_bool(intent.is_interrupted).is_true()
+
+
 func test_the_vertical_axis_can_be_inverted() -> void:
 	var settings: UserSettings = UserSettings.new()
 	assert_vector(PlayerInput.angles(Vector2(100.0, 10.0), settings)).is_equal_approx(

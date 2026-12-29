@@ -202,7 +202,7 @@ Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velo
 Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfitrión.
 
 **Seta — Camuflaje (`Camouflage`).** Se planta y se convierte en un objeto: roca, caja, maceta o cubo de basura.
-- El disfraz se elige con las teclas 1 a 4 y se recuerda. La tecla de habilidad lo activa al instante, en cualquier parte del mapa y estando en el suelo.
+- El disfraz se elige con las teclas 6 a 9 (`B7-D10`) y se recuerda. La tecla de habilidad lo activa al instante, en cualquier parte del mapa y estando en el suelo.
 - Dura hasta que la Seta se mueve o pulsa la habilidad otra vez. Enfriamiento de 8 s desde que termina.
 - Mientras dura puede mirar alrededor y hablar. Su voz sale del objeto.
 - **El Olfato la revela y el chef puede agarrarla como a cualquiera** (`B3-D26`).

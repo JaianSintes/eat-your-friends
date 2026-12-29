@@ -141,7 +141,7 @@ func _watch_items(player: PlayerBase) -> void:
 	keys.dropped.connect(items.drop)
 	keys.charge_started.connect(items.charge)
 	keys.thrown.connect(func(seconds: float) -> void: items.throw(-player.head().basis.z, seconds))
-	_slots.watch(keys, items.board)
+	_slots.watch(player, items.board)
 
 
 func _on_everybody_loaded() -> void:

@@ -240,6 +240,21 @@ func test_the_chef_has_its_own_slots_and_objects() -> void:
 	assert_bool(_object_for(SALT, true)).is_true()
 
 
+## In its machine the object is not even offered, but the host does not trust it.
+func test_the_chef_cannot_take_a_fourth_object() -> void:
+	_chef_index = 1
+	var sessions: Array[Node] = await _create_items(2)
+	for id: StringName in [SALT, PLATE, KNIFE]:
+		await _take(sessions, 1, id)
+	assert_bool(_item(sessions[1], BAND).interactable.is_available_to(_id(sessions[1]))).is_false()
+	_press(sessions[1], _item(sessions[1], BAND).interactable)
+	await _wait_for_the_host()
+	assert_int(_carrier_of(sessions[0], BAND)).is_equal(0)
+	assert_array(_slots(sessions[0], _id(sessions[1]))).contains_exactly_in_any_order(
+		[SALT, PLATE, KNIFE]
+	)
+
+
 func _object_for(id: StringName, is_the_chef: bool) -> bool:
 	var item: Item = auto_free(Item.create(1, ItemSpot.new(id, Transform3D.IDENTITY)))
 	add_child(item)

@@ -3,9 +3,11 @@ extends GdUnitTestSuite
 ## What the player sees of what it carries (GDD §8.2).
 
 const SLOTS: PackedScene = preload("res://ui/hud/item_slots.tscn")
+const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const ID: int = 1
 
 var _slots: ItemSlots
+var _player: PlayerBase
 var _keys: ItemKeys
 var _board: ItemBoard
 var _locale: String
@@ -16,7 +18,9 @@ func before_test() -> void:
 	TranslationServer.set_locale("es")
 	_slots = auto_free(SLOTS.instantiate())
 	add_child(_slots)
-	_keys = auto_free(ItemKeys.new())
+	_player = auto_free(PLAYER.instantiate())
+	add_child(_player)
+	_keys = _player.item_keys
 	_board = ItemBoard.new()
 	_board.add_player(ID, 3)
 	_keys.pockets = _board.pockets_of(ID)
@@ -28,7 +32,7 @@ func after_test() -> void:
 
 func test_out_of_a_match_it_is_hidden() -> void:
 	assert_bool(_slots.visible).is_false()
-	_slots.watch(_keys, _board)
+	_slots.watch(_player, _board)
 	await get_tree().process_frame
 	assert_bool(_slots.visible).is_true()
 	_slots.stop()
@@ -36,8 +40,22 @@ func test_out_of_a_match_it_is_hidden() -> void:
 	assert_bool(_slots.visible).is_false()
 
 
+## Out of the match it would look like the slots of who is followed.
+func test_who_is_captured_or_out_has_no_slots() -> void:
+	_slots.watch(_player, _board)
+	_player.captivity.be_placed(Vector3.ZERO)
+	await get_tree().process_frame
+	assert_bool(_slots.visible).is_false()
+	_player.captivity.be_released(Vector3.ZERO)
+	await get_tree().process_frame
+	assert_bool(_slots.visible).is_true()
+	_player.captivity.be_out(Captivity.ESCAPED)
+	await get_tree().process_frame
+	assert_bool(_slots.visible).is_false()
+
+
 func test_each_slot_says_what_it_has() -> void:
-	_slots.watch(_keys, _board)
+	_slots.watch(_player, _board)
 	_give(&"salt")
 	_give(&"rubber_band")
 	await get_tree().process_frame
@@ -49,7 +67,7 @@ func test_each_slot_says_what_it_has() -> void:
 
 
 func test_the_bar_is_only_seen_while_it_charges() -> void:
-	_slots.watch(_keys, _board)
+	_slots.watch(_player, _board)
 	_give(&"salt")
 	var bar: ProgressBar = _slots.get_node("Charge")
 	await get_tree().process_frame
@@ -66,10 +84,10 @@ func test_the_bar_is_only_seen_while_it_charges() -> void:
 
 ## A new match, with another role.
 func test_it_can_watch_somebody_else() -> void:
-	_slots.watch(_keys, _board)
+	_slots.watch(_player, _board)
 	_board.add_player(ID + 1, 2)
 	_keys.pockets = _board.pockets_of(ID + 1)
-	_slots.watch(_keys, _board)
+	_slots.watch(_player, _board)
 	await get_tree().process_frame
 	assert_int(_lines().size()).is_equal(2)
 

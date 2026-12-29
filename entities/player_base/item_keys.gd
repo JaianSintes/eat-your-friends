@@ -41,7 +41,7 @@ func update(delta: float, intent: PlayerIntent, can_use: bool) -> void:
 		_choose_slot(intent)
 	if is_ready and intent.wants_drop:
 		dropped.emit()
-	_charge(delta, intent.holds_throw, is_ready)
+	_charge(delta, intent.holds_throw, is_ready and not intent.is_interrupted)
 
 
 ## From 0 to 1, or NOT_CHARGING.
