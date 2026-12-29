@@ -5,10 +5,12 @@
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_steak_half.glb" id="3"]
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_steak_cooked.glb" id="4"]
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_hands_gloves.glb" id="9"]
+[ext_resource type="Resource" path="res://entities/player_base/squats/steak.tres" id="12"]
 
 [resource]
 script = ExtResource("1")
 model = ExtResource("2")
+squat = ExtResource("12")
 half_cooked_model = ExtResource("3")
 cooked_model = ExtResource("4")
 hands = ExtResource("9")

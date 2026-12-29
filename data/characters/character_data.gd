@@ -32,7 +32,7 @@ const ONLY_INGREDIENTS: Array[StringName] = [
 	&"captures_to_eliminate",
 ]
 const ONLY_CHEF: Array[StringName] = [&"step_height"]
-const MODELS: Array[StringName] = [&"model", &"hands"]
+const MODELS: Array[StringName] = [&"model", &"squat", &"hands"]
 const ONLY_INGREDIENTS_MODELS: Array[StringName] = [&"cooked_model"]
 
 @export_group("Look")
@@ -41,6 +41,8 @@ const ONLY_INGREDIENTS_MODELS: Array[StringName] = [&"cooked_model"]
 @export var model: PackedScene
 @export var half_cooked_model: PackedScene
 @export var cooked_model: PackedScene
+## How it looks when it crouches.
+@export var squat: SquatPose
 ## What its player sees of itself.
 @export var hands: PackedScene
 

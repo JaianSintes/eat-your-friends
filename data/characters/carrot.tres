@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_carrot_raw.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_carrot_cooked.glb" id="3"]
 [ext_resource type="PackedScene" path="res://assets/art/characters/sk_hands_gloves.glb" id="9"]
+[ext_resource type="Resource" path="res://entities/player_base/squats/carrot.tres" id="12"]
 
 [resource]
 script = ExtResource("1")
 model = ExtResource("2")
+squat = ExtResource("12")
 cooked_model = ExtResource("3")
 hands = ExtResource("9")
 walk_speed = 4.0

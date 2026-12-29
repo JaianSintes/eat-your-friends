@@ -290,7 +290,7 @@ func _set_height(height: float) -> void:
 	_shape.radius = data.body_radius
 	_shape.height = height
 	_collision.position.y = height * 0.5
-	visual.set_height(height)
+	visual.set_crouched(is_crouched)
 
 
 ## Only for who plays: with its ability, and not because somebody has knocked it down. It stops

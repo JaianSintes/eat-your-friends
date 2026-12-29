@@ -77,8 +77,9 @@ func _process_modification_with_delta(delta: float) -> void:
 			_last.resize(_now.size())
 			_last[index] = _now[index].duplicate()
 		_advance(index, joints, delta)
-		_turn(skeleton, bones[0], bones[1], _now[index][0])
-		_turn(skeleton, bones[1], bones[2], _now[index][1])
+		var to_skeleton: Transform3D = skeleton.global_transform.affine_inverse()
+		Bones.aim(skeleton, bones[0], bones[1], to_skeleton * _now[index][0])
+		Bones.aim(skeleton, bones[1], bones[2], to_skeleton * _now[index][1])
 	_last_delta = delta
 	for eye: StringName in EYES:
 		var bone: int = skeleton.find_bone(eye)
@@ -125,14 +126,3 @@ func _out_of_the_level(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vect
 	var place: Vector3 = hit["position"]
 	var normal: Vector3 = hit["normal"]
 	return to + normal * maxf((place - to).dot(normal) + THICKNESS, 0.0)
-
-
-## Points a bone to where its child has to be.
-func _turn(skeleton: Skeleton3D, bone: int, child: int, target: Vector3) -> void:
-	var pose: Transform3D = skeleton.get_bone_global_pose(bone)
-	var now: Vector3 = skeleton.get_bone_global_pose(child).origin - pose.origin
-	var wanted: Vector3 = skeleton.global_transform.affine_inverse() * target - pose.origin
-	if now.is_zero_approx() or wanted.is_zero_approx():
-		return
-	pose.basis = Basis(Quaternion(now.normalized(), wanted.normalized())) * pose.basis
-	skeleton.set_bone_global_pose(bone, pose)
