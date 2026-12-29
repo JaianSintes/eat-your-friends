@@ -35,4 +35,4 @@ func _look_at(place: Vector3) -> void:
 
 
 func _eye() -> Vector3:
-	return _body.head().global_position
+	return _body.global_transform * _body.eyes().origin

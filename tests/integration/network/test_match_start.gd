@@ -12,6 +12,12 @@ func before_test() -> void:
 	_ready_sessions.clear()
 
 
+func after_test() -> void:
+	super()
+	GameConfig.debug_ingredient_size = 0
+	GameConfig.use_ingredient_size(GameConfig.balance.ingredient_size)
+
+
 func test_nobody_starts_until_the_last_one_has_loaded() -> void:
 	var sessions: Array[Node] = await _start_match(3)
 	_report(sessions[1])

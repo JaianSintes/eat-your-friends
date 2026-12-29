@@ -42,6 +42,9 @@ func test_who_plays_sees_its_own_body_without_its_head() -> void:
 			assert_array(DrawnBody.vertices_of(body.visual, [part])).is_empty()
 		for part: StringName in [&"hand_l", &"hand_r", &"foot_l", &"foot_r"]:
 			assert_array(DrawnBody.vertices_of(body.visual, [part])).is_not_empty()
+		if id != GameConfig.CHEF:
+			body.visual.set_cooked()
+			assert_array(DrawnBody.vertices_of(body.visual, [&"eye_l"])).is_empty()
 		for mesh: MeshInstance3D in body.visual.meshes():
 			assert_int(mesh.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		body.free()

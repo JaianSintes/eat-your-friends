@@ -118,7 +118,9 @@ func _physics_process(delta: float) -> void:
 		ability_pressed.emit()
 	_states.update(delta)
 	interactor.is_active = has_keys and can_use_objects()
-	var seen: Transform3D = global_transform * eyes()
+	# From where it was drawn, and with what the mouse has turned since then.
+	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
+	var seen: Transform3D = Transform3D(look * _camera.basis, global_transform * eyes().origin)
 	interactor.update(delta, intent.wants_interact, _head.global_position, seen)
 
 
