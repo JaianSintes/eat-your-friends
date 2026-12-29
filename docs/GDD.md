@@ -184,9 +184,10 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velocidad: su esprint iguala al chef, pero se agota. Los valores están en el Anexo A.
 
 - **Esprintar** consume resistencia. Al agotarse, camina, y hay que soltar la tecla para volver a esprintar (`B3-D43`). Se recarga tras 1,5 s sin esprintar.
-- **Agacharse** reduce la velocidad y el ruido, y permite cruzar huecos por los que el chef no cabe.
+- **Agacharse** reduce la velocidad y el ruido, y hace falta para cruzar los huecos por los que el chef no cabe (`B3-D71`).
 - **Saltar**: salto normal, con coyote time y buffer. No hay «vault» ni trepar.
 - Los ingredientes **no chocan entre sí** (`B3-D40`), para que nadie bloquee un hueco ni haya tirones en red. Sí chocan con el chef y con el escenario.
+- **Tamaño** (`B3-D69`). Hay tres para elegir jugando: 75, 65 y 50 % del que tienen sus modelos. Mientras el autor no elija, 65 %. Con él cambian a la vez el cuerpo, la cámara y la altura de los huecos, y no las velocidades, el salto ni los disfraces (`B3-D70`). En las compilaciones de depuración, el anfitrión lo cambia en la sala, y vale para toda la partida.
 - Todos los ingredientes tienen el mismo tamaño de colisión y las mismas velocidades. Solo los distinguen la habilidad y, en el Filete, el número de capturas.
 
 ### 4.2 Linterna
@@ -388,7 +389,7 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 |---|---|
 | Toda sala tiene al menos 2 accesos para el chef | Evita acampadas y callejones sin salida |
 | Puertas de 1,2 × 2,5 m como mínimo | El chef debe caber |
-| Huecos exclusivos de ingredientes: 0,8 × 0,8 m y **2,4 m de largo como máximo**, con dos bocas accesibles para el chef | Más largos serían un refugio inalcanzable |
+| Huecos exclusivos de ingredientes: 0,8 m de ancho, tan bajos que hay que agacharse (`gap_height`), y **2,4 m de largo como máximo**, con dos bocas accesibles para el chef | Más largos serían un refugio inalcanzable |
 | Ninguna superficie pisable a más de 2,2 m de altura | Quedaría fuera del agarre |
 | Encimeras y cajas a 0,9-1,2 m | Se suben con un salto de 1,3 m |
 | Al menos dos rampas de 5° a 15° | Dan sentido a Rodar |
@@ -396,7 +397,7 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 | Objetos parecidos a los disfraces repartidos por todas las zonas | El camuflaje debe ser creíble |
 | Chef y ingredientes aparecen a 35 m o más de recorrido | Sustituye al periodo de gracia |
 
-> **[C]** Un corte de luz deja a oscuras todo el mapa, con una luz roja tenue (§8). Los huecos para ingredientes serán más bajos: habrá que agacharse (§2).
+> **[C]** Un corte de luz deja a oscuras todo el mapa, con una luz roja tenue (§8).
 
 ### 8.2 HUD en partida
 
@@ -587,6 +588,8 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Partida | `results_duration` | 20 | s |
 | Movimiento | `speed_tolerance` | 1,25 | × |
 | Interacción | `interact_ray_length` | 2 | m |
+| Tamaño | `ingredient_size` | 65 | % |
+| Altura | `max_standing_height` | 2,2 | m |
 | Salida | `exit_open_duration` | 30 | s |
 | Salida | `exit_closed_reveal_interval` | 10 | s |
 | Último | `last_survivor_duration` | 90 | s |
@@ -629,7 +632,7 @@ Cuando `smell_wall_radius_by_phase` es mayor que 0, fija también hasta dónde s
 
 ### A.2 `CharacterData` de los ingredientes (`data/characters/*.tres`)
 
-Los cuatro comparten todos los valores salvo `captures_to_eliminate`.
+Los cuatro comparten todos los valores salvo `captures_to_eliminate`. Los del cuerpo y la cámara dependen del tamaño (A.5).
 
 | Campo | Valor | Unidad |
 |---|---|---|
@@ -645,9 +648,6 @@ Los cuatro comparten todos los valores salvo `captures_to_eliminate`.
 | `coyote_time` | 0,15 | s |
 | `jump_buffer` | 0,15 | s |
 | `air_control` | 0,8 | × |
-| `body_height` / `body_height_crouched` | 1,0 / 0,6 | m |
-| `body_radius` | 0,3 | m |
-| `camera_height` / `camera_height_crouched` | 0,85 / 0,45 | m |
 | `fov_horizontal` | 90 | ° |
 | `flashlight_range` / `flashlight_angle` | 12 / 45 | m / ° |
 | `captures_to_eliminate` | 2 (Filete: 3) (CERRADA) | — |
@@ -690,3 +690,16 @@ La velocidad de pie viene de `chef_speed_by_phase`. La gravedad y el control en 
 | Embestida | `tumble_distance` | 1,5 | m |
 | Embestida | `knockdown_duration` | 1,5 | s |
 | Embestida | `cooldown` | 8 | s |
+
+### A.5 `IngredientSize` (`data/characters/sizes/*.tres`)
+
+En metros. Todos son A CONFIRMAR (`B3-D70`): cuando el autor elija uno, los otros dos desaparecen.
+
+| Campo | 75 % | 65 % | 50 % |
+|---|---|---|---|
+| `gap_height` | 0,55 | 0,49 | 0,40 |
+| `body_height` | 0,75 | 0,65 | 0,50 |
+| `body_height_crouched` | 0,45 | 0,39 | 0,30 |
+| `body_radius` | 0,23 | 0,20 | 0,15 |
+| `camera_height` | 0,64 | 0,55 | 0,43 |
+| `camera_height_crouched` | 0,34 | 0,29 | 0,23 |

@@ -133,11 +133,11 @@ size = Vector3(2.2, 3.9, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="Gap4Top" type="StaticBody3D" parent="." groups=["ingredient_gap"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.8, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0.49, 15)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(0.8, 3, 0.3)
+size = Vector3(0.8, 3.31, 0.3)
 material = ExtResource("mat_walls")
 
 [node name="WallSouth3" type="StaticBody3D" parent="."]
@@ -278,5 +278,5 @@ models = Array[PackedScene]([ExtResource("sm_lamp")])
 [node name="DoorToAnnexFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 15)
 
-[node name="Gap4Frame" parent="Decor" instance=ExtResource("sm_gap_frame")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, 15)
+[node name="Gap4Frame" parent="Decor" groups=["ingredient_gap_frame"] instance=ExtResource("sm_gap_frame")]
+transform = Transform3D(1, 0, 0, 0, 0.6125, 0, 0, 0, 1, 6.6, 0, 15)

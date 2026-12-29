@@ -14,6 +14,9 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 	&"steak": &"dash",
 }
 
+## The sizes that the ingredients can have, in percent, until the author chooses one (GDD §4.1).
+const SIZES: Array[int] = [75, 65, 50]
+
 ## The theme of the interface names no font, for the same reason as the texts.
 const FONT: String = "res://assets/fonts/ui_font_grandstander.ttf"
 ## One of the styles of the theme for each thickness of the font.
@@ -34,11 +37,18 @@ const SAVE_DELAY: float = 1.0
 
 ## Only in debug builds: start a match with less than 4 players (GDD §2.2).
 var debug_allow_small_matches: bool = true
+## Only in debug builds: one of `SIZES` for the matches that this machine hosts. 0 is the one of
+## the balance.
+var debug_ingredient_size: int = 0
 ## What the player chooses for itself. It is changed with `change_setting`.
 var settings: UserSettings = UserSettings.new()
 var graphics: GraphicsQuality
 var balance: BalanceConfig
 var characters: Dictionary[StringName, CharacterData] = {}
+## By their percent.
+var sizes: Dictionary[int, IngredientSize] = {}
+## The one that all the ingredients have now.
+var ingredient_size: IngredientSize
 ## By their own identifier.
 var abilities: Dictionary[StringName, AbilityData] = {}
 
@@ -124,8 +134,30 @@ func load_data(folder: String) -> PackedStringArray:
 			problems.append("%s is missing or is not a CharacterData" % path)
 			continue
 		characters[id] = character
-		problems.append_array(_with_path(path, character.find_problems(id == CHEF)))
+	problems.append_array(_load_sizes(folder))
+	if balance != null and not use_ingredient_size(balance.ingredient_size):
+		problems.append("ingredient_size is not one of the sizes of the ingredients")
+	for id: StringName in characters:
+		path = folder.path_join("characters/%s.tres" % id)
+		problems.append_array(_with_path(path, characters[id].find_problems(id == CHEF)))
 	return problems + _load_abilities(folder)
+
+
+## All the machines of a match have to use the same one. Returns false if there is no such size.
+func use_ingredient_size(percent: int) -> bool:
+	if not sizes.has(percent):
+		return false
+	ingredient_size = sizes[percent]
+	for id: StringName in characters:
+		if id != CHEF:
+			ingredient_size.apply_to(characters[id])
+	return true
+
+
+## In percent, for the matches that this machine hosts.
+func wanted_ingredient_size(is_debug_build: bool = OS.is_debug_build()) -> int:
+	var is_chosen: bool = is_debug_build and sizes.has(debug_ingredient_size)
+	return debug_ingredient_size if is_chosen else balance.ingredient_size
 
 
 func use_quality(id: String) -> void:
@@ -146,12 +178,6 @@ func load_texts(folder: String) -> PackedStringArray:
 		else:
 			TranslationServer.add_translation(texts)
 	return problems
-
-
-## Nobody can stand higher than this (GDD §8.1): the chef grabs the ingredients by their centre,
-## and could not reach them. All the ingredients have the same size.
-func highest_floor() -> float:
-	return balance.grab_max_height - characters[INGREDIENT].body_height * 0.5
 
 
 ## Of anybody, at any moment of the match.
@@ -194,6 +220,20 @@ func _apply(id: StringName) -> void:
 		Engine.max_fps = settings.max_fps if settings.max_fps > 0 else _starting_max_fps
 	elif id in SettingsEffects.WINDOW and not _settings_path.is_empty():
 		SettingsEffects.apply_window(settings, get_window())
+
+
+func _load_sizes(folder: String) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	sizes.clear()
+	for percent: int in SIZES:
+		var path: String = folder.path_join("characters/sizes/size_%d.tres" % percent)
+		var size: IngredientSize = _load_resource(path) as IngredientSize
+		if size == null:
+			problems.append("%s is missing or is not an IngredientSize" % path)
+			continue
+		sizes[percent] = size
+		problems.append_array(_with_path(path, size.find_problems()))
+	return problems
 
 
 func _load_abilities(folder: String) -> PackedStringArray:

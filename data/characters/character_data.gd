@@ -4,7 +4,8 @@ extends Resource
 ## files.
 ##
 ## A field that does not apply to a character stays at 0: the chef has no stamina, and its
-## standing speed comes from BalanceConfig.chef_speed_by_phase.
+## standing speed comes from BalanceConfig.chef_speed_by_phase. The body and the camera of the
+## ingredients are not in their files: GameConfig puts there the ones of an IngredientSize.
 
 const COMMON: Array[StringName] = [
 	&"crouch_speed",
@@ -72,6 +73,9 @@ const ONLY_INGREDIENTS_MODELS: Array[StringName] = [&"cooked_model"]
 
 @export_group("Capture")
 @export var captures_to_eliminate: int
+
+## How big its model is shown. It comes with the size.
+var model_scale: float = 1.0
 
 
 ## Fields without a valid value. Empty when everything is right. The role comes from outside:

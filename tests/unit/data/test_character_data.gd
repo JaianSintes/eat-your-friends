@@ -5,6 +5,7 @@ const GDD: String = "res://docs/GDD.md"
 const INGREDIENTS: Array[String] = ["mushroom", "potato", "carrot", "steak"]
 
 
+## Their bodies are looked at with the sizes.
 func test_every_ingredient_has_the_values_of_annex_a() -> void:
 	var rows: Array[PackedStringArray] = DocumentTable.rows_after(GDD, "A.2 `CharacterData`")
 	for id: String in INGREDIENTS:

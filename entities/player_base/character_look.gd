@@ -230,6 +230,6 @@ func _place() -> void:
 		posture * Basis.from_scale(Vector3(1.0, stretch, 1.0)),
 		Vector3.UP * middle - posture * Vector3.UP * length * 0.5
 	)
-	_model.transform = place
+	_model.transform = place * Transform3D(Basis.from_scale(Vector3.ONE * _data.model_scale))
 	if _changing > 0.0:
-		_model.transform = _from.interpolate_with(place, 1.0 - _changing / GET_UP)
+		_model.transform = _from.interpolate_with(_model.transform, 1.0 - _changing / GET_UP)

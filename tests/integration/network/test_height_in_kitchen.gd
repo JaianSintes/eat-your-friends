@@ -36,8 +36,16 @@ func test_the_edges_hold_the_body() -> void:
 		assert_int(checked).is_greater(100)
 
 
-## It jumps over a box of the storage and stays between it and the wall, held by its sides.
+## It jumps over a box of the storage and stays between it and the wall, held by its sides. There
+## is room for the body there, so the wall is made thicker.
 func test_what_holds_the_body_by_its_sides_counts() -> void:
+	const WALL: float = 15.15
+	const BOX: float = 15.75
+	var thickness: float = BOX - WALL - _player.data.body_radius * 2.0
+	var slab: LevelBlock = LevelBlock.new()
+	slab.size = Vector3(2.0, 3.0, thickness)
+	slab.position = Vector3(24.4, 0.0, WALL + thickness * 0.5)
+	_level.add_child(slab)
 	for x: float in [24.32, 24.39, 24.46]:
 		await _start(Vector3(x, 0.0, 17.2))
 		_keys.yaw = 0.0

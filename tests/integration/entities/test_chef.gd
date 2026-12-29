@@ -153,14 +153,17 @@ func test_the_chef_and_an_ingredient_do_not_pass_through_each_other() -> void:
 
 ## With the delay, the copy of the chef can appear over somebody who is next to a wall.
 func test_nobody_is_pushed_through_the_level() -> void:
-	_add_box(Vector3(1.0, 4.0, 20.0), Vector3(1.0, 2.0, 0.0))
+	const WALL: float = 0.5
+	_add_box(Vector3(1.0, 4.0, 20.0), Vector3(WALL + 0.5, 2.0, 0.0))
 	for place: Vector3 in [Vector3.ZERO, Vector3(-0.3, 0.0, 0.0), Vector3(0.0, -0.2, 0.3)]:
 		var ingredient: PlayerBase = _add(INGREDIENT, Vector3(0.15, 0.0, 0.0))
 		var chef: PlayerBase = _add_copy(CHEF, place)
 		for _step: int in 30:
 			await get_tree().physics_frame
 			assert_float(ingredient.global_position.y).is_equal_approx(0.0, 0.02)
-			assert_float(ingredient.global_position.x).is_less(0.22)
+			assert_float(ingredient.global_position.x).is_less(
+				WALL - ingredient.data.body_radius + 0.02
+			)
 		ingredient.free()
 		chef.free()
 
@@ -175,7 +178,10 @@ func test_nobody_stands_on_the_head_of_the_chef() -> void:
 	var ingredient: PlayerBase = _add(INGREDIENT, Vector3(0.1, 2.6, 0.0))
 	await _wait(60)
 	assert_float(ingredient.global_position.y).is_equal_approx(0.0, 0.02)
-	assert_float(ingredient.global_position.distance_to(chef.global_position)).is_greater(0.7)
+	var touching: float = chef.data.body_radius + ingredient.data.body_radius
+	assert_float(ingredient.global_position.distance_to(chef.global_position)).is_greater(
+		touching - 0.1
+	)
 
 
 ## A crouched ingredient can be pushed faster than it walks, but only by the chef.

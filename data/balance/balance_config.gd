@@ -7,6 +7,7 @@ const HUNGER_PHASES: int = 3
 const CAN_BE_ZERO: Array[StringName] = [&"hunger_phase_start", &"smell_wall_radius_by_phase"]
 ## Pairs that only make sense in this order: the first one is the smaller.
 const ASCENDING: Array[Array] = [
+	[&"max_standing_height", &"grab_max_height"],
 	[&"voice_clear_radius", &"voice_max_radius"],
 	[&"voice_wall_clear_radius", &"voice_wall_max_radius"],
 	[&"footstep_radius_crouch", &"footstep_radius_walk"],
@@ -23,6 +24,8 @@ const ASCENDING: Array[Array] = [
 @export var results_duration: float
 @export var speed_tolerance: float
 @export var interact_ray_length: float
+@export var ingredient_size: int
+@export var max_standing_height: float
 
 @export_group("Exit and last survivor")
 @export var exit_open_duration: float

@@ -11,6 +11,7 @@ const PLACES: Dictionary[StringName, Array] = {
 const HOLD: float = 0.3
 
 ## As [player, place], in all the machines.
+var _body: CharacterData = GameConfig.characters[GameConfig.INGREDIENT]
 var _drops: Array[Array] = []
 var _pick_ups: Array[int] = []
 
@@ -144,7 +145,8 @@ func test_where_nobody_can_reach_it_goes_back() -> void:
 func test_where_nobody_fits_it_goes_back() -> void:
 	var sessions: Array[Node] = await _create_fuse(1)
 	var shelf: LevelBlock = auto_free(LevelBlock.new())
-	shelf.position = Vector3(3.0, 0.3, 3.0)
+	shelf.size = Vector3(2.0, 1.0, 2.0)
+	shelf.position = Vector3(3.0, _body.body_height_crouched * 0.5, 3.0)
 	add_child(shelf)
 	await _wait_for_the_host()
 	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, Vector3(3.0, 0.0, 3.0))
@@ -159,7 +161,8 @@ func test_beside_a_counter_it_stays_unless_it_is_enclosed() -> void:
 	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 		var counter: LevelBlock = auto_free(LevelBlock.new())
 		counter.size = Vector3(0.5, 0.9, 0.5)
-		counter.position = place + side * 0.45
+		# They leave less room than a body needs.
+		counter.position = place + side * (0.25 + _body.body_radius * 0.7)
 		add_child(counter)
 		await _wait_for_the_host()
 		_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)
@@ -190,7 +193,7 @@ func test_a_side_in_a_closed_place_does_not_count() -> void:
 	var place: Vector3 = Vector3(3.0, 0.0, 3.0)
 	var shelf: LevelBlock = auto_free(LevelBlock.new())
 	shelf.size = Vector3(0.1, 0.1, 0.1)
-	shelf.position = place + Vector3.UP * 0.5
+	shelf.position = place + Vector3.UP * _body.body_height_crouched * 0.8
 	add_child(shelf)
 	await _wait_for_the_host()
 	_tasks(sessions[0]).notify_item_dropped(FUSE, 1, place)

@@ -48,7 +48,8 @@ func test_down_a_slope_it_goes_fast_and_nobody_corrects_it() -> void:
 
 
 func test_a_wall_ends_it_for_everybody() -> void:
-	_add_box(Vector3(6.0, 3.0, 1.0), Vector3(0.0, 1.5, -3.5))
+	const WALL: float = -3.0
+	_add_box(Vector3(6.0, 3.0, 1.0), Vector3(0.0, 1.5, WALL - 0.5))
 	var sessions: Array[Node] = await _create_pair(&"potato", 1, FAR)
 	_use(sessions[1])
 	await _wait(12)
@@ -58,7 +59,8 @@ func test_a_wall_ends_it_for_everybody() -> void:
 	assert_array(_ended).has_size(2)
 	for session: Node in sessions:
 		assert_bool(_lies_down(session, _id(sessions[1]))).is_false()
-	assert_float(_place(sessions, 1).z).is_equal_approx(-2.7, 0.05)
+	var radius: float = _body(sessions, 1).data.body_radius
+	assert_float(_place(sessions, 1).z).is_equal_approx(WALL + radius, 0.05)
 	assert_str(_state_of(sessions, 1)).is_equal(&"Idle")
 
 
@@ -67,7 +69,8 @@ func test_the_chef_stops_it_and_does_not_move() -> void:
 	var sessions: Array[Node] = await _create_pair(&"potato", 1, place, GameConfig.CHEF)
 	_use(sessions[1])
 	await _wait(LATER)
-	assert_float(_place(sessions, 1).z).is_between(-2.2, -1.9)
+	var touching: float = _body(sessions, 0).data.body_radius + _body(sessions, 1).data.body_radius
+	assert_float(_place(sessions, 1).z - place.z).is_between(touching, touching + 0.3)
 	assert_vector(_place(sessions, 0)).is_equal_approx(place, Vector3.ONE * 0.01)
 	assert_array(_ended).has_size(2)
 

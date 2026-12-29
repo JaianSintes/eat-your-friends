@@ -21,8 +21,8 @@ func before_test() -> void:
 	ground.size = Vector3(20.0, 1.0, 20.0)
 	ground.position.y = -1.0
 	add_child(ground)
-	_object = _add_object(&"bell", Vector3(0.0, 0.85, -1.5))
 	_player = auto_free(PLAYER.instantiate())
+	_object = _add_object(&"bell", Vector3(0.0, _player.data.camera_height, -1.5))
 	_keys = FixedInput.new()
 	_player.add_child(_keys)
 	add_child(_player)

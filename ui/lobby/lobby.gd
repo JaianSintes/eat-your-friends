@@ -14,6 +14,7 @@ var _is_loading: bool = false
 @onready var _invite: Button = %Invite
 @onready var _push_to_talk: Button = %PushToTalk
 @onready var _ready_button: CheckBox = %Ready
+@onready var _size: Button = %Size
 @onready var _start: Button = %Start
 @onready var _hint: Label = %Hint
 @onready var _message: Label = %Message
@@ -42,6 +43,9 @@ func _ready() -> void:
 	_invite.visible = NetSession.can_invite()
 	_start.visible = NetSession.is_host()
 	_ready_button.visible = not NetSession.is_host()
+	_size.visible = NetSession.is_host() and OS.is_debug_build()
+	_size.pressed.connect(_on_size_pressed)
+	_show_size()
 	_update()
 	LobbyRoute.add_if_requested(self)
 
@@ -62,7 +66,9 @@ func _update() -> void:
 	var counts: Array[int] = [player_ids.size(), SessionRoster.MAX_PLAYERS]
 	_players_title.text = tr("UI_LOBBY_PLAYERS") % counts
 	_start.disabled = _is_loading or not NetSession.can_start_match()
-	for control: BaseButton in [_want_chef, _ready_button, _invite, _copy] as Array[BaseButton]:
+	for control: BaseButton in (
+		[_want_chef, _ready_button, _size, _invite, _copy] as Array[BaseButton]
+	):
 		control.disabled = _is_loading
 	_hint.text = _find_hint(player_ids, choices)
 
@@ -101,6 +107,17 @@ func _show_microphone() -> void:
 	_push_to_talk.text = (
 		"UI_LOBBY_OPEN_MICROPHONE" if is_open else tr("UI_LOBBY_PUSH_TO_TALK") % key
 	)
+
+
+## Development, until the author chooses one (GDD §4.1).
+func _on_size_pressed() -> void:
+	var index: int = GameConfig.SIZES.find(GameConfig.wanted_ingredient_size())
+	GameConfig.debug_ingredient_size = GameConfig.SIZES[(index + 1) % GameConfig.SIZES.size()]
+	_show_size()
+
+
+func _show_size() -> void:
+	_size.text = tr("UI_LOBBY_SIZE") % GameConfig.wanted_ingredient_size()
 
 
 func _on_copy_pressed() -> void:

@@ -63,7 +63,10 @@ static func exported_fields(resource: Resource) -> PackedStringArray:
 	var names: PackedStringArray = []
 	for property: Dictionary in resource.get_property_list():
 		var usage: int = property["usage"]
-		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property["type"] != TYPE_OBJECT:
+		var is_exported: bool = (
+			usage & PROPERTY_USAGE_SCRIPT_VARIABLE and usage & PROPERTY_USAGE_STORAGE
+		)
+		if is_exported and property["type"] != TYPE_OBJECT:
 			var field: String = property["name"]
 			names.append(field)
 	return names

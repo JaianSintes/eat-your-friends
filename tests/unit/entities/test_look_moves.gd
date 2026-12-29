@@ -12,20 +12,24 @@ func before_test() -> void:
 	_moves = LookMoves.new(DATA)
 
 
+## With short legs, faster than the animation was made.
 func test_it_goes_as_fast_as_the_body() -> void:
+	var one: float = 1.0 / DATA.model_scale
 	# Speed, crouched, animation and rate.
 	var cases: Array[Array] = [
 		[0.0, false, LookMoves.IDLE, 1.0],
-		[DATA.walk_speed, false, LookMoves.WALK, 1.0],
-		[DATA.sprint_speed, false, LookMoves.SPRINT, 1.0],
+		[DATA.walk_speed, false, LookMoves.WALK, one],
+		[DATA.sprint_speed, false, LookMoves.SPRINT, one],
 		[0.0, true, LookMoves.CROUCH, 1.0],
-		[DATA.crouch_speed * 0.5, true, LookMoves.CROUCH_WALK, 0.5],
+		[DATA.crouch_speed * 0.5, true, LookMoves.CROUCH_WALK, one * 0.5],
 	]
 	for case: Array in cases:
 		var speed: float = case[0]
+		var rate: float = case[3]
 		_moves.is_crouched = case[1]
 		_moves.advance(FRAME, speed, 0.0)
-		assert_array([_moves.animation, _moves.rate]).is_equal([case[2], case[3]])
+		assert_str(_moves.animation).is_equal(case[2])
+		assert_float(_moves.rate).is_equal_approx(rate, 0.001)
 
 
 ## The chef has only one speed standing, and it is not in its data.

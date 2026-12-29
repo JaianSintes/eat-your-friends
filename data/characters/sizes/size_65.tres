@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IngredientSize" format=3]
+
+[ext_resource type="Script" path="res://data/characters/ingredient_size.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+percent = 65
+gap_height = 0.49
+body_height = 0.65
+body_height_crouched = 0.39
+body_radius = 0.2
+camera_height = 0.55
+camera_height_crouched = 0.29

@@ -86,7 +86,8 @@ func test_nobody_stands_up_under_a_low_ceiling() -> void:
 	var player: PlayerBase = _add_player(0.0)
 	_keys(player).wants_crouch = true
 	await _wait(5)
-	var ceiling: StaticBody3D = _add_box(Vector3(2.0, 0.4, 2.0), Vector3(0.0, 1.0, 0.0))
+	var between: float = (_data.body_height + _data.body_height_crouched) * 0.5
+	var ceiling: StaticBody3D = _add_box(Vector3(2.0, 0.4, 2.0), Vector3(0.0, between + 0.2, 0.0))
 	await _wait(2)
 	_keys(player).wants_crouch = false
 	await _wait(5)

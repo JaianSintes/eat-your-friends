@@ -6,9 +6,9 @@ extends Node
 ## Every machine places the body on its own, from the chef that it shows: it moves as smoothly
 ## as the chef does.
 
-## Metres in front of the chef, and below its eyes, where it carries the feet of its prey.
+## Metres in front of the chef, and below its eyes, where it carries the middle of its prey.
 const ARMS_LENGTH: float = 0.75
-const ARMS_DROP: float = 1.35
+const ARMS_DROP: float = 0.85
 ## Metres between the wall and who is carried: its camera must not see the other side.
 const WALL_MARGIN: float = 0.3
 
@@ -123,7 +123,7 @@ func _find_arms() -> Vector3:
 	if _carrier.is_physics_interpolated():
 		# Only the local chef: for the others the engine would give an older place.
 		feet = _carrier.get_global_transform_interpolated().origin
-	feet.y += maxf(head.position.y - ARMS_DROP, 0.0)
+	feet.y += maxf(head.position.y - ARMS_DROP - _body.data.body_height * 0.5, 0.0)
 	var forward: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, head.rotation.y)
 	var eyes: Vector3 = feet + Vector3.UP * _body.data.camera_height
 	var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(

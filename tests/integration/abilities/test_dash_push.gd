@@ -6,6 +6,12 @@ const AHEAD: Vector3 = Vector3(0.0, 0.0, -2.0)
 const ASIDE: Vector3 = Vector3(5.0, 0.0, 5.0)
 const RIGHT: float = -PI * 0.5
 
+## Metres from the chef to who is against it.
+var _touching: float = (
+	GameConfig.characters[GameConfig.CHEF].body_radius
+	+ GameConfig.characters[GameConfig.INGREDIENT].body_radius
+)
+
 var _dash: AbilityData = GameConfig.abilities[&"dash"]
 ## Metres of the push and of what it rolls after it.
 var _all: float = _dash.push_distance + _dash.tumble_distance
@@ -157,7 +163,9 @@ func test_the_chef_stops_it_and_does_not_move() -> void:
 		var sessions: Array[Node] = await _create_pair(&"steak", steak, place, GameConfig.CHEF)
 		_use(sessions[steak])
 		await _wait(LATER)
-		assert_float(_place(sessions, steak).distance_to(place)).is_between(0.8, 1.1)
+		assert_float(_place(sessions, steak).distance_to(place)).is_between(
+			_touching, _touching + 0.3
+		)
 		assert_vector(_place(sessions, 1 - steak)).is_equal_approx(place, Vector3.ONE * 0.01)
 		assert_int(_corrections(sessions)).is_equal(0)
 		await _close(sessions)
@@ -171,7 +179,8 @@ func test_the_chef_stops_who_is_pushed() -> void:
 	var sessions: Array[Node] = await _create_pair(&"steak", 1, AHEAD)
 	_use(sessions[1])
 	await _wait(LATER)
-	assert_float(_place(sessions, 0).z).is_between(-3.21, -2.9)
+	var distance: float = _place(sessions, 0).distance_to(chef.position)
+	assert_float(distance).is_between(_touching - 0.02, _touching + 0.3)
 	assert_float(_place(sessions, 0).x).is_equal_approx(0.0, 0.01)
 
 
@@ -179,7 +188,7 @@ func test_the_chef_stops_who_is_pushed() -> void:
 func test_who_is_pushed_against_the_chef_does_not_move_it() -> void:
 	var cast: Array[StringName] = [&"steak", &"mushroom", GameConfig.CHEF]
 	for first: int in cast.size():
-		for gap: float in [0.85, 2.0]:
+		for gap: float in [_touching + 0.05, 2.0]:
 			var pushed: Vector3 = Vector3(0.0, 0.0, -1.5)
 			var chef: Vector3 = pushed + Vector3.FORWARD * gap
 			var characters: Array[StringName] = []
@@ -198,7 +207,9 @@ func test_who_is_pushed_against_the_chef_does_not_move_it() -> void:
 				. is_equal_approx(chef, Vector3.ONE * 0.01)
 			)
 			var place: Vector3 = _place(sessions, characters.find(&"mushroom"))
-			assert_float(place.distance_to(chef)).is_between(0.79, maxf(gap, 1.05) + 0.01)
+			assert_float(place.distance_to(chef)).is_between(
+				_touching - 0.02, maxf(gap, _touching + 0.25) + 0.01
+			)
 			assert_int(_corrections(sessions)).is_equal(0)
 			await _close(sessions)
 
@@ -244,10 +255,13 @@ func test_who_is_pushed_in_the_air_stands_up() -> void:
 	for steak: int in 2:
 		var sessions: Array[Node] = await _create_pair(&"steak", steak, AHEAD)
 		var pushed: PlayerBase = _body(sessions, 1 - steak)
+		_use(sessions[steak])
+		# If it jumped before, it would already be over who dashes.
+		await _wait(4)
 		(pushed.input as FixedInput).keys.wants_jump = true
 		(pushed.input as FixedInput).keys.wants_crouch = true
-		_use(sessions[steak])
 		assert_bool(await _until(func() -> bool: return pushed.knockdown.is_active())).is_true()
+		assert_bool(pushed.is_on_floor()).is_false()
 		(pushed.input as FixedInput).keys = PlayerIntent.new()
 		await _wait(LATER)
 		assert_float(pushed.global_position.y).is_equal_approx(0.0, 0.01)

@@ -94,7 +94,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 ├── data/
 │   ├── balance/           balance_config.tres
 │   ├── graphics/          low, medium, high
-│   ├── characters/        chef, mushroom, potato, carrot, steak
+│   ├── characters/        chef, mushroom, potato, carrot, steak; sizes: tamaños de los ingredientes
 │   ├── abilities/         camouflage, roll, vision, dash, smell
 │   ├── sounds/            sounds.tres, con el sonido de cada cosa
 │   ├── items/  recipes/  missions/     [C]
@@ -173,7 +173,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 | `task_lift` | Hueco del montacargas | 1 |
 | `task_switch` | Interruptores | 4, en al menos 3 salas |
 | `exit_door` | Salida | 1 |
-| `ingredient_gap` | Dintel de cada hueco para ingredientes | 1 |
+| `ingredient_gap` / `ingredient_gap_frame` | Dintel y marco de cada hueco para ingredientes | 1 |
 | `ramp` | Rampas de 5° a 15° | 2 |
 | `counter` | Encimeras y cajas a las que se sube con un salto | 1 |
 | `disguise_lookalike` | Objetos parecidos a los disfraces | 1 en cada zona |
@@ -263,6 +263,7 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 `CharacterLook` es lo que los demás ven de un jugador: el nodo `Visual` de `PlayerBase`. No cambia nada del juego: la cápsula de colisión es otra y no se entera del modelo.
 
 - **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Con `half_cooked_model`, que solo tiene el Filete, el primer rescate pone ese y el segundo, el otro. Si a un personaje le falta alguno, `CharacterData.find_problems` lo dice al arrancar. El origen está en los pies y mira hacia -Z.
+- **Tamaño de los ingredientes** (`B3-D69`). `GameConfig` pone en los cuatro `CharacterData` el cuerpo y la cámara de un `IngredientSize`: al arrancar, el de `ingredient_size`. En depuración, `debug_ingredient_size` dice cuál quiere quien crea la partida, y se cambia en la sala o con `--local-size=N` (`python tools/instances.py 5 --start --size 50`). Las demás máquinas lo reciben con `notify_match_started`, junto a los personajes. `LevelGaps` pone los huecos a la altura de ese tamaño al empezar: el nivel está guardado, y su luz calculada, con el de por defecto. El modelo se escala con `CharacterData.model_scale`, y anda más deprisa cuanto más pequeño es, para que los pies no resbalen.
 - **Animaciones.** `LookMoves` elige cuál se ve, como regla pura, con la velocidad, la postura y lo que hace el jugador. Esto último lo pone `Gestures` en cada fotograma, para los cuerpos de los demás y para las manos propias, con lo que esa máquina ya sabe: no hay ningún mensaje para las animaciones. Lo que pasa una vez (agarrado, rescatado, mirar lejos) se pide con `CharacterLook.do_once`. El cambio de una a otra dura siempre lo mismo (`CharacterLook.BLEND`): mientras tanto, la nueva va a su velocidad normal, porque el motor también acelera o frena el cambio. Un modelo que no tiene la que toca sigue con lo que hace en el suelo: es el caso del chef, que no salta ni aterriza. Con alguien en brazos no lo suelta ni agachado ni al caer. El chef no esprinta: camina más deprisa cuanta más hambre tiene.
 - **Manos propias** (`OwnHands`, `B4-D33`). En la máquina de su jugador el cuerpo no se ve ni calcula nada. Lo que haría, con las mismas reglas, mueve unas manos que cuelgan de la cámara y que nadie más ve. Su material usa `z_clip_scale` para que ninguna pared las tape, y el del fusible que llevan también.
 - **Tumbado.** Quien rueda o ha sido derribado va atravesado en su camino y gira lo mismo que avanza, mire donde mire su jugador. Cada máquina lo calcula con lo que ve avanzar. Tarda 0,2 s en caer y en levantarse, sin saltos.
@@ -376,7 +377,7 @@ Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del
 - **Una corrección no da margen nuevo:** lo recorrido en el último segundo sigue contando. Una pausa sin mensajes cuenta entera, para no castigar un corte de conexión: quien calla 10 s puede aparecer hasta 81 m más allá, pero su velocidad media no supera el límite.
 - **La altura también se valida** (`B5-D34`). El anfitrión busca con su propia copia del nivel qué hay bajo los pies. También cuenta como apoyo quedar encajado entre dos cosas, como hace el motor: si al soltar el cuerpo no cae, está apoyado. Desde el último apoyo se puede subir `jump_height` por `speed_tolerance`, y después hay que caer con la gravedad del personaje. Bajo el último suelo no se puede estar. Dentro de un muro o de un mueble, tampoco: si no, parecerían un apoyo a cualquier altura.
   - **Cada mensaje de un cliente lleva también el último sitio donde estuvo apoyado**, con su hora. Un aterrizaje puede durar un solo paso de física, entre dos mensajes, o perderse por el camino. Si el anfitrión no lo conocía, lo trata como un mensaje más: lo comprueba y lo reenvía. Así solo da otro salto a quien ha visto apoyado, sin suponer nada.
-  - **Nadie puede apoyarse a más de 2,2 m** del suelo del nivel (`GDD.md` §8.1): es `grab_max_height` menos medio cuerpo. La parte de arriba de un techo o de un muro no cuenta.
+  - **Nadie puede apoyarse a más de 2,2 m** del suelo del nivel (`GDD.md` §8.1): es `max_standing_height`, y no depende del tamaño de los ingredientes. La parte de arriba de un techo o de un muro no cuenta.
   - Un mensaje puede llegar 0,25 s tarde. Un silencio mayor puede ser un corte de conexión, y el jugador siguió jugando mientras tanto:
     - Si aparece apoyado, pudo encadenar saltos: vale un salto más por cada 0,38 s de silencio, siempre hasta 2,2 m.
     - Si aparece en el aire, pudo acabar de saltar: se le cree una vez, hasta verlo apoyado, y no más alto que un salto desde el último apoyo.

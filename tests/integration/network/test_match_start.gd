@@ -110,6 +110,26 @@ func test_everybody_draws_the_tasks_with_the_number_of_the_host() -> void:
 		assert_int(own_seed).is_equal(heard[0])
 
 
+## The host has the last word, whatever each machine had chosen.
+func test_everybody_uses_the_size_of_the_host() -> void:
+	var sizes: Array[int] = []
+	for wanted: int in [50, 75]:
+		var sessions: Array[Node] = await _create_sessions(2)
+		for session: Node in sessions:
+			(session.get_node("Match") as MatchLink).started.connect(
+				func(_characters: Dictionary[int, StringName], _seed: int) -> void:
+					sizes.append(GameConfig.ingredient_size.percent)
+					# One process has both machines: the next one has to put it again.
+					GameConfig.use_ingredient_size(65)
+			)
+		GameConfig.debug_ingredient_size = wanted
+		sessions[0].call("start_match")
+		assert_bool(await _until(func() -> bool: return sizes.size() == 2)).is_true()
+		assert_array(sizes).is_equal([wanted, wanted])
+		sizes.clear()
+		sessions[0].call("leave")
+
+
 func test_a_start_with_wrong_characters_is_ignored() -> void:
 	var session: Node = (await _create_sessions(1))[0]
 	var link: MatchLink = session.get_node("Match")
@@ -118,10 +138,11 @@ func test_a_start_with_wrong_characters_is_ignored() -> void:
 		func(characters: Dictionary[int, StringName], random_seed: int) -> void:
 			starts.append([characters, random_seed])
 	)
-	link.notify_match_started([1, 2], [&"chef"], 5)
-	link.notify_match_started([1, 2], [&"chef", &"banana"], 5)
+	link.notify_match_started([1, 2], [&"chef"], 5, 65)
+	link.notify_match_started([1, 2], [&"chef", &"banana"], 5, 65)
+	link.notify_match_started([1, 2], [&"chef", &"potato"], 5, 66)
 	assert_array(starts).is_empty()
-	link.notify_match_started([1, 2], [&"chef", &"potato"], 5)
+	link.notify_match_started([1, 2], [&"chef", &"potato"], 5, 65)
 	assert_array(starts).is_equal([[{1: &"chef", 2: &"potato"}, 5]])
 
 

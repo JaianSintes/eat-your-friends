@@ -24,6 +24,9 @@
                                            the same as --match, twice in a row in the same session:
                                            everybody chooses its character in the lobby
 
+    python tools/instances.py 5 --start --size 50
+                                           the ingredients have 50 % of their size: 75, 65 or 50
+
 The logs go to builds/instances/.
 """
 
@@ -115,6 +118,8 @@ class Plan:
     abilities: bool = False
     # That number of whole matches, choosing the characters in the lobby. 0 does not.
     rounds: int = 0
+    # Of the ingredients, in percent. 0 is the one of the game.
+    size: int = 0
 
 
 @dataclass(frozen=True)
@@ -156,6 +161,8 @@ def game_command(index: int, port: int, plan: Plan) -> list[str]:
         command += ["--windowed", "--resolution", f"{width}x{height}", "--position", position]
     role = "host" if index == 0 else "join"
     options = ["--no-steam", f"--local={role}", f"--local-port={port}"]
+    if plan.size and index == 0:
+        options.append(f"--local-size={plan.size}")
     if plan.rounds:
         options.append(f"--local-rounds={plan.rounds}")
     elif plan.starts and index == 0:
@@ -418,6 +425,8 @@ def main() -> int:
     parser.add_argument("--abilities", action="store_true", help=abilities_help)
     rounds_help = "choose in the lobby and play that number of whole matches in a row"
     parser.add_argument("--rounds", type=int, choices=range(1, MOST_ROUNDS + 1), help=rounds_help)
+    size_help = "of the ingredients, in percent: 75, 65 or 50"
+    parser.add_argument("--size", type=int, default=0, help=size_help)
     args = parser.parse_args()
     if args.tour + args.match + args.tasks + args.abilities + bool(args.rounds) > 1:
         parser.error("--tour, --match, --tasks, --abilities and --rounds do not go together")
@@ -449,6 +458,7 @@ def main() -> int:
         tasks=args.tasks,
         abilities=args.abilities,
         rounds=args.rounds or 0,
+        size=args.size,
     )
     problems = open_session(plan)
     for problem in problems:

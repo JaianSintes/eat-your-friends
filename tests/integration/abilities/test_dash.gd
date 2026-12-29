@@ -69,12 +69,14 @@ func test_the_dash_does_not_give_more_time_to_jump() -> void:
 
 
 func test_a_wall_stops_both() -> void:
-	_add_box(Vector3(6.0, 3.0, 1.0), Vector3(0.0, 1.5, -3.5))
+	const WALL: float = -3.0
+	_add_box(Vector3(6.0, 3.0, 1.0), Vector3(0.0, 1.5, WALL - 0.5))
 	var sessions: Array[Node] = await _create_pair(&"steak", 1, AHEAD)
 	_use(sessions[1])
 	await _wait(LATER)
 	for player: int in 2:
-		assert_float(_place(sessions, player).z).is_equal_approx(-2.7, 0.05)
+		var radius: float = _body(sessions, player).data.body_radius
+		assert_float(_place(sessions, player).z).is_equal_approx(WALL + radius, 0.05)
 	assert_int(_corrections(sessions)).is_equal(0)
 
 

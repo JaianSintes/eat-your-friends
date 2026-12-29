@@ -148,7 +148,7 @@ func launch(arguments: PackedStringArray, user_arguments: PackedStringArray) -> 
 	if not options.role.is_empty():
 		_start_at = options.start_at if GameConfig.allows_small_matches() else 0
 		_has_chef = options.has_chef or not OS.is_debug_build()
-		_match.fixed_seed = options.task_seed if OS.is_debug_build() else 0
+		_match.use_options(options)
 		_play_locally(options.role, options.port)
 	elif invitation != 0:
 		join_lobby(str(invitation))
