@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 
 const GDD: String = "res://docs/GDD.md"
 const YES: String = "Sí"
+const BREAKS: String = "Se rompe"
+const STAINS: String = "Mancha"
 
 
 func test_the_catalogue_is_the_one_of_annex_a() -> void:
@@ -18,6 +20,11 @@ func test_the_catalogue_is_the_one_of_annex_a() -> void:
 				assert_array([item.is_for_chef, item.is_for_ingredients, item.is_loud])
 				. override_failure_message(id)
 				. is_equal([row[1] == YES, row[2] == YES, row[3] == YES])
+			)
+			(
+				assert_array([item.does_break, item.does_stain()])
+				. override_failure_message(id)
+				. is_equal([row[4] == BREAKS, row[4] == STAINS])
 			)
 	assert_array(GameConfig.items.keys()).contains_exactly_in_any_order(ids)
 

@@ -12,6 +12,13 @@ const NAME_KEY: String = "ITEM_%s"
 @export var is_for_chef: bool = true
 ## Metal and crockery: it is heard from farther when it falls.
 @export var is_loud: bool = false
+## Thrown, it breaks against whatever it hits.
+@export var does_break: bool = false
+## Thrown at somebody, what it leaves on their screen. Without alpha, nothing.
+@export var stain: Color = Color.TRANSPARENT
+## The yolk or the seeds of each splash, so that it looks like food (B4-D13).
+@export var stain_core: Color = Color.WHITE
+@export var stain_cores: int = 1
 
 @export_group("Look")
 ## Null while it only has a provisional look.
@@ -32,6 +39,10 @@ func find_problems() -> PackedStringArray:
 
 func is_for(is_the_chef: bool) -> bool:
 	return is_for_chef if is_the_chef else is_for_ingredients
+
+
+func does_stain() -> bool:
+	return stain.a > 0.0
 
 
 static func name_key_of(id: StringName) -> String:

@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1")
+stain = Color(0.98, 0.96, 0.9, 1)
+stain_core = Color(0.99, 0.74, 0.13, 1)
 form = 0
 size = Vector3(0.14, 0.18, 0.14)
 colour = Color(0.953, 0.89, 0.784, 1)

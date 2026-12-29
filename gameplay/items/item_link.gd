@@ -14,8 +14,6 @@ const EMPTY_HAND: StringName = &"empty_hand"
 const WRONG_SLOT: StringName = &"wrong_slot"
 const WRONG_THROW: StringName = &"wrong_throw"
 const RUBBER_BAND: StringName = &"rubber_band"
-## Metres between the objects that somebody loses at once.
-const APART: float = 0.35
 
 ## Gives the players of the session: who is connected but not accepted hears nothing.
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
@@ -25,25 +23,23 @@ var clock: Callable = func() -> float: return Time.get_ticks_usec() / 1_000_000.
 ## Empty out of a match.
 var board: ItemBoard = ItemBoard.new()
 
-## Only on the host: seconds until each object goes back, if nobody can reach it.
-var _lost: Dictionary[int, float] = {}
+## Only on the host.
+var _returns: ItemReturns = ItemReturns.new()
+var _losses: ItemLosses = ItemLosses.new()
 var _charging_since: Dictionary[int, float] = {}
 
 
 func _ready() -> void:
-	EventBus.ingredient_grabbed.connect(_lose_all.unbind(1))
-	EventBus.ingredient_eliminated.connect(_lose_all.unbind(1))
-	EventBus.ingredient_escaped.connect(_lose_all)
-	EventBus.ingredient_knocked_down.connect(_lose_the_active_one)
-	EventBus.player_left.connect(_lose_all)
+	_losses.lost.connect(_on_lost)
 	set_physics_process(false)
 
 
 func _physics_process(delta: float) -> void:
-	for number: int in _lost.keys():
-		_lost[number] -= delta
-		if _lost[number] <= 0.0:
-			_tell_dropped(number, NOBODY, board.find(number).origin.origin)
+	for number: int in _returns.advance(delta):
+		var place: Vector3 = board.find_way_back(number)
+		print("[items] %d goes back to %s" % [number, place])
+		for id: int in _everybody():
+			notify_item_returned.rpc_id(id, number, place)
 
 
 ## The level is ready. It has to be called before InteractionLink begins.
@@ -67,7 +63,10 @@ func begin(
 		item.interactable.can_use = board.can_take.bind(item)
 		item.taken.connect(_on_taken.bind(number))
 		item.struck.connect(_on_struck.bind(number))
-	set_physics_process(multiplayer.is_server())
+		item.landed.connect(_on_landed.bind(item))
+	if multiplayer.is_server():
+		_losses.board = board
+		set_physics_process(true)
 
 
 ## The objects go away with their level.
@@ -76,8 +75,10 @@ func finish() -> void:
 		if is_instance_valid(item):
 			item.taken.disconnect(_on_taken)
 			item.struck.disconnect(_on_struck)
+			item.landed.disconnect(_on_landed)
 	board = ItemBoard.new()
-	_lost.clear()
+	_losses.board = null
+	_returns.clear()
 	_charging_since.clear()
 	set_physics_process(false)
 
@@ -166,7 +167,7 @@ func notify_slot(player_id: int, slot: int) -> void:
 	board.choose(player_id, slot)
 
 
-## `player_id` is who had it, or nobody if it goes back to its origin.
+## `player_id` is who had it.
 @rpc("authority", "call_local", "reliable")
 func notify_item_dropped(number: int, player_id: int, place: Vector3) -> void:
 	var item: Item = board.find(number)
@@ -174,12 +175,18 @@ func notify_item_dropped(number: int, player_id: int, place: Vector3) -> void:
 		return
 	board.take_out(number)
 	item.rest_at(place)
-	_lost.erase(number)
-	if multiplayer.is_server() and not place.is_equal_approx(item.origin.origin):
+	_returns.forget(number)
+	if multiplayer.is_server():
 		if not ItemGround.new(item.get_world_3d()).can_be_reached(place):
-			_lost[number] = GameConfig.balance.item_respawn_delay
-	if player_id != NOBODY:
-		EventBus.item_dropped.emit(item.id, player_id, place)
+			_returns.wait(number, GameConfig.balance.item_respawn_delay)
+	EventBus.item_dropped.emit(item.id, player_id, place)
+
+
+## Nobody could reach it, or it was used up.
+@rpc("authority", "call_local", "reliable")
+func notify_item_returned(number: int, place: Vector3) -> void:
+	if place.is_finite() and board.put_back(number, place):
+		_returns.forget(number)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -192,60 +199,52 @@ func notify_item_thrown(number: int, player_id: int, from: Vector3, velocity: Ve
 	item.carrier = board.find_player.call(player_id)
 
 
+## `player_id` is who has thrown it, and `victim_id`, who it has hit, or nobody.
+@rpc("authority", "call_local", "reliable")
+func notify_item_broken(number: int, player_id: int, place: Vector3, victim_id: int) -> void:
+	var item: Item = board.find(number)
+	if item == null or not place.is_finite():
+		return
+	board.use_up(number)
+	EventBus.item_broken.emit(item.id, player_id, place)
+	if victim_id != NOBODY and item.data.does_stain():
+		EventBus.player_stained.emit(victim_id, item.id)
+
+
 ## Every machine hears it, in the same order.
 func _on_taken(player_id: int, number: int) -> void:
 	var item: Item = board.find(number)
 	var place: Vector3 = item.resting_place()
 	if board.give(number, player_id):
-		_lost.erase(number)
+		_returns.forget(number)
 		EventBus.item_picked_up.emit(item.id, player_id, place)
 
 
 ## Every machine sees it, but only the host tells it.
-func _on_struck(place: Vector3, normal: Vector3, _player_id: int, number: int) -> void:
+func _on_struck(place: Vector3, normal: Vector3, victim_id: int, number: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var item: Item = board.find(number)
 	var thrower: int = item.carrier.player_id if is_instance_valid(item.carrier) else NOBODY
+	# What stains is only spent on somebody.
+	if item.data.does_break or (item.data.does_stain() and victim_id != NOBODY):
+		print("[items] %s of %d breaks against %d" % [item.id, thrower, victim_id])
+		for id: int in _everybody():
+			notify_item_broken.rpc_id(id, number, thrower, place, victim_id)
+		_returns.wait(number, GameConfig.balance.item_respawn_consumed_delay)
+		return
 	var ground: ItemGround = ItemGround.new(item.get_world_3d())
 	_tell_dropped(number, thrower, ground.find_landing(place + normal * Flight.RADIUS))
 
 
-## They fall where the host last heard that this player was: its body can be in the arms of the
-## chef already.
-func _lose_all(player_id: int) -> void:
-	var pockets: Pockets = board.pockets_of(player_id)
-	if pockets != null:
-		_lose(player_id, pockets.all())
+## Each machine, when it sees it touch the floor.
+func _on_landed(item: Item) -> void:
+	EventBus.item_landed.emit(item.id, item.resting_place())
 
 
-## The fuse falls too, whatever its slot: B3-D61 says it.
-func _lose_the_active_one(player_id: int) -> void:
-	var pockets: Pockets = board.pockets_of(player_id)
-	if pockets != null:
-		var fuse: int = board.find_carried(player_id, TaskBoard.FUSE)
-		_lose(
-			player_id,
-			pockets.all().filter(
-				func(number: int) -> bool: return number in [pockets.in_hand(), fuse]
-			)
-		)
-
-
-func _lose(player_id: int, numbers: Array[int]) -> void:
-	var body: PlayerBase = board.find_player.call(player_id)
-	if not multiplayer.is_server() or numbers.is_empty() or body == null:
-		return
+func _on_lost(number: int, player_id: int, place: Vector3) -> void:
 	_charging_since.erase(player_id)
-	var ground: ItemGround = ItemGround.new(body.get_world_3d())
-	var feet: Vector3 = body.sync.latest_place()
-	for index: int in numbers.size():
-		var place: Vector3 = feet
-		if index > 0:
-			var way: Vector3 = Vector3.BACK.rotated(Vector3.UP, TAU * index / numbers.size())
-			var knees: Vector3 = feet + Vector3.UP * body.data.body_height_crouched * 0.5
-			place = ground.find_room(knees, way * APART)
-		_tell_dropped(numbers[index], player_id, ground.find_landing(place))
+	_tell_dropped(number, player_id, place)
 
 
 func _tell_dropped(number: int, player_id: int, place: Vector3) -> void:

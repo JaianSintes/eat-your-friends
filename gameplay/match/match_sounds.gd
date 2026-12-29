@@ -22,6 +22,8 @@ func _ready() -> void:
 	EventBus.ability_activated.connect(_on_ability_activated)
 	EventBus.ability_ended.connect(_on_ability_ended)
 	EventBus.item_picked_up.connect(_on_item_picked_up)
+	EventBus.item_landed.connect(_on_item_landed)
+	EventBus.item_broken.connect(_on_item_broken)
 	EventBus.hunger_phase_changed.connect(_on_hunger_phase_changed)
 	EventBus.exit_closed.connect(_play_everywhere.bind(SoundLibrary.EXIT_CLOSED))
 	EventBus.match_finished.connect(_on_match_finished)
@@ -69,6 +71,19 @@ func _on_item_picked_up(item: StringName, _player_id: int, place: Vector3) -> vo
 	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.FUSE_TAKE), metres)
 
 
+func _on_item_landed(item: StringName, place: Vector3) -> void:
+	var is_loud: bool = GameConfig.items[item].is_loud
+	var id: StringName = SoundLibrary.ITEM_LAND_LOUD if is_loud else SoundLibrary.ITEM_LAND_SMALL
+	_play_item(item, place, id)
+
+
+## Crockery, or something soft against somebody.
+func _on_item_broken(item: StringName, _player_id: int, place: Vector3) -> void:
+	var does_break: bool = GameConfig.items[item].does_break
+	var id: StringName = SoundLibrary.PLATE_BREAK if does_break else SoundLibrary.ITEM_LAND_SMALL
+	_play_item(item, place, id)
+
+
 ## In the whole map (B3-D36). The first phase is how the match starts.
 func _on_hunger_phase_changed(phase: StringName) -> void:
 	if phase != HungerRules.PHASES[0]:
@@ -83,6 +98,15 @@ func _on_match_finished(outcomes: Dictionary[int, StringName]) -> void:
 
 func _play_everywhere(id: StringName) -> void:
 	AudioManager.play(SOUNDS.find(id))
+
+
+func _play_item(item: StringName, place: Vector3, id: StringName) -> void:
+	var balance: BalanceConfig = GameConfig.balance
+	var is_loud: bool = GameConfig.items[item].is_loud
+	var metres: float = (
+		balance.item_noise_radius_loud if is_loud else balance.item_noise_radius_small
+	)
+	PlacedSound.play_at(self, place, SOUNDS.find(id), metres)
 
 
 ## As far as somebody who sprints, or as who walks if it is discreet.

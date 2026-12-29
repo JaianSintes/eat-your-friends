@@ -69,6 +69,27 @@ func test_the_fuse_sounds_where_it_was() -> void:
 	assert_vector(_placed()[0].global_position).is_equal(Vector3(1.0, 2.0, 3.0))
 
 
+## The day that they have a sound: for now they are silent (B4-D43).
+func test_the_objects_sound_when_they_reach_the_floor() -> void:
+	var near: float = GameConfig.balance.item_noise_radius_small
+	var far: float = GameConfig.balance.item_noise_radius_loud
+	EventBus.item_landed.emit(&"knife", Vector3.ONE)
+	EventBus.item_broken.emit(&"plate", PLAYER, Vector3.ONE)
+	assert_array(_placed()).is_empty()
+	for id: StringName in [
+		SoundLibrary.ITEM_LAND_SMALL, SoundLibrary.ITEM_LAND_LOUD, SoundLibrary.PLATE_BREAK
+	]:
+		_library.streams[id] = _library.find(SoundLibrary.GRABBED).duplicate()
+	EventBus.item_landed.emit(&"salt", Vector3.ONE)
+	_check_there(SoundLibrary.ITEM_LAND_SMALL, near)
+	EventBus.item_landed.emit(&"knife", Vector3.ONE)
+	_check_there(SoundLibrary.ITEM_LAND_LOUD, far)
+	EventBus.item_broken.emit(&"plate", PLAYER, Vector3.ONE)
+	_check_there(SoundLibrary.PLATE_BREAK, far)
+	EventBus.item_broken.emit(&"egg", PLAYER, Vector3.ONE)
+	_check_there(SoundLibrary.ITEM_LAND_SMALL, near)
+
+
 ## The day that it has a sound: for now it is silent (B4-D37). The first phase is how the match
 ## starts.
 func test_the_hunger_roars_in_the_whole_map() -> void:
@@ -134,6 +155,16 @@ func _check(expected: Array[Array]) -> void:
 		assert_float(sound.radius).is_equal(expected[index][2])
 		assert_float(sound.global_position.distance_to(body.global_position)).is_less(1.0)
 		sound.free()
+
+
+## The only one, in the place of the object.
+func _check_there(id: StringName, metres: float) -> void:
+	var placed: Array[PlacedSound] = _placed()
+	assert_array(placed).has_size(1)
+	assert_object(placed[0].current()).override_failure_message(id).is_same(_library.find(id))
+	assert_float(placed[0].radius).is_equal(metres)
+	assert_vector(placed[0].global_position).is_equal(Vector3.ONE)
+	placed[0].free()
 
 
 func _check_everywhere(id: StringName) -> void:
