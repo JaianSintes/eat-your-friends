@@ -110,6 +110,36 @@ func test_with_its_hands_busy_the_charge_is_lost() -> void:
 	assert_array(_asked).is_equal([[&"charge"], [&"charge"]])
 
 
+## The host hears first the slot, and then the rest.
+func test_the_slot_that_it_has_asked_for_is_already_in_its_hand() -> void:
+	_keys.pockets.add(7)
+	_keys.pockets.select(1)
+	_update()
+	_intent.slot = 1
+	_update()
+	_intent.slot = 0
+	_hold_throw(0.5)
+	_keys.pockets.select(0)
+	_hold_throw(0.5)
+	assert_array(_asked).is_equal([[&"slot", 0], [&"charge"]])
+	assert_float(_keys.charge()).is_greater(0.2)
+	# It changes to an empty one with the key held.
+	_intent.slot = 2
+	_update()
+	assert_float(_keys.charge()).is_equal(ItemKeys.NOT_CHARGING)
+
+
+func test_what_the_host_does_not_accept_is_not_charged() -> void:
+	_keys.pockets.add(7)
+	_keys.pockets.select(1)
+	_update()
+	_intent.slot = 1
+	_update()
+	_intent.slot = 0
+	_hold_throw(ItemKeys.LONGEST_WAIT + STEP * 2.0)
+	assert_float(_keys.charge()).is_equal(ItemKeys.NOT_CHARGING)
+
+
 ## Opening the menu is not letting go of the key.
 func test_a_menu_does_not_throw_what_was_charged() -> void:
 	_keys.pockets.add(7)

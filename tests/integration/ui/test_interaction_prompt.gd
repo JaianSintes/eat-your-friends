@@ -35,6 +35,31 @@ func test_it_says_the_key_in_both_languages() -> void:
 	assert_bool(_prompt.visible).is_true()
 
 
+func test_an_object_is_called_by_its_name() -> void:
+	_object.prompt = "INTERACT_TAKE"
+	_object.prompt_detail = ItemData.name_key_of(&"salt")
+	_interactor.target = _object
+	assert_str(await _text_in("en")).is_equal("[E] Take: Salt")
+	assert_str(await _text_in("es")).is_equal("[E] Coger: Sal")
+
+
+## It uses them with the key of its hands, that can be another one.
+func test_the_chef_has_its_own_key() -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = KEY_R
+	var usual: Array[InputEvent] = InputMap.action_get_events("grab")
+	InputMap.action_erase_events("grab")
+	InputMap.action_add_event("grab", event)
+	_interactor.target = _object
+	var texts: Array[String] = [await _text_in("en")]
+	_interactor.is_of_the_chef = true
+	texts.append(await _text_in("en"))
+	InputMap.action_erase_events("grab")
+	for old: InputEvent in usual:
+		InputMap.action_add_event("grab", old)
+	assert_array(texts).is_equal(["[E] Ring the test bell", "[R] Ring the test bell"])
+
+
 ## Wider than its box, it grows to both sides.
 func test_a_long_text_stays_in_the_middle() -> void:
 	_object.prompt = "INTERACT_LIFT_MECHANISM"

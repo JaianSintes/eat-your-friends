@@ -29,16 +29,12 @@ var _seen: int = 0
 func update(delta: float, intent: PlayerIntent, can_use: bool) -> void:
 	if pockets == null:
 		return
-	_waited += delta
-	if _waited > LONGEST_WAIT:
-		_asked = NO_SLOT
-	if _seen != pockets.active:
-		_seen = pockets.active
-		_asked = NO_SLOT
-		_charged = NOT_CHARGING
-	var is_ready: bool = can_use and pockets.in_hand() != Pockets.NOTHING
+	_listen(delta)
 	if can_use:
 		_choose_slot(intent)
+	# What it has asked for arrives before what it asks for next.
+	var slot: int = pockets.active if _asked == NO_SLOT else _asked
+	var is_ready: bool = can_use and pockets.at(slot) != Pockets.NOTHING
 	if is_ready and intent.wants_drop:
 		dropped.emit()
 	_charge(delta, intent.holds_throw, is_ready and not intent.is_interrupted)
@@ -51,6 +47,21 @@ func charge() -> float:
 	return minf(_charged / GameConfig.balance.throw_charge_time, 1.0)
 
 
+## What the host has said since the last step.
+func _listen(delta: float) -> void:
+	_waited += delta
+	if _seen != pockets.active:
+		_seen = pockets.active
+		if _asked == NO_SLOT:
+			# Something else has come to its hand.
+			_charged = NOT_CHARGING
+	if _asked == _seen:
+		_asked = NO_SLOT
+	elif _asked != NO_SLOT and _waited > LONGEST_WAIT:
+		_asked = NO_SLOT
+		_charged = NOT_CHARGING
+
+
 func _choose_slot(intent: PlayerIntent) -> void:
 	var now: int = pockets.active if _asked == NO_SLOT else _asked
 	var wanted: int = now
@@ -61,6 +72,7 @@ func _choose_slot(intent: PlayerIntent) -> void:
 	if wanted != now:
 		_asked = wanted
 		_waited = 0.0
+		_charged = NOT_CHARGING
 		slot_chosen.emit(wanted)
 
 

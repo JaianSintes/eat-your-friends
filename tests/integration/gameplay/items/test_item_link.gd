@@ -61,7 +61,7 @@ func test_only_the_one_in_the_hand_is_dropped_in_front() -> void:
 	for session: Node in sessions:
 		assert_array(_slots(session, id)).is_equal([SALT])
 		assert_vector(_item(session, PLATE).resting_place()).is_equal_approx(
-			Vector3(-ItemLink.IN_FRONT, 0.0, 0.0), Vector3.ONE * 0.05
+			Vector3(-GameConfig.balance.item_drop_distance, 0.0, 0.0), Vector3.ONE * 0.05
 		)
 	# Its hand is empty now.
 	_items(sessions[1]).drop()

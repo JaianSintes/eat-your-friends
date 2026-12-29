@@ -14,12 +14,8 @@ const EMPTY_HAND: StringName = &"empty_hand"
 const WRONG_SLOT: StringName = &"wrong_slot"
 const WRONG_THROW: StringName = &"wrong_throw"
 const RUBBER_BAND: StringName = &"rubber_band"
-## Metres in front of its player where a dropped object falls.
-const IN_FRONT: float = 0.5
 ## Metres between the objects that somebody loses at once.
 const APART: float = 0.35
-## Seconds. The start of a charge can arrive later than its throw is counted by its player.
-const CHARGE_MARGIN: float = 0.25
 
 ## Gives the players of the session: who is connected but not accepted hears nothing.
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
@@ -122,7 +118,8 @@ func request_drop() -> void:
 	var number: int = _find_in_hand(player)
 	if number == Pockets.NOTHING:
 		return
-	var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, player.head().rotation.y) * IN_FRONT
+	var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, player.head().rotation.y)
+	way *= GameConfig.balance.item_drop_distance
 	var ground: ItemGround = ItemGround.new(player.get_world_3d())
 	var middle: Vector3 = player.sync.latest_place()
 	middle.y += player.data.body_height_crouched * 0.5
@@ -148,7 +145,9 @@ func request_throw(look: Vector3, seconds: float) -> void:
 		_reject(id, WRONG_THROW)
 		return
 	var now: float = clock.call()
-	var highest: float = now - _charging_since.get(id, now) + CHARGE_MARGIN
+	var highest: float = now - _charging_since.get(id, now)
+	# The start of the charge can arrive later than its player counts it.
+	highest += GameConfig.balance.throw_latency_margin
 	_charging_since.erase(id)
 	var band: int = board.find_carried(id, RUBBER_BAND)
 	var has_band: bool = band != Pockets.NOTHING and band != number

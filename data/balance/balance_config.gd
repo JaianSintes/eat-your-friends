@@ -73,6 +73,8 @@ const ASCENDING: Array[Array] = [
 @export var throw_max_distance: float
 @export var throw_max_distance_band: float
 @export var throw_lift: float
+@export var throw_latency_margin: float
+@export var item_drop_distance: float
 @export var item_gravity: float
 
 @export_group("Voice, noise and music")

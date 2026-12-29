@@ -83,6 +83,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── tasks/             fuse/  grate/  freight_lift/  twin_switches/
 │   ├── capture/           Agarre, transporte, macerado y rescate
 │   ├── cooking_station/
+│   ├── items/             Huecos, lanzamientos y dónde se queda cada objeto
 │   ├── exit/
 │   └── hunger/
 ├── levels/

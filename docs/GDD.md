@@ -647,6 +647,8 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Objetos | `throw_charge_time` | 3 (CERRADA) | s |
 | Objetos | `throw_max_distance` / `throw_max_distance_band` | 15 / 25 (CERRADA) | m |
 | Objetos | `throw_lift` | 12 | ° |
+| Objetos | `throw_latency_margin` | 0,25 | s |
+| Objetos | `item_drop_distance` | 0,5 | m |
 | Objetos | `item_gravity` | 18 | m/s² |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |

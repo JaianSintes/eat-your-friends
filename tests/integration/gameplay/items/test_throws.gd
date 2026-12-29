@@ -27,7 +27,8 @@ func test_the_host_counts_the_charge() -> void:
 	await _take(sessions, 1, SALT)
 	await _throw(sessions[1], Vector3.FORWARD, 0.0, 3.0)
 	assert_bool(await _until(func() -> bool: return _drops.size() == 2)).is_true()
-	var farthest: float = 15.0 * ItemLink.CHARGE_MARGIN / GameConfig.balance.throw_charge_time
+	var balance: BalanceConfig = GameConfig.balance
+	var farthest: float = 15.0 * balance.throw_latency_margin / balance.throw_charge_time
 	assert_float(absf(_item(sessions[0], SALT).resting_place().z)).is_less(farthest + 0.3)
 
 
