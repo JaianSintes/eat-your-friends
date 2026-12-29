@@ -24,7 +24,7 @@ var _model: Node3D
 var _animations: AnimationPlayer
 var _shadow: RoundShadow
 var _limbs: LimpLimbs
-var _height: float = 0.0
+var _squat: Squat
 var _is_lying: bool = false
 ## Lying: where it goes, as an angle of the level, and how much it has turned.
 var _heading: float = 0.0
@@ -44,20 +44,15 @@ var _last_place: Vector3 = Vector3.ZERO
 func start(data: CharacterData) -> void:
 	_data = data
 	moves = LookMoves.new(data)
-	_height = data.body_height
 	_shadow = ROUND_SHADOW.instantiate()
 	_shadow.fit(data.body_radius)
 	add_child(_shadow)
 	_put_on(data.model)
 
 
-## Height of the body in its current posture.
-func set_height(height: float) -> void:
-	if not is_equal_approx(height, _height) and not _is_lying:
-		_change_from_here()
-	_height = height
-	moves.is_crouched = height < _data.body_height
-	_place()
+func set_crouched(value: bool) -> void:
+	moves.is_crouched = value
+	_squat.set_down(value and not _is_lying)
 
 
 ## On its side, for the Roll and for who has been knocked down: across its way, and it turns as
@@ -69,6 +64,7 @@ func set_lying(value: bool) -> void:
 	if value != _is_lying:
 		_change_from_here()
 	_is_lying = value
+	_squat.set_down(moves.is_crouched and not value)
 	_place()
 
 
@@ -186,6 +182,7 @@ func _animate(delta: float) -> void:
 		return
 	moves.is_rolling = _is_lying
 	moves.advance(delta, _speed, _rise)
+	_squat.is_walking = LookMoves.STEPS.has(moves.animation)
 	if moves.is_bored():
 		var reaction: StringName = LookMoves.REACTIONS.pick_random()
 		do_once(reaction)
@@ -206,8 +203,13 @@ func _put_on(scene: PackedScene) -> void:
 		remove_child(_model)
 		_model.queue_free()
 	_model = scene.instantiate()
+	var skeleton: Node = _model.find_children("*", "Skeleton3D", true, false)[0]
+	_squat = Squat.new()
+	_squat.pose = _data.squat
+	skeleton.add_child(_squat)
+	_squat.set_down(moves.is_crouched and not _is_lying)
 	_limbs = LimpLimbs.new()
-	_model.find_children("*", "Skeleton3D", true, false)[0].add_child(_limbs)
+	skeleton.add_child(_limbs)
 	_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	for mesh: MeshInstance3D in meshes():
 		mesh.material_override = MATERIAL
@@ -218,18 +220,14 @@ func _put_on(scene: PackedScene) -> void:
 
 
 func _place() -> void:
-	# Lying, it is as long as it was tall.
-	var length: float = _data.body_height if _is_lying else _height
-	var stretch: float = length / _data.body_height
 	var posture: Basis = Basis.IDENTITY
 	if _is_lying:
 		posture = Basis(Vector3.UP, _heading - global_rotation.y)
 		posture *= Basis(Vector3.RIGHT, -_turn) * Basis(Vector3.BACK, PI * 0.5)
-	var middle: float = _data.body_radius if _is_lying else length * 0.5
-	var place: Transform3D = Transform3D(
-		posture * Basis.from_scale(Vector3(1.0, stretch, 1.0)),
-		Vector3.UP * middle - posture * Vector3.UP * length * 0.5
-	)
+	# Lying, it is as long as it was tall.
+	var half: float = _data.body_height * 0.5
+	var middle: float = _data.body_radius if _is_lying else half
+	var place: Transform3D = Transform3D(posture, Vector3.UP * middle - posture * Vector3.UP * half)
 	_model.transform = place * Transform3D(Basis.from_scale(Vector3.ONE * _data.model_scale))
 	if _changing > 0.0:
 		_model.transform = _from.interpolate_with(_model.transform, 1.0 - _changing / GET_UP)

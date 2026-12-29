@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SquatPose" format=3]
+
+[ext_resource type="Script" path="res://entities/player_base/squat_pose.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+leans = Dictionary[StringName, float]({
+&"body": 40.0
+})
+moves = Dictionary[StringName, Vector3]({
+&"body": Vector3(0, -0.09, 0.1)
+})
+folds = Dictionary[StringName, float]({
+&"cap": 0.35
+})
+foot = Vector3(0.24, 0.055, -0.02)
+knee = Vector3(1, 0.7, -0.5)
+foot_turn = 50.0
+has_hands_down = true
+hand = Vector3(0.2, 0.05, -0.24)
+elbow = Vector3(1, 0.3, 0.3)
+fingers = Vector3(0.3, 0, -1)

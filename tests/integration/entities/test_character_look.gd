@@ -129,10 +129,6 @@ func test_it_is_as_high_as_its_body() -> void:
 		var look: CharacterLook = _create(data)
 		var height: float = data.body_height
 		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
-		look.set_height(data.body_height_crouched)
-		look._process(CharacterLook.GET_UP)
-		height = data.body_height_crouched
-		assert_float(_height_of(look)).is_between(height * 0.9, height * 1.01)
 
 
 ## Once for each rescue (GDD §6.3).
