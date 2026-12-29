@@ -80,7 +80,6 @@ func _wait(steps: int) -> void:
 		await get_tree().physics_frame
 
 
-## The one of that player in its own machine.
 ## In some furniture there.
 func _hide(sessions: Array[Node], user: int, place: Vector3, is_closed: bool) -> void:
 	for session: Node in sessions:
@@ -88,6 +87,7 @@ func _hide(sessions: Array[Node], user: int, place: Vector3, is_closed: bool) ->
 		body.captivity.be_hidden(place, 0.0, is_closed)
 
 
+## The one of that player in its own machine.
 func _body(sessions: Array[Node], player: int) -> PlayerBase:
 	return _bodies[sessions[player]][_id(sessions[player])]
 

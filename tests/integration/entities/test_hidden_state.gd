@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## An ingredient inside some furniture (GDD §7.5): what its body and its keys do.
 
 const INGREDIENT: PackedScene = preload("res://entities/player_base/player_base.tscn")
+const HIDEOUT: PackedScene = preload("res://gameplay/furniture/hideout.tscn")
 const PLACE: Vector3 = Vector3(3.0, 0.1, -2.0)
 const SIDEWAYS: float = PI * 0.5
 
@@ -40,6 +41,41 @@ func test_only_a_new_press_takes_it_out() -> void:
 	assert_int(_asked).is_equal(1)
 	# Nobody comes out until the host says it.
 	assert_str(_player.captivity.state_name()).is_equal(Captivity.HIDDEN)
+
+
+## The key that takes it out is still down, and it can be looking at its own door. The host hears
+## itself in the same step, and a client some steps later.
+func test_the_press_that_takes_it_out_does_not_take_it_in_again() -> void:
+	var hideout: Hideout = HIDEOUT.instantiate()
+	hideout.size = Vector3(0.47, 2.0, 0.6)
+	hideout.position = PLACE
+	var level: Node3D = auto_free(Node3D.new())
+	level.add_child(hideout)
+	add_child(level)
+	var presses: Array[Interactable] = []
+	_player.interactor.pressed.connect(
+		func(object: Interactable, _point: Vector3, _press: int) -> void: presses.append(object)
+	)
+	hideout.show_state(true, Hideout.NOBODY)
+	for steps_later: int in [0, 4]:
+		var seen: int = 0
+		for turn: int in 12:
+			_keys().wants_interact = false
+			_player.captivity.be_hidden(hideout.seat_place(), hideout.front_yaw(), false)
+			_player.input.yaw = TAU * turn / 12.0
+			await _wait()
+			var answer: Callable = func() -> void:
+				for _step: int in steps_later:
+					await get_tree().physics_frame
+				_player.captivity.come_out(hideout.exit_place(_player.data))
+			_player.captivity.leave_pressed.connect(answer, CONNECT_ONE_SHOT)
+			_keys().wants_interact = true
+			for _again: int in 4:
+				await _wait()
+			assert_bool(_player.captivity.is_active()).is_false()
+			seen += int(_player.interactor.target == hideout.interactable)
+			assert_array(presses).is_empty()
+		assert_int(seen).is_greater(0)
 
 
 func test_it_only_looks_around_and_rests() -> void:

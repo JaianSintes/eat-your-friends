@@ -308,6 +308,7 @@ En `gameplay/furniture/`:
 - **`HideoutRules`** es la regla pura: qué hace la tecla y quién está dentro.
 - **`HideoutLink`** es el único con RPC. Abrir, cerrar y meterse van por la interacción de siempre (§7.3), pero solo el anfitrión aplica la regla, y cuenta cómo queda el mueble con `notify_hideout`. Salir se pide con `request_leave_hideout`. A quien agarran o eliminan lo saca cada máquina al oír ese evento, sin mensajes propios.
 - **El cuerpo de quien se esconde** lo coloca cada máquina, como el de un capturado (`Captivity`, §7.4). `is_sheltered` dice si el mueble está cerrado, y es lo que mira el agarre (§5.1).
+- **La tecla que saca no vuelve a meter:** una tecla que ya estaba pulsada cuando el jugador recupera las manos no cuenta como pulsación nueva (`Interactor`). Vale también tras un derribo.
 - **`HideoutLeaf`** es la puerta o el cajón. Abierta, está en la capa 2 y lleva una `Gate` (§5.6) que deja pasar siempre a los ingredientes. Sus cuerpos la atraviesan porque la tienen como excepción de choque: así no hace falta otra capa (§10).
 - **`HideoutInside`** es lo que ve quien mira desde dentro: una caja oscura con una rendija. Solo existe en su máquina, que mientras tanto no dibuja el mueble, porque sus caras de atrás la taparían.
 - `ItemGround` (§5.12) no cuenta las puertas ni los cajones abiertos como sitio donde dejar un objeto.

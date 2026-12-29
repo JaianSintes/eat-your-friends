@@ -118,10 +118,6 @@ func test_the_high_ones_are_only_for_who_climbs() -> void:
 	assert_bool(object.is_available_to(99)).is_false()
 
 
-## The body of the chef hits the open door, and the one of the others goes through.
-## The way of the chef does not close on top of it.
-## What the key says in each machine.
-## Only in the machine of who sees from there, also if it is out of the match.
 func test_wrong_messages_and_the_end_change_nothing() -> void:
 	var sessions: Array[Node] = await _create_furniture()
 	var link: HideoutLink = _hideouts(sessions[0])
