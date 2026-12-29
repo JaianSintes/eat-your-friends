@@ -27,6 +27,8 @@ const CARRY: StringName = &"carry"
 const CARRY_WALK: StringName = &"carry_walk"
 const PLACE: StringName = &"place"
 const SMELL: StringName = &"smell"
+## The ones that give a step with each foot.
+const STEPS: Array[StringName] = [WALK, SPRINT, CROUCH_WALK, CARRY_WALK]
 ## What it does when it gets bored of standing there.
 const REACTIONS: Array[StringName] = [&"bored", &"dance"]
 ## They go on while it walks or is carried. The others end as soon as it does something else.
