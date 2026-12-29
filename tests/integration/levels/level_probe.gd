@@ -57,11 +57,11 @@ func create_map(radius: float, height: float, mask: int) -> RID:
 	return map
 
 
-## Length of the shortest way, or infinite if there is none.
-func distance(map: RID, from: Vector3, to: Vector3) -> float:
+## Length of the shortest way, or infinite if there is none that ends that near.
+func distance(map: RID, from: Vector3, to: Vector3, error: float = 1.0) -> float:
 	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, from, to, true)
 	# Without a way, the engine goes to the nearest point that can be reached.
-	if path.is_empty() or path[-1].distance_to(to) > 1.0 or path[0].distance_to(from) > 1.0:
+	if path.is_empty() or path[-1].distance_to(to) > error or path[0].distance_to(from) > 1.0:
 		return INF
 	var length: float = 0.0
 	for index: int in range(1, path.size()):

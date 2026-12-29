@@ -1,10 +1,14 @@
 class_name Captivity
 extends Node
-## What happens to the body of a captured ingredient (GDD §6.1): the chef carries it, it
-## marinates in its post, or it is out of the match. Its keys do nothing, except the camera.
+## What happens to the body of an ingredient that is not free to move: the chef carries it, it
+## marinates in its post, or it is out of the match (GDD §6.1), or it hides inside some furniture
+## (GDD §7.5). Its keys do nothing, except the camera.
 ##
 ## Every machine places the body on its own, from the chef that it shows: it moves as smoothly
 ## as the chef does.
+
+## The local player wants to come out of where it hides.
+signal leave_pressed
 
 ## Metres in front of the chef, and below its eyes, where it carries the middle of its prey.
 const ARMS_LENGTH: float = 0.75
@@ -18,6 +22,12 @@ const CARRIED: StringName = &"Carried"
 const MARINATING: StringName = &"Marinating"
 const ELIMINATED: StringName = &"Eliminated"
 const ESCAPED: StringName = &"Escaped"
+const HIDDEN: StringName = &"Hidden"
+## What the key does while it hides.
+const LEAVE_PROMPT: String = "INTERACT_HIDEOUT_LEAVE"
+
+## It hides in closed furniture: the chef cannot grab it.
+var is_sheltered: bool = false
 
 var _body: PlayerBase
 ## Name of its state, or empty while it is free.
@@ -75,8 +85,42 @@ func be_out(state: StringName) -> void:
 	_body.hide()
 
 
-## Rescued: it stands there, with its keys and its body back.
+## In some furniture, crouched. While it is closed nobody sees it. `yaw` is the way out.
+func be_hidden(place: Vector3, yaw: float, is_closed: bool) -> void:
+	if _state != HIDDEN:
+		_enter(HIDDEN)
+		_body.set_crouched(true)
+		_body.visual.rotation.y = yaw
+		_body.interactor.note = LEAVE_PROMPT
+		if _body.is_local:
+			_body.input.yaw = yaw
+			_body.input.pitch = 0.0
+	is_sheltered = is_closed
+	_body.visual.visible = not is_closed
+	_body.teleport(place)
+
+
+## The local player presses the key while it hides.
+func ask_to_leave() -> void:
+	leave_pressed.emit()
+
+
+## Out of the furniture, if nobody has taken it out before.
+func come_out(place: Vector3) -> void:
+	if _state == HIDDEN:
+		_stop_hiding()
+		_stand_at(place)
+
+
+## Rescued.
 func be_released(place: Vector3) -> void:
+	_stand_at(place)
+	_body.visual.set_cooked()
+	_body.visual.do_once(LookMoves.RESCUED)
+
+
+## With its keys and its body back.
+func _stand_at(place: Vector3) -> void:
 	_state = &""
 	_body.collision_layer = CollisionLayers.INGREDIENTS
 	if _body.is_local:
@@ -84,8 +128,6 @@ func be_released(place: Vector3) -> void:
 	_body.teleport(place)
 	_body.sync.restart(place)
 	_body.enter_state(FREE)
-	_body.visual.set_cooked()
-	_body.visual.do_once(LookMoves.RESCUED)
 
 
 func _process(_delta: float) -> void:
@@ -99,6 +141,7 @@ func _enter(state: StringName) -> void:
 	# Later on, that chef can have somebody else in its arms.
 	if _state == CARRIED:
 		_show_load(false)
+	_stop_hiding()
 	_state = state
 	_body.knockdown.stop()
 	# It moves in every frame, not in the physics steps.
@@ -108,6 +151,12 @@ func _enter(state: StringName) -> void:
 	_body.set_lit(false)
 	_body.set_crouched(false)
 	_body.enter_state(state)
+
+
+func _stop_hiding() -> void:
+	is_sheltered = false
+	_body.visual.show()
+	_body.interactor.note = ""
 
 
 ## The chef can have left the session.

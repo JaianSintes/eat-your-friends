@@ -55,6 +55,10 @@ INTERACT_GRATE,Saw the grate,Serrar la reja
 INTERACT_LIFT_LEVER,Pull the lever,Accionar la palanca
 INTERACT_LIFT_MECHANISM,Start the freight lift,Poner en marcha el montacargas
 INTERACT_SWITCH,Press the switch,Pulsar el interruptor
+INTERACT_HIDEOUT_OPEN,Open,Abrir
+INTERACT_HIDEOUT_CLOSE,Close,Cerrar
+INTERACT_HIDEOUT_ENTER,Hide inside,Esconderte dentro
+INTERACT_HIDEOUT_LEAVE,Come out,Salir
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
 UI_MATCH_MENU_TITLE,Menu,Menú
 UI_MENU_VOICES,Volume of the other players,Volumen de los demás

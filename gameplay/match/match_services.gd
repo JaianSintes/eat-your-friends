@@ -11,6 +11,8 @@ var capture: CaptureLink = CaptureLink.new()
 var tasks: TaskLink = TaskLink.new()
 ## What the players carry.
 var items: ItemLink = ItemLink.new()
+## The furniture that opens, and who hides in it.
+var hideouts: HideoutLink = HideoutLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
 ## How hungry the chef is.
@@ -32,6 +34,7 @@ func _init() -> void:
 		[capture, "Capture"],
 		[tasks, "Tasks"],
 		[items, "Items"],
+		[hideouts, "Hideouts"],
 		[exit, "Exit"],
 		[hunger, "Hunger"],
 		[finale, "Finale"],
@@ -63,6 +66,7 @@ func start(get_players: Callable) -> void:
 	capture.get_players = get_players
 	tasks.get_players = get_players
 	items.get_players = get_players
+	hideouts.get_players = get_players
 	exit.get_players = get_players
 	hunger.get_players = get_players
 	finale.get_players = get_players
@@ -83,6 +87,7 @@ func prepare(
 func stop() -> void:
 	interaction.finish()
 	capture.finish()
+	hideouts.finish()
 	exit.finish()
 	hunger.finish()
 	finale.finish()
@@ -100,6 +105,7 @@ func finish() -> void:
 func forget(player_id: int) -> void:
 	interaction.forget(player_id)
 	capture.forget(player_id)
+	hideouts.forget(player_id)
 	abilities.forget(player_id)
 	smell.forget(player_id)
 

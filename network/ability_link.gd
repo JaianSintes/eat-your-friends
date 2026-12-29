@@ -201,10 +201,11 @@ func _find_rejection(player_id: int) -> StringName:
 		return NOT_PLAYING
 	if not _abilities.has(player_id):
 		return NO_ABILITY
-	# Nobody plays until everybody has loaded.
-	if not _abilities[player_id].body.can_move:
+	# Nobody plays until everybody has loaded. Who hides in some furniture is free too.
+	var body: PlayerBase = _abilities[player_id].body
+	if not body.can_move or body.captivity.is_active():
 		return NOT_PLAYING
-	if _abilities[player_id].body.knockdown.is_active():
+	if body.knockdown.is_active():
 		return KNOCKED_DOWN
 	if _abilities[player_id].is_active and _abilities[player_id].lasts():
 		return IN_USE

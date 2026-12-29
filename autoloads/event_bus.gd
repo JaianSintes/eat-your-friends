@@ -20,6 +20,7 @@ signal task_progressed(task: StringName, progress: float)
 signal task_completed(task: StringName, player_ids: PackedInt32Array)
 signal item_picked_up(item: StringName, player_id: int, position: Vector3)
 signal item_dropped(item: StringName, player_id: int, position: Vector3)
+signal hideout_moved(is_open: bool, position: Vector3)
 signal exit_opened(duration: float)
 signal exit_closed
 signal hunger_phase_changed(phase: StringName)

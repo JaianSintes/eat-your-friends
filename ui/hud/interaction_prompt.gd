@@ -18,11 +18,16 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var target: Interactable = _interactor.target if is_instance_valid(_interactor) else null
-	visible = target != null
+	var note: String = _interactor.note if is_instance_valid(_interactor) else ""
+	visible = target != null or not note.is_empty()
+	if not visible:
+		return
+	var action: StringName = ACTION_OF_THE_CHEF if _interactor.is_of_the_chef else ACTION
 	if target == null:
+		_text.text = tr("UI_HUD_USE") % [KeyBindings.name_of(action), tr(note)]
+		_progress.hide()
 		return
 	var format: String = "UI_HUD_HOLD" if target.hold_time > 0.0 else "UI_HUD_USE"
-	var action: StringName = ACTION_OF_THE_CHEF if _interactor.is_of_the_chef else ACTION
 	var what: String = tr(target.prompt)
 	if not target.prompt_detail.is_empty():
 		what = what % tr(target.prompt_detail)

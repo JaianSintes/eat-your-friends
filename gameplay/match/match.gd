@@ -57,6 +57,7 @@ func _ready() -> void:
 	_spectator.prepare(characters.keys(), _find_player)
 	for player_id: int in characters:
 		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
+	NetSession.services.hideouts.begin(self, _find_player, characters.keys())
 	NetSession.services.abilities.begin(_find_player, characters)
 	NetSession.services.smell.begin(_find_player, characters)
 	_music.begin(_find_ears, _find_chef)

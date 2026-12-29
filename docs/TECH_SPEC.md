@@ -315,6 +315,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `task_progressed` | tarea, progreso de 0 a 1 |
 | `task_completed` | tarea, jugador o jugadores |
 | `item_picked_up` / `item_dropped` | objeto, jugador, posición |
+| `hideout_moved` | si queda abierto, posición |
 | `exit_opened` / `exit_closed` | duración / — |
 | `hunger_phase_changed` | fase |
 | `ingredients_revealed` | posiciones (solo en el cliente del chef) |

@@ -86,7 +86,10 @@ func press(chef: Chef) -> void:
 ## Who the local chef would grab now, or NOBODY.
 func find_prey(chef: Chef) -> int:
 	var free: Array[PlayerBase] = []
-	free.assign(players_in(CaptureRules.Status.FREE).map(_find_player).filter(is_instance_valid))
+	for player_id: int in players_in(CaptureRules.Status.FREE):
+		var body: PlayerBase = _find_player.call(player_id)
+		if body != null and not body.captivity.is_sheltered:
+			free.append(body)
 	var prey: PlayerBase = GrabRules.find_target(chef.global_position, chef.input.yaw, free)
 	return NOBODY if prey == null else prey.player_id
 
