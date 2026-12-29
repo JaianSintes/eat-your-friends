@@ -4,6 +4,8 @@ Documento de diseño del juego. Dice **qué** se construye y **con qué valores*
 
 Estados: **CERRADA** (no se cambia sin aprobación del autor), **INICIAL** (se implementa así; ajustable tras playtest), **A CONFIRMAR** (se implementa así mientras el autor no diga otra cosa) y **ABIERTA** (sin decidir; no se implementa).
 
+**[C]** marca un cambio ya aprobado del hito «Contenido» que **todavía no está en el juego**. Las reglas completas están en `CONTENIDO.md`, y su apartado va entre paréntesis. Hasta que se haga, vale el texto sin marca. La issue que lo hace quita la marca y deja aquí la regla nueva.
+
 Los nombres en inglés entre paréntesis son los identificadores oficiales en el código. El glosario completo está en `CODING_GUIDELINES.md` §3.
 
 ---
@@ -55,13 +57,15 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 | Salas privadas de 4 o 5 jugadores por Steam | Emparejamiento público |
 | 1 mapa: cocina de restaurante, interior y exterior conectados | Más mapas |
 | 4 ingredientes: Seta, Patata, Zanahoria y Filete | Más ingredientes, otros tipos de criatura |
-| 1 ruta de escape con 4 tareas (2 individuales y 2 cooperativas) | Más rutas de escape o más salidas |
+| 1 ruta de escape con 4 tareas (2 individuales y 2 cooperativas). **[C]** Dos más: la salida de emergencia y la trampilla (§13.3) | Más rutas de escape que esas |
 | Captura, macerado y rescate | Cosméticos (confirmados para después del MVP) |
 | Hambre del chef en 3 fases | Progresión, rangos y eventos |
 | Voz de proximidad integrada | Mando, Linux y Mac |
 | Español e inglés | Más idiomas |
 
 **Descartado, no aplazado:** bots, IA y dificultad seleccionable. Todos los jugadores son humanos. En consecuencia, ningún sistema del juego «detecta» a nadie: el chef ve y oye con los ojos y oídos de una persona.
+
+**Única excepción** (`B2-D02`): el veterano, un ingrediente viejo que da misiones, se esconde cuando ve al chef o se le acerca. Es decorativo: no decide nada, no persigue y no se le puede atrapar. **[C]** (§9)
 
 ### 2.2 Salas
 
@@ -82,7 +86,7 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 
 ### 2.3 Roadmap
 
-Diez hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su tiempo libre. Un hito termina cuando cumple sus criterios, no en una fecha. No se empieza un hito sin haber terminado el anterior; si solo le faltan comprobaciones del autor, se puede avanzar **un hito** como máximo (`B2-D25`). Dos excepciones, aprobadas por el autor: M3 empezó sin cerrar M1 ni M2 (#78), y el modelo de la Patata, que es de M6, entró antes que el resto de ese hito (#153). **El autor cerró M0, M1, M2 y M3 el 2026-12-24**, con detalles pendientes en la #3 y una sola partida como playtest de M2 y M3 (#111), **y M4 y M5 el 2026-12-26**, también con detalles pendientes en la #3 (#173).
+Once hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su tiempo libre. Un hito termina cuando cumple sus criterios, no en una fecha. No se empieza un hito sin haber terminado el anterior; si solo le faltan comprobaciones del autor, se puede avanzar **un hito** como máximo (`B2-D25`). Dos excepciones, aprobadas por el autor: M3 empezó sin cerrar M1 ni M2 (#78), y el modelo de la Patata, que es de M6, entró antes que el resto de ese hito (#153). **El autor cerró M0, M1, M2 y M3 el 2026-12-24**, con detalles pendientes en la #3 y una sola partida como playtest de M2 y M3 (#111), **y M4 y M5 el 2026-12-26**, también con detalles pendientes en la #3 (#173).
 
 | Hito | Versión | Contenido | Se cierra cuando… |
 |---|---|---|---|
@@ -94,6 +98,7 @@ Diez hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su ti
 | **M5** Voz y sala | v0.6.0 | Voz completa (oclusión, silenciar, espectadores), sala con roles e ingredientes, espectador completo y resultados | Un grupo de 4 o 5 amigos juega varias rondas seguidas sin ayuda del autor. **Fin del MVP jugable** |
 | **M6** Arte y audio | v0.7.0 | Modelos, animaciones, cel-shading, iluminación, música por capas y efectos | No queda ningún placeholder a la vista y todo asset tiene ficha de licencia |
 | **M7** Interfaz y ajustes | v0.8.0 | HUD y menús finales, ajustes, remapeo, créditos y revisión de textos en los dos idiomas | Todo ajuste del §8.4 persiste entre sesiones y no hay textos sin traducir |
+| **Contenido** | v0.8.5 | Lo que dice `CONTENIDO.md`, en el orden de su §0.3: tamaño y cámara, objetos, muebles, captura, trampas, fuego y apagón, veterano y trampilla, recetas del chef y Disfraz (`B2-D30`) | Se cumplen los criterios de `CONTENIDO.md` §15, cada uno con su prueba automática, y el autor lo ha jugado |
 | **M8** Pulido y balance | v0.9.0 | Playtests, ajuste del BalanceConfig y rendimiento | Se cumple el presupuesto de rendimiento y no quedan fallos graves conocidos |
 | **M9** Lanzamiento | v1.0.0 | App ID propio, página de Steam, encuesta de contenido, build final | Build publicada |
 
@@ -129,6 +134,8 @@ Reglas del roadmap:
 | Fin (`finished`) | Resultados | — |
 
 La fase de último superviviente puede empezar con la salida sin abrir, abierta o cerrada. Si está abierta, el último puede escapar por ella. Si aún no se ha abierto y logra completar la última tarea, se abre con normalidad.
+
+> **[C]** Habrá tres salidas (§13.3). Las fases hablan solo de la puerta principal. El último superviviente podrá escapar por cualquiera.
 
 ### 3.3 Victoria y final
 
@@ -187,6 +194,7 @@ Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velo
 - Solo la llevan los ingredientes. Batería infinita, se enciende y apaga con una tecla y empieza apagada.
 - Solo hace falta en el **almacén**, único lugar oscuro del mapa.
 - La luz es real: **el chef la ve** (`B3-D35`). El chef no tiene linterna. El almacén conserva una luz ambiental mínima para que las siluetas se distingan sin ella.
+- **[C]** Un corte de luz lo oscurece todo, y entonces hace falta en cualquier zona (§8).
 
 ### 4.3 Habilidades
 
@@ -197,6 +205,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 - Dura hasta que la Seta se mueve o pulsa la habilidad otra vez. Enfriamiento de 8 s desde que termina.
 - Mientras dura puede mirar alrededor y hablar. Su voz sale del objeto.
 - **El Olfato la revela y el chef puede agarrarla como a cualquiera** (`B3-D26`).
+- **[C]** Un toque de la tecla abre una rueda de disfraces, y mantenerla 1,5 s la disfraza (§13.1).
 
 **Patata — Rodar (`Roll`).** Se tira de costado y rueda como máximo 2 s o hasta chocar.
 - La dirección se fija al activarla: la del movimiento o, si está quieta, hacia delante.
@@ -210,6 +219,8 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
 
+**[C]** Marcará también llaves, mapa, veterano y cualquier salida abierta (§13.2).
+
 **Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan, con los ojos cerrados y los brazos y las piernas sueltos (`B3-D67`). Durante esos 1,5 s no pueden hacer nada, sueltan el fusible y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
 
 ---
@@ -219,9 +230,10 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 ### 5.1 Movimiento
 
 - Notablemente más grande que los ingredientes: no cabe por los huecos pequeños.
+- **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Kit completo del MVP: moverse, agarrar y oler. Nada más.
+- Kit completo del MVP: moverse, agarrar y oler. Nada más. **[C]** También llevará objetos, aliñará, comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -233,7 +245,7 @@ Instantáneo al pulsar la tecla. Es válido si se cumplen las cuatro condiciones
 3. El centro del ingrediente está entre 0 y 2,7 m por encima del suelo que pisa el chef.
 4. Ningún **muro** corta la línea horizontal entre ambos, trazada a la altura del centro del ingrediente. Los muebles no protegen.
 
-Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si falla, espera 1 s.
+Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si falla, espera 1 s. **[C]** Sin espera ni animación al fallar (§5.1).
 
 ### 5.3 Olfato (`Smell`)
 
@@ -242,6 +254,7 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si fall
 - Si no hay ningún rastro en el radio, un texto se lo dice.
 - **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para seguir a quien ha salido de la sala y para encontrar a quien se esconde en ella, que es justo a quien no puede ver.
 - Mejora con el hambre (§5.4). No se puede usar mientras carga a alguien.
+- **[C]** Con la Sopa de nariz fina verá además siluetas a 10 m, también tras muros (§10.2). Con la alarma de incendios solo leerá «Huele a quemado» (§7.2).
 
 ### 5.4 Hambre (`Hunger`)
 
@@ -280,6 +293,11 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 - El tiempo de macerado es completo en cada captura.
 - Dos macerados a la vez son independientes.
 
+> **[C]** Cambios de la captura (§5, §9.3 y §12):
+> - El macerado de 90 s empieza cuando el chef termina de aliñar, no al colocar.
+> - Al acabar, el plato queda listo, pero no eliminado: lo está cuando el chef se lo come.
+> - Un ataque al chef durante el transporte libera a quien lleva.
+
 ### 6.2 Capturas hasta la eliminación
 
 | Ingrediente | 1.ª captura | 2.ª captura | 3.ª captura |
@@ -314,6 +332,7 @@ Es comida, no carne humana. **Sí:** peladuras, dorado, vapor, humo, lágrimas d
 - Una tarea completada no se deshace.
 - Un ingrediente lleva como máximo un objeto y no pierde velocidad. Si lo capturan, lo eliminan, se desconecta o escapa, el objeto cae donde estaba. Si cae en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D38`).
 - El chef no puede coger objetos de tareas ni deshacer tareas.
+- **[C]** El ingrediente llevará dos objetos y el chef tres. El fusible ocupa un hueco, y cualquier objeto se podrá soltar o lanzar (§3).
 
 ### 7.2 Las cuatro tareas
 
@@ -334,6 +353,7 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 - Se abre al completar las 4 tareas, durante **30 s**. Todos lo saben por la cuenta atrás, incluido el chef; la alarma no suena por ahora (`B4-D37`). Después se cierra para siempre.
 - Quien la cruza escapa, gana y pasa a espectador.
 - El hueco mide **4 m o más de ancho**, para que el chef no pueda taparlo con su cuerpo.
+- **[C]** Habrá dos salidas más: la de emergencia, en el comedor, y la trampilla, en un sitio sorteado (§7, §9.4 y §13.3).
 
 ---
 
@@ -376,6 +396,8 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 | Objetos parecidos a los disfraces repartidos por todas las zonas | El camuflaje debe ser creíble |
 | Chef y ingredientes aparecen a 35 m o más de recorrido | Sustituye al periodo de gracia |
 
+> **[C]** Un corte de luz deja a oscuras todo el mapa, con una luz roja tenue (§8). Los huecos para ingredientes serán más bajos: habrá que agacharse (§2).
+
 ### 8.2 HUD en partida
 
 Minimalista. Muestra solo:
@@ -385,6 +407,7 @@ Minimalista. Muestra solo:
 - Resistencia, solo mientras no esté llena.
 - Icono de micrófono propio: abierto, hablando o silenciado.
 - Cuentas atrás de la salida (30 s) y del último superviviente (90 s), cuando toca.
+- **[C]** Huecos de objetos, progreso al liberarse de una trampa y ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
@@ -419,7 +442,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 
 ## 9. Voz y ruido
 
-- La voz de proximidad es **universal**: el chef oye a los ingredientes y al revés.
+- La voz de proximidad es **universal**: el chef oye a los ingredientes y al revés. **[C]** Con la alarma de incendios, el chef no oye a los ingredientes (§7.2).
 - Las paredes atenúan mucho, pero no eliminan.
 - Micrófono abierto con umbral (por defecto) o pulsar para hablar.
 - El **ruido** es solo sonido que oyen otras personas. No alimenta ningún sistema de detección.
@@ -438,7 +461,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Saltar, Camuflaje, fusible, palanca, trampilla e interruptores (`B4-D36`) | — | 6 m |
 | Saltar agachado (`B4-D36`) | — | 2 m |
 
-A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela.
+A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
 
 > El Bloque 3 no fijaba el radio de los pasos del chef de pie: solo hablaba de «caminar» (6 m). Como el chef se mueve a la velocidad de un esprint, se le aplica el radio de esprint, 12 m (`B3-D42`, INICIAL).
 
@@ -506,7 +529,7 @@ Cadenciosa y juguetona, de cocina, con percusión y ritmo ligero. Tres capas sin
 | Tensión | **Solo cada ingrediente** | Según la distancia al chef: empieza a 15 m y es máxima a 6 m. Si el chef va agachado, empieza a 6 m y es máxima a 2 m |
 | Hambre | Todos | Desde la fase 3 |
 
-El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La reducción cuando va agachado evita que la música delate su sigilo. Un espectador oye la mezcla del jugador al que sigue.
+El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La reducción cuando va agachado evita que la música delate su sigilo. **[C]** Al chef disfrazado no lo tiene en cuenta (§11). Un espectador oye la mezcla del jugador al que sigue.
 
 ### 11.2 Efectos mínimos
 
@@ -552,7 +575,7 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 
 ## Anexo A. Tabla maestra de parámetros
 
-**Fuente única de los números del juego.** Si otro apartado contradice esta tabla, manda la tabla. Todos son INICIALES salvo que se indique. Cada fila es un campo de un recurso de `data/`, con el nombre exacto de la segunda columna.
+**Fuente única de los números del juego.** Si otro apartado contradice esta tabla, manda la tabla. Todos son INICIALES salvo que se indique. Cada fila es un campo de un recurso de `data/`, con el nombre exacto de la segunda columna. Los del hito «Contenido» están en `CONTENIDO.md` §14, y entran aquí con la issue que los usa.
 
 ### A.1 `BalanceConfig` (`data/balance/balance_config.tres`)
 
