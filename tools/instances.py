@@ -11,7 +11,7 @@
                                            and it prints how the others move in each instance
     python tools/instances.py 5 --latency 150 --jitter 20 --tour
                                            the same, but everybody goes through the six zones of
-                                           the kitchen and uses the test bell
+                                           the kitchen, uses the test bell and throws an object
     python tools/instances.py 5 --latency 150 --jitter 20 --match
                                            the same, with a whole match: captures, a rescue,
                                            eliminations and the victory of the chef
