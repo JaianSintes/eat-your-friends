@@ -464,7 +464,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 ### 8.5 Espectador
 
 - Quien escapa o es eliminado sigue en primera persona a un jugador vivo y cambia de uno a otro con el ratón. Puede seguir al chef.
-- Ve el nombre del jugador y cuántos ingredientes quedan en juego. No ve el HUD de partida. Si ese jugador deja la partida, pasa al siguiente (`B7-D17`).
+- Ve el nombre del jugador y cuántos ingredientes quedan en juego. No ve el HUD de partida, salvo la mancha de un tomate o de un huevo si le han dado a ese jugador (`B3-D120`). Si ese jugador deja la partida, pasa al siguiente (`B7-D17`).
 - **Oye** todo lo que oye el jugador al que sigue. Los jugadores activos **no lo oyen**. Los espectadores sí se oyen entre sí (`B7-D15`).
 
 ---

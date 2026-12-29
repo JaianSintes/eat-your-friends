@@ -26,11 +26,43 @@ func test_only_who_is_hit_sees_it_and_it_goes_away() -> void:
 	EventBus.player_stained.emit(ID, &"tomato")
 	_stain._process(0.01)
 	assert_bool(_stain.visible).is_true()
-	assert_float(_stain.fullness()).is_equal(1.0)
+	assert_float(_stain.shown().fullness()).is_equal(1.0)
 	_stain._process(GameConfig.balance.screen_stain_duration - 0.1)
 	assert_bool(_stain.visible).is_true()
-	assert_float(_stain.fullness()).is_less(0.5)
+	assert_float(_stain.shown().fullness()).is_less(0.5)
 	_stain._process(0.1)
+	assert_bool(_stain.visible).is_false()
+
+
+## In a food fight there are several at the same time, and each one lasts its time.
+func test_a_hit_on_somebody_else_does_not_clean_it() -> void:
+	var duration: float = GameConfig.balance.screen_stain_duration
+	EventBus.player_stained.emit(ID, &"tomato")
+	_stain._process(duration * 0.5)
+	EventBus.player_stained.emit(ID + 1, &"egg")
+	var its_own: Splashes = _stain.shown()
+	_stain._process(duration * 0.4)
+	assert_bool(_stain.visible).is_true()
+	assert_object(_stain.shown()).is_same(its_own)
+	_stain._process(duration * 0.2)
+	assert_bool(_stain.visible).is_false()
+	# Who watches the match changes to the other one, that is still stained.
+	_eyes.player_id = ID + 1
+	_stain._process(duration * 0.1)
+	assert_bool(_stain.visible).is_true()
+	_stain._process(duration * 0.4)
+	assert_bool(_stain.visible).is_false()
+
+
+## The last one counts, with all its time.
+func test_a_second_hit_starts_again() -> void:
+	var duration: float = GameConfig.balance.screen_stain_duration
+	EventBus.player_stained.emit(ID, &"tomato")
+	_stain._process(duration * 0.9)
+	EventBus.player_stained.emit(ID, &"egg")
+	_stain._process(duration * 0.9)
+	assert_bool(_stain.visible).is_true()
+	_stain._process(duration * 0.2)
 	assert_bool(_stain.visible).is_false()
 
 
