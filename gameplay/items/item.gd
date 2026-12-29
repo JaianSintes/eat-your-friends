@@ -5,6 +5,8 @@ extends Node3D
 
 ## Somebody has taken it. Every machine sees it.
 signal taken(player_id: int)
+## It has reached the floor. Every machine sees it on its own.
+signal landed
 ## It has touched something in the air. Only the one of the host counts.
 signal struck(place: Vector3, normal: Vector3, player_id: int)
 
@@ -29,6 +31,7 @@ var origin: Transform3D
 var carrier: PlayerBase
 
 var _place: Vector3
+var _is_falling: bool = false
 var _fall_speed: float = 0.0
 var _flight: Flight
 var _has_struck: bool = false
@@ -89,9 +92,20 @@ func rest_at(floor_place: Vector3) -> void:
 	_change_to(Status.PLACED)
 	carrier = null
 	_place = floor_place
+	_is_falling = true
 	_fall_speed = 0.0
 	var height: float = maxf(global_position.y - floor_place.y, 0.0)
 	global_transform = Transform3D(origin.basis, floor_place + Vector3.UP * height)
+
+
+## From now on, that is its origin. It does not fall: it was not there.
+func appear_at(place: Vector3) -> void:
+	_change_to(Status.PLACED)
+	carrier = null
+	_place = place
+	_is_falling = false
+	origin.origin = place
+	global_transform = origin
 
 
 ## Where it is, or where it is falling to.
@@ -119,7 +133,7 @@ func fly(from: Vector3, velocity: Vector3) -> void:
 	global_transform = Transform3D(origin.basis, from)
 
 
-## Used up. It does not come back.
+## Used up.
 func be_gone() -> void:
 	_change_to(Status.GONE)
 	carrier = null
@@ -143,9 +157,13 @@ func _leave_the_hand() -> void:
 
 
 func _fall(delta: float) -> void:
-	if global_position.y > _place.y:
-		_fall_speed += GameConfig.balance.item_gravity * delta
-		global_position.y = maxf(global_position.y - _fall_speed * delta, _place.y)
+	if not _is_falling:
+		return
+	_fall_speed += GameConfig.balance.item_gravity * delta
+	global_position.y = maxf(global_position.y - _fall_speed * delta, _place.y)
+	if global_position.y <= _place.y:
+		_is_falling = false
+		landed.emit()
 
 
 func _find_hand(is_own: bool) -> Vector3:

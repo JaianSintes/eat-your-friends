@@ -4,12 +4,17 @@ extends RefCounted
 ## object is its place in the list, from 1: the same one in every machine.
 
 const NOBODY: int = 0
+## Metres. Closer than this to a place, an object is in it.
+const SAME_PLACE: float = 0.3
 
 ## Gives the PlayerBase of a player, or null.
 var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 
 var _items: Array[Item] = []
 var _pockets: Dictionary[int, Pockets] = {}
+## Where what is used up can appear again: where the objects of the match started, except the ones
+## of the tasks.
+var _origins: Array[Vector3] = []
 
 
 func add_player(player_id: int, slots: int) -> void:
@@ -19,6 +24,8 @@ func add_player(player_id: int, slots: int) -> void:
 ## Returns its number.
 func add(item: Item) -> int:
 	_items.append(item)
+	if item.id != TaskBoard.FUSE:
+		_origins.append(item.origin.origin)
 	return _items.size()
 
 
@@ -43,6 +50,27 @@ func find(number: int) -> Item:
 	if not is_there or _items[number - 1].status == Item.Status.GONE:
 		return null
 	return _items[number - 1]
+
+
+## Where that object goes back to: its origin or, if it is used up, another free place.
+func find_way_back(number: int) -> Vector3:
+	var item: Item = _items[number - 1]
+	var its_own: Vector3 = item.origin.origin
+	if item.status != Item.Status.GONE:
+		return its_own
+	var others: Array[Vector3] = _origins.filter(
+		func(place: Vector3) -> bool: return not place.is_equal_approx(its_own) and _is_free(place)
+	)
+	return its_own if others.is_empty() else others.pick_random()
+
+
+## Also if it was used up. False if there is none with that number.
+func put_back(number: int, place: Vector3) -> bool:
+	if number <= 0 or number > _items.size():
+		return false
+	take_out(number)
+	_items[number - 1].appear_at(place)
+	return true
 
 
 ## Null if that player does not play.
@@ -84,12 +112,24 @@ func take_out(number: int) -> void:
 			_show_hand(player_id)
 
 
+func use_up(number: int) -> void:
+	take_out(number)
+	_items[number - 1].be_gone()
+
+
 ## All of that kind disappear.
-func use_up(id: StringName) -> void:
+func use_up_all(id: StringName) -> void:
 	for index: int in _items.size():
 		if _items[index].id == id:
-			take_out(index + 1)
-			_items[index].be_gone()
+			use_up(index + 1)
+
+
+func _is_free(place: Vector3) -> bool:
+	return not _items.any(
+		func(item: Item) -> bool:
+			var is_there: bool = item.resting_place().distance_to(place) < SAME_PLACE
+			return item.status == Item.Status.PLACED and is_there
+	)
 
 
 ## Only what is in its hand is seen.
