@@ -158,7 +158,9 @@ func _built_keys() -> Array[String]:
 		keys.append_array([ability_key, "%s_TEXT" % ability_key])
 	for action: StringName in KeyBindings.ROLES:
 		keys.append(KeyRow.NAME_KEY % String(action).to_upper())
-	for button: int in KeyBindings.BUTTONS:
+	for item: StringName in GameConfig.items:
+		keys.append(ItemData.name_key_of(item))
+	for button: int in KeyBindings.BUTTONS + KeyBindings.WHEEL:
 		keys.append(KeyBindings.BUTTON_KEY % button)
 	for key: Key in KeyNames.NAMED:
 		keys.append(KeyNames.row_of(key))

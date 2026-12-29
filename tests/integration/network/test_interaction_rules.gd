@@ -32,7 +32,7 @@ func test_only_the_last_known_place_counts() -> void:
 	)
 
 
-## The reason goes to the log. The chef is not in disguise.
+## The reason goes to the log.
 func test_each_one_that_cannot_use_objects_has_its_reason() -> void:
 	var body: PlayerBase = auto_free(PLAYER.instantiate())
 	add_child(body)
@@ -45,8 +45,33 @@ func test_each_one_that_cannot_use_objects_has_its_reason() -> void:
 	add_child(chef)
 	chef.can_move = true
 	assert_str(InteractionRules.find_rejection(chef, null, POINT)).is_equal(
-		InteractionRules.NOT_AN_INGREDIENT
+		InteractionRules.UNKNOWN_OBJECT
 	)
+	# With somebody in its arms.
+	chef.visual.moves.is_loaded = true
+	assert_str(InteractionRules.find_rejection(chef, null, POINT)).is_equal(
+		InteractionRules.HANDS_FULL
+	)
+
+
+## What an ingredient uses is not for the chef, and the other way round.
+func test_each_object_is_for_its_roles() -> void:
+	var object: Interactable = auto_free(Interactable.new())
+	object.can_use = func(_player_id: int) -> bool: return false
+	add_child(object)
+	var chef: Chef = auto_free(CHEF.instantiate())
+	var body: PlayerBase = auto_free(PLAYER.instantiate())
+	for player: PlayerBase in [chef, body]:
+		add_child(player)
+		player.can_move = true
+		object.roles = Interactable.INGREDIENT if player is Chef else Interactable.CHEF
+		assert_str(InteractionRules.find_rejection(player, object, POINT)).is_equal(
+			InteractionRules.WRONG_ROLE
+		)
+		object.roles = Interactable.INGREDIENT | Interactable.CHEF
+		assert_str(InteractionRules.find_rejection(player, object, POINT)).is_equal(
+			InteractionRules.NOT_AVAILABLE
+		)
 
 
 ## What a player runs while its messages are late is not punished, and not more than that.

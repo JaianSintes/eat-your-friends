@@ -20,6 +20,8 @@ var is_completed: bool = false
 var number: int = 0
 ## Gives the PlayerBase of a player, or null.
 var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
+## Whether a player carries an object of that kind.
+var carries: Callable = func(_player_id: int, _item: StringName) -> bool: return false
 ## The rest of the objects of the same task.
 var others: Array[TaskObject] = []
 

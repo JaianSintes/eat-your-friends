@@ -12,11 +12,25 @@ var wants_jump: bool = false
 var wants_interact: bool = false
 ## The chef uses its hands. Only in the step in which the key is pressed.
 var wants_grab: bool = false
+## While the key is pressed.
+var holds_grab: bool = false
 ## Turn the flashlight on or off. Only in the step in which the key is pressed.
 var wants_flashlight: bool = false
 ## Only in the step in which the key is pressed.
 var wants_ability: bool = false
 ## Of the chef. Only in the step in which the key is pressed.
 var wants_smell: bool = false
+## Drop what it has in its hand. Only in the step in which the key is pressed.
+var wants_drop: bool = false
+## Use what it has in its hand. Only in the step in which the key is pressed.
+var wants_use: bool = false
+## While the key is pressed.
+var holds_throw: bool = false
+## A menu is open: what was being held is let go without doing it.
+var is_interrupted: bool = false
+## From 1 to 5, or 0. Only in the step in which its key is pressed.
+var slot: int = 0
+## To the next slot or to the previous one, or 0.
+var slot_step: int = 0
 ## From 1 to 4, or 0. Only in the step in which its key is pressed.
 var disguise: int = 0

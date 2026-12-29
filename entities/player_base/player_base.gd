@@ -41,6 +41,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
 @onready var view: OwnView = $OwnView
+@onready var item_keys: ItemKeys = $ItemKeys
 @onready var _footsteps: Footsteps = $Footsteps
 @onready var _leaps: Leaps = $Leaps
 @onready var _collision: CollisionShape3D = $Collision
@@ -118,11 +119,12 @@ func _physics_process(delta: float) -> void:
 		ability_pressed.emit()
 	_states.update(delta)
 	interactor.is_active = has_keys and can_use_objects()
+	item_keys.update(delta, intent, interactor.is_active)
 	# From where it was drawn, and with what the mouse has turned since then.
 	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
 	var eye: Transform3D = Transform3D(look, _head.global_position)
 	var seen: Transform3D = Transform3D(look * _camera.basis, global_transform * eyes().origin)
-	interactor.update(delta, intent.wants_interact, eye, seen)
+	interactor.update(delta, _holds_use_key(), eye, seen)
 
 
 ## Moves with the horizontal speed of a state. The jump and the fall are the same in all.
@@ -223,7 +225,7 @@ func top_speed() -> float:
 	return data.sprint_speed
 
 
-## Tasks and rescues are for the ingredients (TECH_SPEC §9.2).
+## Its hands are free, and what it has in them is seen.
 func can_use_objects() -> bool:
 	return not is_disguised
 
@@ -291,3 +293,7 @@ func _set_height(height: float) -> void:
 	_shape.height = height
 	_collision.position.y = height * 0.5
 	visual.set_crouched(is_crouched)
+
+
+func _holds_use_key() -> bool:
+	return intent.wants_interact

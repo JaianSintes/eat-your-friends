@@ -43,10 +43,15 @@ func test_its_own_body_does_not_let_go() -> void:
 		await _steps(30)
 		if _player.interactor.target != _object:
 			continue
-		held += 1
 		_releases.clear()
+		_presses.clear()
 		_keys.keys.wants_interact = true
 		await _steps(2)
+		# At the very edge, its breath is enough to look away just before the press.
+		if _presses.is_empty():
+			await _let_go()
+			continue
+		held += 1
 		_accept()
 		await _steps(40)
 		assert_array(_releases).override_failure_message("%d degrees" % step).is_empty()

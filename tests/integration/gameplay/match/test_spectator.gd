@@ -110,6 +110,16 @@ func test_the_screen_says_who_it_is_and_how_many_are_left() -> void:
 	assert_bool(_label().visible).is_false()
 
 
+## What is on the screen of the match is of who plays (GDD §8.5).
+func test_who_is_out_does_not_see_its_slots() -> void:
+	var slots: ItemSlots = _scene.get_node("%ItemSlots")
+	await get_tree().process_frame
+	assert_bool(slots.visible).is_true()
+	_eliminate(ME)
+	await get_tree().process_frame
+	assert_bool(slots.visible).is_false()
+
+
 ## The host decides who hears whom with these places.
 func test_who_is_out_has_no_place_for_its_voice() -> void:
 	_eliminate(ME)

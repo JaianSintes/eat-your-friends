@@ -4,7 +4,8 @@ extends RefCounted
 ## the log.
 
 const NOT_PLAYING: StringName = &"not_playing"
-const NOT_AN_INGREDIENT: StringName = &"not_an_ingredient"
+const HANDS_FULL: StringName = &"hands_full"
+const WRONG_ROLE: StringName = &"wrong_role"
 const CAPTURED: StringName = &"captured"
 const DISGUISED: StringName = &"disguised"
 const KNOCKED_DOWN: StringName = &"knocked_down"
@@ -38,6 +39,8 @@ static func find_rejection(player: PlayerBase, object: Interactable, point: Vect
 		return problem
 	if object == null:
 		return UNKNOWN_OBJECT
+	if not object.is_for(player is Chef):
+		return WRONG_ROLE
 	if not object.is_available_to(player.player_id):
 		return NOT_AVAILABLE
 	return find_reach_problem(player, object, point)
@@ -78,7 +81,7 @@ static func _find_problem_of(player: PlayerBase) -> StringName:
 	if player.is_disguised:
 		return DISGUISED
 	if not player.can_use_objects():
-		return NOT_AN_INGREDIENT
+		return HANDS_FULL
 	if player.knockdown.is_active():
 		return KNOCKED_DOWN
 	return CAPTURED if player.captivity.is_active() else &""

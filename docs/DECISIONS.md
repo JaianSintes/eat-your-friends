@@ -136,7 +136,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D38 | Objeto caído | Cae al perderlo; vuelve a su origen a los 5 s si es inaccesible | INICIAL | GDD §7.1 | Asistente | 2026-12-22 |
 | B3-D39 | Información de tareas | Nadie tiene una lista de las tareas, tampoco el chef: cada uno explora y descubre qué hacer | CERRADA | GDD §5.5 | Autor | 2026-12-25 |
 | B3-D40 | Choque entre ingredientes | No chocan entre sí | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
-| B3-D41 | Detalles de habilidades | Disfraz con 1-4, velocidades de Rodar y empuje de Embestida. [C] El disfraz se elige en una rueda con Q | INICIAL | GDD §4.3, An. A, CONTENIDO §13.1 | Asistente | 2026-12-22 |
+| B3-D41 | Detalles de habilidades | Disfraz con las teclas 6 a 9 (`B7-D10`), velocidades de Rodar y empuje de Embestida. [C] El disfraz se elige en una rueda con Q | INICIAL | GDD §4.3, An. A, CONTENIDO §13.1 | Asistente | 2026-12-22 |
 | B3-D42 | Pasos del chef | 12 m de pie, 2 m agachado | INICIAL | GDD §9 | Asistente | 2026-12-22 |
 | B3-D43 | Resistencia agotada | Hay que soltar la tecla de esprintar para volver a hacerlo | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
 | B3-D44 | Control en el aire | `air_control` es la parte de la velocidad que obedece a las teclas; el resto es la del despegue | INICIAL | GDD §4.1 | Asistente | 2026-12-22 |
@@ -146,7 +146,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D48 | Tras el rescate | El rescatado aparece en el suelo, delante de su puesto. Para rescatar vale apuntar al ingrediente o a su encimera. Cada ingrediente tiene su aspecto cocinado | INICIAL | GDD §6.1 | Asistente | 2026-12-24 |
 | B3-D49 | Desconexión después del final propio | Quien ya ha escapado conserva su victoria, y quien ya estaba eliminado, su resultado | INICIAL | GDD §3.4 | Asistente | 2026-12-24 |
 | B3-D50 | Progreso de la reja | Se ve en ella: pierde un barrote por cada quinta parte serrada. Los demás lo ven cuando quien sierra suelta. Mientras se sierra, suena | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
-| B3-D51 | Sitio inaccesible para un objeto | Lo es si no hay suelo ni mueble debajo o si un ingrediente agachado no cabe ni allí ni a un lado desde el que lo alcance (como junto a una encimera). No se puede soltar el objeto a propósito. [C] Se suelta con G | INICIAL | GDD §7.1, CONTENIDO §3.1 | Asistente | 2026-12-24 |
+| B3-D51 | Sitio inaccesible para un objeto | Lo es si no hay suelo ni mueble debajo o si un ingrediente agachado no cabe ni allí ni a un lado desde el que lo alcance (como junto a una encimera). También se suelta a propósito, con G | INICIAL | GDD §7.4 | Asistente | 2026-12-24 |
 | B3-D52 | Aviso de los interruptores | Al pulsar uno, el botón se hunde y su luz pasa a ámbar, solo en ese. Quien está en el otro tiene que enterarse por la voz. Con los dos, verde. No se puede volver a pulsar para ganar tiempo | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
 | B3-D53 | Montacargas | Está en el muro norte del callejón, a la vista de las dos palancas, con 1,4 m de fondo. La trampilla es una reja: el chef agarra a través de ella, así que dentro nadie está a salvo. Se abre sola cuando alguien se acerca desde dentro, y no se cierra encima de nadie. El mecanismo solo funciona estando dentro, y soltar la palanca reinicia sus 4 s. El fusible no se queda dentro | INICIAL | GDD §7.2 | Asistente | 2026-12-24 |
 | B3-D54 | Puerta de la salida | Es una persiana que sube hasta 1,3 m: los ingredientes pasan de pie y el chef no cabe. Escapa quien está libre y tiene el cuerpo bajo ella o al otro lado. Quien la cruza justo al cerrarse, por la latencia, también escapa | INICIAL | GDD §7.3, TECH_SPEC §5.7 | Asistente | 2026-12-24 |
@@ -167,9 +167,9 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D69 | Tamaño de los ingredientes | Tres tamaños, al 75, 65 y 50 %, con un ajuste de depuración. El autor elige jugando. Mientras tanto, 65 % | CERRADA | GDD §4.1, CONTENIDO §2 | Autor | 2026-12-29 |
 | B3-D70 | Qué cambia con el tamaño | Altura, radio y cámara a la vez, no velocidades ni salto. Los disfraces de la Seta tampoco cambian, y la altura máxima pisable sigue en 2,2 m. Altura de los huecos: 0,55, 0,49 y 0,40 m | A CONFIRMAR | GDD §4.1, An. A.5 | Asistente | 2026-12-29 |
 | B3-D71 | Huecos de ingredientes | Hay que agacharse para cruzarlos | CERRADA | GDD §8.1 | Autor | 2026-12-29 |
-| B3-D72 | Objetos | [C] El ingrediente lleva 2 y el chef 3. Se cogen con E, se usan con clic izquierdo, se sueltan con G, se lanzan manteniendo clic derecho (3 s para el máximo) y se cambia con 1-5 o la rueda. Llegan a 15 m, o 25 m con una goma. Un impacto solo tiene el efecto propio del objeto. Hacen ruido al caer: 6 m los pequeños y 12 m metal y vajilla. Los platos se rompen. Un derribo suelta el activo, y también el fusible aunque vaya en otro hueco, porque lo dice `B3-D61` (se pregunta en la #252). Una captura los suelta todos. Quien carga a alguien los conserva, pero no los usa | CERRADA | CONTENIDO §3.1 | Autor | 2026-12-29 |
-| B3-D73 | Detalles de los objetos | [C] El chef primero agarra y, si no hay nadie a tiro, coge. Solo se ve el objeto activo. Con los huecos llenos no se coge nada. El fusible ocupa uno. No se cogen las sartenes de los puestos ni lo que imita la Seta. En un sitio inaccesible, vuelve a su origen a los 5 s. Eliminación, desconexión y fuga lo sueltan todo | INICIAL | CONTENIDO §3.1 | Asistente | 2026-12-29 |
-| B3-D74 | Goma elástica | [C] No se gasta al lanzar, ocupa su hueco y vale para el objeto activo | A CONFIRMAR | CONTENIDO §3.1 | Asistente | 2026-12-29 |
+| B3-D72 | Objetos | El ingrediente lleva 2 y el chef 3. Se cogen con E, se usan con clic izquierdo, se sueltan con G, se lanzan manteniendo clic derecho (3 s para el máximo) y se cambia con 1-5 o la rueda. Llegan a 15 m, o 25 m con una goma. Un impacto solo tiene el efecto propio del objeto. Un derribo suelta el activo, y también el fusible aunque vaya en otro hueco, porque lo dice `B3-D61` (se pregunta en la #252). Una captura los suelta todos. Quien carga a alguien los conserva, pero no los usa. [C] Hacen ruido al caer: 6 m los pequeños y 12 m metal y vajilla. Los platos se rompen | CERRADA | GDD §7.4, An. A, CONTENIDO §3.1 | Autor | 2026-12-29 |
+| B3-D73 | Detalles de los objetos | El chef primero agarra y, si no hay nadie a tiro, coge. Solo se ve el objeto activo. Con los huecos llenos no se coge nada. El fusible ocupa uno. No se cogen las sartenes de los puestos ni lo que imita la Seta. En un sitio inaccesible, vuelve a su origen a los 5 s. Eliminación, desconexión y fuga lo sueltan todo | INICIAL | GDD §7.4 | Asistente | 2026-12-29 |
+| B3-D74 | Goma elástica | No se gasta al lanzar, ocupa su hueco y vale para el objeto activo, que tiene que ser otro | A CONFIRMAR | GDD §7.4 | Asistente | 2026-12-29 |
 | B3-D75 | Catálogo de objetos | [C] Los de la tabla, con quién puede llevarlos y qué se gasta. Lo que se gasta reaparece en otro sitio a los 60 s, salvo los condimentos. Un tomate o un huevo lanzados manchan la pantalla 2 s | CERRADA | CONTENIDO §3.2 | Autor | 2026-12-29 |
 | B3-D76 | Condimentos | [C] Un bote de cada uno, y cajas en el almacén de las que sacar otro. Cocinar gasta el bote | CERRADA | CONTENIDO §3.3 | Autor | 2026-12-29 |
 | B3-D77 | Detalles de los condimentos | [C] Las cajas son infinitas y solo las usa el chef. Al sacar un bote, el anterior desaparece. Aliñar no lo gasta (esto último, A CONFIRMAR) | INICIAL | CONTENIDO §3.3 | Asistente | 2026-12-29 |
@@ -214,6 +214,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D116 | Límites de los premios | [C] Con el film, los pasos se oyen, el Olfato lo revela y se le puede agarrar. El conservante se usa en uno mismo. Conservante y mantequilla se gastan al usarlos | A CONFIRMAR | CONTENIDO §9.3 | Asistente | 2026-12-29 |
 | B3-D117 | Lo que atasca la Tarta | [C] El chef sí puede abrirlo; los ingredientes no, ni desde dentro | INICIAL | CONTENIDO §10.2 | Asistente | 2026-12-29 |
 | B3-D118 | Detalles del tamaño | El anfitrión lo cambia en la sala, solo en depuración, y vale para toda la partida. Con las piernas más cortas, la animación de andar va más deprisa. El chef lleva a su presa por la mitad del cuerpo, a la altura de siempre. El marco de los huecos se aplasta hasta tener un modelo propio | INICIAL | GDD §4.1, TECH_SPEC §5.11 | Asistente | 2026-12-29 |
+| B3-D119 | Detalles de llevar y lanzar | Lo que se coge pasa a la mano: a su hueco si está vacío o, si no, al primero libre. Lo soltado cae medio metro por delante, y lo que se pierde de golpe se separa 35 cm. Lo lanzado sale 12° por encima de la mirada, con la velocidad justa para caer a su distancia en suelo llano, y nunca más rápido que mirando al frente. Se para contra jugadores, paredes y muebles, salvo contra quien lo lanza. Cambiar de objeto, esconderse o ser capturado anula la carga. Con los huecos llenos, la E del chef cuenta como un agarre fallado. En depuración hay cinco objetos de prueba en el comedor hasta que se sorteen (#260) | INICIAL | GDD §7.4, TECH_SPEC §5.12 | Asistente | 2026-12-29 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -346,10 +347,10 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B6-D25 | Comprobación del agarre | El PC del chef elige el objetivo con el alcance exacto y lo envía con su mirada. El anfitrión lo comprueba con `grab_latency_margin` más de alcance; el ángulo y la altura no tienen margen | INICIAL | TECH_SPEC §5.5 | Asistente | 2026-12-24 |
 | B6-D26 | Cuerpo del capturado | Cada máquina lo coloca a partir del chef que muestra, sin mensajes de posición. Con un muro delante se acerca al chef | INICIAL | TECH_SPEC §7.4 | Asistente | 2026-12-24 |
 | B6-D27 | Tareas en red | El anfitrión sortea un número al empezar y cada máquina coloca las tareas con él. `TaskLink` es el único con RPC, y cada tarea es una escena `TaskObject`. Los servicios de la partida cuelgan de `MatchServices` | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
-| B6-D28 | Objeto en la mano | Cada máquina lo coloca junto a la cámara de quien lo lleva, y lo ven todos. El anfitrión decide dónde cae | INICIAL | TECH_SPEC §5.6 | Asistente | 2026-12-24 |
+| B6-D28 | Objetos en la mano y en el aire | Cada máquina coloca el activo en la mano de quien lo lleva y calcula el vuelo de lo lanzado. El anfitrión decide quién coge, qué se suelta, cuánto se ha cargado y dónde cae | INICIAL | TECH_SPEC §5.12 | Asistente | 2026-12-29 |
 | B6-D29 | Habilidades en red | `AbilityLink` es el único con RPC y cuelga de `MatchServices`. Cada habilidad es un componente `Ability` de `abilities/`: el anfitrión elige con `choose` y todas las máquinas lo aplican con `start` | INICIAL | TECH_SPEC §5.10 | Asistente | 2026-12-24 |
 | B6-D30 | Embestida y empujones en red | Quien embiste y quien es empujado mueven su propio cuerpo cuando les llega el aviso del anfitrión. Los metros autorizados se gastan una sola vez y caducan. El anfitrión reconoce la embestida por su velocidad y decide a quién ha empujado | INICIAL | TECH_SPEC §5.10, §7.4 | Asistente | 2026-12-24 |
-| B6-D31 | Datos del hito | [C] Los nombres de `CONTENIDO.md` §14, y las carpetas `data/items/`, `data/recipes/` y `data/missions/` | A CONFIRMAR | CONTENIDO §14 | Asistente | 2026-12-29 |
+| B6-D31 | Datos del hito | Los nombres de `CONTENIDO.md` §14, y la carpeta `data/items/`. [C] También `data/recipes/` y `data/missions/` | A CONFIRMAR | CONTENIDO §14 | Asistente | 2026-12-29 |
 
 ## Bloque 7 · Sistemas transversales e interfaz
 
@@ -360,11 +361,11 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D03 | Idiomas | Español e inglés, desde tablas | CERRADA | TECH_SPEC §9.3 | Autor | 2026-12-18 |
 | B7-D04 | Buses | Master, Música, Efectos, Voz e Interfaz | CERRADA | TECH_SPEC §8.3 | Autor | 2026-12-18 |
 | B7-D05 | Modos de micrófono | Abierto con umbral (por defecto) o pulsar para hablar | CERRADA | GDD §9 | Autor | 2026-12-18 |
-| B7-D06 | Interfaz | HUD minimalista, un Theme, sin pausa. [C] Se añaden huecos de objetos, progreso al liberarse y ventajas activas (A CONFIRMAR) | CERRADA | GDD §8.2, CONTENIDO §1 | Autor | 2026-12-18 |
+| B7-D06 | Interfaz | HUD minimalista, un Theme, sin pausa. Con huecos de objetos (`B7-D29`). [C] Se añaden progreso al liberarse y ventajas activas (A CONFIRMAR) | CERRADA | GDD §8.2, CONTENIDO §1 | Autor | 2026-12-18 |
 | B7-D07 | Avisos del último superviviente | Aviso, cuenta atrás y pulso al ser revelado | CERRADA | GDD §8.2 | Autor | 2026-12-18 |
 | B7-D08 | Espectador | Sigue a jugadores vivos | CERRADA | GDD §8.5 | Autor | 2026-12-18 |
 | B7-D09 | Voz de los eliminados | No los oyen los activos | CERRADA | GDD §8.5 | Autor | 2026-12-18 |
-| B7-D10 | Teclas por defecto | Tabla completa; E y Q compartidas entre roles. [C] Teclas nuevas para los objetos y el Disfraz, y se puede asignar la rueda | INICIAL | TECH_SPEC §9.2, CONTENIDO §3.1 | Asistente | 2026-12-22 |
+| B7-D10 | Teclas por defecto | Tabla completa; E y Q compartidas entre roles. Los objetos usan el ratón, la G, del 1 al 5 y la rueda, que solo vale para lo que no se mantiene. Los disfraces pasan del 1-4 al 6-9 hasta que la Seta tenga su rueda (#277). [C] Tecla nueva para el Disfraz | INICIAL | TECH_SPEC §9.2, CONTENIDO §11 | Asistente | 2026-12-22 |
 | B7-D11 | Pantalla de sala | Lista, preferencia de chef, ingredientes, Listo, invitar y expulsar | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
 | B7-D12 | Pantalla de resultados | Una fila por jugador, con desenlace y victoria | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
 | B7-D13 | Lista de ajustes | Ver tabla | INICIAL | GDD §8.4 | Asistente | 2026-12-22 |
@@ -383,6 +384,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D26 | Créditos | Firma «el equipo de Eat your friends!», sin nombres de personas, hasta que el autor diga otra cosa. Debajo, todo lo de `CREDITS.md` y los textos de las licencias | INICIAL | GDD §8.4, CODING_GUIDELINES §10.3 | Asistente | 2026-12-26 |
 | B7-D27 | Fuente de la interfaz | Grandstander, de Tyler Finck (OFL), entre tres opciones | CERRADA | TECH_SPEC §9.4 | Autor | 2026-12-27 |
 | B7-D28 | Tarjetas de rol nuevas | [C] Los dos textos de ese apartado, también en «Cómo se juega» | A CONFIRMAR | CONTENIDO §13.4 | Asistente | 2026-12-29 |
+| B7-D29 | Huecos en el HUD | Una línea por hueco abajo a la derecha, con su número y el nombre del objeto. La del activo va en verde. Encima, la barra de la carga, solo mientras se carga | INICIAL | GDD §8.2 | Asistente | 2026-12-29 |
 
 ## Bloque 8 · Control de versiones
 
@@ -520,5 +522,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-29 | B3-D66 | La cámara daba como mucho una vuelta por segundo, y no giraba al ser derribado | Gira tanto como el cuerpo, también derribado | El autor lo aprobó el 2026-12-28 (#256) |
 | 2026-12-29 | B4-D12 | Solo se veían unas manos, un modelo para los ingredientes y otro para el chef | La cámara va en la cabeza del cuerpo que ven los demás | El autor lo aprobó el 2026-12-28 (#256): se ve lo que le pasa a tu cuerpo, y cada animación se hace una sola vez |
 | 2026-12-29 | B4-D33 | Unas manos aparte, colgadas de la cámara | Las manos del propio cuerpo | Consecuencia de `B4-D12` |
+| 2026-12-29 | B6-D28 | Solo se llevaba el fusible | El fusible es un objeto más, y todos se llevan, se sueltan y se lanzan igual | Hito «Contenido» (#257) |
+| 2026-12-29 | B7-D10 | Los disfraces usaban del 1 al 4 | Del 6 al 9, de forma provisional: el 1 al 5 son los huecos de objetos | Hito «Contenido» (#257) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

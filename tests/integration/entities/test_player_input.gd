@@ -15,10 +15,16 @@ const KEYS: Dictionary[StringName, Key] = {
 	&"flashlight": KEY_F,
 	&"ability": KEY_Q,
 	&"smell": KEY_Q,
-	&"disguise_1": KEY_1,
-	&"disguise_2": KEY_2,
-	&"disguise_3": KEY_3,
-	&"disguise_4": KEY_4,
+	&"slot_1": KEY_1,
+	&"slot_2": KEY_2,
+	&"slot_3": KEY_3,
+	&"slot_4": KEY_4,
+	&"slot_5": KEY_5,
+	&"disguise_1": KEY_6,
+	&"disguise_2": KEY_7,
+	&"disguise_3": KEY_8,
+	&"disguise_4": KEY_9,
+	&"drop_item": KEY_G,
 	&"push_to_talk": KEY_V,
 	&"toggle_mute": KEY_M,
 	&"close_card": KEY_ENTER,
@@ -38,9 +44,14 @@ func test_each_action_has_its_key() -> void:
 		)
 
 
-func test_the_spectator_uses_the_mouse() -> void:
+func test_the_buttons_of_the_mouse() -> void:
 	var buttons: Dictionary[StringName, MouseButton] = {
-		&"spectate_next": MOUSE_BUTTON_LEFT, &"spectate_previous": MOUSE_BUTTON_RIGHT
+		&"spectate_next": MOUSE_BUTTON_LEFT,
+		&"spectate_previous": MOUSE_BUTTON_RIGHT,
+		&"use_item": MOUSE_BUTTON_LEFT,
+		&"throw_item": MOUSE_BUTTON_RIGHT,
+		&"slot_next": MOUSE_BUTTON_WHEEL_DOWN,
+		&"slot_prev": MOUSE_BUTTON_WHEEL_UP,
 	}
 	for action: StringName in buttons:
 		var event: InputEventMouseButton = InputEventMouseButton.new()
@@ -57,6 +68,9 @@ func test_each_action_reaches_the_character() -> void:
 		&"grab": &"wants_grab",
 		&"flashlight": &"wants_flashlight",
 		&"ability": &"wants_ability",
+		&"drop_item": &"wants_drop",
+		&"use_item": &"wants_use",
+		&"throw_item": &"holds_throw",
 	}
 	var input: PlayerInput = auto_free(PlayerInput.new())
 	for action: StringName in wants:
@@ -72,6 +86,35 @@ func test_each_action_reaches_the_character() -> void:
 				. override_failure_message("%s with %s" % [field, action])
 				. is_equal(field == wants[action])
 			)
+
+
+func test_the_keys_of_the_slots_reach_the_character() -> void:
+	var input: PlayerInput = auto_free(PlayerInput.new())
+	var expected: Dictionary[StringName, Vector2i] = {
+		&"slot_1": Vector2i(1, 0),
+		&"slot_5": Vector2i(5, 0),
+		&"slot_next": Vector2i(0, 1),
+		&"slot_prev": Vector2i(0, -1),
+	}
+	for action: StringName in expected:
+		Input.action_press(action)
+		await get_tree().physics_frame
+		var intent: PlayerIntent = input.read_keys()
+		Input.action_release(action)
+		await get_tree().physics_frame
+		assert_vector(Vector2i(intent.slot, intent.slot_step)).is_equal(expected[action])
+
+
+## Without the mouse captured, a key that was held is not let go: it is interrupted.
+func test_with_a_menu_open_what_was_held_is_interrupted() -> void:
+	var input: PlayerInput = auto_free(PlayerInput.new())
+	Input.action_press("throw_item")
+	assert_bool(input.read_keys().is_interrupted).is_false()
+	var intent: PlayerIntent = input.read(0.0)
+	Input.action_release("throw_item")
+	assert_bool(PlayerInput.is_captured()).is_false()
+	assert_bool(intent.holds_throw).is_false()
+	assert_bool(intent.is_interrupted).is_true()
 
 
 func test_the_vertical_axis_can_be_inverted() -> void:

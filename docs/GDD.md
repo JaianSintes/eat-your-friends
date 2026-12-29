@@ -202,7 +202,7 @@ Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velo
 Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfitrión.
 
 **Seta — Camuflaje (`Camouflage`).** Se planta y se convierte en un objeto: roca, caja, maceta o cubo de basura.
-- El disfraz se elige con las teclas 1 a 4 y se recuerda. La tecla de habilidad lo activa al instante, en cualquier parte del mapa y estando en el suelo.
+- El disfraz se elige con las teclas 6 a 9 (`B7-D10`) y se recuerda. La tecla de habilidad lo activa al instante, en cualquier parte del mapa y estando en el suelo.
 - Dura hasta que la Seta se mueve o pulsa la habilidad otra vez. Enfriamiento de 8 s desde que termina.
 - Mientras dura puede mirar alrededor y hablar. Su voz sale del objeto.
 - **El Olfato la revela y el chef puede agarrarla como a cualquiera** (`B3-D26`).
@@ -234,7 +234,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Kit completo del MVP: moverse, agarrar y oler. Nada más. **[C]** También llevará objetos, aliñará, comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
+- Se mueve, agarra, huele y lleva objetos (§7.4). Nada más. **[C]** También aliñará, comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -331,9 +331,8 @@ Es comida, no carne humana. **Sí:** peladuras, dorado, vapor, humo, lágrimas d
 - «Individual» significa que basta un ingrediente. «Cooperativa», que hacen falta exactamente dos.
 - Cada partida sortea la ubicación de cada tarea entre los puntos posibles del nivel.
 - Una tarea completada no se deshace.
-- Un ingrediente lleva como máximo un objeto y no pierde velocidad. Si lo capturan, lo eliminan, se desconecta o escapa, el objeto cae donde estaba. Si cae en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D38`).
+- El fusible es un objeto como los demás (§7.4): ocupa un hueco y vale en cualquiera de ellos.
 - El chef no puede coger objetos de tareas ni deshacer tareas.
-- **[C]** El ingrediente llevará dos objetos y el chef tres. El fusible ocupa un hueco, y cualquier objeto se podrá soltar o lanzar (§3).
 
 ### 7.2 Las cuatro tareas
 
@@ -355,6 +354,28 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 - Quien la cruza escapa, gana y pasa a espectador.
 - El hueco mide **4 m o más de ancho**, para que el chef no pueda taparlo con su cuerpo.
 - **[C]** Habrá dos salidas más: la de emergencia, en el comedor, y la trampilla, en un sitio sorteado (§7, §9.4 y §13.3).
+
+### 7.4 Objetos (`Items`)
+
+Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). El catálogo está en el Anexo A.6.
+
+| Acción | Tecla | Regla |
+|---|---|---|
+| Coger | E | El objeto apuntado. El chef primero agarra: solo coge si no tiene a ningún ingrediente a tiro |
+| Usar | Clic izq. | Usa el objeto activo. **[C]** Ningún objeto se usa todavía (§6 y §7) |
+| Soltar | G | El activo cae medio metro por delante |
+| Lanzar | Clic der. | Se mantiene para cargar y se suelta para lanzar. La distancia crece en línea con el tiempo, hasta el máximo a los 3 s |
+| Cambiar | 1 a 5 y rueda | Elige el objeto activo |
+
+- El ingrediente lleva **2** y el chef **3**, sin perder velocidad. Con los huecos llenos no se coge nada.
+- Lo que se coge pasa a la mano. Solo se ve el objeto activo.
+- Un lanzamiento llega a **15 m**, o a **25 m** si quien lanza lleva una goma elástica en otro hueco. La goma no se gasta (`B3-D74`).
+- Lo lanzado se para contra el primer jugador, pared o mueble que toca, y cae ahí. No atraviesa nada, salvo a quien lo lanza.
+- **[C]** Al caer hace ruido: 6 m los pequeños y 12 m el metal y la vajilla. Los platos se rompen (§3.1).
+- Un **derribo** suelta el objeto activo y el fusible (`B3-D61`). Una **captura**, la eliminación, la desconexión y la fuga lo sueltan todo, donde estaba el jugador.
+- Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
+- El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
+- **[C]** De momento solo está el fusible. Los demás se sortearán por la cocina al empezar (§4). Las versiones de depuración ponen cinco junto al timbre de prueba.
 
 ---
 
@@ -408,7 +429,8 @@ Minimalista. Muestra solo:
 - Resistencia, solo mientras no esté llena.
 - Icono de micrófono propio: abierto, hablando o silenciado.
 - Cuentas atrás de la salida (30 s) y del último superviviente (90 s), cuando toca.
-- **[C]** Huecos de objetos, progreso al liberarse de una trampa y ventajas activas del chef.
+- Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
+- **[C]** Progreso al liberarse de una trampa y ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
@@ -621,6 +643,13 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Tareas | `twin_switch_window` | 3 | s |
 | Tareas | `twin_switch_min_path_distance` | 25 | m |
 | Tareas | `item_respawn_delay` | 5 | s |
+| Objetos | `ingredient_item_slots` / `chef_item_slots` | 2 / 3 (CERRADA) | — |
+| Objetos | `throw_charge_time` | 3 (CERRADA) | s |
+| Objetos | `throw_max_distance` / `throw_max_distance_band` | 15 / 25 (CERRADA) | m |
+| Objetos | `throw_lift` | 12 | ° |
+| Objetos | `throw_latency_margin` | 0,25 | s |
+| Objetos | `item_drop_distance` | 0,5 | m |
+| Objetos | `item_gravity` | 18 | m/s² |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -704,3 +733,14 @@ En metros. Todos son A CONFIRMAR (`B3-D70`): cuando el autor elija uno, los otro
 | `body_radius` | 0,23 | 0,20 | 0,15 |
 | `camera_height` | 0,64 | 0,55 | 0,43 |
 | `camera_height_crouched` | 0,34 | 0,29 | 0,23 |
+
+### A.6 `ItemData` (`data/items/*.tres`)
+
+Los objetos que se pueden llevar, por su identificador. Los metálicos y la vajilla son ruidosos. El aspecto (`form`, `size`, `colour`) es provisional hasta que cada uno tenga su modelo, y no se ajusta aquí.
+
+| Objetos | Chef | Ingredientes | Ruidoso |
+|---|---|---|---|
+| `salt`, `pepper`, `soy_sauce`, `chili`, `honey`, `parsley`, `mustard`, `vinegar`, `tomato`, `egg`, `coffee`, `meat`, `flour`, `bell_pepper`, `cheese`, `garlic`, `onion`, `pasta`, `bread`, `milk`, `chocolate`, `corn`, `butter`, `rubber_band`, `oil`, `rag` | Sí | Sí | No |
+| `chickpeas`, `knife`, `plate`, `skewer`, `blowtorch` | Sí | Sí | Sí |
+| `trap`, `extinguisher` | Sí | No | Sí |
+| `fuse`, `panel_key`, `hatch_key`, `hatch_map` | No | Sí | No |

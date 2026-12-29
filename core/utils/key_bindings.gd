@@ -19,6 +19,16 @@ const ROLES: Dictionary[StringName, int] = {
 	&"push_to_talk": EVERYBODY,
 	&"toggle_mute": EVERYBODY,
 	&"close_card": PLAYERS,
+	&"use_item": PLAYERS,
+	&"throw_item": PLAYERS,
+	&"drop_item": PLAYERS,
+	&"slot_1": PLAYERS,
+	&"slot_2": PLAYERS,
+	&"slot_3": PLAYERS,
+	&"slot_4": Role.CHEF,
+	&"slot_5": Role.CHEF,
+	&"slot_next": PLAYERS,
+	&"slot_prev": PLAYERS,
 	&"jump": Role.INGREDIENT,
 	&"sprint": Role.INGREDIENT,
 	&"interact": Role.INGREDIENT,
@@ -34,7 +44,21 @@ const ROLES: Dictionary[StringName, int] = {
 	&"spectate_previous": Role.SPECTATOR,
 }
 const NOTHING: int = 0
-## The wheel cannot be held, so it is not here.
+## The ones that do something while the key is pressed.
+const HELD: Array[StringName] = [
+	&"move_forward",
+	&"move_back",
+	&"move_left",
+	&"move_right",
+	&"crouch",
+	&"sprint",
+	&"push_to_talk",
+	&"interact",
+	&"grab",
+	&"throw_item",
+]
+## The wheel cannot be held: it is only for the rest.
+const WHEEL: Array[MouseButton] = [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
 const BUTTONS: Array[MouseButton] = [
 	MOUSE_BUTTON_LEFT,
 	MOUSE_BUTTON_RIGHT,
@@ -61,7 +85,7 @@ static func with(
 	changed: Dictionary[StringName, int], action: StringName, code: int
 ) -> Dictionary[StringName, int]:
 	var result: Dictionary[StringName, int] = changed.duplicate()
-	if code == code_from(_default_events(action)[0]):
+	if code == code_from(_default_events(action)[0], action):
 		result.erase(action)
 	else:
 		result[action] = code
@@ -74,7 +98,7 @@ static func are_valid(changed: Dictionary) -> bool:
 		return false
 	for action: StringName in changed:
 		var code: int = changed[action]
-		if not ROLES.has(action) or not _is_valid(code):
+		if not ROLES.has(action) or not _is_valid(code, action):
 			return false
 	return true
 
@@ -82,17 +106,17 @@ static func are_valid(changed: Dictionary) -> bool:
 ## The one of an action now.
 static func code_of(action: StringName) -> int:
 	var events: Array[InputEvent] = InputMap.action_get_events(action)
-	return NOTHING if events.is_empty() else code_from(events[0])
+	return NOTHING if events.is_empty() else code_from(events[0], action)
 
 
-## NOTHING if it is not something that an action can have.
-static func code_from(event: InputEvent) -> int:
+## NOTHING if it is not something that the action can have.
+static func code_from(event: InputEvent, action: StringName) -> int:
 	var code: int = NOTHING
 	if event is InputEventKey:
 		code = (event as InputEventKey).physical_keycode
 	elif event is InputEventMouseButton:
 		code = -(event as InputEventMouseButton).button_index
-	return code if _is_valid(code) else NOTHING
+	return code if _is_valid(code, action) else NOTHING
 
 
 ## The other actions of the same role with the same key. The ones of different roles never meet:
@@ -132,7 +156,7 @@ static func _event_of(code: int) -> InputEvent:
 	return key
 
 
-static func _is_valid(code: int) -> bool:
+static func _is_valid(code: int, action: StringName) -> bool:
 	if code < NOTHING:
-		return -code in BUTTONS
+		return -code in BUTTONS or (-code in WHEEL and action not in HELD)
 	return KeyNames.has(code as Key)
