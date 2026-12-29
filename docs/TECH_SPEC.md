@@ -2,6 +2,8 @@
 
 Especificación técnica. Los valores de juego están en `GDD.md` Anexo A, las convenciones de código en `CODING_GUIDELINES.md` y el estado de cada decisión en `DECISIONS.md`.
 
+**[C]** marca lo que el hito «Contenido» va a cambiar y **todavía no está hecho** (`CONTENIDO.md`). La issue que lo hace quita la marca.
+
 ---
 
 ## 1. Resumen
@@ -95,6 +97,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── characters/        chef, mushroom, potato, carrot, steak
 │   ├── abilities/         camouflage, roll, vision, dash, smell
 │   ├── sounds/            sounds.tres, con el sonido de cada cosa
+│   ├── items/  recipes/  missions/     [C]
 │   └── localization/      translations.csv
 ├── assets/
 │   ├── art/  audio/  fonts/  shaders/
@@ -500,10 +503,23 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `menu` | Esc | Ambos |
 | `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |
 
+**[C]** Teclas nuevas del hito «Contenido» (`CONTENIDO.md` §3.1, §11 y §13.1):
+
+| Acción | Tecla | Quién |
+|---|---|---|
+| `grab` | E | Chef. También coge el objeto apuntado, si no tiene a nadie a tiro |
+| `use_item` | Clic izq. | Ambos |
+| `throw_item` | Clic der. | Ambos |
+| `drop_item` | G | Ambos |
+| `slot_1` … `slot_5` | 1 a 5 | Ambos. Sustituyen a `disguise_1` … `disguise_4`; 4 y 5, solo el chef con el Cruasán |
+| `slot_next` / `slot_prev` | Rueda | Ambos |
+| `ability` | Q | Seta: un toque abre la rueda de disfraces, y mantenerla la disfraza |
+| `chef_disguise` | R | Chef |
+
 Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` comparten la E sin chocar**. El detector de conflictos solo avisa si dos acciones **del mismo rol** comparten tecla. Todas son remapeables salvo `menu`.
 
 - `KeyBindings` (`core/utils/`) sabe quién usa cada acción, qué teclas valen y cuáles chocan. Las teclas por defecto están en los ajustes del proyecto; en los del jugador solo se guardan las cambiadas (`keys`), así que una versión nueva puede traer otras.
-- Valen las teclas físicas de la lista de `KeyNames`, iguales en cualquier teclado, y los cinco botones del ratón. No valen Esc, la tecla de Windows, Impr Pant, las de volumen y multimedia ni la rueda, que no se puede mantener.
+- Valen las teclas físicas de la lista de `KeyNames`, iguales en cualquier teclado, y los cinco botones del ratón. No valen Esc, la tecla de Windows, Impr Pant, las de volumen y multimedia ni la rueda, que no se puede mantener. **[C]** La rueda valdrá para las acciones que no se mantienen.
 - Los choques se avisan en las dos acciones, pero no se impiden (`B7-D24`).
 - **Todo texto que nombre una tecla la pide a `KeyBindings.name_of`**, que la da en el idioma del jugador y con lo que lleva escrito en su teclado. Las que solo ponen un acento se nombran por la de al lado («Junto a Ñ»), porque el motor no dice cuál es.
 - `crouch` se mantiene o se alterna, según el ajuste `is_crouch_toggled`. Alternado, abrir el menú no levanta al personaje.
