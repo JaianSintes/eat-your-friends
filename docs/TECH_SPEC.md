@@ -310,6 +310,7 @@ En `gameplay/furniture/`:
 - **El cuerpo de quien se esconde** lo coloca cada máquina, como el de un capturado (`Captivity`, §7.4). `is_sheltered` dice si el mueble está cerrado, y es lo que mira el agarre (§5.1).
 - **La tecla que saca no vuelve a meter:** una tecla que ya estaba pulsada cuando el jugador recupera las manos no cuenta como pulsación nueva (`Interactor`). Vale también tras un derribo.
 - **`HideoutLeaf`** es la puerta o el cajón. Abierta, está en la capa 2 y lleva una `Gate` (§5.6) que deja pasar siempre a los ingredientes. Sus cuerpos la atraviesan porque la tienen como excepción de choque: así no hace falta otra capa (§10).
+- **No se cierra encima del chef:** cada máquina mira al chef que muestra. En la suya, el chef puede haber entrado en el hueco de la puerta antes de saber que está abierta, así que el anfitrión lo deja estar ahí hasta 1 s después de verlo salir. Con la puerta abierta desde hace más tiempo, no lo deja entrar.
 - **`HideoutInside`** es lo que ve quien mira desde dentro: una caja oscura con una rendija. Solo existe en su máquina, que mientras tanto no dibuja el mueble, porque sus caras de atrás la taparían.
 - `ItemGround` (§5.12) no cuenta las puertas ni los cajones abiertos como sitio donde dejar un objeto.
 

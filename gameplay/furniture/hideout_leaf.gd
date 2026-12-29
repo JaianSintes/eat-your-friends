@@ -85,14 +85,22 @@ func set_open(value: bool) -> void:
 	set_physics_process(true)
 
 
-## It does not become solid on top of the chef.
+## It does not become solid on top of the chef. Each machine looks at the chef that it shows: in
+## its own one, the chef can have come in before knowing that this is open. So the host, that saw
+## it outside, lets it be there until it comes out.
 func _physics_process(_delta: float) -> void:
-	if is_open and _is_chef_in_the_way():
+	if not is_open:
+		collision_layer = 0
+		set_physics_process(false)
 		return
-	if is_open and not is_solid():
+	var chef: PlayerBase = _find_chef_in_the_way()
+	if not is_solid():
+		if chef != null:
+			return
+		collision_layer = CollisionLayers.WORLD_PROPS
 		_gate.close()
-	collision_layer = CollisionLayers.WORLD_PROPS if is_open else 0
-	set_physics_process(false)
+	elif chef != null and chef.probe.is_inside(self):
+		_gate.close()
 
 
 func _process(delta: float) -> void:
@@ -112,12 +120,13 @@ func _finish() -> void:
 	_process(0.0)
 
 
-func _is_chef_in_the_way() -> bool:
+func _find_chef_in_the_way() -> PlayerBase:
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	query.shape = _box
 	query.transform = _collision.global_transform
 	query.collision_mask = CollisionLayers.CHEF
-	return not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+	var hits: Array[Dictionary] = get_world_3d().direct_space_state.intersect_shape(query, 1)
+	return null if hits.is_empty() else hits[0]["collider"]
 
 
 ## High in what is low, and in the middle of what is as tall as a person.

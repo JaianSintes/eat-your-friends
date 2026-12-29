@@ -102,6 +102,19 @@ func _would_fall_from(place: Vector3) -> bool:
 ## the support: so that one only finds what is really below. The other characters do not count:
 ## with the delay, two bodies can overlap. A gate does not count for who can cross it.
 func fits_at(place: Vector3) -> bool:
+	for solid: Node in _solids_at(place):
+		var gate: Gate = Gate.of(solid)
+		if gate == null or not gate.lets_through(_body):
+			return false
+	return true
+
+
+## Whether the body is now inside that solid one, and not only against it.
+func is_inside(solid: Node) -> bool:
+	return solid in _solids_at(_body.global_position)
+
+
+func _solids_at(place: Vector3) -> Array[Node]:
 	var capsule: CapsuleShape3D = CapsuleShape3D.new()
 	capsule.radius = _body.data.body_radius * SUPPORT_WIDTH
 	capsule.height = (
@@ -112,12 +125,10 @@ func fits_at(place: Vector3) -> bool:
 	query.transform.origin = place + Vector3.UP * _body.data.body_height_crouched * 0.5
 	query.collision_mask = CollisionLayers.WORLD
 	var space: PhysicsDirectSpaceState3D = _body.get_world_3d().direct_space_state
+	var solids: Array[Node] = []
 	for hit: Dictionary in space.intersect_shape(query, MAX_SOLIDS):
-		var solid: Node = hit["collider"]
-		var gate: Gate = Gate.of(solid)
-		if gate == null or not gate.lets_through(_body):
-			return false
-	return true
+		solids.append(hit["collider"])
+	return solids
 
 
 ## Whether there is a floor below, at any distance: who crosses the last one has none.
