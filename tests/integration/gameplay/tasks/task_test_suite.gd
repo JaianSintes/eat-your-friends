@@ -4,7 +4,7 @@ extends SessionTestSuite
 ## of the other: only the bodies of the host are checked.
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
-const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
+const CHEF_SCENE: PackedScene = preload("res://entities/chef/chef.tscn")
 const NOBODY: int = -1
 
 ## Tasks completed, as [task, players], and progress, as [task, progress], in all the machines.
@@ -48,7 +48,7 @@ func _create_match(count: int, places: Dictionary[StringName, Array]) -> Array[N
 		_cast[_id(sessions[_chef_index])] = GameConfig.CHEF
 	for session: Node in sessions:
 		var is_the_chef: bool = _cast.get(_id(session)) == GameConfig.CHEF
-		var body: PlayerBase = (CHEF if is_the_chef else PLAYER).instantiate()
+		var body: PlayerBase = (CHEF_SCENE if is_the_chef else PLAYER).instantiate()
 		sessions[0].add_child(body)
 		body.set_physics_process(false)
 		body.sync.set("_body", body)

@@ -173,7 +173,7 @@ func test_the_host_lets_nobody_in_through_the_closed_hatch() -> void:
 
 func test_the_chef_does_not_open_it_from_outside() -> void:
 	var sessions: Array[Node] = await _create_match(2, PLACES)
-	var chef: PlayerBase = auto_free(CHEF.instantiate())
+	var chef: PlayerBase = auto_free(CHEF_SCENE.instantiate())
 	sessions[0].add_child(chef)
 	chef.set_physics_process(false)
 	var radius: float = chef.data.body_radius
