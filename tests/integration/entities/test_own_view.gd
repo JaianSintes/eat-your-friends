@@ -9,6 +9,8 @@ const INGREDIENTS: Array[StringName] = [&"mushroom", &"potato", &"carrot", &"ste
 const CLEAR: float = 20.0
 ## Metres from the place where everybody appears to a wall, in front.
 const WALL: float = 0.55
+## Parts of each animation where its body is looked at.
+const MOMENTS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8]
 
 var _link: MovementLink
 ## Of each frame: where its head is drawn, and where the camera is, in the level.
@@ -148,12 +150,14 @@ func test_its_body_does_not_cover_the_view() -> void:
 				if animation.begins_with("crouch") != is_crouched:
 					continue
 				player.play(animation, 0.0)
-				await _watch(body, 12)
-				(
-					assert_float(_find_nearest_angle(body))
-					. override_failure_message("%s %s" % [id, animation])
-					. is_greater(CLEAR)
-				)
+				for moment: float in MOMENTS:
+					player.seek(player.current_animation_length * moment, true)
+					await _watch(body, 2)
+					(
+						assert_float(_find_nearest_angle(body))
+						. override_failure_message("%s %s %s" % [id, animation, moment])
+						. is_greater(CLEAR)
+					)
 		body.free()
 
 
@@ -186,10 +190,33 @@ func test_who_watches_sees_the_same() -> void:
 	assert_bool((body.head().get_node("Camera") as Camera3D).current).is_true()
 	_assert_together(&"watched")
 	assert_array(DrawnBody.vertices_of(body.visual, [&"eye_l"])).is_empty()
+	# Its model is put on again, and it goes on as it was.
+	body.visual.set_limp(true)
 	body.set_watched(false)
+	assert_bool(body.visual.is_limp()).is_true()
 	assert_array(DrawnBody.vertices_of(body.visual, [&"eye_l"])).is_not_empty()
 	for mesh: MeshInstance3D in body.visual.meshes():
 		assert_int(mesh.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+
+
+## It does the same as the body that the others see.
+func test_its_own_body_does_what_its_player_does() -> void:
+	var body: PlayerBase = _add(&"potato", true)
+	await _watch(body, 10)
+	assert_str(body.visual.moves.animation).is_equal(LookMoves.IDLE)
+	_keys(body).direction = Vector2(0.0, 1.0)
+	await _watch(body, 10)
+	assert_str(body.visual.moves.animation).is_equal(LookMoves.WALK)
+	_keys(body).direction = Vector2.ZERO
+	body.interactor.is_using = true
+	await _watch(body, 10)
+	assert_str(body.visual.moves.animation).is_equal(LookMoves.USE)
+	var chef: PlayerBase = _add(GameConfig.CHEF, true)
+	chef.global_position = Vector3(0.0, 0.0, 3.0)
+	body.captivity.be_carried(chef)
+	await _watch(chef, 10)
+	assert_str(body.visual.moves.animation).is_equal(LookMoves.GRABBED)
+	assert_str(chef.visual.moves.animation).is_equal(LookMoves.GRAB)
 
 
 ## An object looks from where the rules say, and nothing of its body is seen.
