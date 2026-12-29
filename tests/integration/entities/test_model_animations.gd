@@ -26,7 +26,7 @@ const CHEF_LOOPS: Array[StringName] = [
 	LookMoves.CARRY_WALK,
 	LookMoves.SMELL,
 ]
-const CHEF_ONCE: Array[StringName] = [LookMoves.GRAB, LookMoves.MISS, LookMoves.PLACE]
+const CHEF_ONCE: Array[StringName] = [LookMoves.GRAB, LookMoves.PLACE]
 const ONCE: Array[StringName] = [
 	LookMoves.JUMP,
 	LookMoves.LAND,

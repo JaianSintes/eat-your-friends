@@ -12,7 +12,6 @@ var _eliminations: Array[Array] = []
 var _marinades: Array[Array] = []
 var _bodies: Dictionary[int, PlayerBase] = {}
 var _posts: Array[StationPost] = []
-var _now: float = 0.0
 
 
 func before_test() -> void:
@@ -22,7 +21,6 @@ func before_test() -> void:
 	_marinades.clear()
 	_bodies.clear()
 	_posts.clear()
-	_now = 0.0
 	EventBus.ingredient_grabbed.connect(_note_grab)
 	EventBus.ingredient_eliminated.connect(_note_elimination)
 	EventBus.marinating_started.connect(_note_marinade)
@@ -62,7 +60,6 @@ func _create_match(chef_index: int) -> Array[Node]:
 	for session: Node in sessions:
 		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
 		_service(session).begin(find_player, cast)
-		_service(session).clock = func() -> float: return _now
 	for _step: int in 2:
 		await get_tree().physics_frame
 	return sessions

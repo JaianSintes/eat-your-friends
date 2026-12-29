@@ -22,7 +22,6 @@ const LOOK_FAR: StringName = &"look_far"
 const DASH: StringName = &"dash"
 ## Only of the chef.
 const GRAB: StringName = &"grab"
-const MISS: StringName = &"miss"
 const CARRY: StringName = &"carry"
 const CARRY_WALK: StringName = &"carry_walk"
 const PLACE: StringName = &"place"
@@ -32,7 +31,7 @@ const STEPS: Array[StringName] = [WALK, SPRINT, CROUCH_WALK, CARRY_WALK]
 ## What it does when it gets bored of standing there.
 const REACTIONS: Array[StringName] = [&"bored", &"dance"]
 ## They go on while it walks or is carried. The others end as soon as it does something else.
-const UNSTOPPABLE: Array[StringName] = [GRABBED, RESCUED, PLANT, GRAB, MISS]
+const UNSTOPPABLE: Array[StringName] = [GRABBED, RESCUED, PLANT, GRAB]
 
 ## Metres per second. Slower than this, it stands.
 const SLOWEST: float = 0.3

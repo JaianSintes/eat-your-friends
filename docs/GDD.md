@@ -246,7 +246,7 @@ Instantáneo al pulsar la tecla. Es válido si se cumplen las cuatro condiciones
 3. El centro del ingrediente está entre 0 y 2,7 m por encima del suelo que pisa el chef.
 4. Ningún **muro** corta la línea horizontal entre ambos, trazada a la altura del centro del ingrediente. Los muebles no protegen.
 
-Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si falla, espera 1 s. **[C]** Sin espera ni animación al fallar (§5.1).
+Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si no hay ninguno, no pasa nada: ni espera, ni animación, ni sonido. Solo se anima el agarre que atrapa a alguien (`B3-D13`).
 
 ### 5.3 Olfato (`Smell`)
 
@@ -480,7 +480,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Pasos del chef | — | 12 m de pie, 2 m agachado |
 | Olfato | — | Radio de revelado de la fase: 10 / 13 / 13 m |
 | Serrar la reja | — | 12 m |
-| Agarrar, fallar, macerar, rescatar, derribar, habilidades y tarea completada (`B4-D36`) | — | 12 m |
+| Agarrar, macerar, rescatar, derribar, habilidades y tarea completada (`B4-D36`) | — | 12 m |
 | Saltar, Camuflaje, fusible, palanca, trampilla e interruptores (`B4-D36`) | — | 6 m |
 | Saltar agachado (`B4-D36`) | — | 2 m |
 
@@ -514,7 +514,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 | Esqueleto | Lista |
 |---|---|
 | Ingredientes | Reposo, caminar, esprintar, agachado (reposo y movimiento), salto (inicio, aire, caída), interactuar, agarrado, cargado, macerando, rescatado, plantarse, rodar, mirar lejos, embestir, 2 reacciones cómicas |
-| Chef | Reposo, caminar, agachado (reposo y movimiento), agarrar, fallar agarre, caminar cargando, colocar en el puesto, oler |
+| Chef | Reposo, caminar, agachado (reposo y movimiento), agarrar, caminar cargando, colocar en el puesto, oler |
 
 ### 10.3 De dónde sale el arte (`B4-D18`)
 
@@ -560,14 +560,14 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Grupo | Sonidos |
 |---|---|
 | Personajes, uno por ingrediente y no verbales | Salto, caída, susto, agarrado, macerando, rescatado |
-| Chef, no verbal | Pasos, agarrar, fallar, inhalar, rugido de tripas por fase, risa al colocar |
+| Chef, no verbal | Pasos, agarrar, inhalar, rugido de tripas por fase, risa al colocar |
 | Habilidades | Activación de cada una; fin de camuflaje; Visión sin resultados |
 | Tareas | Coger y colocar el fusible, serrar, palanca y trampilla, interruptor, reinicio, tarea completada |
 | Partida | Alarma de salida, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el agarre fallado ni el error de la interfaz, que aún no tienen opciones para elegir (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir (`B4-D43`).
 
 ### 11.3 Selección de audio
 
@@ -623,7 +623,6 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Agarre | `grab_range` | 1,8 | m |
 | Agarre | `grab_half_angle` | 45 | ° |
 | Agarre | `grab_max_height` | 2,7 | m |
-| Agarre | `grab_miss_cooldown` | 1 | s |
 | Agarre | `grab_latency_margin` | 0,5 | m |
 | Olfato | `smell_channel_time` | 2 | s |
 | Olfato | `smell_reveal_duration` | 3 | s |

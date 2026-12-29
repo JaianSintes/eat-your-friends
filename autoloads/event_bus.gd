@@ -11,7 +11,6 @@ signal match_finished(outcomes: Dictionary[int, StringName])
 signal match_aborted(reason: StringName)
 signal role_assigned(player_id: int, role: StringName, ingredient: StringName)
 signal ingredient_grabbed(player_id: int, captures: int)
-signal grab_missed
 signal marinating_started(player_id: int, post_index: int, duration: float)
 signal ingredient_rescued(player_id: int, rescuer_id: int)
 signal ingredient_eliminated(player_id: int, reason: StringName)
