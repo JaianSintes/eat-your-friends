@@ -93,6 +93,8 @@ func be_hidden(place: Vector3, yaw: float, is_closed: bool) -> void:
 		_enter(HIDDEN)
 		_body.set_crouched(true)
 		_body.visual.rotation.y = yaw
+		# In every machine: who watches the match may be looking through its eyes.
+		_body.head().rotation = Vector3(0.0, yaw, 0.0)
 		_body.interactor.note = LEAVE_PROMPT
 		if _body.is_local:
 			_body.input.yaw = yaw

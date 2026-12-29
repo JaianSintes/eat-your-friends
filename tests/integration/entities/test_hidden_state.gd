@@ -78,6 +78,23 @@ func test_the_press_that_takes_it_out_does_not_take_it_in_again() -> void:
 		assert_int(seen).is_greater(0)
 
 
+## Its last look from the network was at the furniture, and no more arrive while it hides. Who
+## watches the match through its eyes has to see the slit.
+func test_the_others_see_it_look_out_too() -> void:
+	var link: MovementLink = auto_free(MovementLink.new())
+	add_child(link)
+	var other: PlayerBase = auto_free(INGREDIENT.instantiate())
+	add_child(other)
+	other.start(3, link, null)
+	other.head().rotation = Vector3(0.6, SIDEWAYS + PI, 0.0)
+	other.set_watched(true)
+	other.captivity.be_hidden(PLACE, SIDEWAYS, true)
+	await _wait()
+	var front: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, SIDEWAYS)
+	var camera: Camera3D = other.head().get_node("Camera")
+	assert_float(-camera.global_basis.z.dot(front)).is_greater(0.99)
+
+
 func test_it_only_looks_around_and_rests() -> void:
 	_player.stamina.advance(1.0, true, true)
 	var tired: float = _player.stamina.fraction()
