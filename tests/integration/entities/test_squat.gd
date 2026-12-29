@@ -79,6 +79,21 @@ func test_the_chef_has_its_own_pose() -> void:
 	_look.free()
 
 
+## As it walks in the match, also with somebody in its arms.
+func test_the_feet_of_who_crouches_go_on_giving_steps() -> void:
+	for is_loaded: bool in [false, true]:
+		await _start(CHEF)
+		_look.moves.is_loaded = is_loaded
+		assert_float(_measure_step(0.0)).is_less(0.1)
+		assert_float(_measure_step(CHEF.crouch_speed)).is_greater(0.3)
+		_look.free()
+	# Their legs are short: these are small steps.
+	for data: CharacterData in PLAYERS:
+		await _start(data)
+		assert_float(_measure_step(data.crouch_speed)).is_greater(0.08 * data.model_scale)
+		_look.free()
+
+
 ## Only what is soft folds: the leaves of the carrot.
 func test_nobody_is_squashed() -> void:
 	for data: CharacterData in PLAYERS + ([CHEF] as Array[CharacterData]):
@@ -132,6 +147,28 @@ func _start(data: CharacterData, times_cooked: int = 0) -> void:
 	_squat = _skeleton.find_children("*", "Squat", true, false)[0]
 	_squat._process(Squat.DURATION)
 	_squat.set_process(false)
+
+
+## Metres that its right foot goes forwards and backwards in one second at that speed.
+func _measure_step(speed: float) -> float:
+	const FRAME: float = 1.0 / 60.0
+	var player: AnimationPlayer = _look.find_children("*", "AnimationPlayer", true, false)[0]
+	var foot: int = _skeleton.find_bone(&"foot_r")
+	var farthest: float = -INF
+	var nearest: float = INF
+	for frame: int in 90:
+		_look.position.z -= speed * FRAME
+		_look._process(FRAME)
+		_squat._process(FRAME)
+		_skeleton.reset_bone_poses()
+		player.advance(FRAME)
+		_squat._process_modification_with_delta(FRAME)
+		var place: float = _skeleton.get_bone_global_pose(foot).origin.z
+		# It takes a moment to change of animation.
+		if frame >= 30:
+			farthest = maxf(farthest, place)
+			nearest = minf(nearest, place)
+	return (farthest - nearest) * _skeleton.global_basis.get_scale().z
 
 
 func _draw_at(animation: StringName, part: float) -> void:

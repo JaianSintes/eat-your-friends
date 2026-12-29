@@ -483,7 +483,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 
 - **Chef:** esqueleto y animaciones propios.
 - **Ingredientes:** esqueleto compartido. Cada uno es un **cuerpo casi rígido con cara, y brazos y piernas idénticos para los cuatro** (`B4-D11`). Solo cambia el cuerpo, así que las animaciones se hacen una vez.
-- **Agachados** (`B4-D44`): los ingredientes van en cuclillas, casi a ras de suelo, con las piernas abiertas y las manos apoyadas. El chef va encorvado. Nadie se aplasta.
+- **Agachados** (`B4-D44`): los ingredientes van en cuclillas, casi a ras de suelo, con las piernas abiertas y las manos apoyadas. El chef va encorvado. Nadie se aplasta: solo se pliegan las hojas de la Zanahoria (`B4-D46`).
 - 9 aspectos de ingrediente: 4 normales y 5 cocinados. Más 4 disfraces para la Seta.
 - **Primera persona** (`B4-D12`): solo se ven las manos. Un modelo de manos con guantes para los cuatro ingredientes y otro para el chef. No se ve el cuerpo al mirar abajo.
 
