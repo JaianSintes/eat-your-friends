@@ -28,7 +28,8 @@ var smell: Smell
 
 func _ready() -> void:
 	super()
-	steam.head = head()
+	visual.drawn.connect(_move_steam)
+	view.switched.connect(func(is_active: bool) -> void: steam.visible = not is_active)
 	collision_layer = CollisionLayers.CHEF
 	solid_characters = CollisionLayers.INGREDIENTS
 
@@ -53,6 +54,14 @@ func can_use_objects() -> bool:
 	return false
 
 
+## It comes out of its head, wherever it is.
+func _move_steam() -> void:
+	if not visual.is_drawn():
+		return
+	var its_head: Vector3 = visual.transform.affine_inverse() * visual.head_pose().origin
+	steam.position = its_head + Vector3.UP * HungerSteam.HEIGHT
+
+
 ## Against a step it goes up the height of that step, and then moves as always.
 func _before_moving(motion: Vector3) -> void:
 	var hit: KinematicCollision3D = KinematicCollision3D.new()
@@ -67,6 +76,7 @@ func _before_moving(motion: Vector3) -> void:
 	global_position += up
 	# The camera goes up little by little, as when standing up.
 	_head.position.y -= height
+	view.drop += height
 
 
 ## Height of the step that it has touched, or 0 if it is not a step.

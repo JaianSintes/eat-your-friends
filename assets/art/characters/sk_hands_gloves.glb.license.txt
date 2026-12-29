@@ -1,9 +1,0 @@
-title: Hands in first person (gloves)
-author: Eat your friends! team
-source_url: none
-license: Original work of this project
-license_url: none
-origin: original_ai
-downloaded_on: 2026-12-26
-modifications: none
-ai_tool: Blender 5.3 with Claude Code

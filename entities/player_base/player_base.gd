@@ -6,7 +6,7 @@ extends CharacterBody3D
 ## The local player wants to use its ability.
 signal ability_pressed
 
-## Seconds that the camera takes to go down or up. It changes nothing of the game.
+## Seconds that its head takes to go down or up. It changes nothing of the game.
 const CROUCH_TIME: float = 0.12
 ## Metres per second at which two bodies that overlap get apart: more than anybody runs.
 const SEPARATION_SPEED: float = 10.0
@@ -31,7 +31,6 @@ var probe: BodyProbe
 var solid_characters: int = CollisionLayers.CHEF
 
 var _jump: JumpWindow
-var _view: RollingView = RollingView.new()
 var _takeoff: Vector3 = Vector3.ZERO
 var _shape: CapsuleShape3D = CapsuleShape3D.new()
 
@@ -41,7 +40,7 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 @onready var interactor: Interactor = $Interactor
 @onready var captivity: Captivity = $Captivity
 @onready var knockdown: Knockdown = $Knockdown
-@onready var hands: OwnHands = $Head/Camera/Hands
+@onready var view: OwnView = $OwnView
 @onready var _footsteps: Footsteps = $Footsteps
 @onready var _leaps: Leaps = $Leaps
 @onready var _collision: CollisionShape3D = $Collision
@@ -61,6 +60,7 @@ func _ready() -> void:
 	# Each player has its own: they do not crouch at the same time.
 	_collision.shape = _shape
 	visual.start(data)
+	view.start(self, _camera)
 	_camera.fov = GameConfig.field_of_view(data)
 	_flashlight.spot_range = data.flashlight_range
 	_flashlight.shadow_enabled = GameConfig.graphics.has_flashlight_shadow
@@ -78,10 +78,9 @@ func start(id: int, link: MovementLink, source: PlayerInput) -> void:
 	interactor.player_id = id
 	is_local = source != null
 	input = source
-	visual.visible = not is_local
+	visual.is_own = is_local
 	if is_local:
-		_camera.make_current()
-		hands.start(self)
+		view.set_active(true)
 		_states.start()
 		set_physics_process(true)
 	else:
@@ -102,9 +101,9 @@ func _process(delta: float) -> void:
 		# The camera turns at once with the mouse, not in the next physics step. The head is not
 		# interpolated for this reason; its place still is, because it is the one of the body.
 		_head.rotation = Vector3(input.pitch, input.yaw, 0.0)
-		_view.advance(delta, _is_rolling(), velocity, data.body_radius)
-		_camera.basis = _view.turn_in(_head.basis)
-	elif visual.is_visible_in_tree():
+		visual.rotation.y = input.yaw
+		visual.own_velocity = velocity
+	if visual.is_visible_in_tree():
 		Gestures.show(self)
 
 
@@ -118,9 +117,12 @@ func _physics_process(delta: float) -> void:
 	if intent.wants_ability:
 		ability_pressed.emit()
 	_states.update(delta)
-	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
 	interactor.is_active = has_keys and can_use_objects()
-	interactor.update(delta, intent.wants_interact, _head.global_position, look * Vector3.FORWARD)
+	# From where it was drawn, and with what the mouse has turned since then.
+	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
+	var eye: Transform3D = Transform3D(look, _head.global_position)
+	var seen: Transform3D = Transform3D(look * _camera.basis, global_transform * eyes().origin)
+	interactor.update(delta, intent.wants_interact, eye, seen)
 
 
 ## Moves with the horizontal speed of a state. The jump and the fall are the same in all.
@@ -196,11 +198,9 @@ func is_lit() -> bool:
 	return _flashlight.visible
 
 
-## Somebody out of the match looks through its eyes: its body would be in the way.
+## Somebody out of the match looks through its eyes.
 func set_watched(is_watched: bool) -> void:
-	visual.visible = not is_watched and not is_local
-	if is_watched:
-		_camera.make_current()
+	view.set_active(is_watched)
 
 
 ## Whether there is room above to stand up.
@@ -291,9 +291,3 @@ func _set_height(height: float) -> void:
 	_shape.height = height
 	_collision.position.y = height * 0.5
 	visual.set_crouched(is_crouched)
-
-
-## Only for who plays: with its ability, and not because somebody has knocked it down. It stops
-## with its body, without waiting for the host to say that it is over.
-func _is_rolling() -> bool:
-	return ability is Roll and ability.is_active and _states.current.name == &"UsingAbility"

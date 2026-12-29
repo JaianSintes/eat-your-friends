@@ -63,14 +63,16 @@ func test_the_buttons_of_the_mouse_change_of_player() -> void:
 	assert_int(_seen_from()).is_equal(5)
 
 
-## The body of the followed one would cover the camera.
-func test_only_the_followed_one_is_not_drawn() -> void:
+## It sees the arms of the followed one, and not its head, that has the camera inside.
+func test_only_the_followed_one_is_seen_from_inside() -> void:
 	_eliminate(ME)
-	assert_bool(_is_drawn(5)).is_false()
-	assert_bool(_is_drawn(7)).is_true()
+	assert_bool(_is_seen_from_inside(5)).is_true()
+	assert_bool(_is_seen_from_inside(7)).is_false()
 	_spectator.follow_next(1)
-	assert_bool(_is_drawn(5)).is_true()
-	assert_bool(_is_drawn(7)).is_false()
+	assert_bool(_is_seen_from_inside(5)).is_false()
+	assert_bool(_is_seen_from_inside(7)).is_true()
+	for id: int in [5, 7]:
+		assert_bool(_visual(id).visible).is_true()
 
 
 func test_if_the_followed_one_is_out_it_follows_another() -> void:
@@ -206,8 +208,12 @@ func _seen_from() -> int:
 	return Spectator.NOBODY
 
 
-func _is_drawn(player_id: int) -> bool:
-	return (_scene.get_node("%d/Visual" % player_id) as Node3D).visible
+func _visual(player_id: int) -> CharacterLook:
+	return _scene.get_node("%d/Visual" % player_id)
+
+
+func _is_seen_from_inside(player_id: int) -> bool:
+	return DrawnBody.vertices_of(_visual(player_id), [&"eye_l"]).is_empty()
 
 
 func _label() -> SpectatorLabel:

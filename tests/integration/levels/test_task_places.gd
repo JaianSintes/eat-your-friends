@@ -87,7 +87,8 @@ func _fits(feet: Vector3) -> bool:
 ## What a player that stands there and looks at the object can use.
 func _pointed_from(feet: Vector3, object: Interactable) -> Interactable:
 	var eye: Vector3 = feet + Vector3.UP * _player.data.camera_height
-	_player.interactor.update(0.0, false, eye, eye.direction_to(object.global_position))
+	var view: Basis = Basis.looking_at(eye.direction_to(object.global_position))
+	_player.interactor.update(0.0, false, Transform3D(view, eye), Transform3D(view, eye))
 	return _player.interactor.target
 
 

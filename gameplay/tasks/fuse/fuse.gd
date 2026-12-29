@@ -12,12 +12,14 @@ signal taken(player_id: int)
 signal fell(player_id: int, place: Vector3)
 
 const NOBODY: int = 0
-## The one of the kitchen, but always in front, like the hand that holds it (`hands_material.tres`).
+## The one of the kitchen, but always in front: a wall does not cover what is in the own hand.
 const IN_OWN_HAND: Material = preload("res://gameplay/tasks/fuse/fuse_in_hand_material.tres")
 ## Group of the areas where it cannot stay: getting there needs another task.
 const FORBIDDEN: StringName = &"no_items"
 ## From the eyes of who carries it: a bit to the right and down, so that it sees it too.
 const IN_HAND: Vector3 = Vector3(0.28, -0.25, -0.55)
+## The same for the others: nearer the body, or the arm would be too long.
+const IN_HAND_OF_OTHERS: Vector3 = Vector3(0.3, -0.42, -0.32)
 ## Metres that it can fall. Under that there is no level.
 const HIGHEST_FALL: float = 10.0
 ## A body on the floor touches it, and walls are never exact.
@@ -60,12 +62,7 @@ func _process(_delta: float) -> void:
 		return
 	_feet = body.global_position
 	visible = not body.is_disguised
-	var shown: Transform3D = body.global_transform
-	if body.is_physics_interpolated():
-		shown = body.get_global_transform_interpolated()
-	# The own hands have the same size for everybody, but the arms that the others see do not.
-	var place: Vector3 = IN_HAND * (1.0 if body.is_local else body.data.model_scale)
-	global_transform = shown * body.eyes() * Transform3D(Basis.IDENTITY, place)
+	_follow(body)
 
 
 func _physics_process(delta: float) -> void:
@@ -102,8 +99,8 @@ func complete() -> void:
 
 
 func _on_used(player_id: int) -> void:
-	carrier_id = player_id
 	_feet = global_position
+	carrier_id = player_id
 	# In the hand it would be in front of everything else.
 	_interactable.collision_layer = 0
 	taken.emit(player_id)
@@ -118,9 +115,30 @@ func _show_in_hand(player_id: int, is_there: bool) -> void:
 	var body: PlayerBase = find_player.call(player_id) if player_id != NOBODY else null
 	if body == null:
 		return
-	body.interactor.is_carrying_item = is_there
+	if is_there:
+		_follow(body)
+		body.view.moved.connect(_follow.bind(body))
+		return
+	if body.view.moved.is_connected(_follow):
+		body.view.moved.disconnect(_follow)
+	body.visual.let_go()
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = IN_OWN_HAND if is_there and body.is_local else null
+		mesh.material_override = null
+
+
+## In the hand of who carries it. It is as big as its arms, that are the ones of a small body.
+func _follow(body: PlayerBase) -> void:
+	var is_own: bool = body.view.is_active()
+	var size: float = body.data.model_scale
+	var place: Vector3 = (IN_HAND if is_own else IN_HAND_OF_OTHERS) * size
+	var held: Transform3D = body.eyes() * Transform3D(Basis.from_scale(Vector3.ONE * size), place)
+	var shown: Transform3D = body.global_transform
+	if body.is_physics_interpolated():
+		shown = body.get_global_transform_interpolated()
+	global_transform = shown * held
+	body.visual.hold(held.origin)
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = IN_OWN_HAND if is_own else null
 
 
 ## The floor or the furniture under that place. Without any, the same place.

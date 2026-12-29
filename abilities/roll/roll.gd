@@ -43,8 +43,10 @@ func finish() -> void:
 	super()
 
 
+## Its own body gets up at once, without waiting for the host to say that it is over.
 func leave() -> void:
 	if is_active:
+		body.visual.set_lying(body.knockdown.is_active())
 		link.stop()
 
 

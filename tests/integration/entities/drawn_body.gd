@@ -45,7 +45,12 @@ static func _draw(
 	var binds: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var found: PackedVector3Array = []
-	for index: int in rest.size():
+	# A mesh can keep vertices that no triangle uses.
+	var used: Dictionary[int, bool] = {}
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for index: int in indices:
+		used[index] = true
+	for index: int in used:
 		# Each one has four, from the heaviest one.
 		if not is_wanted[binds[index * 4]]:
 			continue

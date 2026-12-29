@@ -12,12 +12,12 @@ var player_id: int = 0
 var is_active: bool = true
 ## It holds the key on an object, as the host says. The others are seen like that too.
 var is_using: bool = false
-## It has the fuse in its hand, which says it.
-var is_carrying_item: bool = false
 ## What can be used now, or null.
 var target: Interactable
 
 var _point: Vector3
+## The camera when the key was pressed, seen from where its player looked then.
+var _view: Transform3D = Transform3D.IDENTITY
 var _was_pressed: bool = false
 var _held: Interactable
 var _press: int = 0
@@ -28,15 +28,19 @@ var _press_then: int = 0
 var _done_then: float = 0.0
 
 
-## In each physics step, after moving. The direction is the one of the camera.
-func update(delta: float, is_pressed: bool, eye: Vector3, direction: Vector3) -> void:
-	target = _find_target(eye, direction) if is_active else null
+## In each physics step, after moving. `eye` is where the rules say that its player looks from and
+## to, and `camera`, what is seen. To use something moves the body, and the view with it: that
+## does not let go what is held, only the mouse and the feet do.
+func update(delta: float, is_pressed: bool, eye: Transform3D, camera: Transform3D) -> void:
+	var seen: Transform3D = camera if _held == null else eye * _view
+	target = _find_target(eye.origin, seen) if is_active else null
 	if _held != null:
 		_hold(delta, is_pressed)
 	if is_pressed and not _was_pressed and target != null:
 		_held = target if target.hold_time > 0.0 else null
 		_is_accepted = false
 		_elapsed = 0.0
+		_view = eye.affine_inverse() * seen
 		_press += 1
 		pressed.emit(target, _point, _press)
 	_was_pressed = is_pressed
@@ -71,17 +75,22 @@ func _hold(delta: float, is_pressed: bool) -> void:
 		_held = null
 
 
-## The first thing in front, if it is an object that can be used: what is behind a wall or a
-## piece of furniture is not.
-func _find_target(eye: Vector3, direction: Vector3) -> Interactable:
+## The first thing in the middle of the view, if it is an object that can be used: what is behind
+## a wall or a piece of furniture is not. The camera is not where the host measures from, so it
+## has to be right from there too.
+func _find_target(eye: Vector3, camera: Transform3D) -> Interactable:
 	var reach: float = GameConfig.balance.interact_ray_length
+	var farthest: float = reach + camera.origin.distance_to(eye)
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		eye, eye + direction * reach, CollisionLayers.WORLD | CollisionLayers.INTERACTABLES
+		camera.origin,
+		camera.origin - camera.basis.z * farthest,
+		CollisionLayers.WORLD | CollisionLayers.INTERACTABLES
 	)
 	query.collide_with_areas = true
 	query.hit_from_inside = true
 	var body: Node3D = get_parent()
-	var hit: Dictionary = body.get_world_3d().direct_space_state.intersect_ray(query)
+	var space: PhysicsDirectSpaceState3D = body.get_world_3d().direct_space_state
+	var hit: Dictionary = space.intersect_ray(query)
 	if hit.is_empty():
 		return null
 	var collider: Object = hit["collider"]
@@ -89,4 +98,9 @@ func _find_target(eye: Vector3, direction: Vector3) -> Interactable:
 	if object == null or not object.is_available_to(player_id):
 		return null
 	_point = hit["position"]
-	return object
+	if _point.distance_to(eye) > reach:
+		return null
+	var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		eye, _point, CollisionLayers.WORLD_WALLS
+	)
+	return object if space.intersect_ray(line).is_empty() else null

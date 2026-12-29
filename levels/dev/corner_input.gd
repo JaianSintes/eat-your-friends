@@ -18,7 +18,8 @@ func _is_at(corner: Vector2, margin: float = CLOSE_ENOUGH) -> bool:
 
 ## In a straight line, and crouched where the ingredients need it.
 func _walk_to(corner: Vector2) -> PlayerIntent:
-	_look_at(Vector3(corner.x, _eye().y, corner.y))
+	# From its feet: the eyes go ahead of them, and it would go round the corner for ever.
+	_turn_along(Vector3(corner.x, 0.0, corner.y) - _body.global_position * Vector3(1.0, 0.0, 1.0))
 	var intent: PlayerIntent = PlayerIntent.new()
 	intent.direction = Vector2(0.0, 1.0)
 	for gap: Node3D in get_tree().get_nodes_in_group(LevelGaps.TOPS):
@@ -29,10 +30,13 @@ func _walk_to(corner: Vector2) -> PlayerIntent:
 
 
 func _look_at(place: Vector3) -> void:
-	var line: Vector3 = place - _eye()
+	_turn_along(place - _eye())
+
+
+func _turn_along(line: Vector3) -> void:
 	var wanted_pitch: float = atan2(line.y, Vector2(line.x, line.z).length())
 	turn(Vector2(yaw - atan2(-line.x, -line.z), pitch - wanted_pitch))
 
 
 func _eye() -> Vector3:
-	return _body.head().global_position
+	return _body.global_transform * _body.eyes().origin

@@ -3,6 +3,9 @@ extends Node3D
 ## What the others see of a player: its model with its animations. The origin is at the
 ## feet. It changes nothing of the game.
 
+## The bones are where they go in this frame. When the match ends, once more out of the level.
+signal drawn
+
 const MATERIAL: ShaderMaterial = preload("res://entities/player_base/character_material.tres")
 const ROUND_SHADOW: PackedScene = preload("res://entities/player_base/round_shadow.tscn")
 ## Seconds from one animation to another.
@@ -18,13 +21,22 @@ const SHORTEST_ROLL: float = 0.001
 
 ## What it does, for its animation.
 var moves: LookMoves
+## The arm that takes what it carries.
+var arm: HoldingArm
+## Of the body of who plays in this machine, that moves in the physics steps and not in each
+## frame. The others are seen to move.
+var own_velocity: Vector3 = Vector3.ZERO
+var is_own: bool = false
 
 var _data: CharacterData
+var _scene: PackedScene
 var _model: Node3D
 var _animations: AnimationPlayer
 var _shadow: RoundShadow
+var _skeleton: Skeleton3D
 var _limbs: LimpLimbs
 var _squat: Squat
+var _is_seen_from_inside: bool = false
 var _is_lying: bool = false
 ## Lying: where it goes, as an angle of the level, and how much it has turned.
 var _heading: float = 0.0
@@ -44,6 +56,8 @@ var _last_place: Vector3 = Vector3.ZERO
 func start(data: CharacterData) -> void:
 	_data = data
 	moves = LookMoves.new(data)
+	arm = HoldingArm.new()
+	arm.look = self
 	_shadow = ROUND_SHADOW.instantiate()
 	_shadow.fit(data.body_radius)
 	add_child(_shadow)
@@ -86,6 +100,49 @@ func set_shown(value: bool) -> void:
 
 func is_shown() -> bool:
 	return _model.visible
+
+
+## Whether there is a body to see in the level.
+func is_drawn() -> bool:
+	return is_inside_tree() and _model.visible and is_visible_in_tree()
+
+
+## Its head is the camera: it is not drawn, and neither are its shadows.
+func set_seen_from_inside(value: bool) -> void:
+	if value == _is_seen_from_inside:
+		return
+	_is_seen_from_inside = value
+	_put_on(_scene)
+
+
+## What it carries is there, in the axes of its player.
+func hold(place: Vector3) -> void:
+	arm.is_holding = true
+	arm.place = transform.affine_inverse() * place
+
+
+func let_go() -> void:
+	arm.is_holding = false
+
+
+## Where its eyes are, as high as the camera of the rules when it stands, and how its head is
+## turned. In the axes of its player, and only right in `drawn`.
+func head_pose() -> Transform3D:
+	var bone: int = SeenFromInside.find_head(_skeleton)
+	var eyes: Vector3 = Vector3.UP * _data.camera_height / _data.model_scale
+	eyes -= _skeleton.get_bone_global_rest(bone).origin
+	var pose: Transform3D = (
+		transform
+		* global_transform.affine_inverse()
+		* _skeleton.global_transform
+		* _skeleton.get_bone_global_pose(bone)
+	)
+	return Transform3D(pose.basis.orthonormalized(), pose * eyes)
+
+
+## How the whole body is turned: only who is lying is.
+func posture() -> Basis:
+	return _model.transform.basis.orthonormalized()
 
 
 func is_lying() -> bool:
@@ -142,7 +199,7 @@ func animation() -> StringName:
 
 
 func _process(delta: float) -> void:
-	var step: Vector3 = global_position - _last_place
+	var step: Vector3 = own_velocity * delta if is_own else global_position - _last_place
 	_last_place = global_position
 	_changing = maxf(_changing - delta, 0.0)
 	_blending = maxf(_blending - delta, 0.0)
@@ -198,36 +255,46 @@ func _change_from_here() -> void:
 
 
 func _put_on(scene: PackedScene) -> void:
+	_scene = scene
 	var was_shown: bool = _model == null or _model.visible
+	var was_limp: bool = _limbs != null and _limbs.is_limp()
 	if _model != null:
+		# It goes on with what it has in its hand.
+		_skeleton.remove_child(arm)
 		remove_child(_model)
 		_model.queue_free()
 	_model = scene.instantiate()
-	var skeleton: Node = _model.find_children("*", "Skeleton3D", true, false)[0]
+	_skeleton = _model.find_children("*", "Skeleton3D", true, false)[0]
+	_skeleton.skeleton_updated.connect(drawn.emit)
 	_squat = Squat.new()
 	_squat.pose = _data.squat
-	skeleton.add_child(_squat)
+	_skeleton.add_child(_squat)
 	_squat.set_down(moves.is_crouched and not _is_lying)
+	_skeleton.add_child(arm)
 	_limbs = LimpLimbs.new()
-	skeleton.add_child(_limbs)
+	_skeleton.add_child(_limbs)
 	_animations = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	for mesh: MeshInstance3D in meshes():
 		mesh.material_override = MATERIAL
 		mesh.layers = RoundShadow.CHARACTERS
+		if _is_seen_from_inside:
+			mesh.mesh = SeenFromInside.create(mesh, _skeleton)
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_model.visible = was_shown
 	add_child(_model)
+	_limbs.set_limp(was_limp)
 	_place()
 
 
 func _place() -> void:
-	var posture: Basis = Basis.IDENTITY
+	var turned: Basis = Basis.IDENTITY
 	if _is_lying:
-		posture = Basis(Vector3.UP, _heading - global_rotation.y)
-		posture *= Basis(Vector3.RIGHT, -_turn) * Basis(Vector3.BACK, PI * 0.5)
+		turned = Basis(Vector3.UP, _heading - global_rotation.y)
+		turned *= Basis(Vector3.RIGHT, -_turn) * Basis(Vector3.BACK, PI * 0.5)
 	# Lying, it is as long as it was tall.
 	var half: float = _data.body_height * 0.5
 	var middle: float = _data.body_radius if _is_lying else half
-	var place: Transform3D = Transform3D(posture, Vector3.UP * middle - posture * Vector3.UP * half)
+	var place: Transform3D = Transform3D(turned, Vector3.UP * middle - turned * Vector3.UP * half)
 	_model.transform = place * Transform3D(Basis.from_scale(Vector3.ONE * _data.model_scale))
 	if _changing > 0.0:
 		_model.transform = _from.interpolate_with(_model.transform, 1.0 - _changing / GET_UP)
