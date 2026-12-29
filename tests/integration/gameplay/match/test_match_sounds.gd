@@ -65,7 +65,7 @@ func test_who_is_not_there_makes_no_sound() -> void:
 
 
 func test_the_fuse_sounds_where_it_was() -> void:
-	EventBus.task_item_picked_up.emit(TaskBoard.FUSE, PLAYER, Vector3(1.0, 2.0, 3.0))
+	EventBus.item_picked_up.emit(TaskBoard.FUSE, PLAYER, Vector3(1.0, 2.0, 3.0))
 	assert_vector(_placed()[0].global_position).is_equal(Vector3(1.0, 2.0, 3.0))
 
 

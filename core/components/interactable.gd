@@ -9,12 +9,18 @@ signal used(player_id: int)
 signal kept(seconds: float)
 
 const GROUP: StringName = &"interactable"
+const INGREDIENT: int = 1
+const CHEF: int = 2
 
 ## The same in every machine, and different from the others of the level.
 @export var id: StringName
 @export var kind: StringName
 ## Key of the text that says what it does.
 @export var prompt: String
+## Another key, for the texts that name what it is.
+@export var prompt_detail: String
+## Who can use it.
+@export_flags("Ingredients", "Chef") var roles: int = INGREDIENT
 ## Seconds with the key pressed. 0 to use it at once.
 @export var hold_time: float = 0.0
 ## How many players can hold it at the same time.
@@ -71,6 +77,10 @@ func announce_use(player_id: int) -> void:
 ## Whether there is room for that player, who could already be holding it.
 func has_room_for(player_id: int) -> bool:
 	return users.has(player_id) or users.size() < max_users
+
+
+func is_for(is_the_chef: bool) -> bool:
+	return roles & (CHEF if is_the_chef else INGREDIENT) != 0
 
 
 func is_available_to(player_id: int) -> bool:

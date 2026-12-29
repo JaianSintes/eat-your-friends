@@ -8,6 +8,7 @@ const CAN_BE_ZERO: Array[StringName] = [&"hunger_phase_start", &"smell_wall_radi
 ## Pairs that only make sense in this order: the first one is the smaller.
 const ASCENDING: Array[Array] = [
 	[&"max_standing_height", &"grab_max_height"],
+	[&"throw_max_distance", &"throw_max_distance_band"],
 	[&"voice_clear_radius", &"voice_max_radius"],
 	[&"voice_wall_clear_radius", &"voice_wall_max_radius"],
 	[&"footstep_radius_crouch", &"footstep_radius_walk"],
@@ -63,6 +64,17 @@ const ASCENDING: Array[Array] = [
 @export var twin_switch_window: float
 @export var twin_switch_min_path_distance: float
 @export var item_respawn_delay: float
+
+@export_group("Objects")
+@export var ingredient_item_slots: int
+@export var chef_item_slots: int
+@export var throw_charge_time: float
+@export var throw_max_distance: float
+@export var throw_max_distance_band: float
+@export var throw_lift: float
+@export var throw_latency_margin: float
+@export var item_drop_distance: float
+@export var item_gravity: float
 
 @export_group("Voice, noise and music")
 @export var voice_clear_radius: float

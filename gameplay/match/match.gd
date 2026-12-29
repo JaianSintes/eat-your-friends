@@ -20,6 +20,7 @@ var _is_click_outside: bool = false
 @onready var _countdowns: Countdowns = %Countdowns
 @onready var _ability_label: AbilityLabel = %AbilityLabel
 @onready var _stamina: StaminaBar = %StaminaBar
+@onready var _slots: ItemSlots = %ItemSlots
 @onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _music: MatchMusic = $Music
@@ -45,9 +46,11 @@ func _ready() -> void:
 	LevelGaps.fit(get_tree(), GameConfig.ingredient_size.gap_height)
 	NetSession.tasks.begin(self, _find_player)
 	NetSession.services.exit.begin(self, _find_player)
+	var characters: Dictionary[int, StringName] = NetSession.cast()
+	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_debug()
+	NetSession.services.items.begin(self, _find_player, characters, spots)
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
-	var characters: Dictionary[int, StringName] = NetSession.cast()
 	NetSession.capture.begin(_find_player, characters)
 	if characters.has(multiplayer.get_unique_id()):
 		_role.show_character(characters[multiplayer.get_unique_id()])
@@ -116,7 +119,9 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		player.interactor.pressed.connect(NetSession.interaction.press)
 		player.interactor.released.connect(NetSession.interaction.release)
 		_prompt.watch(player.interactor)
+		_watch_items(player)
 		if is_chef:
+			(player as Chef).find_prey = NetSession.capture.find_prey.bind(player)
 			(player as Chef).grab_pressed.connect(NetSession.capture.press.bind(player))
 			(player as Chef).smell_pressed.connect(NetSession.services.smell.press)
 			_smell_label.watch(NetSession.services.smell, NetSession.capture)
@@ -125,6 +130,18 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 			_ability_label.watch(player, NetSession.services.abilities)
 			_stamina.watch(player)
 	_voice.place(player_id, player.head())
+
+
+## Of the player of this machine.
+func _watch_items(player: PlayerBase) -> void:
+	var items: ItemLink = NetSession.services.items
+	var keys: ItemKeys = player.item_keys
+	keys.pockets = items.board.pockets_of(player.player_id)
+	keys.slot_chosen.connect(items.choose)
+	keys.dropped.connect(items.drop)
+	keys.charge_started.connect(items.charge)
+	keys.thrown.connect(func(seconds: float) -> void: items.throw(-player.head().basis.z, seconds))
+	_slots.watch(player, items.board)
 
 
 func _on_everybody_loaded() -> void:
@@ -192,6 +209,7 @@ func _on_match_over() -> void:
 	_countdowns.stop()
 	_ability_label.stop()
 	_stamina.stop()
+	_slots.stop()
 	_smell_label.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false

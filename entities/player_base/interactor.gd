@@ -8,6 +8,7 @@ signal pressed(object: Interactable, point: Vector3, press: int)
 signal released
 
 var player_id: int = 0
+var is_of_the_chef: bool = false
 ## Without it nothing can be used.
 var is_active: bool = true
 ## It holds the key on an object, as the host says. The others are seen like that too.
@@ -95,7 +96,9 @@ func _find_target(eye: Vector3, camera: Transform3D) -> Interactable:
 		return null
 	var collider: Object = hit["collider"]
 	var object: Interactable = collider as Interactable
-	if object == null or not object.is_available_to(player_id):
+	if object == null or not object.is_for(is_of_the_chef):
+		return null
+	if not object.is_available_to(player_id):
 		return null
 	_point = hit["position"]
 	if _point.distance_to(eye) > reach:

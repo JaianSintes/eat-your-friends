@@ -21,7 +21,7 @@ func _ready() -> void:
 	EventBus.ingredient_knocked_down.connect(_on_knocked_down)
 	EventBus.ability_activated.connect(_on_ability_activated)
 	EventBus.ability_ended.connect(_on_ability_ended)
-	EventBus.task_item_picked_up.connect(_on_item_picked_up)
+	EventBus.item_picked_up.connect(_on_item_picked_up)
 	EventBus.hunger_phase_changed.connect(_on_hunger_phase_changed)
 	EventBus.exit_closed.connect(_play_everywhere.bind(SoundLibrary.EXIT_CLOSED))
 	EventBus.match_finished.connect(_on_match_finished)
@@ -61,7 +61,10 @@ func _on_ability_ended(player_id: int, ability: StringName) -> void:
 		_play_from(player_id, SoundLibrary.CAMOUFLAGE_END, true)
 
 
-func _on_item_picked_up(_task: StringName, _player_id: int, place: Vector3) -> void:
+## The rest of the objects have no sound until the author chooses it.
+func _on_item_picked_up(item: StringName, _player_id: int, place: Vector3) -> void:
+	if item != TaskBoard.FUSE:
+		return
 	var metres: float = GameConfig.balance.footstep_radius_walk
 	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.FUSE_TAKE), metres)
 

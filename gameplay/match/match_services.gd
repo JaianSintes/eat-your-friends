@@ -9,6 +9,8 @@ var interaction: InteractionLink = InteractionLink.new()
 var capture: CaptureLink = CaptureLink.new()
 ## What the ingredients have to do to open the exit.
 var tasks: TaskLink = TaskLink.new()
+## What the players carry.
+var items: ItemLink = ItemLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
 ## How hungry the chef is.
@@ -29,6 +31,7 @@ func _init() -> void:
 		[interaction, "Interaction"],
 		[capture, "Capture"],
 		[tasks, "Tasks"],
+		[items, "Items"],
 		[exit, "Exit"],
 		[hunger, "Hunger"],
 		[finale, "Finale"],
@@ -45,7 +48,12 @@ func _init() -> void:
 	abilities.capture = capture
 	smell.capture = capture
 	abilities.tasks = tasks
+	abilities.items = items
+	tasks.carries = func(id: int, item: StringName) -> bool:
+		return items.board.find_carried(id, item) != Pockets.NOTHING
 	abilities.exit = exit
+	# Before the exit opens.
+	tasks.completed.connect(_on_task_completed.unbind(1))
 	tasks.completed.connect(exit.show_task)
 
 
@@ -54,6 +62,7 @@ func start(get_players: Callable) -> void:
 	interaction.get_players = get_players
 	capture.get_players = get_players
 	tasks.get_players = get_players
+	items.get_players = get_players
 	exit.get_players = get_players
 	hunger.get_players = get_players
 	finale.get_players = get_players
@@ -84,6 +93,7 @@ func stop() -> void:
 func finish() -> void:
 	stop()
 	tasks.finish()
+	items.finish()
 	ending.finish()
 
 
@@ -92,3 +102,9 @@ func forget(player_id: int) -> void:
 	capture.forget(player_id)
 	abilities.forget(player_id)
 	smell.forget(player_id)
+
+
+## The fuse stays in its panel.
+func _on_task_completed(task: StringName) -> void:
+	if task == TaskBoard.FUSE:
+		items.board.use_up(TaskBoard.FUSE)

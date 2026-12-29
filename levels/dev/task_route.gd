@@ -80,7 +80,7 @@ static func create_if_requested() -> TaskRoute:
 func _ready() -> void:
 	var character: StringName = GameConfig.characters.find_key(_body.data)
 	_steps = steps_of(character)
-	EventBus.task_item_picked_up.connect(_on_picked_up)
+	EventBus.item_picked_up.connect(_on_picked_up)
 	EventBus.task_completed.connect(_on_completed)
 	EventBus.exit_opened.connect(func(seconds: float) -> void: _print("opened", [seconds]))
 	EventBus.ingredient_escaped.connect(func(id: int) -> void: _print("escaped", [id]))
@@ -183,9 +183,10 @@ static func _use(place: Vector3, until: StringName) -> Array[TaskStep]:
 	return [TaskStep.new(place, until)]
 
 
-func _on_picked_up(task: StringName, player_id: int, _place: Vector3) -> void:
-	note(FUSE_TAKEN)
-	_print("taken", [task, player_id])
+func _on_picked_up(item: StringName, player_id: int, _place: Vector3) -> void:
+	if item == TaskBoard.FUSE:
+		note(FUSE_TAKEN)
+		_print("taken", [item, player_id])
 
 
 func _on_completed(task: StringName, player_ids: PackedInt32Array) -> void:

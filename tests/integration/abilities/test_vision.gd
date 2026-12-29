@@ -70,8 +70,9 @@ func test_a_fuse_that_somebody_carries_does_not_count() -> void:
 	var places: Dictionary[StringName, Array] = {TaskDraw.FUSE_ITEM: [NEAR], TaskDraw.GRATE: [FAR]}
 	var sessions: Array[Node] = await _create_ability_match(&"carrot", places)
 	await _use_again(sessions)
-	assert_array(_marked(sessions[1])).is_equal([_task(sessions[1], TaskDraw.FUSE_ITEM)])
-	(_task(sessions[0], TaskDraw.FUSE_ITEM) as Fuse).carrier_id = _id(sessions[0])
+	assert_array(_marked(sessions[1])).is_equal([_item(sessions[1])])
+	for session: Node in sessions:
+		_items(session).board.give(1, _id(sessions[0]))
 	await _use_again(sessions)
 	assert_array(_marked(sessions[1])).is_equal([_task(sessions[1], TaskDraw.GRATE)])
 
@@ -196,6 +197,7 @@ func _task(session: Node, group: StringName) -> TaskObject:
 func _marked(session: Node) -> Array:
 	var things: Array[Node3D] = [_bodies[POTATO]]
 	things.append_array(_services(session).tasks.objects())
+	things.append_array(_items(session).board.items())
 	things.append(_services(session).exit.door)
 	return things.filter(
 		func(thing: Node3D) -> bool:

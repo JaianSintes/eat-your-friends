@@ -9,7 +9,6 @@ const LIFT: Vector3 = Vector3(10.0, 0.0, 0.0)
 const PLACES: Dictionary[StringName, Array] = {
 	TaskDraw.LIFT_LEVER: [Vector3(0.0, 0.0, -1.0)], TaskDraw.LIFT: [LIFT]
 }
-const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
 ## In front of the mechanism, next to the hatch, on its line and out.
 const WORKING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.3)
 const LEAVING: Vector3 = LIFT + Vector3(0.0, 0.0, 0.6)
@@ -174,7 +173,7 @@ func test_the_host_lets_nobody_in_through_the_closed_hatch() -> void:
 
 func test_the_chef_does_not_open_it_from_outside() -> void:
 	var sessions: Array[Node] = await _create_match(2, PLACES)
-	var chef: PlayerBase = auto_free(CHEF.instantiate())
+	var chef: PlayerBase = auto_free(CHEF_SCENE.instantiate())
 	sessions[0].add_child(chef)
 	chef.set_physics_process(false)
 	var radius: float = chef.data.body_radius
@@ -184,17 +183,13 @@ func test_the_chef_does_not_open_it_from_outside() -> void:
 		assert_array(_hatches(sessions)).is_equal([false, false])
 
 
-func test_the_fuse_does_not_stay_inside() -> void:
-	var places: Dictionary[StringName, Array] = PLACES.duplicate()
-	places[TaskDraw.FUSE_ITEM] = [Vector3(1.0, 0.0, -1.0)]
+func test_the_objects_do_not_stay_inside() -> void:
 	_add_floor()
-	var sessions: Array[Node] = await _create_match(1, places)
-	var fuse: Fuse = _object(sessions[0], &"fuse").get_parent()
-	for place: Vector3 in [WORKING, OUTSIDE] as Array[Vector3]:
-		_tasks(sessions[0]).notify_item_dropped(TaskBoard.FUSE, 1, place)
-		fuse._physics_process(GameConfig.balance.item_respawn_delay + 0.1)
-		var is_back: bool = fuse.global_position.is_equal_approx(Vector3(1.0, 0.0, -1.0))
-		assert_bool(is_back).is_equal(place == WORKING)
+	await _create_match(1, PLACES)
+	await _wait_for_the_host()
+	var ground: ItemGround = ItemGround.new(get_tree().root.get_world_3d())
+	assert_bool(ground.can_be_reached(WORKING)).is_false()
+	assert_bool(ground.can_be_reached(OUTSIDE)).is_true()
 
 
 ## The host checks the movement of the client, as in the game.

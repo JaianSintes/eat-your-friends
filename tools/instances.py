@@ -11,7 +11,7 @@
                                            and it prints how the others move in each instance
     python tools/instances.py 5 --latency 150 --jitter 20 --tour
                                            the same, but everybody goes through the six zones of
-                                           the kitchen and uses the test bell
+                                           the kitchen, uses the test bell and throws an object
     python tools/instances.py 5 --latency 150 --jitter 20 --match
                                            the same, with a whole match: captures, a rescue,
                                            eliminations and the victory of the chef
@@ -247,6 +247,8 @@ def missing_in_tour(output: str) -> list[str]:
     missing = [zone for zone in ZONES if zone not in seen]
     if not re.search(r"^TOUR_BELL$", output, re.MULTILINE):
         missing.append("the test bell")
+    if not re.search(r"^TOUR_THROW \w+$", output, re.MULTILINE):
+        missing.append("a thrown object")
     return missing
 
 

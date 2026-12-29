@@ -25,7 +25,7 @@ func test_the_data_of_the_game_loads_without_problems() -> void:
 
 func test_missing_resources_are_reported_with_their_path() -> void:
 	var problems: PackedStringArray = _load_data("res://tests/none")
-	assert_array(problems).has_size(13)
+	assert_array(problems).has_size(14)
 	assert_str(problems[0]).contains("res://tests/none/balance/balance_config.tres")
 
 

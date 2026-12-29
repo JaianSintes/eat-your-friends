@@ -50,6 +50,7 @@ func start(choice: int) -> bool:
 func targets() -> Array[Node3D]:
 	var all: Array[Node3D] = []
 	all.append_array(link.tasks.objects())
+	all.append_array(link.items.board.items())
 	all.append_array(StationPost.find_all(get_tree()))
 	if link.exit.door != null:
 		all.append(link.exit.door)
@@ -59,10 +60,9 @@ func targets() -> Array[Node3D]:
 func _pending_tasks() -> Array[Node3D]:
 	var pending: Array[Node3D] = []
 	for object: TaskObject in link.tasks.objects():
-		var fuse: Fuse = object as Fuse
-		var is_carried: bool = fuse != null and fuse.carrier_id != Fuse.NOBODY
-		if not object.is_completed and not is_carried:
+		if not object.is_completed:
 			pending.append(object)
+	pending.append_array(link.items.board.placed(TaskBoard.FUSE))
 	return pending
 
 

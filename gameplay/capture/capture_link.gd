@@ -4,8 +4,7 @@ extends Node
 ## they marinate, and the others rescue them. A player asks, and the host decides and tells
 ## everybody.
 ##
-## It lives with the session, like the other links: a message that arrives out of the match is
-## ignored without errors.
+## It lives with the session: a message that arrives out of a match is ignored without errors.
 
 const NOBODY: int = 0
 const NOT_PLAYING: StringName = &"not_playing"
@@ -79,15 +78,17 @@ func press(chef: Chef) -> void:
 		if post != null and post.ingredient == _characters[carried[0]]:
 			request_place.rpc_id(SessionLink.HOST_ID, chef.input.yaw)
 		return
-	var candidates: Array[PlayerBase] = []
-	for player_id: int in players_in(CaptureRules.Status.FREE):
-		var player: PlayerBase = _find_player.call(player_id)
-		if player != null:
-			candidates.append(player)
-	var yaw: float = chef.input.yaw
-	var target: PlayerBase = GrabRules.find_target(chef.global_position, yaw, candidates)
-	if target != null:
-		request_grab.rpc_id(SessionLink.HOST_ID, target.player_id, yaw)
+	var prey: int = find_prey(chef)
+	if prey != NOBODY:
+		request_grab.rpc_id(SessionLink.HOST_ID, prey, chef.input.yaw)
+
+
+## Who the local chef would grab now, or NOBODY.
+func find_prey(chef: Chef) -> int:
+	var free: Array[PlayerBase] = []
+	free.assign(players_in(CaptureRules.Status.FREE).map(_find_player).filter(is_instance_valid))
+	var prey: PlayerBase = GrabRules.find_target(chef.global_position, chef.input.yaw, free)
+	return NOBODY if prey == null else prey.player_id
 
 
 ## A grab that catches nobody costs nothing: the chef can try again at once.
@@ -124,9 +125,9 @@ func request_place(yaw: float) -> void:
 	rules.place()
 	var index: int = _post_of(ingredient_id)
 	print("[capture] %d marinates in the post %d" % [ingredient_id, index])
-	var duration: float = GameConfig.balance.marinate_duration
+	var time: float = GameConfig.balance.marinate_duration
 	for id: int in _everybody():
-		notify_ingredient_placed.rpc_id(id, ingredient_id, index, duration)
+		notify_ingredient_placed.rpc_id(id, ingredient_id, index, time)
 
 
 @rpc("authority", "call_local", "reliable")

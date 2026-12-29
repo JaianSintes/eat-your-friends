@@ -83,6 +83,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── tasks/             fuse/  grate/  freight_lift/  twin_switches/
 │   ├── capture/           Agarre, transporte, macerado y rescate
 │   ├── cooking_station/
+│   ├── items/             Huecos, lanzamientos y dónde se queda cada objeto
 │   ├── exit/
 │   └── hunger/
 ├── levels/
@@ -97,7 +98,8 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── characters/        chef, mushroom, potato, carrot, steak; sizes: tamaños de los ingredientes
 │   ├── abilities/         camouflage, roll, vision, dash, smell
 │   ├── sounds/            sounds.tres, con el sonido de cada cosa
-│   ├── items/  recipes/  missions/     [C]
+│   ├── items/             un archivo por objeto del catálogo
+│   ├── recipes/  missions/     [C]
 │   └── localization/      translations.csv
 ├── assets/
 │   ├── art/  audio/  fonts/  shaders/
@@ -194,7 +196,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
 - El `id` de cada `Interactable` no puede estar vacío ni repetido: `InteractionLink` da un error al empezar la partida.
 - La petición lleva el identificador del objeto y el punto apuntado. El anfitrión comprueba que el punto esté en el objeto, a distancia y sin un muro en medio, y lo repite mientras se mantiene la tecla. Los muebles no cuentan para él: el objeto puede estar sobre uno.
 - El anfitrión mide desde la última posición que ha recibido del jugador, no desde la que muestra: tras un corte breve, la que muestra va más atrasada (§7.4). Los últimos mensajes pueden llegar tarde o perderse, así que admite, además de `interact_ray_length`, lo que ese personaje corre en 0,1 s más un envío (`B6-D23`). No es un número de balance.
-- En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`).
+- En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`) y cinco objetos a su alrededor (`TestItems`).
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2), en `gameplay/capture/` (`B6-D25`):
   - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, no envía nada.
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
@@ -210,7 +212,7 @@ En `gameplay/tasks/` (`B6-D27`):
 - **`TaskLink`** coloca en esos puntos la escena de cada tarea, y es el único con RPC. Cuando el anfitrión ve una tarea hecha, avisa con `notify_task_completed`.
 - **`TaskObject`** es la base de esas escenas. Solo dice que los jugadores la han hecho: las teclas y las distancias ya las comprueba la interacción.
 - **`TaskBoard`** es la regla pura: qué tareas están completas. Ninguna se deshace.
-- **El fusible** (`Fuse`) es lo único que se lleva en la mano (`B6-D28`). Como el cuerpo de un capturado, lo coloca cada máquina en la mano de quien lo lleva (§5.11), sin mensajes de posición. Cuando ese jugador lo pierde, el anfitrión dice dónde cae con `notify_item_dropped`: el suelo o el mueble que haya bajo sus pies. En la mano no se puede apuntar, para que no tape el cuadro.
+- **El fusible** es un objeto (§5.12). `TaskLink` da el sitio sorteado, y `FusePanel` pregunta con `carries` si el jugador lo lleva en algún hueco. Al completarse la tarea, desaparece.
 - **Orden de los avisos:** si aplicar un aviso puede provocar otro, el anfitrión se lo aplica el último, después de mandarlo a los demás. Así, el uso llega siempre antes que la tarea completada.
 - **Los dos interruptores** (`TwinSwitch`): el anfitrión cuenta `twin_switch_window` entre los dos mensajes que recibe, con la regla pura `SwitchPress`. Si se acaba, avisa con `notify_task_reset`, así que todas las máquinas ven las pulsaciones y el reinicio en el mismo orden. La latencia de cada jugador sí cuenta dentro de la ventana.
 - **El montacargas** son dos objetos de la misma tarea: `LiftLever` y `FreightLift`. La palanca se mantiene sin límite de tiempo. Cada máquina abre su trampilla según quién dice el anfitrión que la mantiene y según los cuerpos que ve, sin mensajes propios. La trampilla cuenta como mueble (capa 2), así que no protege del agarre.
@@ -281,6 +283,19 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 
 ---
 
+### 5.12 Objetos
+
+En `gameplay/items/` (`B6-D28`):
+
+- **`ItemData`** (`data/items/`) es cada objeto del catálogo. `GameConfig.items` los tiene por el nombre de su archivo, y su texto es `ITEM_` más ese nombre.
+- **`Item`** es uno de los de la partida: en su sitio, llevado, en el aire o gastado. Como el cuerpo de un capturado, lo coloca cada máquina en la mano de quien lo lleva (§5.11), sin mensajes de posición. En la mano no se puede apuntar, para que no tape nada.
+- **`Pockets`** es la regla pura de los huecos, y **`ThrowRules`**, la de la distancia y la velocidad de salida. **`ItemBoard`** sabe qué lleva cada jugador en cada máquina. El número de un objeto es su puesto en la lista de la partida, el mismo en todas.
+- **`ItemLink`** es el único con RPC. Coger va por la interacción de siempre (§7.3): cada máquina lo aplica al oír `notify_used`. Lo demás se pide con `request_slot`, `request_drop`, `request_charge` y `request_throw`, y se cuenta con `notify_slot`, `notify_item_dropped` y `notify_item_thrown`.
+- **La carga la mide el cliente**, pero el anfitrión no acepta más tiempo del que ha pasado desde `request_charge`, con 0,25 s de margen.
+- **El vuelo** (`Flight`) lo calcula cada máquina con la misma salida. Solo el anfitrión decide dónde termina: lo manda con `notify_item_dropped`, y mientras tanto el objeto espera donde ha chocado.
+- **`ItemGround`** dice dónde cae un objeto y si alguien puede llegar a él. El grupo `no_items` marca las zonas donde no puede quedarse.
+- **`Interactable.roles`** dice si un objeto es de los ingredientes, del chef o de los dos. El chef usa la tecla de agarrar: si la pulsa con alguien a tiro, esa pulsación es del agarre hasta que la suelta.
+
 ## 6. EventBus
 
 Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabla en el mismo PR. Los emite cada máquina **localmente** cuando conoce el hecho: el bus no viaja por la red.
@@ -299,7 +314,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `ingredient_knocked_down` | ingrediente |
 | `task_progressed` | tarea, progreso de 0 a 1 |
 | `task_completed` | tarea, jugador o jugadores |
-| `task_item_picked_up` / `task_item_dropped` | tarea, jugador, posición |
+| `item_picked_up` / `item_dropped` | objeto, jugador, posición |
 | `exit_opened` / `exit_closed` | duración / — |
 | `hunger_phase_changed` | fase |
 | `ingredients_revealed` | posiciones (solo en el cliente del chef) |
@@ -400,7 +415,7 @@ Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del
   - El cliente cuenta ese sitio como su último apoyo: así, quien salta nada más volver no se corrige otra vez.
   - Los demás ven al jugador en ese sitio, obedezca o no.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
-- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina y usan el timbre de prueba, unas en un sentido y otras en el contrario. Es una partida sin chef (`--local-no-chef`, solo en depuración): la ruta empieza en el comedor. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona o el timbre. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
+- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina, usan el timbre de prueba y cogen y lanzan uno de los objetos que lo rodean, unas en un sentido y otras en el contrario. Es una partida sin chef (`--local-no-chef`, solo en depuración): la ruta empieza en el comedor. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona, el timbre o el lanzamiento. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
 - **Jugar una partida entera:** `python tools/instances.py 5 --latency 150 --jitter 20 --match`. El chef captura a la patata, la zanahoria la rescata, y después caen los cuatro. Falla si falta una captura, un rescate o una eliminación, si no gana el chef, si las cinco instancias no ven lo mismo y en el mismo orden, o por lo mismo que `--measure`. Tarda menos de un minuto. El reparto se sortea, así que el chef unas veces es el anfitrión y otras un cliente. Es otra ruta fija (`levels/dev/match_route.gd`): cada personaje tiene sus pasos y solo espera a lo que avisa el anfitrión, nunca busca a nadie. `test_match_route.gd` avisa si está cortada.
 - **Hacer las tareas y escapar:** `python tools/instances.py 5 --latency 150 --jitter 20 --tasks`. Los ingredientes completan las cuatro tareas, la salida se abre y escapan los cuatro; el chef no se mueve. Falla si falta una tarea, si nadie escapa, si las cinco instancias no ven lo mismo y en el mismo orden, o por lo mismo que `--measure`. Tarda un minuto. Es otra ruta fija (`levels/dev/task_route.gd`), así que el anfitrión usa siempre el mismo sorteo de tareas (`--local-seed=N`, solo en depuración). `test_task_route.gd` avisa si está cortada o si el sorteo ya no da los mismos sitios.
 - **Usar las habilidades:** `python tools/instances.py 5 --latency 150 --jitter 20 --abilities`. Es la partida de `--match`, y además el Filete embiste a la Patata, la Seta se camufla, el chef huele a los cuatro, la Patata rueda y la Zanahoria busca a quien macera. Falla por lo mismo que `--match`, si falta un uso, si la embestida no empuja a nadie o si las posiciones no llegan solo al chef. Tarda menos de un minuto. Es otra ruta fija (`levels/dev/ability_route.gd`), y `test_match_route.gd` avisa también si está cortada.
@@ -499,10 +514,15 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `sprint` | Mayús izq. | Ingrediente |
 | `crouch` | Ctrl izq. | Ambos |
 | `interact` | E | Ingrediente |
-| `grab` | E | Chef (agarrar y colocar en el puesto) |
+| `grab` | E | Chef (agarrar, colocar en el puesto y, sin nadie a tiro, coger el objeto apuntado) |
+| `use_item` | Clic izq. | Ambos |
+| `throw_item` | Clic der. | Ambos |
+| `drop_item` | G | Ambos |
+| `slot_1` … `slot_5` | 1 a 5 | Ambos: 1 y 2 el ingrediente, y 1 a 3 el chef. **[C]** 4 y 5, solo el chef con el Cruasán |
+| `slot_next` / `slot_prev` | Rueda | Ambos |
 | `ability` | Q | Ingrediente |
 | `smell` | Q | Chef |
-| `disguise_1` … `disguise_4` | 1, 2, 3, 4 | Seta |
+| `disguise_1` … `disguise_4` | 6, 7, 8, 9 | Seta, hasta que tenga su rueda |
 | `flashlight` | F | Ingrediente |
 | `push_to_talk` | V | Ambos |
 | `toggle_mute` | M | Ambos |
@@ -510,23 +530,17 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `menu` | Esc | Ambos |
 | `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |
 
-**[C]** Teclas nuevas del hito «Contenido» (`CONTENIDO.md` §3.1, §11 y §13.1):
+**[C]** Teclas nuevas del hito «Contenido» (`CONTENIDO.md` §11 y §13.1):
 
 | Acción | Tecla | Quién |
 |---|---|---|
-| `grab` | E | Chef. También coge el objeto apuntado, si no tiene a nadie a tiro |
-| `use_item` | Clic izq. | Ambos |
-| `throw_item` | Clic der. | Ambos |
-| `drop_item` | G | Ambos |
-| `slot_1` … `slot_5` | 1 a 5 | Ambos. Sustituyen a `disguise_1` … `disguise_4`; 4 y 5, solo el chef con el Cruasán |
-| `slot_next` / `slot_prev` | Rueda | Ambos |
-| `ability` | Q | Seta: un toque abre la rueda de disfraces, y mantenerla la disfraza |
+| `ability` | Q | Seta: un toque abre la rueda de disfraces, y mantenerla la disfraza. Desaparecen `disguise_1` … `disguise_4` |
 | `chef_disguise` | R | Chef |
 
 Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` comparten la E sin chocar**. El detector de conflictos solo avisa si dos acciones **del mismo rol** comparten tecla. Todas son remapeables salvo `menu`.
 
 - `KeyBindings` (`core/utils/`) sabe quién usa cada acción, qué teclas valen y cuáles chocan. Las teclas por defecto están en los ajustes del proyecto; en los del jugador solo se guardan las cambiadas (`keys`), así que una versión nueva puede traer otras.
-- Valen las teclas físicas de la lista de `KeyNames`, iguales en cualquier teclado, y los cinco botones del ratón. No valen Esc, la tecla de Windows, Impr Pant, las de volumen y multimedia ni la rueda, que no se puede mantener. **[C]** La rueda valdrá para las acciones que no se mantienen.
+- Valen las teclas físicas de la lista de `KeyNames`, iguales en cualquier teclado, y los cinco botones del ratón. No valen Esc, la tecla de Windows, Impr Pant, ni las de volumen y multimedia. La rueda vale solo para las acciones que no se mantienen (`KeyBindings.HELD` son las demás).
 - Los choques se avisan en las dos acciones, pero no se impiden (`B7-D24`).
 - **Todo texto que nombre una tecla la pide a `KeyBindings.name_of`**, que la da en el idioma del jugador y con lo que lleva escrito en su teclado. Las que solo ponen un acento se nombran por la de al lado («Junto a Ñ»), porque el motor no dice cuál es.
 - `crouch` se mantiene o se alterna, según el ajuste `is_crouch_toggled`. Alternado, abrir el menú no levanta al personaje.
@@ -534,7 +548,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 ### 9.3 Localización
 
 - `data/localization/translations.csv`, con las columnas `keys`, `en`, `es`. Inglés como idioma base.
-- Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `INTERACT_FUSE`.
+- Claves en mayúsculas y por ámbito: `UI_LOBBY_READY`, `INTERACT_FUSE_PANEL`.
 - Idioma inicial: español si Steam o el sistema están en español; si no, inglés.
 - `GameConfig` carga las traducciones al arrancar. No van en los ajustes del proyecto: se generan al importar, y un clon limpio empezaría con errores.
 

@@ -56,7 +56,7 @@ func _input(event: InputEvent) -> void:
 	# The second click of who presses the row twice is not its new key.
 	if event is InputEventMouseButton and (event as InputEventMouseButton).double_click:
 		return
-	var code: int = KeyBindings.code_from(event)
+	var code: int = KeyBindings.code_from(event, _action)
 	if code != KeyBindings.NOTHING:
 		var keys: Dictionary[StringName, int] = GameConfig.settings.keys
 		GameConfig.change_setting(&"keys", KeyBindings.with(keys, _action, code))

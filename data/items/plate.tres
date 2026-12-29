@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://data/items/item_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+is_loud = true
+form = 3
+size = Vector3(0.24, 0.025, 0.24)
+colour = Color(0.961, 0.961, 0.961, 1)

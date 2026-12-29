@@ -22,8 +22,4 @@ func complete() -> void:
 
 
 func _has_fuse(player_id: int) -> bool:
-	for object: TaskObject in others:
-		var fuse: Fuse = object as Fuse
-		if fuse != null and fuse.carrier_id == player_id:
-			return not is_completed
-	return false
+	return not is_completed and carries.call(player_id, TaskBoard.FUSE)
