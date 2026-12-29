@@ -56,6 +56,8 @@ func can_use_objects() -> bool:
 
 ## It comes out of its head, wherever it is.
 func _move_steam() -> void:
+	if not visual.is_drawn():
+		return
 	var its_head: Vector3 = visual.transform.affine_inverse() * visual.head_pose().origin
 	steam.position = its_head + Vector3.UP * HungerSteam.HEIGHT
 

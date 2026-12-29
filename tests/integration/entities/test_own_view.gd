@@ -51,6 +51,21 @@ func test_who_plays_sees_its_own_body_without_its_head() -> void:
 		other.free()
 
 
+## The match ends in the middle of a frame: its skeleton still moves once more.
+func test_out_of_the_level_nothing_follows_its_head() -> void:
+	for id: StringName in [&"potato", GameConfig.CHEF]:
+		var body: PlayerBase = _add(id, true)
+		await _watch(body, 2)
+		var times: Array[int] = [0]
+		body.view.moved.connect(func() -> void: times[0] += 1)
+		var skeleton: Skeleton3D = body.visual.find_children("*", "Skeleton3D", true, false)[0]
+		skeleton.set_bone_pose_position(0, Vector3.UP)
+		remove_child(body)
+		await get_tree().process_frame
+		assert_int(times[0]).is_equal(0)
+		body.free()
+
+
 ## Standing, it sees from the height of its data: the rest of the game measures from there.
 func test_the_camera_goes_where_the_head_goes() -> void:
 	for id: StringName in [&"potato", GameConfig.CHEF]:

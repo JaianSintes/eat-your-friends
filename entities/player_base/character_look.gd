@@ -3,7 +3,7 @@ extends Node3D
 ## What the others see of a player: its model with its animations. The origin is at the
 ## feet. It changes nothing of the game.
 
-## The bones are where they go in this frame.
+## The bones are where they go in this frame. When the match ends, once more out of the level.
 signal drawn
 
 const MATERIAL: ShaderMaterial = preload("res://entities/player_base/character_material.tres")
@@ -104,7 +104,7 @@ func is_shown() -> bool:
 
 ## Whether there is a body to see in the level.
 func is_drawn() -> bool:
-	return _model.visible and is_visible_in_tree()
+	return is_inside_tree() and _model.visible and is_visible_in_tree()
 
 
 ## Its head is the camera: it is not drawn, and neither are its shadows.
