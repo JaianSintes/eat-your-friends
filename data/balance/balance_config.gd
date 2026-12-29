@@ -13,6 +13,7 @@ const ASCENDING: Array[Array] = [
 	[&"voice_wall_clear_radius", &"voice_wall_max_radius"],
 	[&"footstep_radius_crouch", &"footstep_radius_walk"],
 	[&"footstep_radius_walk", &"footstep_radius_sprint"],
+	[&"item_noise_radius_small", &"item_noise_radius_loud"],
 	[&"chef_footstep_radius_crouch", &"chef_footstep_radius_stand"],
 	[&"music_tension_full", &"music_tension_start"],
 	[&"music_tension_full_chef_crouched", &"music_tension_start_chef_crouched"],
@@ -74,7 +75,12 @@ const ASCENDING: Array[Array] = [
 @export var throw_lift: float
 @export var throw_latency_margin: float
 @export var item_drop_distance: float
+@export var item_loss_distance: float
 @export var item_gravity: float
+@export var item_respawn_consumed_delay: float
+@export var item_noise_radius_small: float
+@export var item_noise_radius_loud: float
+@export var screen_stain_duration: float
 
 @export_group("Voice, noise and music")
 @export var voice_clear_radius: float

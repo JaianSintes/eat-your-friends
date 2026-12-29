@@ -372,7 +372,12 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 - Lo que se coge pasa a la mano. Solo se ve el objeto activo.
 - Un lanzamiento llega a **15 m**, o a **25 m** si quien lanza lleva una goma elástica en otro hueco. La goma no se gasta (`B3-D74`).
 - Lo lanzado se para contra el primer jugador, pared o mueble que toca, y cae ahí. No atraviesa nada, salvo a quien lo lanza.
-- **[C]** Al caer hace ruido: 6 m los pequeños y 12 m el metal y la vajilla. Los platos se rompen (§3.1).
+- Al llegar al suelo hace **ruido**: se oye a **6 m**, o a **12 m** si es de metal o vajilla (§9). También lo que se suelta o se pierde.
+- Un golpe solo tiene el efecto propio del objeto (`B3-D120`):
+  - Un **plato** lanzado se rompe contra lo primero que toca.
+  - Un **tomate** o un **huevo** lanzados que dan a alguien, chef incluido, le manchan la pantalla **2 s**, y se gastan. Contra el suelo o una pared caen enteros.
+  - Los demás no le hacen nada a quien golpean.
+- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio.
 - Un **derribo** suelta el objeto activo y el fusible (`B3-D61`). Una **captura**, la eliminación, la desconexión y la fuga lo sueltan todo, donde estaba el jugador.
 - Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
@@ -449,6 +454,7 @@ Minimalista. Muestra solo:
 - Icono de micrófono propio: abierto, hablando o silenciado.
 - Cuentas atrás de la salida (30 s) y del último superviviente (90 s), cuando toca.
 - Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
+- La mancha de un tomate o de un huevo, durante 2 s.
 - **[C]** Progreso al liberarse de una trampa y ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -477,7 +483,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 ### 8.5 Espectador
 
 - Quien escapa o es eliminado sigue en primera persona a un jugador vivo y cambia de uno a otro con el ratón. Puede seguir al chef.
-- Ve el nombre del jugador y cuántos ingredientes quedan en juego. No ve el HUD de partida. Si ese jugador deja la partida, pasa al siguiente (`B7-D17`).
+- Ve el nombre del jugador y cuántos ingredientes quedan en juego. No ve el HUD de partida, salvo la mancha de un tomate o de un huevo si le han dado a ese jugador (`B3-D120`). Si ese jugador deja la partida, pasa al siguiente (`B7-D17`).
 - **Oye** todo lo que oye el jugador al que sigue. Los jugadores activos **no lo oyen**. Los espectadores sí se oyen entre sí (`B7-D15`).
 
 ---
@@ -502,6 +508,8 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Agarrar, macerar, rescatar, derribar, habilidades y tarea completada (`B4-D36`) | — | 12 m |
 | Saltar, Camuflaje, fusible, palanca, trampilla, interruptores y muebles que se abren (`B4-D36`) | — | 6 m |
 | Saltar agachado (`B4-D36`) | — | 2 m |
+| Objeto que llega al suelo (`B3-D72`) | — | 6 m; 12 m si es de metal o vajilla |
+| Plato que se rompe | — | 12 m |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
 
@@ -587,7 +595,7 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz ni abrir y cerrar un mueble, que aún no tienen opción elegida (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse ni los muebles al abrirse y cerrarse, hasta que el autor elija en la #279 (`B4-D43`).
 
 ### 11.3 Selección de audio
 
@@ -668,7 +676,11 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Objetos | `throw_lift` | 12 | ° |
 | Objetos | `throw_latency_margin` | 0,25 | s |
 | Objetos | `item_drop_distance` | 0,5 | m |
+| Objetos | `item_loss_distance` | 0,35 | m |
 | Objetos | `item_gravity` | 18 | m/s² |
+| Objetos | `item_respawn_consumed_delay` | 60 (CERRADA) | s |
+| Objetos | `item_noise_radius_small` / `item_noise_radius_loud` | 6 / 12 (CERRADA) | m |
+| Objetos | `screen_stain_duration` | 2 (CERRADA) | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -755,11 +767,13 @@ En metros. Todos son A CONFIRMAR (`B3-D70`): cuando el autor elija uno, los otro
 
 ### A.6 `ItemData` (`data/items/*.tres`)
 
-Los objetos que se pueden llevar, por su identificador. Los metálicos y la vajilla son ruidosos. El aspecto (`form`, `size`, `colour`) es provisional hasta que cada uno tenga su modelo, y no se ajusta aquí.
+Los objetos que se pueden llevar, por su identificador. Los metálicos y la vajilla son ruidosos. Lo que hace cada uno al golpear (§7.4) va en la última columna: los que manchan llevan su color en `stain`. El aspecto (`form`, `size`, `colour`) es provisional hasta que cada uno tenga su modelo, y no se ajusta aquí.
 
-| Objetos | Chef | Ingredientes | Ruidoso |
-|---|---|---|---|
-| `salt`, `pepper`, `soy_sauce`, `chili`, `honey`, `parsley`, `mustard`, `vinegar`, `tomato`, `egg`, `coffee`, `meat`, `flour`, `bell_pepper`, `cheese`, `garlic`, `onion`, `pasta`, `bread`, `milk`, `chocolate`, `corn`, `butter`, `rubber_band`, `oil`, `rag` | Sí | Sí | No |
-| `chickpeas`, `knife`, `plate`, `skewer`, `blowtorch` | Sí | Sí | Sí |
-| `trap`, `extinguisher` | Sí | No | Sí |
-| `fuse`, `panel_key`, `hatch_key`, `hatch_map` | No | Sí | No |
+| Objetos | Chef | Ingredientes | Ruidoso | Al golpear |
+|---|---|---|---|---|
+| `salt`, `pepper`, `soy_sauce`, `chili`, `honey`, `parsley`, `mustard`, `vinegar`, `coffee`, `meat`, `flour`, `bell_pepper`, `cheese`, `garlic`, `onion`, `pasta`, `bread`, `milk`, `chocolate`, `corn`, `butter`, `rubber_band`, `oil`, `rag` | Sí | Sí | No | — |
+| `tomato`, `egg` | Sí | Sí | No | Mancha |
+| `chickpeas`, `knife`, `skewer`, `blowtorch` | Sí | Sí | Sí | — |
+| `plate` | Sí | Sí | Sí | Se rompe |
+| `trap`, `extinguisher` | Sí | No | Sí | — |
+| `fuse`, `panel_key`, `hatch_key`, `hatch_map` | No | Sí | No | — |

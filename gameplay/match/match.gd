@@ -21,6 +21,7 @@ var _is_click_outside: bool = false
 @onready var _ability_label: AbilityLabel = %AbilityLabel
 @onready var _stamina: StaminaBar = %StaminaBar
 @onready var _slots: ItemSlots = %ItemSlots
+@onready var _stain: ScreenStain = %ScreenStain
 @onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _music: MatchMusic = $Music
@@ -61,6 +62,7 @@ func _ready() -> void:
 	NetSession.services.abilities.begin(_find_player, characters)
 	NetSession.services.smell.begin(_find_player, characters)
 	_music.begin(_find_ears, _find_chef)
+	_stain.watch(_find_ears)
 	_sounds.begin(_find_player, _find_chef)
 	_set_menu_open(not get_window().has_focus())
 	MovementReport.add_if_requested(self, _players)
@@ -211,6 +213,7 @@ func _on_match_over() -> void:
 	_ability_label.stop()
 	_stamina.stop()
 	_slots.stop()
+	_stain.stop()
 	_smell_label.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false

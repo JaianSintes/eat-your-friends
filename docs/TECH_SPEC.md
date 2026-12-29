@@ -290,9 +290,13 @@ En `gameplay/items/` (`B6-D28`):
 - **`ItemData`** (`data/items/`) es cada objeto del catálogo. `GameConfig.items` los tiene por el nombre de su archivo, y su texto es `ITEM_` más ese nombre.
 - **`Item`** es uno de los de la partida: en su sitio, llevado, en el aire o gastado. Como el cuerpo de un capturado, lo coloca cada máquina en la mano de quien lo lleva (§5.11), sin mensajes de posición. En la mano no se puede apuntar, para que no tape nada.
 - **`Pockets`** es la regla pura de los huecos, y **`ThrowRules`**, la de la distancia y la velocidad de salida. **`ItemBoard`** sabe qué lleva cada jugador en cada máquina. El número de un objeto es su puesto en la lista de la partida, el mismo en todas.
-- **`ItemLink`** es el único con RPC. Coger va por la interacción de siempre (§7.3): cada máquina lo aplica al oír `notify_used`. Lo demás se pide con `request_slot`, `request_drop`, `request_charge` y `request_throw`, y se cuenta con `notify_slot`, `notify_item_dropped` y `notify_item_thrown`.
+- **`ItemLink`** es el único con RPC. Coger va por la interacción de siempre (§7.3): cada máquina lo aplica al oír `notify_used`. Lo demás se pide con `request_slot`, `request_drop`, `request_charge` y `request_throw`, y se cuenta con `notify_slot`, `notify_item_dropped`, `notify_item_thrown`, `notify_item_broken` y `notify_item_returned`.
 - **La carga la mide el cliente**, pero el anfitrión no acepta más tiempo del que ha pasado desde `request_charge`, con 0,25 s de margen.
-- **El vuelo** (`Flight`) lo calcula cada máquina con la misma salida. Solo el anfitrión decide dónde termina: lo manda con `notify_item_dropped`, y mientras tanto el objeto espera donde ha chocado.
+- **El vuelo** (`Flight`) lo calcula cada máquina con la misma salida. Solo el anfitrión decide dónde termina: lo manda con `notify_item_dropped`, o con `notify_item_broken` si se rompe o mancha a alguien, y mientras tanto el objeto espera donde ha chocado.
+- **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
+- **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los de los objetos de la partida que están libres.
+- **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
+- **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
 - **`ItemGround`** dice dónde cae un objeto y si alguien puede llegar a él. El grupo `no_items` marca las zonas donde no puede quedarse.
 - **`Interactable.roles`** dice si un objeto es de los ingredientes, del chef o de los dos. El chef usa la tecla de agarrar: si la pulsa con alguien a tiro, esa pulsación es del agarre hasta que la suelta.
 
@@ -327,6 +331,9 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `task_progressed` | tarea, progreso de 0 a 1 |
 | `task_completed` | tarea, jugador o jugadores |
 | `item_picked_up` / `item_dropped` | objeto, jugador, posición |
+| `item_landed` | objeto, posición |
+| `item_broken` | objeto, quién lo ha lanzado, posición |
+| `player_stained` | jugador, objeto |
 | `hideout_moved` | si queda abierto, posición |
 | `exit_opened` / `exit_closed` | duración / — |
 | `hunger_phase_changed` | fase |

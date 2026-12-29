@@ -105,6 +105,8 @@ func test_in_a_closed_place_it_cannot() -> void:
 ## Somebody closes the drawer later, and it would stay in the air.
 func test_it_does_not_stay_on_open_furniture() -> void:
 	var drawer: HideoutLeaf = auto_free(HideoutLeaf.new())
+	# Its furniture would keep it.
+	auto_free(drawer.touch)
 	drawer.be_drawer(Vector3(1.0, 0.7, 1.0), Color.WHITE)
 	drawer.position = PLACE + Vector3.FORWARD * 0.5
 	add_child(drawer)

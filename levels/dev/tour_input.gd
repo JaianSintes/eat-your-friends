@@ -109,7 +109,8 @@ func _ready() -> void:
 	_corners.append(BELL_CORNER)
 	if is_reversed:
 		_corners.reverse()
-	EventBus.item_dropped.connect(_on_item_dropped)
+	EventBus.item_dropped.connect(_on_item_thrown)
+	EventBus.item_broken.connect(_on_item_thrown)
 
 
 func read(delta: float) -> PlayerIntent:
@@ -200,7 +201,7 @@ func _way_to(place: Vector3) -> float:
 
 
 ## Only the host says where it falls.
-func _on_item_dropped(item: StringName, player_id: int, _place: Vector3) -> void:
+func _on_item_thrown(item: StringName, player_id: int, _place: Vector3) -> void:
 	if player_id == _body.player_id and not _has_thrown:
 		_has_thrown = true
 		print("TOUR_THROW %s" % item)

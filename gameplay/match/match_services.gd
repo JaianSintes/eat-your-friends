@@ -113,4 +113,4 @@ func forget(player_id: int) -> void:
 ## The fuse stays in its panel.
 func _on_task_completed(task: StringName) -> void:
 	if task == TaskBoard.FUSE:
-		items.board.use_up(TaskBoard.FUSE)
+		items.board.use_up_all(TaskBoard.FUSE)
