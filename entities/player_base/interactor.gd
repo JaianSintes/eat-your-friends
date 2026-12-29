@@ -16,6 +16,8 @@ var is_using: bool = false
 var target: Interactable
 
 var _point: Vector3
+## The camera when the key was pressed, seen from where its player looked then.
+var _view: Transform3D = Transform3D.IDENTITY
 var _was_pressed: bool = false
 var _held: Interactable
 var _press: int = 0
@@ -26,15 +28,19 @@ var _press_then: int = 0
 var _done_then: float = 0.0
 
 
-## In each physics step, after moving. `eye` is the one of the rules, and `camera`, what is seen.
-func update(delta: float, is_pressed: bool, eye: Vector3, camera: Transform3D) -> void:
-	target = _find_target(eye, camera) if is_active else null
+## In each physics step, after moving. `eye` is where the rules say that its player looks from and
+## to, and `camera`, what is seen. To use something moves the body, and the view with it: that
+## does not let go what is held, only the mouse and the feet do.
+func update(delta: float, is_pressed: bool, eye: Transform3D, camera: Transform3D) -> void:
+	var seen: Transform3D = camera if _held == null else eye * _view
+	target = _find_target(eye.origin, seen) if is_active else null
 	if _held != null:
 		_hold(delta, is_pressed)
 	if is_pressed and not _was_pressed and target != null:
 		_held = target if target.hold_time > 0.0 else null
 		_is_accepted = false
 		_elapsed = 0.0
+		_view = eye.affine_inverse() * seen
 		_press += 1
 		pressed.emit(target, _point, _press)
 	_was_pressed = is_pressed

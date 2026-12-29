@@ -141,7 +141,7 @@ Lista **cerrada** de seis (`B6-D04`). Añadir otro exige aprobación.
 | Escena | Contenido |
 |---|---|
 | `player_base.tscn` | Cuerpo físico, cámara, `StateMachine`, rayo de interacción, emisor de voz, sincronizador, soporte de habilidad |
-| `chef.tscn` y una por ingrediente | Heredan de `player_base` y añaden modelo, manos, datos y habilidad |
+| `chef.tscn` y una por ingrediente | Heredan de `player_base` y añaden modelo, datos y habilidad |
 | `match.tscn` | `MatchController`, el nivel, los jugadores y el HUD |
 | `kitchen.tscn` | Una subescena por zona y los nodos marcadores |
 
@@ -186,7 +186,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
 ### 5.5 Interacción
 
 - Todo lo interactuable lleva un nodo `Interactable` con: tipo, tiempo de mantener, número de usuarios y condiciones de uso.
-- El jugador lo apunta con un rayo desde la cámara, que va en la cabeza de su cuerpo. El punto tiene que estar a menos de `interact_ray_length` (2 m) de los ojos de las reglas, los de `camera_height`, y sin pared entre los dos: es lo que comprobará el anfitrión.
+- El jugador lo apunta con un rayo desde la cámara, que va en la cabeza de su cuerpo. El punto tiene que estar a menos de `interact_ray_length` (2 m) de los ojos de las reglas, los de `camera_height`, y sin pared entre los dos: es lo que comprobará el anfitrión. **Mientras se mantiene la tecla**, la vista cuenta como estaba al pulsar: la animación de usar la mueve, y eso no suelta el objeto. Solo lo sueltan el ratón, los pies y la tecla.
 - `Interactable` **no declara RPC**. Lo usa el servicio de interacción de `network/` (`InteractionLink`), que envía la petición al anfitrión (§7.3).
 - `Interactor`, en la escena del jugador, lanza el rayo y emite `pressed` y `released`. La barra de progreso empieza cuando el anfitrión confirma, no al pulsar.
 - Cada pulsación lleva un número, y el anfitrión lo devuelve al decir quién usa el objeto. Así, con retraso, la respuesta a una pulsación vieja no se toma por la de la nueva.

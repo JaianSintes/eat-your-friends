@@ -120,8 +120,9 @@ func _physics_process(delta: float) -> void:
 	interactor.is_active = has_keys and can_use_objects()
 	# From where it was drawn, and with what the mouse has turned since then.
 	var look: Basis = Basis.from_euler(Vector3(input.pitch, input.yaw, 0.0))
+	var eye: Transform3D = Transform3D(look, _head.global_position)
 	var seen: Transform3D = Transform3D(look * _camera.basis, global_transform * eyes().origin)
-	interactor.update(delta, intent.wants_interact, _head.global_position, seen)
+	interactor.update(delta, intent.wants_interact, eye, seen)
 
 
 ## Moves with the horizontal speed of a state. The jump and the fall are the same in all.

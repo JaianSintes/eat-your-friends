@@ -257,6 +257,7 @@ func _change_from_here() -> void:
 func _put_on(scene: PackedScene) -> void:
 	_scene = scene
 	var was_shown: bool = _model == null or _model.visible
+	var was_limp: bool = _limbs != null and _limbs.is_limp()
 	if _model != null:
 		# It goes on with what it has in its hand.
 		_skeleton.remove_child(arm)
@@ -281,6 +282,7 @@ func _put_on(scene: PackedScene) -> void:
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_model.visible = was_shown
 	add_child(_model)
+	_limbs.set_limp(was_limp)
 	_place()
 
 
