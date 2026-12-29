@@ -198,11 +198,11 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
 - El anfitrión mide desde la última posición que ha recibido del jugador, no desde la que muestra: tras un corte breve, la que muestra va más atrasada (§7.4). Los últimos mensajes pueden llegar tarde o perderse, así que admite, además de `interact_ray_length`, lo que ese personaje corre en 0,1 s más un envío (`B6-D23`). No es un número de balance.
 - En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`) y cinco objetos a su alrededor (`TestItems`).
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2), en `gameplay/capture/` (`B6-D25`):
-  - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, también la envía, porque es un fallo.
+  - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, no envía nada.
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras macera su ingrediente. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
-  - Un fallo hace esperar `grab_miss_cooldown`. Una petición de quien no es el chef, ya carga a alguien o está esperando se ignora: no cuenta como fallo ni alarga la espera. El anfitrión cuenta el fallo a todos con `notify_grab_missed`, solo para que se note.
+  - **Fallar no cuesta nada** (`B3-D13`): si el anfitrión no admite un agarre, solo lo anota en el registro, y el chef puede volver a intentarlo en el acto. Igual con la petición de quien no es el chef o ya carga a alguien.
 
 ### 5.6 Tareas
 
@@ -311,7 +311,6 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `match_aborted` | motivo |
 | `role_assigned` | jugador, rol, ingrediente |
 | `ingredient_grabbed` | ingrediente, número de capturas |
-| `grab_missed` | — |
 | `marinating_started` | ingrediente, puesto, duración |
 | `ingredient_rescued` | ingrediente, rescatador |
 | `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (nadie lo rescató), `nobody_free` (no queda nadie libre) o `disconnected` |
@@ -494,7 +493,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - `MusicSketch` monta las tres capas: la base es la pieza que eligió el autor, y la tensión y el hambre son provisionales, hechas por código con su tempo. Duran 8 pulsaciones y caben un número entero de veces en la pieza (376), así que siguen juntas al repetirse.
 - `SoundLibrary` (`data/sounds/`) da cada sonido por su nombre. Los que callan a propósito están en su lista `silent`, y entonces `find` devuelve `null` y no suena nada. Para darles sonido basta con pasarlos a `streams` en `sounds.tres`. Los hechos con código salen de `art_source/audio/make_sounds.py`.
 - **Pasos** (`Footsteps`): cada máquina los deduce de cómo se mueve cada cuerpo, sin mensajes de red. Hay uno cada 1,6 m, o cada 0,9 m agachado, solo si el suelo lo sostiene: en el aire, espera a caer. Quien salta nada más caer toca el suelo un instante que la red puede no enseñar, así que subir después de haber bajado también cuenta como caer. Pararse no borra lo ya andado hasta pasados 0,7 s, y un paso solo es agachado si se ha andado entero así; si no, suena como se ha andado la mayor parte: ni soltar la tecla cada poco, ni alternar la postura, ni frenar un instante sirven para no hacer ruido. Salen de 0,5 m de altura, para que un bordillo no los apague. No los hay en brazos, macerando ni rodando. **Saltos y caídas** (`Leaps`) se deducen igual.
-- **Lo que pasa en la partida** (`MatchSounds`, en la escena de partida) suena con los eventos del bus. Solo viaja un mensaje para esto, el del agarre fallado, porque lo decide el anfitrión. Cada tarea (`TaskObject`) hace sus propios sonidos.
+- **Lo que pasa en la partida** (`MatchSounds`, en la escena de partida) suena con los eventos del bus: no viaja ningún mensaje para esto. Cada tarea (`TaskObject`) hace sus propios sonidos.
 - **Saltar y caer** solo suena en los ingredientes: el chef no salta y sube los escalones solo. Hay salto cuando el cuerpo se separa 0,25 m del suelo, y la caída solo es discreta si ha estado agachado todo el vuelo. Los cuatro comparten los sonidos: para tener uno por ingrediente (`GDD.md` §11.2) hará falta un nombre por cada uno en `SoundLibrary`.
 - **Botones:** `AudioManager` hace sonar todos los que entran en el árbol. Los que vuelven atrás o dicen que no están en el grupo `cancel_buttons`.
 

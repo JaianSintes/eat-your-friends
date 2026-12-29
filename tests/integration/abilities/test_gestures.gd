@@ -70,10 +70,8 @@ func test_the_chef_does_not_go_on_carrying_who_has_left() -> void:
 	assert_str(seen[-1]).is_equal(LookMoves.IDLE)
 
 
-func test_the_chef_that_smells_or_misses_is_seen() -> void:
+func test_the_chef_that_smells_is_seen() -> void:
 	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, FAR)
-	_services(sessions[0]).capture.notify_grab_missed()
-	assert_array(await _watch(sessions, 1, 60)).is_equal([LookMoves.MISS, LookMoves.IDLE])
 	_services(sessions[1]).smell.press()
 	assert_array(await _watch(sessions, 1, 60)).contains([LookMoves.SMELL])
 

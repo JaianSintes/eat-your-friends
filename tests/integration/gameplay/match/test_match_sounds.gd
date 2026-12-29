@@ -42,12 +42,6 @@ func test_each_event_sounds_from_its_place() -> void:
 	var near: float = GameConfig.balance.footstep_radius_walk
 	EventBus.ingredient_grabbed.emit(PLAYER, 1)
 	_check([[SoundLibrary.GRABBED, _ingredient, far], [SoundLibrary.CHEF_GRAB, _chef, far]])
-	EventBus.grab_missed.emit()
-	_check([])
-	# The day that it has a sound: for now it is silent (B4-D43).
-	_library.streams[SoundLibrary.CHEF_MISS] = _library.find(SoundLibrary.CHEF_GRAB)
-	EventBus.grab_missed.emit()
-	_check([[SoundLibrary.CHEF_MISS, _chef, far]])
 	EventBus.marinating_started.emit(PLAYER, 0, 90.0)
 	_check([[SoundLibrary.MARINATE, _ingredient, far], [SoundLibrary.CHEF_LAUGH, _chef, far]])
 	EventBus.ingredient_rescued.emit(PLAYER, 8)
