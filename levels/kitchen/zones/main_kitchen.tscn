@@ -723,62 +723,72 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 15)
 [node name="DoorToAlleyFrame" parent="Decor" instance=ExtResource("sm_door_frame_wide")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 30)
 
-[node name="IslandDoors" parent="." instance=ExtResource("hideout")]
+[node name="IslandDoors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0.1, 9)
+furniture = NodePath("../Island")
 size = Vector3(1.38, 0.66, 0.9)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="OvenNorthDoors" parent="." instance=ExtResource("hideout")]
+[node name="OvenNorthDoors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.375, 0.1, 1.05)
+furniture = NodePath("../OvenNorth")
 size = Vector3(1.13, 0.66, 0.8)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="OvenEastDoors" parent="." instance=ExtResource("hideout")]
+[node name="OvenEastDoors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.95, 0.1, 11)
+furniture = NodePath("../OvenEast")
 size = Vector3(1.08, 0.66, 0.8)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="AnnexDoors1" parent="." instance=ExtResource("hideout")]
+[node name="AnnexDoors1" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26.95, 0.1, 21.1)
+furniture = NodePath("../AnnexCounter")
 size = Vector3(1.08, 0.66, 0.8)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="AnnexDoors2" parent="." instance=ExtResource("hideout")]
+[node name="AnnexDoors2" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26.95, 0.1, 24.7)
+furniture = NodePath("../AnnexCounter")
 size = Vector3(1.08, 0.66, 0.8)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="AnnexTableDoors" parent="." instance=ExtResource("hideout")]
+[node name="AnnexTableDoors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.1, 24.5)
+furniture = NodePath("../AnnexTable")
 size = Vector3(1.88, 0.66, 0.9)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="Cabinet1Doors" parent="." instance=ExtResource("hideout")]
+[node name="Cabinet1Doors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.45, 0.75)
+furniture = NodePath("../Cabinet1")
 size = Vector3(1.34, 0.8, 0.5)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="Cabinet2Doors" parent="." instance=ExtResource("hideout")]
+[node name="Cabinet2Doors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 2.45, 0.75)
+furniture = NodePath("../Cabinet2")
 size = Vector3(1.34, 0.8, 0.5)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="Cabinet3Doors" parent="." instance=ExtResource("hideout")]
+[node name="Cabinet3Doors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.25, 2.45, 22)
+furniture = NodePath("../Cabinet3")
 size = Vector3(1.44, 0.8, 0.5)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)
 
-[node name="Cabinet4Doors" parent="." instance=ExtResource("hideout")]
+[node name="Cabinet4Doors" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.25, 2.45, 24)
+furniture = NodePath("../Cabinet4")
 size = Vector3(1.44, 0.8, 0.5)
 doors = 2
 colour = Color(0.8, 0.82, 0.85, 1)

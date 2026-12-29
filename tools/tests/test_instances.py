@@ -54,11 +54,12 @@ class Instances(unittest.TestCase):
 
     def test_who_misses_something_in_the_tour_is_a_problem(self) -> None:
         zones = [f"TOUR_ZONE {zone}\n" for zone in instances.ZONES]
-        output = "".join(zones) + "TOUR_BELL\nTOUR_THROW salt\n"
+        output = "".join(zones) + "TOUR_BELL\nTOUR_LOCKER\nTOUR_THROW salt\n"
         self.assertEqual(instances.judge_tour("client2", output), [])
         for line, missing in (
             (zones[1], "storage"),
             ("TOUR_BELL\n", "the test bell"),
+            ("TOUR_LOCKER\n", "a locker"),
             ("TOUR_THROW salt\n", "a thrown object"),
         ):
             problems = instances.judge_tour("client2", output.replace(line, ""))

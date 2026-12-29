@@ -207,6 +207,17 @@ func test_it_finds_who_marinates_and_not_who_is_out() -> void:
 		await _close(sessions)
 
 
+## The furniture protects from the hands, and not from the nose (GDD §7.5).
+func test_it_finds_who_hides_in_some_furniture() -> void:
+	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
+	var id: int = _id(sessions[0])
+	_hide(sessions, 0, NEAR + Vector3.RIGHT, true)
+	_smell(sessions, 1)
+	await _wait(SOON)
+	await _finish_smelling(sessions)
+	assert_array(_revealed).is_equal([[id]])
+
+
 func test_wrong_positions_are_ignored() -> void:
 	var sessions: Array[Node] = await _create_pair(GameConfig.CHEF, 1, NEAR)
 	var link: SmellLink = _services(sessions[1]).smell

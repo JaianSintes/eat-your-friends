@@ -1,8 +1,9 @@
 class_name TourInput
 extends CornerInput
-## Development: presses the keys of a fixed tour through the six zones of the kitchen, uses the
-## test bell, and takes and throws one of the objects around it. --local-tour=forward or
-## --local-tour=back turns it on, only in debug builds. It decides nothing: it is not a bot.
+## Development: presses the keys of a fixed tour through the six zones of the kitchen, hides in a
+## locker, uses the test bell, and takes and throws one of the objects around it.
+## --local-tour=forward or --local-tour=back turns it on, only in debug builds. It decides nothing:
+## it is not a bot.
 ## tools/instances.py reads what it prints.
 
 const ARGUMENT: String = "--local-tour="
@@ -12,6 +13,12 @@ const BACK: String = "back"
 const CORNERS: PackedVector2Array = [
 	Vector2(9.6, 13.4),
 	Vector2(9.2, 15.8),
+	Vector2(5.4, 16.0),
+	Vector2(2.8, 17.8),
+	LOCKER_CORNER,
+	Vector2(2.9, 17.7),
+	Vector2(5.5, 15.9),
+	Vector2(9.3, 15.8),
 	Vector2(13.2, 16.4),
 	Vector2(13.1, 17.6),
 	Vector2(12.2, 19.6),
@@ -55,6 +62,14 @@ const CORNERS: PackedVector2Array = [
 	Vector2(9.9, 6.2),
 ]
 const BELL_CORNER: Vector2 = Vector2(8.5, 11.7)
+const LOCKER_CORNER: Vector2 = Vector2(2.4, 19.5)
+## Each player has its own one.
+const LOCKER: String = "Locker%d"
+## Metres in front of it, the height where it is pointed at, and seconds between two presses of
+## the key: the answer of the host arrives before.
+const LOCKER_FRONT: float = 0.95
+const LOCKER_MIDDLE: float = 0.6
+const LOCKER_LAP: float = 1.0
 ## The sprint is let go before the stamina ends, and pressed again later.
 const SPRINT_LAP: float = 6.0
 const SPRINT_UNTIL: float = 2.0
@@ -73,6 +88,10 @@ var _has_used_bell: bool = false
 var _has_let_go: bool = false
 var _has_thrown: bool = false
 var _seen_zones: Array[StringName] = []
+var _locker: Hideout
+## It has been inside, and then it has come out.
+var _has_hidden: bool = false
+var _has_used_locker: bool = false
 
 
 ## Null if the command line does not ask for it.
@@ -100,9 +119,13 @@ func read(delta: float) -> PlayerIntent:
 	if _next == _corners.size():
 		return intent
 	var corner: Vector2 = _corners[_next]
-	if not _is_at(corner):
+	if _locker != null and not _has_used_locker:
+		intent = _use_locker()
+	elif not _is_at(corner):
 		intent = _walk_to(corner)
 		intent.wants_sprint = fmod(_elapsed, SPRINT_LAP) < SPRINT_UNTIL
+	elif corner == LOCKER_CORNER and not _has_used_locker:
+		_find_locker()
 	elif corner == BELL_CORNER and not _has_used_bell:
 		_find_bell()
 		_look_at(_bell.global_position)
@@ -121,6 +144,33 @@ func is_finished() -> bool:
 
 func seen_zones() -> Array[StringName]:
 	return _seen_zones
+
+
+func _find_locker() -> void:
+	var players: Array = Array(NetSession.players())
+	players.sort()
+	# Out of a session there is only one player.
+	var locker_name: String = LOCKER % (maxi(players.find(_body.player_id), 0) + 1)
+	for hideout: Hideout in get_tree().get_nodes_in_group(Hideout.GROUP):
+		if hideout.name == locker_name:
+			_locker = hideout
+
+
+func _use_locker() -> PlayerIntent:
+	var intent: PlayerIntent = PlayerIntent.new()
+	var is_inside: bool = _body.captivity.is_active()
+	if _has_hidden and not is_inside:
+		_has_used_locker = true
+		print("TOUR_LOCKER")
+		return intent
+	_has_hidden = is_inside
+	var front: Vector3 = _locker.to_global(Vector3.BACK * LOCKER_FRONT)
+	if not is_inside:
+		if not _is_at(Vector2(front.x, front.z)):
+			return _walk_to(Vector2(front.x, front.z))
+		_look_at(_locker.to_global(Vector3.UP * LOCKER_MIDDLE))
+	intent.wants_interact = fmod(_elapsed, LOCKER_LAP) < LOCKER_LAP * 0.5
+	return intent
 
 
 ## The first object that nobody has taken yet. Its hands are free when it arrives.

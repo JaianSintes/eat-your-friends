@@ -239,12 +239,13 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 
 ### 5.2 Agarre (`Grab`)
 
-Instantáneo al pulsar la tecla. Es válido si se cumplen las cuatro condiciones:
+Instantáneo al pulsar la tecla. Es válido si se cumplen las cinco condiciones:
 
 1. La distancia horizontal entre los centros del chef y del ingrediente es de 1,8 m o menos.
 2. El ingrediente está a 45° o menos a cada lado de donde mira el chef, en horizontal.
 3. El centro del ingrediente está entre 0 y 2,7 m por encima del suelo que pisa el chef.
-4. Ningún **muro** corta la línea horizontal entre ambos, trazada a la altura del centro del ingrediente. Los muebles no protegen.
+4. Ningún **muro** corta la línea horizontal entre ambos, trazada a la altura del centro del ingrediente. Estar detrás o encima de un mueble no protege.
+5. El ingrediente no está dentro de un mueble **cerrado** (§7.5): el chef tiene que abrirlo antes.
 
 Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si no hay ninguno, no pasa nada: ni espera, ni animación, ni sonido. Solo se anima el agarre que atrapa a alguien (`B3-D13`).
 
@@ -377,6 +378,24 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
 - **[C]** De momento solo está el fusible. Los demás se sortearán por la cocina al empezar (§4). Las versiones de depuración ponen cinco junto al timbre de prueba.
 
+### 7.5 Muebles que se abren (`Hideouts`)
+
+Los armarios bajos de la cocina, los colgados, las taquillas y los cajones del escritorio se abren y se cierran con E (`B3-D78`). Se reconocen por su tirador rojo, como todo lo que se usa con las manos.
+
+| Quién pulsa E | Cerrado | Abierto y vacío | Abierto, con alguien dentro |
+|---|---|---|---|
+| El chef | Lo abre | Lo cierra | Lo cierra |
+| Un ingrediente que cabe | Lo abre | Se mete y lo cierra | Lo cierra |
+
+- **Abierto corta el paso al chef**: sus puertas o su cajón son un obstáculo para él. Los ingredientes los atraviesan. Si el chef está justo ahí cuando se abre, el paso no se corta hasta que se aparta.
+- **Cabe uno por mueble** (`B3-D79`). Dentro va agachado, descansa y puede hablar, mirar y llevar sus objetos, pero no usarlos ni usar habilidades.
+- **Cerrado protege del agarre**, y nadie ve a quien está dentro. El Olfato lo sigue revelando, y su voz se oye igual. Él ve la sala por una rendija.
+- **Si otro lo abre**, quien está dentro asoma por la puerta y el chef lo puede agarrar. Puede volver a cerrarlo cualquiera desde fuera, con él dentro.
+- Para salir, E otra vez, en cualquier momento. Sale por delante y el mueble se queda abierto.
+- A los armarios colgados los ingredientes solo llegan subidos a algo. El chef llega desde el suelo.
+- Un objeto nunca se queda encima de una puerta o de un cajón abierto: cae al suelo.
+- Abrir y cerrar se oye a 6 m (§9).
+
 ---
 
 ## 8. Mapa, información e interfaz
@@ -393,7 +412,7 @@ Planta inicial (`B2-D26`), con el norte arriba. El callejón ocupa todo el sur:
 | **Centro** | Oficina y vestuario | Almacén | Anexo de la cocina principal |
 | **Sur** | Callejón | Callejón | Callejón: aparece el chef |
 
-Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos zonas; tres rampas, dos en el muelle del callejón y una en la tarima del comedor; y un interruptor cerca de cada esquina del mapa.
+Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos zonas; tres rampas, dos en el muelle del callejón y una en la tarima del comedor; y un interruptor cerca de cada esquina del mapa. Se abren 20 muebles (§7.5): 6 armarios bajos y 4 colgados en la cocina principal y su anexo, y las 8 taquillas y los 2 cajones del escritorio en la oficina.
 
 | Zona (`identificador`) | Carácter | Contiene |
 |---|---|---|
@@ -481,7 +500,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Olfato | — | Radio de revelado de la fase: 10 / 13 / 13 m |
 | Serrar la reja | — | 12 m |
 | Agarrar, macerar, rescatar, derribar, habilidades y tarea completada (`B4-D36`) | — | 12 m |
-| Saltar, Camuflaje, fusible, palanca, trampilla e interruptores (`B4-D36`) | — | 6 m |
+| Saltar, Camuflaje, fusible, palanca, trampilla, interruptores y muebles que se abren (`B4-D36`) | — | 6 m |
 | Saltar agachado (`B4-D36`) | — | 2 m |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
@@ -562,12 +581,13 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Personajes, uno por ingrediente y no verbales | Salto, caída, susto, agarrado, macerando, rescatado |
 | Chef, no verbal | Pasos, agarrar, inhalar, rugido de tripas por fase, risa al colocar |
 | Habilidades | Activación de cada una; fin de camuflaje; Visión sin resultados |
+| Muebles | Abrir y cerrar |
 | Tareas | Coger y colocar el fusible, serrar, palanca y trampilla, interruptor, reinicio, tarea completada |
 | Partida | Alarma de salida, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz ni abrir y cerrar un mueble, que aún no tienen opción elegida (`B4-D43`).
 
 ### 11.3 Selección de audio
 

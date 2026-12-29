@@ -43,6 +43,17 @@ func test_an_object_is_called_by_its_name() -> void:
 	assert_str(await _text_in("es")).is_equal("[E] Coger: Sal")
 
 
+## While it hides, the key takes it out, and it points at nothing.
+func test_a_note_needs_no_object() -> void:
+	_interactor.note = Captivity.LEAVE_PROMPT
+	assert_str(await _text_in("en")).is_equal("[E] Come out")
+	assert_str(await _text_in("es")).is_equal("[E] Salir")
+	assert_bool(_prompt.visible).is_true()
+	_interactor.note = ""
+	await await_idle_frame()
+	assert_bool(_prompt.visible).is_false()
+
+
 ## It uses them with the key of its hands, that can be another one.
 func test_the_chef_has_its_own_key() -> void:
 	var event: InputEventKey = InputEventKey.new()

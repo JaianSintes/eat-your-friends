@@ -154,9 +154,17 @@ func _show_prompt(hideout: Hideout) -> void:
 
 ## Who sees through the eyes of somebody that hides, also if it is out of the match.
 func _show_insides() -> void:
+	var seen: Hideout = null
+	var eyes: float = 0.0
 	for hideout: Hideout in _hideouts:
 		var body: PlayerBase = null
 		if hideout.occupant != NOBODY and not hideout.is_open:
 			body = _find_player.call(hideout.occupant)
-		var is_seen: bool = body != null and body.view.is_active()
-		hideout.show_inside(is_seen, body.data.camera_height_crouched if is_seen else 0.0)
+		if body != null and body.view.is_active():
+			seen = hideout
+			eyes = body.data.camera_height_crouched
+		else:
+			hideout.show_inside(false)
+	# The last one: two pieces can be of the same furniture.
+	if seen != null:
+		seen.show_inside(true, eyes)

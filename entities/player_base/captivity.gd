@@ -16,8 +16,10 @@ const ARMS_DROP: float = 0.85
 ## Metres between the wall and who is carried: its camera must not see the other side.
 const WALL_MARGIN: float = 0.3
 
-## Where it starts to move again.
+## Where it starts to move again: who comes out of some furniture is crouched, and it stands up as
+## always.
 const FREE: StringName = &"Idle"
+const CROUCHED: StringName = &"Crouch"
 const CARRIED: StringName = &"Carried"
 const MARINATING: StringName = &"Marinating"
 const ELIMINATED: StringName = &"Eliminated"
@@ -127,7 +129,7 @@ func _stand_at(place: Vector3) -> void:
 		_body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	_body.teleport(place)
 	_body.sync.restart(place)
-	_body.enter_state(FREE)
+	_body.enter_state(CROUCHED if _body.is_crouched else FREE)
 
 
 func _process(_delta: float) -> void:

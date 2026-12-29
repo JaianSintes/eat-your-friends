@@ -13,9 +13,13 @@ const HOLE: float = 0.02
 const HOLE_COLOUR: Color = Color(0.05, 0.035, 0.03)
 ## Metres that who is inside comes out when somebody opens a door, so that it is seen.
 const PEEK: float = 0.12
+## Metres between the front and the eyes of who is inside a closed one.
+const EYES: float = 0.2
 ## Metres between the front and the body of who comes out.
 const EXIT_MARGIN: float = 0.1
 
+## The block that it opens.
+@export var furniture: LevelBlock
 ## Of the hole: width, height and depth.
 @export var size: Vector3 = Vector3(0.7, 0.7, 0.7)
 ## 0 if it is a drawer.
@@ -86,12 +90,19 @@ func show_state(is_it_open: bool, its_occupant: int) -> void:
 		leaf.set_open(is_open)
 
 
-## For who sees from inside it, only while it is closed.
-func show_inside(is_seen: bool, eyes: float) -> void:
-	if is_seen and _inside == null:
+## For who sees from inside it, only while it is closed. The model of the furniture has faces
+## that look inwards, and they would cover the slit.
+func show_inside(is_seen: bool, eyes: float = 0.0) -> void:
+	if is_seen == (_inside != null):
+		return
+	if furniture != null:
+		furniture.visible = not is_seen
+	for leaf: HideoutLeaf in _leaves:
+		leaf.visible = not is_seen
+	if is_seen:
 		_inside = HideoutInside.new(size, eyes)
 		add_child(_inside)
-	elif not is_seen and _inside != null:
+	else:
 		_inside.queue_free()
 		_inside = null
 
@@ -99,7 +110,7 @@ func show_inside(is_seen: bool, eyes: float) -> void:
 ## Where the feet of who hides go: when it is open, it is seen.
 func seat_place() -> Vector3:
 	if not is_open:
-		return to_global(Vector3.FORWARD * size.z * 0.5)
+		return to_global(Vector3.FORWARD * EYES)
 	return to_global(Vector3.BACK * (drawer_depth * 0.5 if doors == 0 else PEEK))
 
 

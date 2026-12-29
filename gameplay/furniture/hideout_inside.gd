@@ -1,8 +1,7 @@
 class_name HideoutInside
 extends Node3D
-## What sees who hides in a closed piece of furniture: the dark, and the room through a slit. The
-## furniture cannot be seen from inside, because its faces look outwards. It only exists in the
-## machine of who sees it.
+## What sees who hides in a closed piece of furniture: the dark, and the room through a slit. It
+## only exists in the machine of who sees it, and there the furniture is not drawn.
 
 const COLOUR: Color = Color(0.035, 0.025, 0.02)
 const THICKNESS: float = 0.02
