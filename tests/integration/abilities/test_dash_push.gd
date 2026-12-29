@@ -75,6 +75,25 @@ func test_it_pushes_with_few_frames_too() -> void:
 		await _close(sessions)
 
 
+## The dash can stop between two messages, and then the last one looks slower.
+func test_it_pushes_who_is_at_its_end() -> void:
+	var touching: float = GameConfig.characters[&"steak"].body_radius * 2.0
+	var end: Vector3 = Vector3(0.0, 0.0, -_dash.distance - touching + 0.05)
+	for steak: int in 2:
+		for steps: int in 3:
+			var sessions: Array[Node] = await _create_pair(&"steak", steak, end)
+			await _wait(steps)
+			_use(sessions[steak])
+			await _wait(UP_AGAIN)
+			(
+				assert_float(_place(sessions, 1 - steak).z)
+				. override_failure_message("steak %s, after %s steps" % [steak, steps])
+				. is_equal_approx(end.z - _all, 0.01)
+			)
+			assert_int(_corrections(sessions)).is_equal(0)
+			await _close(sessions)
+
+
 ## A gap that it reaches when it would be in the air if it rose, and then also one beside it.
 func test_who_is_pushed_into_a_gap_goes_on_crouched() -> void:
 	for gap: float in [-3.9, -2.9]:
