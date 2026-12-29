@@ -11,6 +11,10 @@ var _progress: Array[Array] = []
 var _bodies: Dictionary[int, PlayerBase] = {}
 var _levels: Dictionary[Node, Node3D] = {}
 var _presses: int = 0
+## Who is each one. Who is not here is an ingredient.
+var _cast: Dictionary[int, StringName] = {}
+## The objects of the match, besides the ones of the tasks.
+var _spots: Array[ItemSpot] = []
 
 
 func before_test() -> void:
@@ -19,6 +23,8 @@ func before_test() -> void:
 	_progress.clear()
 	_bodies.clear()
 	_levels.clear()
+	_cast.clear()
+	_spots.clear()
 	EventBus.task_completed.connect(_note_completed)
 	EventBus.task_progressed.connect(_note_progress)
 
@@ -52,6 +58,9 @@ func _create_match(count: int, places: Dictionary[StringName, Array]) -> Array[N
 		_tasks(session).prepare(1)
 		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)
 		_tasks(session).begin(level, find_player)
+		for other: Node in sessions:
+			_cast.get_or_add(_id(other), GameConfig.INGREDIENT)
+		_items(session).begin(level, find_player, _cast, _tasks(session).spots + _spots)
 		_interaction(session).begin(level, find_player)
 	for _step: int in 3:
 		await get_tree().physics_frame
@@ -78,6 +87,41 @@ func _object(session: Node, id: StringName) -> Interactable:
 
 func _tasks(session: Node) -> TaskLink:
 	return session.get("tasks")
+
+
+func _services(session: Node) -> MatchServices:
+	return session.get("services")
+
+
+func _items(session: Node) -> ItemLink:
+	return _services(session).items
+
+
+## The first one of that kind.
+func _item(session: Node, id: StringName = TaskBoard.FUSE) -> Item:
+	for item: Item in _items(session).board.items():
+		if item.id == id:
+			return item
+	return null
+
+
+## Who has it in one of its slots, or 0.
+func _carrier_of(session: Node, id: StringName = TaskBoard.FUSE) -> int:
+	for player_id: int in _cast:
+		if _items(session).board.find_carried(player_id, id) != Pockets.NOTHING:
+			return player_id
+	return 0
+
+
+## That player takes it, and everybody knows.
+func _take(sessions: Array[Node], index: int, id: StringName = TaskBoard.FUSE) -> void:
+	_press(sessions[index], _item(sessions[index], id).interactable)
+	var is_known: Callable = func() -> bool:
+		return sessions.all(
+			func(session: Node) -> bool: return _carrier_of(session, id) == _id(sessions[index])
+		)
+	assert_bool(await _until(is_known)).is_true()
+	_release(sessions[index])
 
 
 func _interaction(session: Node) -> InteractionLink:

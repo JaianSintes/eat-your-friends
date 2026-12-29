@@ -29,6 +29,7 @@
 
 [ext_resource type="Script" path="res://gameplay/match/match_sounds.gd" id="17"]
 [ext_resource type="PackedScene" path="res://ui/hud/stamina_bar.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://ui/hud/item_slots.tscn" id="19"]
 
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
@@ -96,6 +97,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="StaminaBar" parent="Interface" instance=ExtResource("18")]
+unique_name_in_owner = true
+
+[node name="ItemSlots" parent="Interface" instance=ExtResource("19")]
 unique_name_in_owner = true
 
 [node name="SmellLabel" parent="Interface" instance=ExtResource("12")]

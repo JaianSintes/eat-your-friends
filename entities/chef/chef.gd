@@ -3,11 +3,13 @@ extends PlayerBase
 ## The chef (GDD §5.1): bigger, always at the same speed, and without jump, sprint or
 ## flashlight, because its data has none. It goes up low steps on its own.
 
-## The local player wants to grab, or to place who it carries.
+## The local player wants to grab, or to place who it carries. Without anybody to grab, the same
+## key takes the object in front, and that goes like any other one.
 signal grab_pressed
 ## The local player wants to smell.
 signal smell_pressed
 
+const NOBODY: int = 0
 ## Metres past the edge of a step where its top is looked for.
 const LEDGE_DEPTH: float = 0.05
 ## Lower than this, the round base of the body goes up without help.
@@ -20,6 +22,11 @@ var hunger_phase: int = 0:
 		steam.show_phase(value)
 ## Null out of a match.
 var smell: Smell
+## Gives who it would grab now, or NOBODY.
+var find_prey: Callable = func() -> int: return NOBODY
+
+## The press of the key that it is holding is to grab.
+var _is_grabbing: bool = false
 
 @onready var steam: HungerSteam = $Visual/HungerSteam
 @onready var silhouettes: Silhouettes = $Silhouettes
@@ -28,6 +35,7 @@ var smell: Smell
 
 func _ready() -> void:
 	super()
+	interactor.is_of_the_chef = true
 	visual.drawn.connect(_move_steam)
 	view.switched.connect(func(is_active: bool) -> void: steam.visible = not is_active)
 	collision_layer = CollisionLayers.CHEF
@@ -36,7 +44,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if intent.wants_grab:
+	if intent.wants_grab and (_is_grabbing or interactor.target == null):
 		grab_pressed.emit()
 	if intent.wants_smell:
 		smell_pressed.emit()
@@ -50,8 +58,15 @@ func top_speed() -> float:
 	return walk_speed()
 
 
+## Not with somebody in its arms.
 func can_use_objects() -> bool:
-	return false
+	return not visual.moves.is_loaded
+
+
+func _holds_use_key() -> bool:
+	if intent.wants_grab:
+		_is_grabbing = find_prey.call() != NOBODY
+	return intent.holds_grab and not _is_grabbing
 
 
 ## It comes out of its head, wherever it is.

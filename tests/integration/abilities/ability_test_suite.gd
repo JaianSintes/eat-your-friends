@@ -78,10 +78,6 @@ func _abilities(session: Node) -> AbilityLink:
 	return _services(session).abilities
 
 
-func _services(session: Node) -> MatchServices:
-	return session.get("services")
-
-
 func _note_activated(player_id: int, ability: StringName) -> void:
 	_activated.append([player_id, ability])
 

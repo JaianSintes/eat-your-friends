@@ -60,12 +60,26 @@ func test_only_the_same_role_has_conflicts() -> void:
 
 
 func test_some_keys_cannot_be_chosen() -> void:
-	assert_int(KeyBindings.code_from(_key(KEY_K))).is_equal(KEY_K)
+	assert_int(KeyBindings.code_from(_key(KEY_K), &"jump")).is_equal(KEY_K)
 	for key: Key in [KEY_ESCAPE, KEY_META, KEY_NONE]:
-		assert_int(KeyBindings.code_from(_key(key))).is_equal(KeyBindings.NOTHING)
+		assert_int(KeyBindings.code_from(_key(key), &"jump")).is_equal(KeyBindings.NOTHING)
+
+
+## Nobody can hold it.
+func test_the_wheel_is_only_for_what_is_not_held() -> void:
 	var wheel: InputEventMouseButton = InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
-	assert_int(KeyBindings.code_from(wheel)).is_equal(KeyBindings.NOTHING)
+	for action: StringName in KeyBindings.ROLES:
+		var expected: int = KeyBindings.NOTHING
+		if action not in KeyBindings.HELD:
+			expected = -MOUSE_BUTTON_WHEEL_UP
+		assert_int(KeyBindings.code_from(wheel, action)).override_failure_message(action).is_equal(
+			expected
+		)
+	for action: StringName in KeyBindings.HELD:
+		assert_dict(KeyBindings.ROLES).contains_keys([action])
+	var held: Dictionary[StringName, int] = {&"throw_item": -MOUSE_BUTTON_WHEEL_UP}
+	assert_bool(KeyBindings.are_valid(held)).is_false()
 
 
 ## The file can be changed by hand.

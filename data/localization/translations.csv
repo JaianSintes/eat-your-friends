@@ -50,7 +50,6 @@ UI_HUD_INGREDIENTS_LEFT,Ingredients left: %d,Ingredientes en juego: %d
 UI_HUD_SPECTATOR_KEYS,%s: next · %s: previous,%s: siguiente · %s: anterior
 INTERACT_TEST_BELL,Ring the test bell,Tocar el timbre de prueba
 INTERACT_RESCUE,Rescue,Rescatar
-INTERACT_FUSE,Take the fuse,Coger el fusible
 INTERACT_FUSE_PANEL,Put the fuse in,Colocar el fusible
 INTERACT_GRATE,Saw the grate,Serrar la reja
 INTERACT_LIFT_LEVER,Pull the lever,Accionar la palanca
@@ -226,3 +225,55 @@ UI_CREDITS_TEAM,A game by the Eat your friends! team,Un juego del equipo de Eat 
 UI_CREDITS_ASSETS,Art and sound by other authors,Arte y sonido de otros autores
 UI_CREDITS_SOFTWARE,Software,Programas
 UI_CREDITS_LICENCES,License texts,Textos de las licencias
+INTERACT_TAKE,Take: %s,Coger: %s
+ITEM_SALT,Salt,Sal
+ITEM_PEPPER,Pepper,Pimienta
+ITEM_SOY_SAUCE,Soy sauce,Salsa de soja
+ITEM_CHILI,Chili,Chile
+ITEM_HONEY,Honey,Miel
+ITEM_PARSLEY,Parsley,Perejil
+ITEM_MUSTARD,Mustard,Mostaza
+ITEM_VINEGAR,Vinegar,Vinagre
+ITEM_TOMATO,Tomato,Tomate
+ITEM_EGG,Egg,Huevo
+ITEM_COFFEE,Coffee,Café
+ITEM_MEAT,Meat,Carne
+ITEM_FLOUR,Flour,Harina
+ITEM_BELL_PEPPER,Bell pepper,Pimiento
+ITEM_CHEESE,Cheese,Queso
+ITEM_GARLIC,Garlic,Ajo
+ITEM_ONION,Onion,Cebolla
+ITEM_PASTA,Pasta,Pasta
+ITEM_BREAD,Bread,Pan
+ITEM_CHICKPEAS,Chickpeas,Garbanzos
+ITEM_MILK,Milk,Leche
+ITEM_CHOCOLATE,Chocolate,Chocolate
+ITEM_CORN,Corn,Maíz
+ITEM_BUTTER,Butter,Mantequilla
+ITEM_KNIFE,Knife,Cuchillo
+ITEM_PLATE,Plate,Plato
+ITEM_SKEWER,Skewer,Pincho
+ITEM_RUBBER_BAND,Rubber band,Goma elástica
+ITEM_OIL,Oil,Aceite
+ITEM_RAG,Rag,Trapo
+ITEM_BLOWTORCH,Blowtorch,Soplete
+ITEM_TRAP,Trap,Trampa
+ITEM_EXTINGUISHER,Fire extinguisher,Extintor
+ITEM_FUSE,Fuse,Fusible
+ITEM_PANEL_KEY,Key of the main panel,Llave del cuadro general
+ITEM_HATCH_KEY,Key of the hatch,Llave de la trampilla
+ITEM_HATCH_MAP,Map,Mapa
+UI_ACTION_USE_ITEM,Use what you carry,Usar lo que llevas
+UI_ACTION_THROW_ITEM,Throw (hold),Lanzar (mantener)
+UI_ACTION_DROP_ITEM,Drop,Soltar
+UI_ACTION_SLOT_1,Slot 1,Hueco 1
+UI_ACTION_SLOT_2,Slot 2,Hueco 2
+UI_ACTION_SLOT_3,Slot 3,Hueco 3
+UI_ACTION_SLOT_4,Slot 4,Hueco 4
+UI_ACTION_SLOT_5,Slot 5,Hueco 5
+UI_ACTION_SLOT_NEXT,Next slot,Hueco siguiente
+UI_ACTION_SLOT_PREV,Previous slot,Hueco anterior
+UI_KEY_MOUSE_4,Wheel up,Rueda arriba
+UI_KEY_MOUSE_5,Wheel down,Rueda abajo
+UI_HUD_SLOT,%d · %s,%d · %s
+UI_HUD_SLOT_EMPTY,%d · —,%d · —

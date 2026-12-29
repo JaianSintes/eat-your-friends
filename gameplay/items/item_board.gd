@@ -1,0 +1,100 @@
+class_name ItemBoard
+extends RefCounted
+## The objects of a match and who carries each one, as this machine knows it. The number of each
+## object is its place in the list, from 1: the same one in every machine.
+
+const NOBODY: int = 0
+
+## Gives the PlayerBase of a player, or null.
+var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
+
+var _items: Array[Item] = []
+var _pockets: Dictionary[int, Pockets] = {}
+
+
+func add_player(player_id: int, slots: int) -> void:
+	_pockets[player_id] = Pockets.new(slots)
+
+
+## Returns its number.
+func add(item: Item) -> int:
+	_items.append(item)
+	return _items.size()
+
+
+func next_number() -> int:
+	return _items.size() + 1
+
+
+func items() -> Array[Item]:
+	return _items
+
+
+## The ones of that kind that are in their place, for anybody to take.
+func placed(id: StringName) -> Array[Item]:
+	return _items.filter(
+		func(item: Item) -> bool: return item.id == id and item.status == Item.Status.PLACED
+	)
+
+
+## Null if there is none with that number, or if it is used up.
+func find(number: int) -> Item:
+	var is_there: bool = number > 0 and number <= _items.size()
+	if not is_there or _items[number - 1].status == Item.Status.GONE:
+		return null
+	return _items[number - 1]
+
+
+## Null if that player does not play.
+func pockets_of(player_id: int) -> Pockets:
+	return _pockets.get(player_id)
+
+
+## The number of one of that kind in any of its slots, or Pockets.NOTHING.
+func find_carried(player_id: int, id: StringName) -> int:
+	if _pockets.has(player_id):
+		for number: int in _pockets[player_id].all():
+			if find(number).id == id:
+				return number
+	return Pockets.NOTHING
+
+
+func can_take(player_id: int, item: Item) -> bool:
+	var is_placed: bool = item.status == Item.Status.PLACED
+	return is_placed and _pockets.has(player_id) and _pockets[player_id].has_room()
+
+
+## False if it cannot carry it.
+func give(number: int, player_id: int) -> bool:
+	if not _pockets.has(player_id) or not _pockets[player_id].add(number):
+		return false
+	_show_hand(player_id)
+	return true
+
+
+func choose(player_id: int, slot: int) -> void:
+	if _pockets.has(player_id) and _pockets[player_id].select(slot):
+		_show_hand(player_id)
+
+
+## Nobody carries it any more.
+func take_out(number: int) -> void:
+	for player_id: int in _pockets:
+		if _pockets[player_id].remove(number):
+			_show_hand(player_id)
+
+
+## All of that kind disappear.
+func use_up(id: StringName) -> void:
+	for index: int in _items.size():
+		if _items[index].id == id:
+			take_out(index + 1)
+			_items[index].be_gone()
+
+
+## Only what is in its hand is seen.
+func _show_hand(player_id: int) -> void:
+	var pockets: Pockets = _pockets[player_id]
+	var body: PlayerBase = find_player.call(player_id)
+	for number: int in pockets.all():
+		find(number).be_carried(body, number == pockets.in_hand())

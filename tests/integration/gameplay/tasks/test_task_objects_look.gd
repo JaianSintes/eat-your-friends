@@ -4,7 +4,6 @@ extends GdUnitTestSuite
 
 const KITCHEN: Material = preload("res://assets/art/restaurant_bits/mat_kitchen.tres")
 const OBJECTS: Array[PackedScene] = [
-	preload("res://gameplay/tasks/fuse/fuse.tscn"),
 	preload("res://gameplay/tasks/fuse/fuse_panel.tscn"),
 	preload("res://gameplay/tasks/grate/grate.tscn"),
 	preload("res://gameplay/tasks/freight_lift/freight_lift.tscn"),

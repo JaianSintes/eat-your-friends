@@ -2,7 +2,9 @@ class_name InteractionPrompt
 extends VBoxContainer
 ## Says which key uses the object in front of the player, and how much is left.
 
+## The keys of the ingredients and of the chef.
 const ACTION: StringName = &"interact"
+const ACTION_OF_THE_CHEF: StringName = &"grab"
 
 var _interactor: Interactor
 
@@ -20,7 +22,11 @@ func _process(_delta: float) -> void:
 	if target == null:
 		return
 	var format: String = "UI_HUD_HOLD" if target.hold_time > 0.0 else "UI_HUD_USE"
-	_text.text = tr(format) % [KeyBindings.name_of(ACTION), tr(target.prompt)]
+	var action: StringName = ACTION_OF_THE_CHEF if _interactor.is_of_the_chef else ACTION
+	var what: String = tr(target.prompt)
+	if not target.prompt_detail.is_empty():
+		what = what % tr(target.prompt_detail)
+	_text.text = tr(format) % [KeyBindings.name_of(action), what]
 	_progress.visible = target.hold_time > 0.0
 	_progress.value = _interactor.progress()
 

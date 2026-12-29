@@ -17,6 +17,8 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 ## The sizes that the ingredients can have, in percent, until the author chooses one (GDD §4.1).
 const SIZES: Array[int] = [75, 65, 50]
 
+const ITEMS_FOLDER: String = "items"
+
 ## The theme of the interface names no font, for the same reason as the texts.
 const FONT: String = "res://assets/fonts/ui_font_grandstander.ttf"
 ## One of the styles of the theme for each thickness of the font.
@@ -49,6 +51,8 @@ var characters: Dictionary[StringName, CharacterData] = {}
 var sizes: Dictionary[int, IngredientSize] = {}
 ## The one that all the ingredients have now.
 var ingredient_size: IngredientSize
+## The objects that the players can carry, by the name of their file.
+var items: Dictionary[StringName, ItemData] = {}
 ## By their own identifier.
 var abilities: Dictionary[StringName, AbilityData] = {}
 
@@ -140,7 +144,7 @@ func load_data(folder: String) -> PackedStringArray:
 	for id: StringName in characters:
 		path = folder.path_join("characters/%s.tres" % id)
 		problems.append_array(_with_path(path, characters[id].find_problems(id == CHEF)))
-	return problems + _load_abilities(folder)
+	return problems + _load_abilities(folder) + _load_items(folder.path_join(ITEMS_FOLDER))
 
 
 ## All the machines of a match have to use the same one. Returns false if there is no such size.
@@ -247,6 +251,24 @@ func _load_abilities(folder: String) -> PackedStringArray:
 			continue
 		abilities[id] = ability
 		problems.append_array(_with_path(path, ability.find_problems(id)))
+	return problems
+
+
+func _load_items(folder: String) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	items.clear()
+	for file: String in ResourceLoader.list_directory(folder):
+		if file.get_extension() != "tres":
+			continue
+		var path: String = folder.path_join(file)
+		var item: ItemData = _load_resource(path) as ItemData
+		if item == null:
+			problems.append("%s is not an ItemData" % path)
+			continue
+		items[StringName(file.get_basename())] = item
+		problems.append_array(_with_path(path, item.find_problems()))
+	if items.is_empty():
+		problems.append("there are no objects in %s" % folder)
 	return problems
 
 

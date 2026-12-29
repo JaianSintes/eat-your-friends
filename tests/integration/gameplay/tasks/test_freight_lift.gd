@@ -184,17 +184,13 @@ func test_the_chef_does_not_open_it_from_outside() -> void:
 		assert_array(_hatches(sessions)).is_equal([false, false])
 
 
-func test_the_fuse_does_not_stay_inside() -> void:
-	var places: Dictionary[StringName, Array] = PLACES.duplicate()
-	places[TaskDraw.FUSE_ITEM] = [Vector3(1.0, 0.0, -1.0)]
+func test_the_objects_do_not_stay_inside() -> void:
 	_add_floor()
-	var sessions: Array[Node] = await _create_match(1, places)
-	var fuse: Fuse = _object(sessions[0], &"fuse").get_parent()
-	for place: Vector3 in [WORKING, OUTSIDE] as Array[Vector3]:
-		_tasks(sessions[0]).notify_item_dropped(TaskBoard.FUSE, 1, place)
-		fuse._physics_process(GameConfig.balance.item_respawn_delay + 0.1)
-		var is_back: bool = fuse.global_position.is_equal_approx(Vector3(1.0, 0.0, -1.0))
-		assert_bool(is_back).is_equal(place == WORKING)
+	await _create_match(1, PLACES)
+	await _wait_for_the_host()
+	var ground: ItemGround = ItemGround.new(get_tree().root.get_world_3d())
+	assert_bool(ground.can_be_reached(WORKING)).is_false()
+	assert_bool(ground.can_be_reached(OUTSIDE)).is_true()
 
 
 ## The host checks the movement of the client, as in the game.

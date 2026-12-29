@@ -12,7 +12,7 @@ const HIDDEN_IN_THE_MATCH: Array[String] = [
 	"res://entities/player_base/player_base.tscn",
 	"res://entities/chef/chef.tscn",
 	"res://abilities/camouflage/disguises.tscn",
-	"res://gameplay/tasks/fuse/fuse.tscn",
+	"res://gameplay/items/item.tscn",
 	"res://gameplay/tasks/fuse/fuse_panel.tscn",
 	"res://gameplay/tasks/grate/grate.tscn",
 	"res://gameplay/tasks/freight_lift/lift_lever.tscn",

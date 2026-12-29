@@ -35,11 +35,18 @@ func test_every_place_can_be_used() -> void:
 			interactable.can_use = func(_player_id: int) -> bool: return true
 			await get_tree().physics_frame
 			await get_tree().physics_frame
-			if group == TaskDraw.FUSE_ITEM:
-				_check_item(interactable, place)
-			else:
-				_check_place(interactable, place)
+			_check_place(interactable, place)
 			object.free()
+
+
+func test_every_place_of_the_fuse_can_be_reached() -> void:
+	for place: Marker3D in get_tree().get_nodes_in_group(TaskDraw.FUSE_ITEM):
+		var item: Item = Item.create(1, ItemSpot.new(TaskBoard.FUSE, place.global_transform))
+		_level.add_child(item)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_check_item(item.interactable, place)
+		item.free()
 
 
 func _check_item(interactable: Interactable, place: Marker3D) -> void:

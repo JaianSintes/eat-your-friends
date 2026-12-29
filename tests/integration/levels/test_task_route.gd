@@ -41,6 +41,8 @@ func before_test() -> void:
 		if object is LiftLever:
 			# The hatch is open, and who holds the lever can still point at it.
 			interactable.users = PackedInt32Array([ID])
+	for spot: ItemSpot in _tasks.spots:
+		_level.add_child(Item.create(1, spot))
 	for door: ExitDoor in _level.find_children("*", "ExitDoor", true, false):
 		_door = door
 	_door.open()
@@ -79,10 +81,15 @@ func _check_route(character: StringName, used: Array[StringName]) -> void:
 			. is_not_null()
 		)
 		if target != null:
-			var object: TaskObject = target.get_parent()
-			var is_fuse: bool = step.until == TaskRoute.FUSE_TAKEN
-			assert_str(object.task).is_equal(TaskBoard.FUSE if is_fuse else step.until)
-			used.append(object.task)
+			var item: Item = target.get_parent() as Item
+			var task: StringName = TaskBoard.FUSE
+			if item == null:
+				task = (target.get_parent() as TaskObject).task
+			else:
+				assert_str(item.id).is_equal(TaskBoard.FUSE)
+			assert_str(task).is_equal(TaskBoard.FUSE if item != null else step.until)
+			assert_bool(item != null).is_equal(step.until == TaskRoute.FUSE_TAKEN)
+			used.append(task)
 		route.note(step.until)
 		waited = 0.0
 	(

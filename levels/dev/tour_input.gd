@@ -1,8 +1,9 @@
 class_name TourInput
 extends CornerInput
-## Development: presses the keys of a fixed tour through the six zones of the kitchen, and uses
-## the test bell. --local-tour=forward or --local-tour=back turns it on, only in debug builds.
-## It decides nothing: it is not a bot. tools/instances.py reads what it prints.
+## Development: presses the keys of a fixed tour through the six zones of the kitchen, uses the
+## test bell, and takes and throws one of the objects around it. --local-tour=forward or
+## --local-tour=back turns it on, only in debug builds. It decides nothing: it is not a bot.
+## tools/instances.py reads what it prints.
 
 const ARGUMENT: String = "--local-tour="
 const BACK: String = "back"
@@ -57,6 +58,9 @@ const BELL_CORNER: Vector2 = Vector2(8.5, 11.7)
 ## The sprint is let go before the stamina ends, and pressed again later.
 const SPRINT_LAP: float = 6.0
 const SPRINT_UNTIL: float = 2.0
+## Across the dining room, and how much it charges the throw.
+const THROW_TOWARDS: Vector3 = Vector3(6.0, 0.6, 9.0)
+const THROW_CHARGE: float = 0.3
 
 var is_reversed: bool = false
 
@@ -65,6 +69,9 @@ var _next: int = 0
 var _elapsed: float = 0.0
 var _bell: Interactable
 var _has_used_bell: bool = false
+## It has let the key of the throw go, and what it threw has already fallen.
+var _has_let_go: bool = false
+var _has_thrown: bool = false
 var _seen_zones: Array[StringName] = []
 
 
@@ -83,6 +90,7 @@ func _ready() -> void:
 	_corners.append(BELL_CORNER)
 	if is_reversed:
 		_corners.reverse()
+	EventBus.item_dropped.connect(_on_item_dropped)
 
 
 func read(delta: float) -> PlayerIntent:
@@ -100,6 +108,8 @@ func read(delta: float) -> PlayerIntent:
 		_look_at(_bell.global_position)
 		# While somebody else holds it there is nothing to point at, and the key is let go.
 		intent.wants_interact = _body.interactor.target == _bell
+	elif corner == BELL_CORNER and not _has_thrown and _body.item_keys.pockets != null:
+		intent = _throw_something()
 	else:
 		_next += 1
 	return intent
@@ -111,6 +121,39 @@ func is_finished() -> bool:
 
 func seen_zones() -> Array[StringName]:
 	return _seen_zones
+
+
+## The first object that nobody has taken yet. Its hands are free when it arrives.
+func _throw_something() -> PlayerIntent:
+	var intent: PlayerIntent = PlayerIntent.new()
+	if _has_let_go:
+		return intent
+	if _body.item_keys.pockets.in_hand() != Pockets.NOTHING:
+		_look_at(THROW_TOWARDS)
+		intent.holds_throw = _body.item_keys.charge() < THROW_CHARGE
+		_has_let_go = not intent.holds_throw
+		return intent
+	var nearest: Item = null
+	for id: StringName in TestItems.PLACES:
+		for item: Item in NetSession.services.items.board.placed(id):
+			var place: Vector3 = item.interactable.global_position
+			if nearest == null or _way_to(place) < _way_to(nearest.interactable.global_position):
+				nearest = item
+	if nearest != null:
+		_look_at(nearest.interactable.global_position)
+		intent.wants_interact = _body.interactor.target == nearest.interactable
+	return intent
+
+
+func _way_to(place: Vector3) -> float:
+	return place.distance_to(_eye())
+
+
+## Only the host says where it falls.
+func _on_item_dropped(item: StringName, player_id: int, _place: Vector3) -> void:
+	if player_id == _body.player_id and not _has_thrown:
+		_has_thrown = true
+		print("TOUR_THROW %s" % item)
 
 
 func _find_bell() -> void:

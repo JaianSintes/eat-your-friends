@@ -11,7 +11,6 @@ signal completed(task: StringName, count: int)
 
 ## What is put in each drawn place.
 const SCENES: Dictionary[StringName, PackedScene] = {
-	TaskDraw.FUSE_ITEM: preload("res://gameplay/tasks/fuse/fuse.tscn"),
 	TaskDraw.FUSE_PANEL: preload("res://gameplay/tasks/fuse/fuse_panel.tscn"),
 	TaskDraw.GRATE: preload("res://gameplay/tasks/grate/grate.tscn"),
 	TaskDraw.LIFT_LEVER: preload("res://gameplay/tasks/freight_lift/lift_lever.tscn"),
@@ -23,6 +22,10 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
 ## What this machine knows about the tasks. The one of the host decides.
 var board: TaskBoard = TaskBoard.new()
+## Whether a player carries an object of that kind.
+var carries: Callable = func(_player_id: int, _item: StringName) -> bool: return false
+## Where the objects of the tasks start. ItemLink puts them there.
+var spots: Array[ItemSpot] = []
 
 var _seed: int = 0
 ## In the same order in every machine. Empty out of a match.
@@ -46,12 +49,16 @@ func begin(level: Node, find_player: Callable) -> void:
 		sizes[group] = places[group].size()
 	var drawn: Dictionary[StringName, PackedInt32Array] = TaskDraw.draw(_seed, sizes)
 	print("[tasks] drawn: %s" % drawn)
+	for index: int in drawn[TaskDraw.FUSE_ITEM]:
+		var start: Marker3D = places[TaskDraw.FUSE_ITEM][index]
+		spots.append(ItemSpot.new(TaskBoard.FUSE, start.global_transform))
 	for group: StringName in SCENES:
 		for number: int in drawn[group].size():
 			var object: TaskObject = SCENES[group].instantiate()
 			var place: Marker3D = places[group][drawn[group][number]]
 			object.number = number
 			object.find_player = find_player
+			object.carries = carries
 			_add(object, level, place)
 	for object: TaskObject in _objects:
 		object.others = _objects.filter(
@@ -67,10 +74,8 @@ func finish() -> void:
 			object.finished.disconnect(_on_finished)
 			object.progressed.disconnect(_on_progressed)
 			object.failed.disconnect(_on_failed)
-			if object is Fuse:
-				(object as Fuse).taken.disconnect(_on_taken)
-				(object as Fuse).fell.disconnect(_on_fell)
 	_objects.clear()
+	spots.clear()
 
 
 ## The ones of this match, completed or not.
@@ -98,51 +103,13 @@ func notify_task_reset(task: StringName) -> void:
 			object.reset()
 
 
-## `player_id` is who carried it, or nobody if it goes back to its origin.
-@rpc("authority", "call_local", "reliable")
-func notify_item_dropped(task: StringName, player_id: int, place: Vector3) -> void:
-	var fuse: Fuse = _find_fuse()
-	if fuse == null or fuse.task != task or fuse.is_completed or not place.is_finite():
-		return
-	fuse.put(place)
-	if player_id != Fuse.NOBODY:
-		EventBus.task_item_dropped.emit(task, player_id, place)
-
-
 func _add(object: TaskObject, level: Node, place: Marker3D) -> void:
 	level.add_child(object)
 	object.global_transform = place.global_transform
 	object.finished.connect(_on_finished.bind(object.task))
 	object.progressed.connect(_on_progressed.bind(object.task))
 	object.failed.connect(_on_failed.bind(object.task))
-	if object is Fuse:
-		var fuse: Fuse = object
-		fuse.taken.connect(_on_taken)
-		fuse.fell.connect(_on_fell)
 	_objects.append(object)
-
-
-## The only task with something to carry. Null out of a match.
-func _find_fuse() -> Fuse:
-	for object: TaskObject in _objects:
-		if object is Fuse:
-			return object
-	return null
-
-
-func _on_taken(player_id: int) -> void:
-	var fuse: Fuse = _find_fuse()
-	EventBus.task_item_picked_up.emit(fuse.task, player_id, fuse.global_position)
-
-
-## Every machine sees it, but only the host tells it.
-func _on_fell(player_id: int, place: Vector3) -> void:
-	if not multiplayer.is_server():
-		return
-	print("[tasks] the fuse of %d falls in %s" % [player_id, place])
-	var players: PackedInt32Array = get_players.call()
-	for id: int in players:
-		notify_item_dropped.rpc_id(id, TaskBoard.FUSE, player_id, place)
 
 
 ## Every machine sees it, but only the host tells it.

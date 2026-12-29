@@ -27,6 +27,7 @@ var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array(
 ## What the abilities can look at.
 var capture: CaptureLink
 var tasks: TaskLink
+var items: ItemLink
 var exit: ExitLink
 var cooldowns: Cooldowns = Cooldowns.new()
 ## Gives the PlayerBase of a player, or null.
