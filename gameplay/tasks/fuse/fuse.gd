@@ -63,7 +63,9 @@ func _process(_delta: float) -> void:
 	var shown: Transform3D = body.global_transform
 	if body.is_physics_interpolated():
 		shown = body.get_global_transform_interpolated()
-	global_transform = shown * body.eyes() * Transform3D(Basis.IDENTITY, IN_HAND)
+	# The own hands have the same size for everybody, but the arms that the others see do not.
+	var place: Vector3 = IN_HAND * (1.0 if body.is_local else body.data.model_scale)
+	global_transform = shown * body.eyes() * Transform3D(Basis.IDENTITY, place)
 
 
 func _physics_process(delta: float) -> void:

@@ -35,8 +35,9 @@ func create_map(radius: float, height: float, mask: int) -> RID:
 	mesh.geometry_collision_mask = mask
 	mesh.cell_size = CELL
 	mesh.cell_height = CELL
-	mesh.agent_radius = radius
-	mesh.agent_height = height
+	# Whole cells: the engine warns when it has to round them itself.
+	mesh.agent_radius = ceilf(snappedf(radius / CELL, 0.01)) * CELL
+	mesh.agent_height = ceilf(snappedf(height / CELL, 0.01)) * CELL
 	mesh.agent_max_climb = CELL
 	var source: NavigationMeshSourceGeometryData3D = NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(mesh, source, _level)

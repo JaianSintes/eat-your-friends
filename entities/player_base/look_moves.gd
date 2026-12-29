@@ -116,14 +116,16 @@ func _choose_on_foot(speed: float) -> StringName:
 	return CROUCH if is_crouched else IDLE
 
 
+## Shorter legs have to move faster for the same way.
 func _choose_step(speed: float) -> StringName:
+	var pace: float = speed / _data.model_scale
 	if is_crouched and not is_loaded:
-		rate = speed / _data.crouch_speed
+		rate = pace / _data.crouch_speed
 		return CROUCH_WALK
 	if _does_sprint() and speed > (_walk_speed() + _data.sprint_speed) * 0.5:
-		rate = speed / _data.sprint_speed
+		rate = pace / _data.sprint_speed
 		return SPRINT
-	rate = speed / _walk_speed()
+	rate = pace / _walk_speed()
 	return CARRY_WALK if is_loaded else WALK
 
 

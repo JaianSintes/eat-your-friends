@@ -129,9 +129,9 @@ func _close(sessions: Array[Node]) -> void:
 	await _wait(1)
 
 
-## Of 0.8 m, as the ones of the kitchen, and 0.8 m deep.
+## As high as the ones of the kitchen, and 0.8 m deep.
 func _add_gap(z: float) -> void:
-	_add_box(Vector3(4.0, 1.0, 0.8), Vector3(0.0, 1.3, z))
+	_add_box(Vector3(4.0, 1.0, 0.8), Vector3(0.0, GameConfig.ingredient_size.gap_height + 0.5, z))
 
 
 ## Goes crouched to that place, on its line.

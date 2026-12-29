@@ -25,6 +25,11 @@ func test_the_places_of_the_tasks_can_be_fixed() -> void:
 	assert_int(LocalLaunch.parse(["--local=host"]).task_seed).is_equal(0)
 
 
+func test_the_size_of_the_ingredients_can_be_asked_for() -> void:
+	assert_int(LocalLaunch.parse(["--local=host", "--local-size=50"]).ingredient_size).is_equal(50)
+	assert_int(LocalLaunch.parse(["--local=host"]).ingredient_size).is_equal(0)
+
+
 func test_values_that_are_not_valid_are_ignored() -> void:
 	var launch: LocalLaunch = LocalLaunch.parse(["--local=other", "--local-port=abc"])
 	assert_str(launch.role).is_empty()

@@ -4,8 +4,9 @@ extends SessionTestSuite
 
 const PLAYER: PackedScene = preload("res://entities/player_base/player_base.tscn")
 const CHEF: PackedScene = preload("res://entities/chef/chef.tscn")
-const PLACE: Vector3 = Vector3(0.0, 0.85, -1.5)
-const POINT: Vector3 = Vector3(0.0, 0.85, -1.25)
+## In front of the eyes of an ingredient.
+const PLACE: Vector3 = Vector3(0.0, 0.55, -1.5)
+const POINT: Vector3 = Vector3(0.0, 0.55, -1.25)
 const HOLD: float = 0.3
 ## Of the requests, in seconds: more than between two quick presses.
 const DELAY: float = 0.2

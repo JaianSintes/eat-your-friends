@@ -53,7 +53,12 @@ func start_checking(place: Vector3) -> void:
 	var tolerance: float = GameConfig.balance.speed_tolerance
 	_validator = MovementValidator.new(tolerance, place, _now())
 	_height = HeightValidator.new(
-		_body.data, tolerance, place, _now(), _body.probe.is_held_at, GameConfig.highest_floor()
+		_body.data,
+		tolerance,
+		place,
+		_now(),
+		_body.probe.is_held_at,
+		GameConfig.balance.max_standing_height
 	)
 
 

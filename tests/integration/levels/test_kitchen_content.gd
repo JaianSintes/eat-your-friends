@@ -14,9 +14,8 @@ const MINIMUMS: Dictionary[StringName, int] = {
 	&"exit_door": 1,
 }
 const MIN_SWITCH_ROOMS: int = 3
-const GAP_SIDE: float = 0.8
+const GAP_WIDTH: float = 0.8
 const MAX_GAP_LENGTH: float = 2.4
-const MAX_STANDING_HEIGHT: float = 2.2
 ## What goes through a gap has to be a bit smaller than it.
 const TOLERANCE: float = 0.02
 
@@ -37,6 +36,7 @@ func before() -> void:
 
 
 func after() -> void:
+	GameConfig.use_ingredient_size(GameConfig.balance.ingredient_size)
 	_probe.free_maps()
 	_level.free()
 
@@ -144,22 +144,25 @@ func test_the_switches_are_far_from_each_other() -> void:
 
 
 func test_only_the_ingredients_pass_through_the_gaps() -> void:
-	var gaps: Array[Node3D] = _nodes(&"ingredient_gap")
+	var gaps: Array[Node3D] = _nodes(LevelGaps.TOPS)
 	assert_array(gaps).is_not_empty()
+	assert_int(_nodes(LevelGaps.FRAMES).size()).is_equal(gaps.size())
 	var map: RID = _map_for(_chef, CollisionLayers.WORLD)
+	var height: float = GameConfig.ingredient_size.gap_height
 	var start: Vector3 = _nodes(&"spawn_chef")[0].global_position
 	for gap: LevelBlock in gaps:
 		var is_along_x: bool = gap.size.x > gap.size.z
 		var through: Vector3 = Vector3.BACK if is_along_x else Vector3.RIGHT
 		var length: float = minf(gap.size.x, gap.size.z)
-		assert_float(gap.position.y).is_equal_approx(GAP_SIDE, 0.001)
-		assert_float(maxf(gap.size.x, gap.size.z)).is_equal_approx(GAP_SIDE, 0.001)
+		assert_float(gap.position.y).is_equal_approx(height, 0.001)
+		assert_float(maxf(gap.size.x, gap.size.z)).is_equal_approx(GAP_WIDTH, 0.001)
 		assert_float(length).is_less_equal(MAX_GAP_LENGTH)
 		var middle: Vector3 = Vector3(gap.global_position.x, 0.0, gap.global_position.z)
 		var hole: BoxShape3D = BoxShape3D.new()
-		var side: float = GAP_SIDE - TOLERANCE
+		var side: float = GAP_WIDTH - TOLERANCE
 		hole.size = (Vector3.ONE - through) * side + through * (length + 1.0)
-		var centre: Vector3 = middle + Vector3.UP * GAP_SIDE * 0.5
+		hole.size.y = height - TOLERANCE
+		var centre: Vector3 = middle + Vector3.UP * height * 0.5
 		(
 			assert_bool(_probe.is_free(hole, centre, CollisionLayers.WORLD))
 			. override_failure_message(gap.name)
@@ -171,17 +174,17 @@ func test_only_the_ingredients_pass_through_the_gaps() -> void:
 				. override_failure_message(gap.name)
 				. is_less(INF)
 			)
-	assert_float(_chef.body_height_crouched).is_greater(GAP_SIDE)
-	assert_float(_ingredient.body_height_crouched).is_less(GAP_SIDE)
+	assert_float(_chef.body_height_crouched).is_greater(height)
 
 
 ## Each one is seen from the two zones that it joins.
 func test_there_are_no_other_low_openings() -> void:
 	var low: int = 0
+	var height: float = GameConfig.ingredient_size.gap_height - TOLERANCE
 	for zone: LevelZone in _zones():
-		low += _probe.accesses(zone, GAP_SIDE - TOLERANCE, CollisionLayers.WORLD_WALLS).size()
+		low += _probe.accesses(zone, height, CollisionLayers.WORLD_WALLS).size()
 		low -= _probe.accesses(zone, _chef.body_height, CollisionLayers.WORLD_WALLS).size()
-	assert_int(low).is_equal(_nodes(&"ingredient_gap").size() * 2)
+	assert_int(low).is_equal(_nodes(LevelGaps.TOPS).size() * 2)
 
 
 ## Above that height the chef could not grab anybody.
@@ -189,15 +192,16 @@ func test_nobody_can_stand_too_high() -> void:
 	var body: CapsuleShape3D = CapsuleShape3D.new()
 	body.radius = _ingredient.body_radius
 	body.height = _ingredient.body_height_crouched
+	var highest: float = GameConfig.balance.max_standing_height
 	for block: LevelBlock in _blocks():
 		var top: float = block.global_position.y + block.size.y * block.global_basis.y.y
-		if top > MAX_STANDING_HEIGHT + _ingredient.jump_height + TOLERANCE:
+		if top > highest + _ingredient.jump_height + TOLERANCE:
 			continue
 		var on_top: Vector3 = Vector3(block.global_position.x, top, block.global_position.z)
 		var centre: Vector3 = on_top + Vector3.UP * (body.height * 0.5 + TOLERANCE)
 		if _probe.is_free(body, centre, CollisionLayers.WORLD_WALLS):
 			assert_float(top).override_failure_message(block.name).is_less_equal(
-				MAX_STANDING_HEIGHT + TOLERANCE
+				highest + TOLERANCE
 			)
 
 

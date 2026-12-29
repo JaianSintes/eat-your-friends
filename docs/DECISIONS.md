@@ -124,7 +124,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D26 | Olfato y Camuflaje | El Olfato revela a la Seta camuflada, y el chef puede agarrarla | CERRADA | GDD §4.3 | Autor | 2026-12-22 |
 | B3-D27 | Salto del chef | No salta; sube escalones de 0,4 m. [C] Disfrazado de ingrediente, sí salta | CERRADA | GDD §5.1, CONTENIDO §11 | Autor | 2026-12-22 |
 | B3-D28 | «Cono de visión» del chef | Es su campo de visión (120°), no un detector. Los 20 m son un límite del nivel | INICIAL | GDD §5.1 | Asistente | 2026-12-22 |
-| B3-D29 | Dimensiones de los cuerpos | Ingrediente 1,0 × 0,3 m; chef 2,2 × 0,5 m (altura × radio) | INICIAL | GDD An. A | Asistente | 2026-12-22 |
+| B3-D29 | Dimensiones de los cuerpos | Chef, 2,2 × 0,5 m (altura × radio). La de los ingredientes depende de su tamaño (`B3-D69`) | INICIAL | GDD An. A | Asistente | 2026-12-22 |
 | B3-D30 | Parámetros de las tareas | 3 s, 20 s, 4 s y ventana de 3 s; interruptores a 25 m | INICIAL | GDD §7.2 | Asistente | 2026-12-22 |
 | B3-D31 | Dónde está la salida | Puerta de la zona de carga, con una luz por tarea; tareas en cualquier orden | INICIAL | GDD §7.3 | Asistente | 2026-12-22 |
 | B3-D32 | Tiempo de rescate | 2,5 s; se reinicia al soltar | INICIAL | GDD §6.1 | Asistente | 2026-12-22 |
@@ -164,9 +164,9 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D66 | Detalles de la cámara al rodar | Gira hacia donde rueda el cuerpo, pero casi siempre más despacio que él: como mucho, una vuelta por segundo. En llano el cuerpo ya da casi tres, y cuesta abajo más de cinco, y no se vería nada. Si cambia de dirección, sigue desde donde estaba, sin saltos. Se endereza por el camino más corto, en un cuarto de segundo, en cuanto deja de rodar. Lo que lleva en la mano gira con ella. Solo gira la cámara, y con ella de qué lado llegan los sonidos: la linterna, su voz y hacia dónde mira el jugador no cambian. A quien derriban no le gira. Se podrá quitar en los ajustes de M7 (`does_view_roll`) | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 | B3-D67 | Detalles del cuerpo inerte | Solo cuelgan los brazos y las piernas, que chocan con el suelo, las paredes y los muebles, no con otros jugadores. El cuerpo va rígido, porque los modelos no tienen cintura. Cierra los ojos. Cada máquina lo calcula, así que puede no caer idéntico en todas; dónde está el jugador sí es igual | INICIAL | GDD §4.3 | Asistente | 2026-12-25 |
 | B3-D68 | Detalles del vapor del chef | Sale de su cabeza durante toda la partida: unas pocas nubes en la fase 1, bastantes en la 2 y muchas, grandes y rápidas en la 3, hasta unos 2 m por encima. Los muros y los muebles lo tapan, y a oscuras no brilla. No lo ve quien mira con los ojos del chef. Puede delatarlo por encima de un mueble | INICIAL | GDD §5.4 | Asistente | 2026-12-26 |
-| B3-D69 | Tamaño de los ingredientes | [C] Tres tamaños, al 75, 65 y 50 %, con un ajuste de depuración. El autor elige jugando. Mientras tanto, 65 % | CERRADA | CONTENIDO §2 | Autor | 2026-12-29 |
-| B3-D70 | Qué cambia con el tamaño | [C] Altura, radio y cámara a la vez, no velocidades ni salto. Los disfraces de la Seta tampoco cambian, y la altura máxima pisable sigue en 2,2 m. Altura de los huecos: 0,55, 0,49 y 0,40 m | A CONFIRMAR | CONTENIDO §2 | Asistente | 2026-12-29 |
-| B3-D71 | Huecos de ingredientes | [C] Hay que agacharse para cruzarlos | CERRADA | CONTENIDO §2 | Autor | 2026-12-29 |
+| B3-D69 | Tamaño de los ingredientes | Tres tamaños, al 75, 65 y 50 %, con un ajuste de depuración. El autor elige jugando. Mientras tanto, 65 % | CERRADA | GDD §4.1, CONTENIDO §2 | Autor | 2026-12-29 |
+| B3-D70 | Qué cambia con el tamaño | Altura, radio y cámara a la vez, no velocidades ni salto. Los disfraces de la Seta tampoco cambian, y la altura máxima pisable sigue en 2,2 m. Altura de los huecos: 0,55, 0,49 y 0,40 m | A CONFIRMAR | GDD §4.1, An. A.5 | Asistente | 2026-12-29 |
+| B3-D71 | Huecos de ingredientes | Hay que agacharse para cruzarlos | CERRADA | GDD §8.1 | Autor | 2026-12-29 |
 | B3-D72 | Objetos | [C] El ingrediente lleva 2 y el chef 3. Se cogen con E, se usan con clic izquierdo, se sueltan con G, se lanzan manteniendo clic derecho (3 s para el máximo) y se cambia con 1-5 o la rueda. Llegan a 15 m, o 25 m con una goma. Un impacto solo tiene el efecto propio del objeto. Hacen ruido al caer: 6 m los pequeños y 12 m metal y vajilla. Los platos se rompen. Un derribo suelta el activo, y también el fusible aunque vaya en otro hueco, porque lo dice `B3-D61` (se pregunta en la #252). Una captura los suelta todos. Quien carga a alguien los conserva, pero no los usa | CERRADA | CONTENIDO §3.1 | Autor | 2026-12-29 |
 | B3-D73 | Detalles de los objetos | [C] El chef primero agarra y, si no hay nadie a tiro, coge. Solo se ve el objeto activo. Con los huecos llenos no se coge nada. El fusible ocupa uno. No se cogen las sartenes de los puestos ni lo que imita la Seta. En un sitio inaccesible, vuelve a su origen a los 5 s. Eliminación, desconexión y fuga lo sueltan todo | INICIAL | CONTENIDO §3.1 | Asistente | 2026-12-29 |
 | B3-D74 | Goma elástica | [C] No se gasta al lanzar, ocupa su hueco y vale para el objeto activo | A CONFIRMAR | CONTENIDO §3.1 | Asistente | 2026-12-29 |
@@ -213,6 +213,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B3-D115 | A la vez que el corte de luz | [C] Cuenta como apagar el fuego, también para la salida de emergencia y la espera de 2 min. Se puede seguir aliñando y comiendo | INICIAL | CONTENIDO §8 | Asistente | 2026-12-29 |
 | B3-D116 | Límites de los premios | [C] Con el film, los pasos se oyen, el Olfato lo revela y se le puede agarrar. El conservante se usa en uno mismo. Conservante y mantequilla se gastan al usarlos | A CONFIRMAR | CONTENIDO §9.3 | Asistente | 2026-12-29 |
 | B3-D117 | Lo que atasca la Tarta | [C] El chef sí puede abrirlo; los ingredientes no, ni desde dentro | INICIAL | CONTENIDO §10.2 | Asistente | 2026-12-29 |
+| B3-D118 | Detalles del tamaño | El anfitrión lo cambia en la sala, solo en depuración, y vale para toda la partida. Con las piernas más cortas, la animación de andar va más deprisa. El chef lleva a su presa por la mitad del cuerpo, a la altura de siempre. El marco de los huecos se aplasta hasta tener un modelo propio | INICIAL | GDD §4.1, TECH_SPEC §5.11 | Asistente | 2026-12-29 |
 
 ## Bloque 4 · Arte, audio y assets
 
@@ -512,5 +513,6 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-29 | B4-D36 | Una tarea completada se oye a 12 m | Con las Palomitas chivatas, el chef la oye desde cualquier sitio | El autor aprueba el hito «Contenido» (#250) |
 | 2026-12-29 | B7-D06 | HUD minimalista, sin huecos de objetos | Huecos de objetos, progreso al liberarse y ventajas activas | El autor aprueba el hito «Contenido» (#250) |
 | 2026-12-29 | B7-D10 | Tabla sin teclas de objetos, y la rueda no se podía asignar | Teclas nuevas para los objetos y el Disfraz, y se puede asignar la rueda | El autor aprueba el hito «Contenido» (#250) |
+| 2026-12-29 | B3-D29 | Ingrediente de 1,0 × 0,3 m | El de su tamaño: 0,65 × 0,20 m por ahora | El autor pidió tres tamaños más pequeños (`B3-D69`) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

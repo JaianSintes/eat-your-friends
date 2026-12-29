@@ -4,6 +4,8 @@ extends PlayerInput
 ## It decides nothing: it is not a bot.
 
 const CLOSE_ENOUGH: float = 0.35
+## Metres from a way of the ingredients where it is already crouched.
+const GAP_NEARNESS: float = 1.0
 
 @onready var _body: PlayerBase = get_parent()
 
@@ -14,11 +16,15 @@ func _is_at(corner: Vector2, margin: float = CLOSE_ENOUGH) -> bool:
 	return here.distance_to(corner) <= margin
 
 
-## In a straight line.
+## In a straight line, and crouched where the ingredients need it.
 func _walk_to(corner: Vector2) -> PlayerIntent:
 	_look_at(Vector3(corner.x, _eye().y, corner.y))
 	var intent: PlayerIntent = PlayerIntent.new()
 	intent.direction = Vector2(0.0, 1.0)
+	for gap: Node3D in get_tree().get_nodes_in_group(LevelGaps.TOPS):
+		var there: Vector3 = gap.global_position
+		if _is_at(Vector2(there.x, there.z), GAP_NEARNESS):
+			intent.wants_crouch = true
 	return intent
 
 

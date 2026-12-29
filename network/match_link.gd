@@ -33,14 +33,22 @@ func _process(delta: float) -> void:
 			notify_everybody_loaded.rpc_id(player_id)
 
 
+## Of the command line, only in debug builds.
+func use_options(options: LocalLaunch) -> void:
+	fixed_seed = options.task_seed if OS.is_debug_build() else 0
+	if options.ingredient_size != 0:
+		GameConfig.debug_ingredient_size = options.ingredient_size
+
+
 ## Only for the players accepted in the session: who is still connecting does not enter.
 func start(characters: Dictionary[int, StringName], load_timeout: float) -> void:
 	var player_ids: PackedInt32Array = PackedInt32Array(characters.keys())
 	_gate = LoadGate.new(player_ids, SessionLink.HOST_ID, load_timeout)
 	set_process(true)
 	var random_seed: int = fixed_seed if fixed_seed != 0 else randi()
+	var size: int = GameConfig.wanted_ingredient_size()
 	for player_id: int in player_ids:
-		notify_match_started.rpc_id(player_id, player_ids, characters.values(), random_seed)
+		notify_match_started.rpc_id(player_id, player_ids, characters.values(), random_seed, size)
 
 
 func reset() -> void:
@@ -63,13 +71,17 @@ func request_loaded() -> void:
 		print("[net] ignored that %d has loaded: nobody was waiting" % player_id)
 
 
+## With the size of the ingredients too: every machine has to use the one of the host.
 @rpc("authority", "call_local", "reliable")
 func notify_match_started(
-	player_ids: PackedInt32Array, characters: Array[StringName], random_seed: int
+	player_ids: PackedInt32Array, characters: Array[StringName], random_seed: int, size: int
 ) -> void:
 	var is_known: Callable = func(id: StringName) -> bool: return GameConfig.CHARACTERS.has(id)
 	if player_ids.size() != characters.size() or not characters.all(is_known):
 		print("[net] ignored the start of the match: its characters are not valid")
+		return
+	if not GameConfig.use_ingredient_size(size):
+		print("[net] ignored the start of the match: there is no size %d" % size)
 		return
 	var drawn: Dictionary[int, StringName] = {}
 	for index: int in player_ids.size():

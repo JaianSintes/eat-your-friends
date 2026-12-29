@@ -47,7 +47,7 @@ const TO_DINING_SWITCH: PackedVector2Array = [
 	Vector2(14.0, 7.4),
 	Vector2(13.0, 7.3),
 	Vector2(11.3, 5.6),
-	Vector2(7.6, 3.7),
+	Vector2(9.6, 3.0),
 	Vector2(1.1, 1.0),
 ]
 const FROM_DINING_SWITCH: PackedVector2Array = [

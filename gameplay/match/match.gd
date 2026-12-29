@@ -42,6 +42,7 @@ func _ready() -> void:
 	EventBus.match_finished.connect(_on_match_over.unbind(1))
 	EventBus.match_aborted.connect(_on_match_over.unbind(1))
 	TestBell.add_if_debug(self)
+	LevelGaps.fit(get_tree(), GameConfig.ingredient_size.gap_height)
 	NetSession.tasks.begin(self, _find_player)
 	NetSession.services.exit.begin(self, _find_player)
 	NetSession.interaction.begin(self, _find_player)

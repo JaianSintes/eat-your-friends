@@ -22,6 +22,9 @@ var _place: Vector3
 var _time: float = 0.0
 ## Of the physics steps, for the body of the host.
 var _steps: float = 0.0
+## Metres of the dash that have been seen, and whether the last ones were as fast as it is.
+var _seen: float = 0.0
+var _was_fast: bool = false
 var _pushed: Array[int] = []
 
 
@@ -41,6 +44,8 @@ func start(_choice: int) -> bool:
 		_place = body.sync.latest_place()
 		_steps = 0.0
 		_time = _latest_time()
+		_seen = 0.0
+		_was_fast = false
 		_pushed.clear()
 	set_physics_process(true)
 	return true
@@ -87,13 +92,20 @@ func _look_for_pushes() -> void:
 	_time += elapsed
 	var way: Vector3 = _place - from
 	way.y = 0.0
-	if way.length() / elapsed < lerpf(body.top_speed(), speed(), 0.5):
+	var is_fast: bool = way.length() / elapsed >= lerpf(body.top_speed(), speed(), 0.5)
+	# If it stops between two messages, the last metres look slower. After them, it only walks.
+	var is_end: bool = _was_fast and not is_fast
+	_was_fast = is_fast
+	if way.length() < NEARLY or not is_fast and not is_end:
 		return
+	var left: float = maxf(data.distance - _seen, 0.0)
+	var to: Vector3 = from.lerp(_place, minf(left / way.length(), 1.0)) if is_end else _place
+	_seen += way.length()
 	for player_id: int in link.capture.rules.free_players():
 		var other: PlayerBase = link.find_player.call(player_id)
 		if other == null or other == body or _pushed.has(player_id):
 			continue
-		if _goes_through(other, from, _place):
+		if _goes_through(other, from, to):
 			_pushed.append(player_id)
 			link.push(player_id, way.normalized() * data.push_distance, speed())
 

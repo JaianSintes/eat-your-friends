@@ -15,12 +15,18 @@ func test_it_stays_in_the_same_place_of_the_view() -> void:
 	var fuse: Fuse = object.get_parent()
 	_press(sessions[1], object)
 	assert_bool(await _until(func() -> bool: return fuse.carrier_id != Fuse.NOBODY)).is_true()
-	var camera: Camera3D = _bodies[_id(sessions[1])].head().get_node("Camera")
-	for angle: float in [0.0, 2.0]:
-		camera.rotation.x = angle
-		fuse._process(0.0)
-		var seen: Vector3 = camera.global_transform.affine_inverse() * fuse.global_position
-		assert_vector(seen).is_equal_approx(Fuse.IN_HAND, Vector3.ONE * 0.01)
+	var body: PlayerBase = _bodies[_id(sessions[1])]
+	var camera: Camera3D = body.head().get_node("Camera")
+	for is_local: bool in [false, true]:
+		body.is_local = is_local
+		# The others see it in the arms of a smaller body.
+		var place: Vector3 = Fuse.IN_HAND * (1.0 if is_local else body.data.model_scale)
+		for angle: float in [0.0, 2.0]:
+			camera.rotation.x = angle
+			fuse._process(0.0)
+			var seen: Vector3 = camera.global_transform.affine_inverse() * fuse.global_position
+			assert_vector(seen).is_equal_approx(place, Vector3.ONE * 0.01)
+	body.is_local = false
 
 
 ## The own hand is always drawn, and a wall would leave it closed on nothing.
