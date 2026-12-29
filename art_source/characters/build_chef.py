@@ -382,31 +382,6 @@ def grab(pose, t: float) -> None:
         arms(pose, OPEN, HOLD, close)
 
 
-def miss(pose, t: float) -> None:
-    """It hugs the air, falls forward a bit, and looks at its hands."""
-    reach, shut = ease(t / 0.16), ease((t - 0.14) / 0.12)
-    lost, back = ease((t - 0.34) / 0.16), ease((t - 0.86) / 0.14)
-    lean = reach * (1 - lost)
-    pose.turn("body", x=-24 * lean - 3 * lost * (1 - back))
-    pose.turn("chest", x=-12 * lean)
-    pose.turn("head", x=16 * lean - 22 * lost * (1 - back), z=12 * wave(t, 3) * lost * (1 - back))
-    pose.turn("hat", x=22 * math.sin(math.pi * min(1.0, t / 0.5)))
-    pose.turn("upper_leg_r", x=30 * lean)
-    pose.turn("upper_leg_l", x=-24 * lean)
-    whiskers(pose, -16 * lost * (1 - back))
-    for tag in "lr":
-        pose.move(f"brow_{tag}", z=0.022 * lost * (1 - back))
-    look = (Vector((0.35, 0.60, -0.70)), Vector((-0.15, 0.90, 0.35)), Vector((0.10, 0.75, 0.65)))
-    if t < 0.14:
-        arms(pose, REST, OPEN, reach)
-    elif t < 0.34:
-        arms(pose, OPEN, SHUT, shut)
-    elif t < 0.86:
-        arms(pose, SHUT, look, lost)
-    else:
-        arms(pose, look, REST, back)
-
-
 def carry(pose, t: float) -> None:
     """What it holds fights, and it laughs."""
     laugh = abs(wave(t, 3))
@@ -483,7 +458,6 @@ ANIMATIONS = (
     ("crouch_walk", crouch_walk, 26, True),
     ("fall", fall, 20, True),
     ("grab", grab, 11, False),
-    ("miss", miss, 24, False),
     ("carry", carry, 60, True),
     ("carry_walk", carry_walk, 18, True),
     ("place", place, 36, False),

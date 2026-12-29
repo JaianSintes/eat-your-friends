@@ -22,7 +22,6 @@ rescue_hold_time = 2.5
 grab_range = 1.8
 grab_half_angle = 45.0
 grab_max_height = 2.7
-grab_miss_cooldown = 1.0
 grab_latency_margin = 0.5
 smell_channel_time = 2.0
 smell_reveal_duration = 3.0

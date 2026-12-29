@@ -61,5 +61,5 @@ streams = Dictionary[StringName, AudioStream]({
 &"ui_hover": ExtResource("ui_hover"),
 &"victory": ExtResource("victory")
 })
-silent = Array[StringName]([&"switch_reset", &"hatch", &"rescued", &"exit_alarm", &"last_survivor", &"chef_roar_hungry", &"chef_roar_ravenous", &"ability_roll", &"chef_miss", &"ui_error"])
+silent = Array[StringName]([&"switch_reset", &"hatch", &"rescued", &"exit_alarm", &"last_survivor", &"chef_roar_hungry", &"chef_roar_ravenous", &"ability_roll", &"ui_error"])
 music = ExtResource("music")

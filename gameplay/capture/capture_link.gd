@@ -11,14 +11,11 @@ const NOBODY: int = 0
 const NOT_PLAYING: StringName = &"not_playing"
 const NOT_THE_CHEF: StringName = &"not_the_chef"
 const CARRYING: StringName = &"carrying"
-const WAITING: StringName = &"waiting"
 const NOT_CARRYING: StringName = &"not_carrying"
 const NO_POST: StringName = &"no_post"
 
 ## Gives the players of the session: who is connected but not accepted hears nothing.
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
-## Seconds. The tests give their own, so that they do not wait.
-var clock: Callable = func() -> float: return Time.get_ticks_usec() / 1_000_000.0
 ## Only on the host, and only during a match.
 var rules: CaptureRules
 
@@ -28,8 +25,6 @@ var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 var _characters: Dictionary[int, StringName] = {}
 ## Status of each ingredient, as this machine knows it. Empty out of a match.
 var _statuses: Dictionary[int, CaptureRules.Status] = {}
-## Only on the host: until then, the chef recovers from a miss.
-var _waits_until: float = 0.0
 
 
 func _ready() -> void:
@@ -66,7 +61,6 @@ func finish() -> void:
 	_statuses.clear()
 	rules = null
 	set_physics_process(false)
-	_waits_until = 0.0
 
 
 ## That player has left the session.
@@ -77,7 +71,7 @@ func forget(player_id: int) -> void:
 
 
 ## The local chef presses the key: to place who it carries, or to grab somebody. It chooses with
-## what it sees, and the host checks it.
+## what it sees, and the host checks it. Without anybody within reach, nothing happens.
 func press(chef: Chef) -> void:
 	var carried: Array[int] = players_in(CaptureRules.Status.CARRIED)
 	if not carried.is_empty():
@@ -92,10 +86,11 @@ func press(chef: Chef) -> void:
 			candidates.append(player)
 	var yaw: float = chef.input.yaw
 	var target: PlayerBase = GrabRules.find_target(chef.global_position, yaw, candidates)
-	request_grab.rpc_id(SessionLink.HOST_ID, NOBODY if target == null else target.player_id, yaw)
+	if target != null:
+		request_grab.rpc_id(SessionLink.HOST_ID, target.player_id, yaw)
 
 
-## `target_id` is NOBODY if the chef reaches nobody: that is a miss too.
+## A grab that catches nobody costs nothing: the chef can try again at once.
 @rpc("any_peer", "call_local", "reliable")
 func request_grab(target_id: int, yaw: float) -> void:
 	if not multiplayer.is_server():
@@ -110,11 +105,8 @@ func request_grab(target_id: int, yaw: float) -> void:
 	var problem: StringName = GrabRules.find_miss(chef, yaw, target)
 	if problem.is_empty():
 		rules.grab(target_id)
-		return
-	_waits_until = clock.call() + GameConfig.balance.grab_miss_cooldown
-	print("[capture] %d misses: %s" % [player_id, problem])
-	for id: int in _everybody():
-		notify_grab_missed.rpc_id(id)
+	else:
+		print("[capture] %d misses: %s" % [player_id, problem])
 
 
 ## The chef leaves the one that it carries in its post.
@@ -145,14 +137,6 @@ func notify_ingredient_grabbed(player_id: int, captures: int) -> void:
 	if ingredient != null:
 		ingredient.captivity.be_carried(_find_chef())
 	EventBus.ingredient_grabbed.emit(player_id, captures)
-
-
-## It changes nothing: it is only to be noticed. Out of a match there is no chef.
-@rpc("authority", "call_local", "reliable")
-func notify_grab_missed() -> void:
-	if _find_chef() != null:
-		_find_chef().visual.do_once(LookMoves.MISS)
-		EventBus.grab_missed.emit()
 
 
 ## `post_index` is the place of its post in the order of the level.
@@ -277,9 +261,7 @@ func _find_rejection(player: PlayerBase) -> StringName:
 		return NOT_PLAYING
 	if not player is Chef:
 		return NOT_THE_CHEF
-	if rules.carried() != NOBODY:
-		return CARRYING
-	return WAITING if clock.call() < _waits_until else &""
+	return &"" if rules.carried() == NOBODY else CARRYING
 
 
 func _tell_grabbed(ingredient_id: int, captures: int) -> void:

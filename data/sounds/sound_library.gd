@@ -12,7 +12,6 @@ const GRABBED: StringName = &"grabbed"
 const MARINATE: StringName = &"marinate"
 const RESCUED: StringName = &"rescued"
 const CHEF_GRAB: StringName = &"chef_grab"
-const CHEF_MISS: StringName = &"chef_miss"
 const CHEF_LAUGH: StringName = &"chef_laugh"
 const CHEF_INHALE: StringName = &"chef_inhale"
 ## Followed by the phase of the hunger that starts.

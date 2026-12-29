@@ -7,7 +7,7 @@ extends CornerInput
 ## not a bot. tools/instances.py reads what it prints.
 
 const ARGUMENT: String = "--local-match"
-## Between two presses of the chef: longer than its wait after a miss.
+## Seconds between two presses of the chef: longer than the answer of the host.
 const PRESS_EVERY: float = 1.5
 ## The hands of the chef do not reach far: more exact than in the tour.
 const EXACT: float = 0.15

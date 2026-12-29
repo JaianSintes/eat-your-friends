@@ -12,7 +12,7 @@ func test_everybody_knows_who_is_grabbed() -> void:
 
 
 ## Who is in the centre of the view is already captured: the machine of the chef knows it. And
-## trying while carrying somebody was not a miss.
+## trying while carrying somebody changes nothing.
 func test_with_the_hands_free_again_it_chooses_somebody_else() -> void:
 	var sessions: Array[Node] = await _create_match(1)
 	_press(sessions[1])
@@ -34,7 +34,6 @@ func test_what_the_host_ignores_goes_to_the_log() -> void:
 	OS.add_logger(lines)
 	_ask(sessions[2], SessionLink.HOST_ID)
 	_ask(sessions[1], CaptureLink.NOBODY)
-	_ask(sessions[1], _id(sessions[2]))
 	_ask_to_place(sessions[1])
 	await _wait_for_the_host()
 	assert_str(lines.text).contains("cannot place anybody: %s" % CaptureLink.NOT_CARRYING)
@@ -42,9 +41,7 @@ func test_what_the_host_ignores_goes_to_the_log() -> void:
 	await _wait_for_the_host()
 	assert_str(lines.text).contains("cannot place anybody: %s" % CaptureLink.NOT_THE_CHEF)
 	OS.remove_logger(lines)
-	for reason: StringName in [
-		CaptureLink.NOT_THE_CHEF, GrabRules.NOBODY_THERE, CaptureLink.WAITING
-	]:
+	for reason: StringName in [CaptureLink.NOT_THE_CHEF, GrabRules.NOBODY_THERE]:
 		assert_str(lines.text).contains(reason)
 
 
@@ -74,12 +71,10 @@ func test_only_the_host_gives_a_margin() -> void:
 	_press(sessions[1])
 	await _wait_for_the_host()
 	assert_array(_grabs).is_empty()
-	_now += GameConfig.balance.grab_miss_cooldown
 	_bodies[target_id].position = Vector3.FORWARD * (reach + 0.6)
 	_ask(sessions[1], target_id)
 	await _wait_for_the_host()
 	assert_array(_grabs).is_empty()
-	_now += GameConfig.balance.grab_miss_cooldown
 	_bodies[target_id].position = Vector3.FORWARD * (reach + 0.4)
 	_ask(sessions[1], target_id)
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
@@ -95,41 +90,36 @@ func test_the_last_known_place_of_the_chef_counts() -> void:
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
 
 
-## In every machine, also in the one of the chef. What the host ignores is not a miss.
-func test_everybody_knows_that_the_chef_misses() -> void:
-	var sessions: Array[Node] = await _create_match(1)
-	var misses: Array[bool] = []
-	var note: Callable = func() -> void: misses.append(true)
-	EventBus.grab_missed.connect(note)
-	_ask(sessions[1], CaptureLink.NOBODY)
-	assert_bool(await _until(func() -> bool: return misses.size() == 3)).is_true()
-	_ask(sessions[1], CaptureLink.NOBODY)
-	_ask(sessions[2], CaptureLink.NOBODY)
-	await _wait_for_the_host()
-	_service(sessions[2]).finish()
-	_service(sessions[2]).notify_grab_missed()
-	EventBus.grab_missed.disconnect(note)
-	assert_array(misses).has_size(3)
-
-
-func test_a_miss_makes_the_chef_wait() -> void:
+## The key costs nothing: there is no wait, and nobody sees or hears anything.
+func test_after_a_miss_it_can_grab_at_once() -> void:
 	var sessions: Array[Node] = await _create_match(1)
 	var target_id: int = _id(sessions[2])
-	var wait: float = GameConfig.balance.grab_miss_cooldown
 	# Nobody, somebody out of reach, and who cannot be grabbed: all of them are misses.
 	for miss_id: int in [CaptureLink.NOBODY, target_id, _id(sessions[1]), 12345]:
 		_bodies[target_id].position.z = 5.0
 		_ask(sessions[1], miss_id)
 		await _wait_for_the_host()
-		_bodies[target_id].position.z = -1.0
-		# Asking again before time does not make the wait longer.
-		_now += wait - 0.01
-		_ask(sessions[1], target_id)
-		await _wait_for_the_host()
 		assert_array(_grabs).is_empty()
-		_now += 0.02
+		var chef: PlayerBase = _bodies[_id(sessions[1])]
+		assert_str(chef.visual.moves.animation).is_equal(LookMoves.IDLE)
+	# In the same step as another miss.
+	_ask(sessions[1], CaptureLink.NOBODY)
+	_bodies[target_id].position.z = -1.0
 	_ask(sessions[1], target_id)
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
+
+
+## Its machine already knows that there is nobody within reach.
+func test_without_anybody_in_front_the_host_hears_nothing() -> void:
+	var sessions: Array[Node] = await _create_match(1)
+	_bodies[SessionLink.HOST_ID].position.z = 20.0
+	_bodies[_id(sessions[2])].position.z = 20.0
+	var lines: Lines = Lines.new()
+	OS.add_logger(lines)
+	_press(sessions[1])
+	await _wait_for_the_host()
+	OS.remove_logger(lines)
+	assert_str(lines.text).not_contains("[capture]")
 
 
 func test_the_host_ignores_who_cannot_grab() -> void:
@@ -142,7 +132,6 @@ func test_the_host_ignores_who_cannot_grab() -> void:
 	_ask(sessions[1], SessionLink.HOST_ID)
 	await _wait_for_the_host()
 	assert_array(_grabs).is_empty()
-	# None of them was a miss: the chef does not have to wait.
 	chef.can_move = true
 	_ask(sessions[1], SessionLink.HOST_ID)
 	assert_bool(await _until(func() -> bool: return _grabs.size() == 3)).is_true()
