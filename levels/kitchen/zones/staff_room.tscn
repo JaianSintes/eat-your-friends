@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_lamp.glb" id="sm_lamp"]
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_locker.glb" id="sm_locker"]
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_picture.glb" id="sm_picture"]
+[ext_resource type="PackedScene" path="res://gameplay/furniture/hideout.tscn" id="hideout"]
 
 [sub_resource type="BoxShape3D" id="zone1"]
 size = Vector3(14, 3.5, 15)
@@ -343,3 +344,65 @@ transform = Transform3D(1, 0, 0, 0, 0.6125, 0, 0, 0, 1, 3.9, 0, 15)
 
 [node name="DoorToAlleyFrame" parent="Decor" instance=ExtResource("sm_door_frame")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 15)
+
+[node name="Locker1" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 6.25)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="Locker2" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 5.75)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="Locker3" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 5.25)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="Locker4" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 4.75)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="Locker5" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 4.25)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="Locker6" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 3.75)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="Locker7" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 3.25)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="Locker8" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.85, 0.12, 2.75)
+furniture = NodePath("../Lockers")
+size = Vector3(0.47, 2, 0.6)
+colour = Color(0.1, 0.5, 0.38, 1)
+
+[node name="DeskDrawers1" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.08, 9.55)
+furniture = NodePath("../Desk")
+size = Vector3(0.7, 0.68, 1)
+doors = 0
+colour = Color(0.83, 0.36, 0.14, 1)
+
+[node name="DeskDrawers2" parent="." node_paths=PackedStringArray("furniture") instance=ExtResource("hideout")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 0.08, 9.55)
+furniture = NodePath("../Desk")
+size = Vector3(0.7, 0.68, 1)
+doors = 0
+colour = Color(0.83, 0.36, 0.14, 1)

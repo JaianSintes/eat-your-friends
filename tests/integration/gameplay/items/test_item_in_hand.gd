@@ -91,6 +91,17 @@ func test_in_disguise_nobody_sees_it() -> void:
 	_remove()
 
 
+## It would come out through the door.
+func test_inside_closed_furniture_nobody_sees_it() -> void:
+	_create(INGREDIENT)
+	_item.be_carried(_body, true)
+	for is_closed: bool in [true, false]:
+		_body.captivity.be_hidden(Vector3.ZERO, 0.0, is_closed)
+		_item._process(0.0)
+		assert_bool(_item.visible).is_equal(not is_closed)
+	_remove()
+
+
 ## Its arms are for its prey.
 func test_the_chef_with_somebody_in_its_arms_does_not_show_it() -> void:
 	_create(CHEF)

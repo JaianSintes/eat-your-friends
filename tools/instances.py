@@ -247,6 +247,8 @@ def missing_in_tour(output: str) -> list[str]:
     missing = [zone for zone in ZONES if zone not in seen]
     if not re.search(r"^TOUR_BELL$", output, re.MULTILINE):
         missing.append("the test bell")
+    if not re.search(r"^TOUR_LOCKER$", output, re.MULTILINE):
+        missing.append("a locker")
     if not re.search(r"^TOUR_THROW \w+$", output, re.MULTILINE):
         missing.append("a thrown object")
     return missing

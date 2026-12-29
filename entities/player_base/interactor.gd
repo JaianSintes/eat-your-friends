@@ -15,6 +15,8 @@ var is_active: bool = true
 var is_using: bool = false
 ## What can be used now, or null.
 var target: Interactable
+## Key of the text of what the key does without pointing at anything, or empty.
+var note: String = ""
 
 var _point: Vector3
 ## The camera when the key was pressed, seen from where its player looked then.
@@ -44,7 +46,9 @@ func update(delta: float, is_pressed: bool, eye: Transform3D, camera: Transform3
 		_view = eye.affine_inverse() * seen
 		_press += 1
 		pressed.emit(target, _point, _press)
-	_was_pressed = is_pressed
+	# A key that was already down when it gets its hands back is not a new press: the one that takes
+	# it out of some furniture would take it in again.
+	_was_pressed = is_pressed or not is_active
 
 
 ## From 0 to 1. What others had already done counts too.

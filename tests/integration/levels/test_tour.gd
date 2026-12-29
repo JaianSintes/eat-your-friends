@@ -41,7 +41,12 @@ func _tour(is_reversed: bool) -> void:
 	var service: InteractionLink = auto_free(InteractionLink.new())
 	service.get_players = func() -> PackedInt32Array: return PackedInt32Array([ID])
 	add_child(service)
-	service.begin(level, func(_id: int) -> PlayerBase: return player)
+	var find_player: Callable = func(_id: int) -> PlayerBase: return player
+	service.begin(level, find_player)
+	var hideouts: HideoutLink = auto_free(HideoutLink.new())
+	hideouts.get_players = service.get_players
+	add_child(hideouts)
+	hideouts.begin(level, find_player, [ID])
 	var spawn: Marker3D = get_tree().get_nodes_in_group(&"spawn_ingredient")[0]
 	player.teleport(spawn.global_position)
 	player.start(ID, movement, tour)
@@ -59,5 +64,6 @@ func _tour(is_reversed: bool) -> void:
 	assert_int(tour.seen_zones().size()).is_equal(ZONES)
 	var bell: TestBell = level.get_node("TestBell")
 	assert_int(bell.uses).is_equal(1)
+	hideouts.finish()
 	service.finish()
 	level.free()

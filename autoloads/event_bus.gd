@@ -23,6 +23,7 @@ signal item_dropped(item: StringName, player_id: int, position: Vector3)
 signal item_landed(item: StringName, position: Vector3)
 signal item_broken(item: StringName, player_id: int, position: Vector3)
 signal player_stained(player_id: int, item: StringName)
+signal hideout_moved(is_open: bool, position: Vector3)
 signal exit_opened(duration: float)
 signal exit_closed
 signal hunger_phase_changed(phase: StringName)

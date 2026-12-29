@@ -1,6 +1,7 @@
 class_name ItemGround
 extends RefCounted
-## Where an object can stay in the level (GDD §7.4).
+## Where an object can stay in the level (GDD §7.4). The open furniture does not count: when
+## somebody closes it, there would be nothing under the object (GDD §7.5).
 
 ## Group of the areas where it cannot stay: getting there needs a task.
 const FORBIDDEN: StringName = &"no_items"
@@ -63,7 +64,7 @@ func _can_stand_at(place: Vector3) -> bool:
 	query.transform.origin = place + Vector3.UP * (body.height * 0.5 + SKIN)
 	query.collision_mask = CollisionLayers.WORLD
 	return (
-		_space.intersect_shape(query, 1).is_empty()
+		_space.intersect_shape(query).all(_is_open_furniture)
 		and not _cast(place + Vector3.UP * SKIN, place + Vector3.DOWN * SKIN).is_empty()
 		and not _is_forbidden(place)
 	)
@@ -83,4 +84,15 @@ func _is_forbidden(place: Vector3) -> bool:
 
 
 func _cast(from: Vector3, to: Vector3) -> Dictionary:
-	return _space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, CollisionLayers.WORLD))
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		from, to, CollisionLayers.WORLD
+	)
+	var hit: Dictionary = _space.intersect_ray(ray)
+	while not hit.is_empty() and _is_open_furniture(hit):
+		ray.exclude += [hit["rid"]]
+		hit = _space.intersect_ray(ray)
+	return hit
+
+
+func _is_open_furniture(hit: Dictionary) -> bool:
+	return hit["collider"] is HideoutLeaf

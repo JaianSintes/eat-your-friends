@@ -7,6 +7,7 @@ const TOO_FAR: StringName = &"too_far"
 const OUT_OF_VIEW: StringName = &"out_of_view"
 const WRONG_HEIGHT: StringName = &"wrong_height"
 const BEHIND_A_WALL: StringName = &"behind_a_wall"
+const INSIDE_FURNITURE: StringName = &"inside_furniture"
 
 
 ## Empty if the chef, with its feet in `from` and looking to `yaw`, can grab the target.
@@ -14,6 +15,8 @@ const BEHIND_A_WALL: StringName = &"behind_a_wall"
 static func find_problem(
 	from: Vector3, yaw: float, target: PlayerBase, margin: float = 0.0
 ) -> StringName:
+	if target.captivity.is_sheltered:
+		return INSIDE_FURNITURE
 	return find_reach_problem(target.get_world_3d(), from, yaw, target.centre(), margin)
 
 

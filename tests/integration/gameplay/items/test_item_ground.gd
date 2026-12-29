@@ -102,6 +102,21 @@ func test_in_a_closed_place_it_cannot() -> void:
 	assert_bool(_ground().can_be_reached(PLACE)).is_false()
 
 
+## Somebody closes the drawer later, and it would stay in the air.
+func test_it_does_not_stay_on_open_furniture() -> void:
+	var drawer: HideoutLeaf = auto_free(HideoutLeaf.new())
+	# Its furniture would keep it.
+	auto_free(drawer.touch)
+	drawer.be_drawer(Vector3(1.0, 0.7, 1.0), Color.WHITE)
+	drawer.position = PLACE + Vector3.FORWARD * 0.5
+	add_child(drawer)
+	drawer.set_open(true)
+	await _wait()
+	assert_bool(drawer.is_solid()).is_true()
+	assert_float(_ground().find_landing(PLACE + Vector3.UP * 2.0).y).is_equal_approx(0.0, 0.01)
+	assert_bool(_ground().can_be_reached(PLACE)).is_true()
+
+
 func _ground() -> ItemGround:
 	return ItemGround.new(get_tree().root.get_world_3d())
 

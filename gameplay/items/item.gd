@@ -172,6 +172,11 @@ func _find_hand(is_own: bool) -> Vector3:
 	return IN_HAND if is_own else IN_HAND_OF_OTHERS
 
 
+## Not with its hands full of something else, nor inside some closed furniture.
+func _is_seen_with(body: PlayerBase) -> bool:
+	return body.can_use_objects() and not body.captivity.is_sheltered
+
+
 ## Between the last two steps, as the engine shows the bodies.
 func _show_in_the_air() -> void:
 	if _has_struck:
@@ -184,7 +189,7 @@ func _show_in_the_air() -> void:
 
 ## As big as the arms that hold it, that are the ones of a small body.
 func _show_in_hand() -> void:
-	visible = _is_in_hand and is_instance_valid(carrier) and carrier.can_use_objects()
+	visible = _is_in_hand and is_instance_valid(carrier) and _is_seen_with(carrier)
 	if not visible:
 		if is_instance_valid(carrier) and _is_in_hand:
 			carrier.visual.let_go()

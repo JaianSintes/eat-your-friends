@@ -114,3 +114,14 @@ func test_who_is_stopped_while_it_lets_the_key_go_stands_up() -> void:
 	await _wait(2)
 	assert_str(_state_of(sessions, 0)).is_equal(&"Idle")
 	assert_bool(body.is_crouched).is_false()
+
+
+## Its hiding place is still in the way of the dash.
+func test_who_hides_in_some_furniture_is_not_pushed() -> void:
+	var ahead: Vector3 = Vector3(0.0, 0.0, -2.0)
+	var sessions: Array[Node] = await _create_pair(&"steak", 1, ahead)
+	_hide(sessions, 0, ahead, false)
+	_use(sessions[1])
+	await _wait(LATER)
+	assert_float(_place(sessions, 1).z).is_equal_approx(-_dash.distance, 0.01)
+	assert_vector(_place(sessions, 0)).is_equal_approx(ahead, Vector3.ONE * 0.01)

@@ -24,6 +24,7 @@ func _ready() -> void:
 	EventBus.item_picked_up.connect(_on_item_picked_up)
 	EventBus.item_landed.connect(_on_item_landed)
 	EventBus.item_broken.connect(_on_item_broken)
+	EventBus.hideout_moved.connect(_on_hideout_moved)
 	EventBus.hunger_phase_changed.connect(_on_hunger_phase_changed)
 	EventBus.exit_closed.connect(_play_everywhere.bind(SoundLibrary.EXIT_CLOSED))
 	EventBus.match_finished.connect(_on_match_finished)
@@ -82,6 +83,12 @@ func _on_item_broken(item: StringName, _player_id: int, place: Vector3) -> void:
 	var does_break: bool = GameConfig.items[item].does_break
 	var id: StringName = SoundLibrary.PLATE_BREAK if does_break else SoundLibrary.ITEM_LAND_SMALL
 	_play_item(item, place, id)
+
+
+## Discreet, but it can be heard.
+func _on_hideout_moved(_is_open: bool, place: Vector3) -> void:
+	var metres: float = GameConfig.balance.footstep_radius_walk
+	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.DRAWER), metres)
 
 
 ## In the whole map (B3-D36). The first phase is how the match starts.

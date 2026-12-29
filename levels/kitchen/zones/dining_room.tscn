@@ -56,11 +56,11 @@ size = Vector3(3.85, 0.6, 3.85)
 material = ExtResource("mat_ramp_wood")
 
 [node name="RampStage" type="StaticBody3D" parent="." groups=["ramp"]]
-transform = Transform3D(0.992877, 0.119145, 0, -0.119145, 0.992877, 0, 0, 0, 1, 6.464, 0.002, 2.075)
+transform = Transform3D(0.992877, 0.119145, 0, -0.119145, 0.992877, 0, 0, 0, 1, 6.4342, -0.2462, 2.075)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(5.036, 0.3, 3.85)
+size = Vector3(5.036, 0.55, 3.85)
 material = ExtResource("mat_ramp_wood")
 
 [node name="Table1" type="StaticBody3D" parent="." groups=["counter"]]
@@ -96,7 +96,7 @@ size = Vector3(1.4, 0.9, 1.4)
 models = Array[PackedScene]([ExtResource("sm_dining_table")])
 
 [node name="Table5" type="StaticBody3D" parent="." groups=["counter"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0, 1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.12, 0, 0.88)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")

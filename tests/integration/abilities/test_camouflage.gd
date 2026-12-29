@@ -145,6 +145,15 @@ func test_a_capture_ends_it() -> void:
 	assert_array(_seen(sessions, 1)).is_equal([&"", &""])
 
 
+## Its keys are for coming out.
+func test_who_hides_in_some_furniture_uses_no_ability() -> void:
+	var sessions: Array[Node] = await _create_pair(&"mushroom", 1, FAR)
+	_hide(sessions, 1, FAR, true)
+	_use(sessions[1])
+	await _wait(LATER)
+	assert_array(_seen(sessions, 1)).is_equal([&"", &""])
+
+
 ## Nobody hears about it: the match is over.
 func test_the_end_of_the_match_ends_it() -> void:
 	var sessions: Array[Node] = await _create_pair(&"mushroom", 1, FAR)

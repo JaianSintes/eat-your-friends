@@ -279,7 +279,9 @@ func _zones() -> Array[LevelZone]:
 
 func _blocks() -> Array[LevelBlock]:
 	var blocks: Array[LevelBlock] = []
-	blocks.assign(_level.find_children("*", "StaticBody3D", true, false))
+	for body: Node in _level.find_children("*", "StaticBody3D", true, false):
+		if body is LevelBlock:
+			blocks.append(body)
 	return blocks
 
 

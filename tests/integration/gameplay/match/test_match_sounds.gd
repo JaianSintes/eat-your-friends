@@ -58,6 +58,22 @@ func test_each_event_sounds_from_its_place() -> void:
 	_check([[SoundLibrary.CAMOUFLAGE_END, _ingredient, near]])
 
 
+## It sounds the same to open it and to close it.
+func test_the_furniture_sounds_where_it_is() -> void:
+	var place: Vector3 = Vector3(2.0, 0.5, -3.0)
+	EventBus.hideout_moved.emit(true, place)
+	# For now it is silent (B4-D43).
+	assert_array(_placed()).is_empty()
+	_library.streams[SoundLibrary.DRAWER] = _library.find(SoundLibrary.VICTORY)
+	for is_open: bool in [true, false]:
+		EventBus.hideout_moved.emit(is_open, place)
+		var sounds: Array[PlacedSound] = _placed()
+		assert_int(sounds.size()).is_equal(1)
+		assert_vector(sounds[0].global_position).is_equal(place)
+		assert_float(sounds[0].radius).is_equal(GameConfig.balance.footstep_radius_walk)
+		sounds[0].free()
+
+
 func test_who_is_not_there_makes_no_sound() -> void:
 	_chef = null
 	EventBus.ingredient_grabbed.emit(PLAYER + 1, 1)

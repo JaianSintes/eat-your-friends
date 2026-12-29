@@ -80,8 +80,14 @@ func _physics_process(delta: float) -> void:
 ## Only on the host. The dash of a client arrives late, and nobody says when it starts: it is
 ## seen in its speed, which no legs reach.
 func _look_for_pushes() -> void:
-	# The match can be over, or the chef has it: the jump to its arms is as fast as a dash.
-	if link.capture.rules == null or not link.capture.rules.is_free(body.player_id):
+	# The match can be over, or the chef has it, or it hides in some furniture: the jump to its
+	# new place is as fast as a dash.
+	var is_free: bool = (
+		link.capture.rules != null
+		and link.capture.rules.is_free(body.player_id)
+		and not body.captivity.is_active()
+	)
+	if not is_free:
 		_watch_left = 0.0
 		return
 	var from: Vector3 = _place

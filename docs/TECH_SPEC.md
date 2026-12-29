@@ -216,7 +216,7 @@ En `gameplay/tasks/` (`B6-D27`):
 - **Orden de los avisos:** si aplicar un aviso puede provocar otro, el anfitrión se lo aplica el último, después de mandarlo a los demás. Así, el uso llega siempre antes que la tarea completada.
 - **Los dos interruptores** (`TwinSwitch`): el anfitrión cuenta `twin_switch_window` entre los dos mensajes que recibe, con la regla pura `SwitchPress`. Si se acaba, avisa con `notify_task_reset`, así que todas las máquinas ven las pulsaciones y el reinicio en el mismo orden. La latencia de cada jugador sí cuenta dentro de la ventana.
 - **El montacargas** son dos objetos de la misma tarea: `LiftLever` y `FreightLift`. La palanca se mantiene sin límite de tiempo. Cada máquina abre su trampilla según quién dice el anfitrión que la mantiene y según los cuerpos que ve, sin mensajes propios. La trampilla cuenta como mueble (capa 2), así que no protege del agarre.
-- **Puertas que se cierran** (`Gate`, hijo del cuerpo sólido, en la trampilla y en la persiana de la salida): las máquinas no las abren ni las cierran a la vez. Al comprobar un movimiento (§7.4), el anfitrión deja cruzarlas durante 1 s después de cerrarse y, en el montacargas, siempre a quien ya estaba dentro. Quien viene de fuera con la puerta cerrada se corrige como con cualquier pared.
+- **Puertas que se cierran** (`Gate`, hijo del cuerpo sólido, en la trampilla, en la persiana de la salida y en los muebles que se abren): las máquinas no las abren ni las cierran a la vez. Al comprobar un movimiento (§7.4), el anfitrión deja cruzarlas durante 1 s después de cerrarse y, en el montacargas, siempre a quien ya estaba dentro. Quien viene de fuera con la puerta cerrada se corrige como con cualquier pared.
 - Un objeto que cae dentro de un área del grupo `no_items` vuelve a su origen, como en cualquier sitio inaccesible.
 - `task_progressed` se emite cuando alguien suelta la tarea o la termina, no en cada fotograma.
 
@@ -300,6 +300,20 @@ En `gameplay/items/` (`B6-D28`):
 - **`ItemGround`** dice dónde cae un objeto y si alguien puede llegar a él. El grupo `no_items` marca las zonas donde no puede quedarse.
 - **`Interactable.roles`** dice si un objeto es de los ingredientes, del chef o de los dos. El chef usa la tecla de agarrar: si la pulsa con alguien a tiro, esa pulsación es del agarre hasta que la suelta.
 
+### 5.13 Muebles que se abren
+
+En `gameplay/furniture/`:
+
+- **`Hideout`** se coloca en el nivel delante del `LevelBlock` que abre (`furniture`): su origen es el centro de la base del hueco, y mira a +Z. Tiene 1 o 2 puertas, o ninguna si es un cajón. Su número es su puesto en el nivel, el mismo en todas las máquinas.
+- **`HideoutRules`** es la regla pura: qué hace la tecla y quién está dentro.
+- **`HideoutLink`** es el único con RPC. Abrir, cerrar y meterse van por la interacción de siempre (§7.3), pero solo el anfitrión aplica la regla, y cuenta cómo queda el mueble con `notify_hideout`. Salir se pide con `request_leave_hideout`. A quien agarran o eliminan lo saca cada máquina al oír ese evento, sin mensajes propios.
+- **El cuerpo de quien se esconde** lo coloca cada máquina, como el de un capturado (`Captivity`, §7.4). `is_sheltered` dice si el mueble está cerrado, y es lo que mira el agarre (§5.1).
+- **La tecla que saca no vuelve a meter:** una tecla que ya estaba pulsada cuando el jugador recupera las manos no cuenta como pulsación nueva (`Interactor`). Vale también tras un derribo.
+- **`HideoutLeaf`** es la puerta o el cajón. Abierta, está en la capa 2 y lleva una `Gate` (§5.6) que deja pasar siempre a los ingredientes. Sus cuerpos la atraviesan porque la tienen como excepción de choque: así no hace falta otra capa (§10).
+- **No se cierra encima del chef:** cada máquina mira al chef que muestra. En la suya, el chef puede haber entrado en el hueco de la puerta antes de saber que está abierta, así que el anfitrión lo deja estar ahí hasta 1 s después de verlo salir. Con la puerta abierta desde hace más tiempo, no lo deja entrar.
+- **`HideoutInside`** es lo que ve quien mira desde dentro: una caja oscura con una rendija. Solo existe en su máquina, que mientras tanto no dibuja el mueble, porque sus caras de atrás la taparían.
+- `ItemGround` (§5.12) no cuenta las puertas ni los cajones abiertos como sitio donde dejar un objeto.
+
 ## 6. EventBus
 
 Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabla en el mismo PR. Los emite cada máquina **localmente** cuando conoce el hecho: el bus no viaja por la red.
@@ -322,6 +336,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `item_landed` | objeto, posición |
 | `item_broken` | objeto, quién lo ha lanzado, posición |
 | `player_stained` | jugador, objeto |
+| `hideout_moved` | si queda abierto, posición |
 | `exit_opened` / `exit_closed` | duración / — |
 | `hunger_phase_changed` | fase |
 | `ingredients_revealed` | posiciones (solo en el cliente del chef) |
@@ -365,7 +380,7 @@ El transporte `local` solo escucha en `127.0.0.1` y admite unas pocas conexiones
 |---|---|
 | Fases, victoria, hambre, tareas, salida, capturas, macerado, rescate y enfriamientos | Anfitrión |
 | Movimiento, cámara y postura propios | Cada cliente. El anfitrión comprueba que sea verosímil |
-| Quién está cargado o macerando, y dónde | Anfitrión. Cada máquina coloca el cuerpo con eso (§7.4), y su cliente deja de enviar movimiento |
+| Quién está cargado, macerando o escondido en un mueble, y dónde | Anfitrión. Cada máquina coloca el cuerpo con eso (§7.4), y su cliente deja de enviar movimiento |
 | Sorteos (chef, tareas) | Anfitrión |
 
 Nombres de los RPC (`B6-D17`):
@@ -585,7 +600,8 @@ Registro de errores de Godot activado en `user://logs/`. Los avisos del juego ll
 | 5 | `interactables` | Volúmenes de interacción | Nada. La consulta el rayo de interacción |
 | 6 | `triggers` | Salida, zonas y montacargas | Nada. Detectan 3 y 4 |
 
-- Los ingredientes no chocan entre sí. Un ingrediente cargado o macerando no choca con nada.
+- Los ingredientes no chocan entre sí. Un ingrediente cargado, macerando o escondido en un mueble no choca con nada.
+- Las puertas y los cajones abiertos (§5.13) están en la capa 2, y los ingredientes los tienen como excepción: solo paran al chef.
 - **Muro frente a mueble es una distinción de juego**, no estética: los muros bloquean el agarre, el olfato y la voz; los muebles, no. Cada pieza del nivel va en su capa correcta.
 - Los interactuables que también son objetos sólidos tienen, además, un cuerpo en la capa 2.
 - El código usa siempre el nombre de la capa, nunca el número.

@@ -44,19 +44,19 @@ size = Vector3(8, 0.9, 3.35)
 material = ExtResource("mat_ramp_concrete")
 
 [node name="RampDockWest" type="StaticBody3D" parent="." groups=["ramp"]]
-transform = Transform3D(0.980581, -0.196116, 0, 0.196116, 0.980581, 0, 0, 0, 1, 13.809, 0.156, 1.825)
+transform = Transform3D(0.980581, -0.196116, 0, 0.196116, 0.980581, 0, 0, 0, 1, 13.8973, -0.2853, 1.825)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(4.589, 0.3, 3.35)
+size = Vector3(4.589, 0.75, 3.35)
 material = ExtResource("mat_ramp_concrete")
 
 [node name="RampDockEast" type="StaticBody3D" parent="." groups=["ramp"]]
-transform = Transform3D(0.988936, 0.14834, 0, -0.14834, 0.988936, 0, 0, 0, 1, 26.955, 0.153, 1.825)
+transform = Transform3D(0.988936, 0.14834, 0, -0.14834, 0.988936, 0, 0, 0, 1, 26.8882, -0.292, 1.825)
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1")
-size = Vector3(6.067, 0.3, 3.35)
+size = Vector3(6.067, 0.75, 3.35)
 material = ExtResource("mat_ramp_concrete")
 
 [node name="Container1" type="StaticBody3D" parent="."]
