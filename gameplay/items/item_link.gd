@@ -61,9 +61,8 @@ func begin(
 		var is_chef: bool = characters[player_id] == GameConfig.CHEF
 		var slots: int = balance.chef_item_slots if is_chef else balance.ingredient_item_slots
 		board.add_player(player_id, slots)
-	var places: ItemPlaces = ItemPlaces.new(level)
-	board.find_places = places.of
-	for spot: ItemSpot in spots + places.draw(_seed):
+	board.places = ItemPlaces.new(level)
+	for spot: ItemSpot in spots + board.places.draw(_seed):
 		var item: Item = Item.create(board.next_number(), spot)
 		level.add_child(item)
 		var number: int = board.add(item)

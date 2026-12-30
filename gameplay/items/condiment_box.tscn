@@ -7,7 +7,7 @@
 size = Vector3(0.5, 0.45, 0.45)
 
 [sub_resource type="BoxShape3D" id="volume"]
-size = Vector3(0.5, 0.45, 0.5)
+size = Vector3(0.5, 0.5, 0.5)
 
 [sub_resource type="StandardMaterial3D" id="cardboard"]
 albedo_color = Color(0.71, 0.53, 0.34, 1)
@@ -40,7 +40,7 @@ gi_mode = 2
 mesh = SubResource("label")
 
 [node name="Interactable" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.04)
 script = ExtResource("2")
 kind = &"condiment_box"
 prompt = "INTERACT_CONDIMENT_BOX"

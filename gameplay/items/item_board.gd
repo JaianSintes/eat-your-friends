@@ -10,8 +10,8 @@ const SAME_PLACE: float = 0.3
 ## Gives the PlayerBase of a player, or null.
 var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 
-## Where an object can appear, from its ItemData.
-var find_places: Callable = func(_data: ItemData) -> Array[Vector3]: return []
+## Where the objects can appear. Null without a level.
+var places: ItemPlaces
 
 var _items: Array[Item] = []
 var _pockets: Dictionary[int, Pockets] = {}
@@ -56,7 +56,9 @@ func find_way_back(number: int) -> Vector3:
 	var its_own: Vector3 = item.origin.origin
 	if item.status != Item.Status.GONE:
 		return its_own
-	var others: Array[Vector3] = find_places.call(item.data)
+	var others: Array[Vector3] = []
+	if places != null:
+		others = places.of(item.data)
 	others = others.filter(
 		func(place: Vector3) -> bool: return not place.is_equal_approx(its_own) and _is_free(place)
 	)
