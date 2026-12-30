@@ -35,7 +35,7 @@ var _until_look: float = 0.0
 func _ready() -> void:
 	set_physics_process(false)
 	EventBus.ingredient_eliminated.connect(forget.unbind(1))
-	EventBus.ingredient_escaped.connect(forget)
+	EventBus.ingredient_escaped.connect(_on_escaped)
 	EventBus.player_hit.connect(_on_player_hit)
 	EventBus.power_changed.connect(_on_power_changed.unbind(1))
 
@@ -239,6 +239,12 @@ func _exists(id: StringName) -> bool:
 		func(item: Item) -> bool:
 			return item.id == id and (item.status != Item.Status.GONE or item.data.comes_back())
 	)
+
+
+func _on_escaped(player_id: int) -> void:
+	if _rules != null:
+		_rules.escape(player_id)
+	forget(player_id)
 
 
 func _on_player_hit(player_id: int, item: StringName, thrower_id: int) -> void:

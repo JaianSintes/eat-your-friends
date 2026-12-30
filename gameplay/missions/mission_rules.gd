@@ -21,6 +21,8 @@ var _in_play: Array[int]
 var _active: Dictionary[int, Mission] = {}
 ## Also of who is out of the match: the team keeps them.
 var _delivered: Dictionary[int, int] = {}
+## The ones that who has escaped did not deliver.
+var _left_by_escaped: int = 0
 ## The identifiers of the ones that each one has had.
 var _past: Dictionary[int, Array] = {}
 
@@ -61,13 +63,14 @@ func team_count() -> int:
 	return count
 
 
-## Three each. But if the ones who are left cannot get the map with that, they can go on.
+## Three each. But if because of the eliminations the map is out of reach with that, who is left can
+## go on. Who escapes does not change it.
 func can_have_more(player_id: int) -> bool:
 	if not _in_play.has(player_id):
 		return false
 	if _delivered[player_id] < _each:
 		return true
-	var reachable: int = team_count()
+	var reachable: int = team_count() + _left_by_escaped
 	for other_id: int in _in_play:
 		reachable += maxi(_each - _delivered[other_id], 0)
 	return reachable < _for_map
@@ -109,6 +112,12 @@ func achieve(player_id: int, id: StringName) -> bool:
 func deliver(player_id: int) -> void:
 	_active.erase(player_id)
 	_delivered[player_id] += 1
+
+
+## It has got out of the kitchen.
+func escape(player_id: int) -> void:
+	_left_by_escaped += maxi(_each - _delivered[player_id], 0)
+	forget(player_id)
 
 
 ## It is out of the match.

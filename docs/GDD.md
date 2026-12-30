@@ -496,7 +496,7 @@ Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a l
 - **Su sitio** se sortea al empezar entre cuatro, en el comedor, el almacén, la cámara fría y la oficina y vestuario, y no cambia.
 - **Se esconde** en su armario cuando **ve al chef** a **8 m** o menos: hasta 60° a cada lado de donde mira y sin un muro en medio. Por la espalda no se entera. Sale cuando el chef se aleja a más de 8 m. Escondido no atiende, y no se le puede atrapar.
 - **Una misión activa por ingrediente**, distinta de las que tengan los demás y que no se puede cambiar. Se pide con E, y se entrega volviendo a hablar con él. Al entregarla, da la siguiente.
-- **Tres como máximo.** Si por las eliminaciones y los escapes ya no se puede llegar a 7 entre todos, los que quedan pueden hacer más. Las entregadas por quien ya no está cuentan para el equipo.
+- **Tres como máximo.** Si por las eliminaciones ya no se puede llegar a 7 entre todos, los que quedan pueden hacer más. Los escapes no lo cambian. Las entregadas por quien ya no está cuentan para el equipo.
 - **Si se vuelve imposible**, la cambia al momento por otra, y el HUD lo dice.
 - Cada uno ve en su HUD la suya (§8.2). El chef no ve ninguna.
 
