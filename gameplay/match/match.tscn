@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://ui/hud/item_slots.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://ui/hud/screen_stain.tscn" id="20"]
 
+[ext_resource type="PackedScene" path="res://ui/hud/choice_wheel.tscn" id="21"]
+
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
 
@@ -107,6 +109,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="SmellLabel" parent="Interface" instance=ExtResource("12")]
+unique_name_in_owner = true
+
+[node name="ChoiceWheel" parent="Interface" instance=ExtResource("21")]
 unique_name_in_owner = true
 
 [node name="MicrophoneIcon" type="Control" parent="Interface"]

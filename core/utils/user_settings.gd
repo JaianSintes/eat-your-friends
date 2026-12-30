@@ -115,6 +115,9 @@ func load_from(path: String) -> PackedStringArray:
 		if not file.has_section_key(VALUES, id):
 			continue
 		var value: Variant = file.get_value(VALUES, id)
+		if value is Dictionary:
+			var changed: Dictionary = value
+			KeyBindings.forget_removed(changed)
 		if accepts(id, value):
 			set(id, value)
 		else:

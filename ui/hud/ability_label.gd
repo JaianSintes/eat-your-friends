@@ -9,6 +9,8 @@ var _abilities: AbilityLink
 var _player: PlayerBase
 
 @onready var _text: Label = $Text
+@onready var _choose: Label = $Choose
+@onready var _progress: ProgressBar = $Progress
 
 
 func _ready() -> void:
@@ -25,13 +27,18 @@ func _process(_delta: float) -> void:
 	var own: Ability = _abilities.find_ability(_player.player_id)
 	if not own.option_text().is_empty():
 		ability_name = tr("UI_HUD_ABILITY_OPTION") % [ability_name, tr(own.option_text())]
+	_progress.value = _player.ability_keys.progress(own)
+	_progress.modulate.a = 1.0 if own.is_preparing else 0.0
+	_choose.visible = not own.options().is_empty() and not own.is_active
+	_choose.text = tr("UI_HUD_ABILITY_CHOOSE") % KeyBindings.name_of(ACTION)
 	var left: float = _abilities.cooldowns.left_of(_player.player_id)
 	if own.is_active and own.lasts():
 		_text.text = tr("UI_HUD_ABILITY_STOP") % KeyBindings.name_of(ACTION)
 	elif left > 0.0:
 		_text.text = tr("UI_HUD_ABILITY_WAIT") % [ability_name, ceili(left)]
 	else:
-		_text.text = tr("UI_HUD_USE") % [KeyBindings.name_of(ACTION), ability_name]
+		var format: String = "UI_HUD_HOLD" if own.hold_time() > 0.0 else "UI_HUD_USE"
+		_text.text = tr(format) % [KeyBindings.name_of(ACTION), ability_name]
 
 
 func watch(player: PlayerBase, abilities: AbilityLink) -> void:

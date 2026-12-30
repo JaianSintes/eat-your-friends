@@ -34,10 +34,6 @@ const ROLES: Dictionary[StringName, int] = {
 	&"interact": Role.INGREDIENT,
 	&"ability": Role.INGREDIENT,
 	&"flashlight": Role.INGREDIENT,
-	&"disguise_1": Role.INGREDIENT,
-	&"disguise_2": Role.INGREDIENT,
-	&"disguise_3": Role.INGREDIENT,
-	&"disguise_4": Role.INGREDIENT,
 	&"grab": Role.CHEF,
 	&"smell": Role.CHEF,
 	&"spectate_next": Role.SPECTATOR,
@@ -56,6 +52,7 @@ const HELD: Array[StringName] = [
 	&"interact",
 	&"grab",
 	&"throw_item",
+	&"ability",
 ]
 ## The wheel cannot be held: it is only for the rest.
 const WHEEL: Array[MouseButton] = [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
@@ -90,6 +87,13 @@ static func with(
 	else:
 		result[action] = code
 	return result
+
+
+## Takes out the actions that only an older version had, not to lose the other changes with them.
+static func forget_removed(changed: Dictionary) -> void:
+	for action: Variant in changed.keys():
+		if not ROLES.has(action):
+			changed.erase(action)
 
 
 ## Whether those are actions that can be changed, with keys that they can have.

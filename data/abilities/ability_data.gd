@@ -4,7 +4,7 @@ extends Resource
 ## does not apply to an ability stays at 0.
 
 const FIELDS: Dictionary[StringName, Array] = {
-	&"camouflage": [&"cooldown"],
+	&"camouflage": [&"disguise_hold_time", &"cooldown"],
 	&"roll":
 	[
 		&"max_duration",
@@ -29,6 +29,9 @@ const FIELDS: Dictionary[StringName, Array] = {
 }
 
 @export var cooldown: float
+
+@export_group("Camouflage")
+@export var disguise_hold_time: float
 
 @export_group("Roll")
 @export var max_duration: float

@@ -46,7 +46,5 @@ func show_ingredients() -> void:
 static func describe(ability: StringName) -> String:
 	var key: String = "ABILITY_%s" % String(ability).to_upper()
 	var text: String = TranslationServer.translate("%s_TEXT" % key)
-	if ability == GameConfig.ABILITIES[GameConfig.INGREDIENT]:
-		text = (text % [KeyBindings.name_of(&"disguise_1"), KeyBindings.name_of(&"disguise_4")])
 	var option: String = TranslationServer.translate("UI_HUD_ABILITY_OPTION")
 	return option % [TranslationServer.translate(key), text]

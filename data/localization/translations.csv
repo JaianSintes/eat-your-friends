@@ -38,6 +38,8 @@ UI_LOBBY_NO_INGREDIENT,Any ingredient,Cualquier ingrediente
 UI_HUD_USE,[%s] %s,[%s] %s
 UI_HUD_HOLD,Hold [%s]: %s,Mantén [%s]: %s
 UI_HUD_ABILITY_OPTION,%s: %s,%s: %s
+UI_HUD_ABILITY_CHOOSE,Tap [%s]: choose another,Toca [%s]: elegir otro
+UI_HUD_WHEEL,Point with the mouse · %s: choose · %s: cancel,Apunta con el ratón · %s: elegir · %s: cancelar
 UI_HUD_ABILITY_STOP,[%s] Take off the disguise,[%s] Quitarte el disfraz
 UI_HUD_SMELLING,Smelling…,Oliendo…
 UI_HUD_SMELL_NOTHING,No trail around here,No hay ningún rastro cerca
@@ -86,7 +88,7 @@ UI_OUTCOME_COOKED,Cooked,Cocinado
 UI_OUTCOME_DISCONNECTED,Disconnected,Desconectado
 UI_OUTCOME_BANQUET,What a feast!,¡Menudo banquete!
 UI_OUTCOME_HUNGRY,Still hungry,Se quedó con hambre
-ABILITY_CAMOUFLAGE_TEXT,"you become an object. Choose it with %s to %s, and do not move.",te conviertes en un objeto. Elígelo con %s a %s y no te muevas.
+ABILITY_CAMOUFLAGE_TEXT,"you become an object until you move. Hold the key to do it, and tap it to choose the object.","te conviertes en un objeto hasta que te mueves. Mantén la tecla para hacerlo, y tócala para elegir el objeto."
 ABILITY_DASH_TEXT,a fast leap forward that knocks the other ingredients down.,un salto rápido hacia delante que derriba a los demás ingredientes.
 ABILITY_ROLL_TEXT,"you roll for a moment, or until you hit something. Downhill it is very fast.",ruedas un momento o hasta chocar. Cuesta abajo vas muy deprisa.
 ABILITY_SMELL_TEXT,stay still for a moment and see where those nearby have been.,quédate quieto un momento y verás por dónde han pasado los de cerca.
@@ -172,10 +174,6 @@ UI_ACTION_SPRINT,Sprint,Esprintar
 UI_ACTION_INTERACT,Use and rescue,Usar y rescatar
 UI_ACTION_ABILITY,Ability,Habilidad
 UI_ACTION_FLASHLIGHT,Flashlight,Linterna
-UI_ACTION_DISGUISE_1,Disguise 1,Disfraz 1
-UI_ACTION_DISGUISE_2,Disguise 2,Disfraz 2
-UI_ACTION_DISGUISE_3,Disguise 3,Disfraz 3
-UI_ACTION_DISGUISE_4,Disguise 4,Disfraz 4
 UI_ACTION_GRAB,Grab and place,Agarrar y colocar
 UI_ACTION_SMELL,Smell,Olfato
 UI_ACTION_SPECTATE_NEXT,Watch the next player,Ver al siguiente jugador
