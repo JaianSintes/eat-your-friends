@@ -131,6 +131,7 @@ func _eliminate_all(host: Node) -> void:
 			rules.place()
 			if rules.is_in_play(player_id):
 				rules.rescue(player_id, rules.free_players()[0])
+		rules.advance(GameConfig.balance.eat_duration)
 
 
 func _has_cast(session: Node) -> bool:

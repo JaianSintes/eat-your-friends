@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 const DURATION: float = 90.0
 const STEP: float = 0.5
+const MEAL: float = 3.0
 const MUSHROOM: int = 2
 const POTATO: int = 3
 const CARROT: int = 4
@@ -12,6 +13,7 @@ const LIMITS: Dictionary[int, int] = {MUSHROOM: 2, POTATO: 2, CARROT: 2, STEAK: 
 
 var _rules: CaptureRules
 var _eliminated: Dictionary[int, StringName]
+var _eaten: Array[int] = []
 
 
 func before_test() -> void:
@@ -63,6 +65,24 @@ func test_it_marinates_when_its_dressing_is_complete_and_a_rescue_does_not_undo_
 	assert_int(_rules.status_of(MUSHROOM)).is_equal(CaptureRules.Status.READY)
 	assert_dict(_eliminated).is_empty()
 	assert_bool(_rules.rescue(MUSHROOM, POTATO)).is_true()
+
+
+func test_the_chef_eats_a_dish_that_is_ready_and_whoever_it_has_in_its_arms() -> void:
+	_rules = CaptureRules.new(DURATION, {MUSHROOM: 2, POTATO: 2, CARROT: 2}, MEAL)
+	_rules.eaten.connect(_eaten.append)
+	_marinate(MUSHROOM)
+	assert_bool(_rules.eat(MUSHROOM)).is_false()
+	_wait(DURATION)
+	assert_bool(_rules.eat(MUSHROOM)).is_true()
+	assert_int(_rules.status_of(MUSHROOM)).is_equal(CaptureRules.Status.ELIMINATED)
+	assert_bool(_rules.grab(POTATO)).is_false()
+	_wait(MEAL)
+	_marinate(POTATO)
+	# Nobody is free then: both are out, but only one can be eaten.
+	_rules.grab(CARROT)
+	assert_bool(_rules.is_anybody_in_play()).is_false()
+	assert_bool(_rules.is_chef_eating()).is_true()
+	assert_array(_eaten).is_equal([MUSHROOM, CARROT])
 
 
 func test_the_last_one_in_play_is_eliminated_with_any_number_of_captures() -> void:

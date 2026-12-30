@@ -26,6 +26,7 @@ const CARRY: StringName = &"carry"
 const CARRY_WALK: StringName = &"carry_walk"
 const PLACE: StringName = &"place"
 const SMELL: StringName = &"smell"
+const EAT: StringName = &"eat"
 ## The ones that give a step with each foot.
 const STEPS: Array[StringName] = [WALK, SPRINT, CROUCH_WALK, CARRY_WALK]
 ## What it does when it gets bored of standing there.

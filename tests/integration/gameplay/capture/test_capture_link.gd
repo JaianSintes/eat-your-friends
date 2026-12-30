@@ -30,6 +30,7 @@ func test_the_last_capture_eliminates() -> void:
 		_three_times([target_id, CaptureRules.CAPTURES])
 	)
 	assert_bool(_bodies[target_id].visible).is_false()
+	rules.advance(GameConfig.balance.eat_duration)
 	# The machine of the chef no longer chooses it.
 	_bodies[target_id].position = Vector3(0.0, 0.0, -1.0)
 	_bodies[SessionLink.HOST_ID].position = Vector3(0.5, 0.0, -1.0)

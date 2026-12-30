@@ -18,6 +18,8 @@ func _ready() -> void:
 	EventBus.ingredient_grabbed.connect(_on_grabbed.unbind(1))
 	EventBus.ingredient_placed.connect(_play_from_chef.bind(SoundLibrary.CHEF_LAUGH).unbind(2))
 	EventBus.marinating_started.connect(_on_marinating_started.unbind(2))
+	EventBus.dish_ready.connect(_play_from.bind(SoundLibrary.DISH_READY))
+	EventBus.ingredient_eaten.connect(_play_from_chef.bind(SoundLibrary.EAT).unbind(1))
 	EventBus.ingredient_rescued.connect(_on_rescued.unbind(1))
 	EventBus.ingredient_knocked_down.connect(_on_knocked_down)
 	EventBus.ability_activated.connect(_on_ability_activated)

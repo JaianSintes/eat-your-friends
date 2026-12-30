@@ -155,7 +155,7 @@ Nodo `StateMachine` con un nodo hijo por estado. Solo hay un estado activo, y lo
 | Máquina | Estados |
 |---|---|
 | Ingrediente | `Idle`, `Walk`, `Sprint`, `Crouch`, `Air`, `UsingAbility`, `Pushed`, `Carried`, `Marinating`, `Eliminated`, `Escaped` |
-| Chef | `Idle`, `Walk`, `Crouch`, `Air` (solo caídas), `Smelling` |
+| Chef | `Idle`, `Walk`, `Crouch`, `Air` (solo caídas), `Smelling`, `Eating` |
 | Partida (`MatchController`) | `Waiting`, `Playing`, `ExitOpen`, `ExitClosed`, `LastSurvivor`, `Finished` |
 
 - «Cargando a alguien» **no** es un estado del chef, sino una condición que convive con caminar o agacharse.
@@ -206,6 +206,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras su ingrediente está en él. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
   - **El aliño** (`DressingLink`). `Dressings` es la regla pura: sortea la preparación de cada ingrediente con el número de la partida (§5.6), así que no viaja, y recuerda lo que ya lleva cada uno. Cada máquina tiene la suya, y la del anfitrión es la de `CaptureRules`, que lleva los estados: `PLACED` (le falta algo), `MARINATING` y `READY`. El bote se usa con `UseLink` (§5.12); se cuenta con `notify_ingredient_dressed` y `notify_dish_ready`.
+  - **Comer** (`EatingLink`). La tecla de agarre envía `request_eat` si no hay nadie libre al alcance y el puesto de delante tiene un plato listo; si no, sigue el camino de `CaptureLink`. `CaptureRules` decide a quién se come (`eaten`) y cuenta los 3 s, en los que el chef no agarra a nadie. `notify_ingredient_eaten` llega justo antes de la eliminación. Cada máquina pone entonces un modelo del ingrediente en las manos del chef (`Meal`), porque el cuerpo eliminado desaparece en el acto, y lo deja quieto en el estado `Eating`. La campana (`ServingDome`) es de cada `StationPost`.
   - **El libro** (`RecipeBook`) es un `Interactable` de los dos papeles. Solo la máquina de quien lo usa enseña sus páginas (`RecipePages`), con lo que ya sabe.
   - **Fallar no cuesta nada** (`B3-D13`): si el anfitrión no admite un agarre, solo lo anota en el registro, y el chef puede volver a intentarlo en el acto. Igual con la petición de quien no es el chef o ya carga a alguien.
 
@@ -335,8 +336,10 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `ingredient_grabbed` | ingrediente, número de capturas |
 | `ingredient_placed` | ingrediente, puesto |
 | `marinating_started` | ingrediente, puesto, duración. Con la preparación completa |
+| `dish_ready` | ingrediente |
+| `ingredient_eaten` | ingrediente. Justo antes de su eliminación |
 | `ingredient_rescued` | ingrediente, rescatador |
-| `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (**[C]** el chef se comió su plato: hoy no lo emite nadie), `nobody_free` (no queda nadie libre) o `disconnected` |
+| `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (el chef se comió su plato), `nobody_free` (no queda nadie libre) o `disconnected` |
 | `ingredient_escaped` | ingrediente |
 | `ingredient_knocked_down` | ingrediente |
 | `task_progressed` | tarea, progreso de 0 a 1 |
@@ -460,7 +463,7 @@ Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disco
 
 **Reparto** (`B2-D28`). El anfitrión sortea al empezar, con lo que han elegido, y manda el personaje de cada jugador con `notify_match_started`, así que todos lo saben mientras cargan. `NetSession.character_of` lo da después.
 
-**Final de la partida** (`B5-D38`). El anfitrión lo comprueba después de cada paso de las reglas: si no queda nadie en juego, manda un resultado por jugador con `notify_match_finished`; si falta el chef, `notify_match_aborted`. Todos pasan a la fase `finished`, donde nadie se mueve y la voz llega a todos. A los `results_duration` segundos, o cuando lo decide el anfitrión, `notify_returned` los lleva a la misma sala, que vuelve a admitir jugadores. La sesión no se cierra entre partidas, así que los contadores de las correcciones de movimiento tampoco empiezan de cero.
+**Final de la partida** (`B5-D38`). El anfitrión lo comprueba después de cada paso de las reglas: si no queda nadie en juego y el chef ha acabado de comer, manda un resultado por jugador con `notify_match_finished`; si falta el chef, `notify_match_aborted`. Todos pasan a la fase `finished`, donde nadie se mueve y la voz llega a todos. A los `results_duration` segundos, o cuando lo decide el anfitrión, `notify_returned` los lleva a la misma sala, que vuelve a admitir jugadores. La sesión no se cierra entre partidas, así que los contadores de las correcciones de movimiento tampoco empiezan de cero.
 
 Los resultados son `escaped`, `survived`, `cooked` y `disconnected` para los ingredientes, y `banquet` o `hungry` para el chef.
 

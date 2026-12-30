@@ -152,9 +152,10 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 **Reglas de eliminación:**
 
-1. Un ingrediente queda eliminado al llegar a su número de capturas (2, o 3 en el caso del Filete). **[C]** También cuando el chef se come su plato listo (§5.3): hoy, un plato listo espera sin límite.
+1. Un ingrediente queda eliminado al llegar a su número de capturas (2, o 3 en el caso del Filete), o cuando el chef se come su plato listo (§6.1).
 2. Si capturan al **último ingrediente en juego**, queda eliminado al instante, sea cual sea su número de capturas. También el Filete.
 3. **Si no queda ningún ingrediente libre, todos los capturados quedan eliminados al instante** (`B3-D24`). Generaliza la regla anterior: nadie podría rescatarlos, y esperar sería tiempo muerto.
+4. **El chef se come a los eliminados** (`B3-D85`, §6.1). Si caen varios a la vez, se ve comer a uno. A quien se desconecta no se lo come. Los resultados esperan al último bocado.
 
 **Tras cerrarse la salida** (`B3-D25`, **INICIAL**: el autor prevé revisarla en los playtests). Si quedan dos o más ingredientes, el chef recibe la posición de todos cada 10 s. La cuenta de 90 s sigue empezando solo cuando queda uno. Sin esta regla, dos ingredientes escondidos podrían alargar la partida sin límite, porque ya no tendrían ningún objetivo.
 
@@ -234,7 +235,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele, lleva objetos (§7.4) y aliña (§6.1). Nada más. **[C]** Comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
+- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1). Nada más. **[C]** Pondrá trampas, apagará fuegos y cocinará (§3 a §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -280,13 +281,14 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 
 ### 6.1 Flujo
 
-1. **Agarre.** El chef coge al ingrediente, que suelta lo que lleve. Si con esa captura llega a su límite, queda eliminado al instante y no hay transporte.
+1. **Agarre.** El chef coge al ingrediente, que suelta lo que lleve. Si con esa captura llega a su límite, queda eliminado al instante, no hay transporte y se lo come allí mismo.
 2. **Transporte.** El chef lo lleva en brazos sin perder velocidad. Solo puede cargar a uno.
 3. **Colocación.** En la estación, el chef pulsa la tecla de agarre en el puesto de ese ingrediente. Es instantáneo. Tiene que alcanzarlo como a un ingrediente (§5.2) y, si llega a varios puestos, cuenta el más cercano al centro de su mirada (`B3-D47`).
 4. **Aliño** (`B3-D82`). Cada ingrediente tiene en cada partida una preparación de **2 condimentos** distintos, sorteados entre los ocho (`B3-D83`). El chef echa cada uno con clic izquierdo delante del puesto, con el bote en la mano, y el bote se gasta (`B3-D84`). Uno que no le toca, o que ya tiene, no se gasta. Hasta que está completa, el capturado espera **sin límite**.
-5. **Macerado (`Marinating`).** **90 s** desde que la preparación está completa. Al acabar, el **plato está listo**, y espera: nadie lo elimina por ahora.
-6. **Rescate.** En cualquier momento desde la colocación, también con el plato listo, otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero. El rescatado aparece en el suelo, delante del puesto (`B3-D48`).
-7. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Cada ingrediente tiene el suyo (§6.3).
+5. **Macerado (`Marinating`).** **90 s** desde que la preparación está completa. Al acabar, el **plato está listo**, su campana se levanta (§6.4) y espera sin límite.
+6. **Comer** (`B3-D85`). El chef pulsa la tecla de agarre delante del plato listo, sin nadie en brazos. El ingrediente queda eliminado **desde el primer bocado**, y el chef está **3 s** quieto comiendo: puede mirar y hablar, pero no andar, agarrar, oler ni usar objetos (`B3-D86`). Si tiene a un ingrediente libre a su alcance, la tecla lo agarra a él.
+7. **Rescate.** En cualquier momento desde la colocación, también con el plato listo, otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero. El rescatado aparece en el suelo, delante del puesto (`B3-D48`).
+8. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Cada ingrediente tiene el suyo (§6.3).
 
 **Reglas complementarias** (`B3-D33`):
 
@@ -300,7 +302,6 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 **El libro de recetas** está en un atril junto a la estación, y lo puede leer cualquiera con E (`B3-D82`). Tiene una pestaña por cada jugador ingrediente, con su nombre, su personaje y sus dos condimentos, y marca los que ya lleva. E pasa la página; se cierra con Esc o al alejarse. Leerlo no para la partida ni impide moverse.
 
 > **[C]** Cambios de la captura (§5, §9.3 y §12):
-> - Un plato listo queda eliminado cuando el chef se lo come.
 > - Un ataque al chef durante el transporte libera a quien lleva.
 
 ### 6.2 Capturas hasta la eliminación
@@ -325,7 +326,7 @@ Una única zona del mapa con cuatro puestos, uno por ingrediente. No tiene que e
 
 ### 6.4 Límite del humor gore (`B4-D13`)
 
-Es comida, no carne humana. **Sí:** peladuras, dorado, vapor, humo, lágrimas de dibujos, ojos en espiral. **No:** sangre, vísceras, heridas, huesos rotos ni gritos realistas de dolor. La eliminación se muestra con una campana de servir que se levanta sobre el plato terminado, siempre con cara cómica.
+Es comida, no carne humana. **Sí:** peladuras, dorado, vapor, humo, lágrimas de dibujos, ojos en espiral. **No:** sangre, vísceras, heridas, huesos rotos ni gritos realistas de dolor. Cuando un plato está listo, una campana de servir lo tapa un momento, se levanta y se queda encima. El chef se come al ingrediente, ya cocinado y con cara cómica, en tres bocados: con cada uno es más pequeño, y al final no queda nada (`B3-D124`).
 
 ---
 
@@ -466,7 +467,7 @@ Minimalista. Muestra solo:
 - Cuentas atrás de la salida (30 s) y del último superviviente (90 s), cuando toca.
 - Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
 - La mancha de un tomate o de un huevo, durante 2 s.
-- Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
+- Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo y, para el chef, con qué tecla se lo come. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
 - **[C]** Progreso al liberarse de una trampa y ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -553,7 +554,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 | Esqueleto | Lista |
 |---|---|
 | Ingredientes | Reposo, caminar, esprintar, agachado (reposo y movimiento), salto (inicio, aire, caída), interactuar, agarrado, cargado, macerando, rescatado, plantarse, rodar, mirar lejos, embestir, 2 reacciones cómicas |
-| Chef | Reposo, caminar, agachado (reposo y movimiento), agarrar, caminar cargando, colocar en el puesto, oler |
+| Chef | Reposo, caminar, agachado (reposo y movimiento), agarrar, caminar cargando, colocar en el puesto, oler, comer |
 
 ### 10.3 De dónde sale el arte (`B4-D18`)
 
@@ -660,6 +661,7 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Último | `reveal_silhouette_duration` | 2 | s |
 | Captura | `dressing_condiment_count` | 2 | condimentos |
 | Captura | `marinate_duration` | 90 | s |
+| Captura | `eat_duration` | 3 | s |
 | Captura | `rescue_hold_time` | 2,5 | s |
 | Agarre | `grab_range` | 1,8 | m |
 | Agarre | `grab_half_angle` | 45 | ° |

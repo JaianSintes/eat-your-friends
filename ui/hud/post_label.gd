@@ -3,6 +3,7 @@ extends Label
 ## What is left to do with who is in the post that the local player has in front (GDD §6.1).
 
 const USE: StringName = &"use_item"
+const EAT: StringName = &"grab"
 
 var _player: PlayerBase
 var _capture: CaptureLink
@@ -30,6 +31,9 @@ func _process(_delta: float) -> void:
 			text = tr("UI_HUD_POST_MARINATING")
 		_:
 			text = tr("UI_HUD_POST_READY")
+			if _player is Chef:
+				var use: Array[String] = [KeyBindings.name_of(EAT), tr("UI_HUD_POST_EAT")]
+				text += "\n" + tr("UI_HUD_USE") % use
 
 
 ## Of the player of this machine.

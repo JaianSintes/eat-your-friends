@@ -46,7 +46,8 @@ func begin(find_player: Callable, characters: Dictionary[int, StringName]) -> vo
 			_statuses[player_id] = CaptureRules.Status.FREE
 			limits[player_id] = GameConfig.characters[characters[player_id]].captures_to_eliminate
 	if multiplayer.is_server():
-		rules = CaptureRules.new(GameConfig.balance.marinate_duration, limits)
+		var balance: BalanceConfig = GameConfig.balance
+		rules = CaptureRules.new(balance.marinate_duration, limits, balance.eat_duration)
 		rules.grabbed.connect(_tell_grabbed)
 		rules.eliminated.connect(_tell_eliminated)
 		set_physics_process(true)
@@ -141,7 +142,7 @@ func notify_ingredient_grabbed(player_id: int, captures: int) -> void:
 		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:
-		ingredient.captivity.be_carried(_find_chef())
+		ingredient.captivity.be_carried(find_chef())
 	EventBus.ingredient_grabbed.emit(player_id, captures)
 
 
@@ -199,7 +200,7 @@ func _everybody() -> PackedInt32Array:
 	return get_players.call()
 
 
-func _find_chef() -> PlayerBase:
+func find_chef() -> PlayerBase:
 	var player_id: Variant = _characters.find_key(GameConfig.CHEF)
 	return null if player_id == null else _find_player.call(player_id)
 
