@@ -47,7 +47,9 @@ func begin(find_player: Callable, characters: Dictionary[int, StringName]) -> vo
 			limits[player_id] = GameConfig.characters[characters[player_id]].captures_to_eliminate
 	if multiplayer.is_server():
 		var balance: BalanceConfig = GameConfig.balance
-		rules = CaptureRules.new(balance.marinate_duration, limits, balance.eat_duration)
+		rules = CaptureRules.new(
+			balance.marinate_duration, limits, balance.eat_duration, balance.butter_grace_time
+		)
 		rules.grabbed.connect(_tell_grabbed)
 		rules.eliminated.connect(_tell_eliminated)
 		set_physics_process(true)

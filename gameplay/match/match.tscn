@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/use_label.tscn" id="use_label"]
 [ext_resource type="Script" path="res://gameplay/fire/smoke_view.gd" id="smoke"]
 [ext_resource type="PackedScene" path="res://ui/hud/choice_wheel.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://ui/hud/prize_label.tscn" id="prize_label"]
 [ext_resource type="PackedScene" path="res://ui/hud/mission_label.tscn" id="mission_label"]
 
 [node name="Match" type="Node3D"]
@@ -130,6 +131,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="MissionLabel" parent="Interface" instance=ExtResource("mission_label")]
+unique_name_in_owner = true
+
+[node name="PrizeLabel" parent="Interface" instance=ExtResource("prize_label")]
 unique_name_in_owner = true
 
 [node name="RecipePages" parent="Interface" instance=ExtResource("23")]

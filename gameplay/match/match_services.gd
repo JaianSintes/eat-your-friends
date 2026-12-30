@@ -33,6 +33,8 @@ var power: PowerLink = PowerLink.new()
 var missions: MissionLink = MissionLink.new()
 ## The skewer that it can ask for.
 var skewers: SkewerLink = SkewerLink.new()
+## What it gives them for three missions.
+var prizes: PrizeLink = PrizeLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
 ## How hungry the chef is.
@@ -65,6 +67,7 @@ func _init() -> void:
 		[power, "Power"],
 		[missions, "Missions"],
 		[skewers, "Skewers"],
+		[prizes, "Prizes"],
 		[exit, "Exit"],
 		[hunger, "Hunger"],
 		[finale, "Finale"],
@@ -117,6 +120,17 @@ func _init() -> void:
 	uses.hints[ItemData.PIERCE] = skewers.hint
 	fire.lit.connect(missions.achieve.bind(MissionRules.START_FIRE))
 	traps.disabled.connect(missions.achieve.bind(MissionRules.DISABLE_TRAP))
+	prizes.items = items
+	prizes.capture = capture
+	prizes.stuns = stuns
+	uses.users[ItemData.FILM] = prizes.wrap
+	uses.hints[ItemData.FILM] = prizes.hint_of_film
+	uses.users[ItemData.PRESERVE] = prizes.preserve
+	uses.hints[ItemData.PRESERVE] = prizes.hint_of_preservative
+	uses.users[ItemData.BUTTER] = prizes.spread
+	uses.hints[ItemData.BUTTER] = prizes.hint_of_butter
+	uses.users[ItemData.HAM] = prizes.slash
+	uses.hints[ItemData.HAM] = prizes.hint_of_ham_knife
 	abilities.tasks = tasks
 	abilities.items = items
 	tasks.carries = func(id: int, item: StringName) -> bool:
@@ -143,6 +157,7 @@ func start(get_players: Callable) -> void:
 	extinguisher.get_players = get_players
 	missions.get_players = get_players
 	skewers.get_players = get_players
+	prizes.get_players = get_players
 	exit.get_players = get_players
 	hunger.get_players = get_players
 	finale.get_players = get_players
@@ -160,6 +175,7 @@ func prepare(
 	items.prepare(random_seed)
 	dressing.prepare(random_seed)
 	missions.prepare(random_seed)
+	prizes.prepare(random_seed)
 
 
 ## The results are on the screen: nobody plays. The kitchen stays as it is, behind them.
@@ -170,6 +186,7 @@ func stop() -> void:
 	hideouts.finish()
 	traps.finish()
 	missions.finish()
+	prizes.finish()
 	power.finish()
 	extinguisher.finish()
 	fire.finish()
@@ -193,6 +210,7 @@ func forget(player_id: int) -> void:
 	hideouts.forget(player_id)
 	traps.forget(player_id)
 	missions.forget(player_id)
+	prizes.forget(player_id)
 	abilities.forget(player_id)
 	smell.forget(player_id)
 

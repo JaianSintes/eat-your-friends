@@ -40,7 +40,8 @@ func finish() -> void:
 
 
 func _can_use(player_id: int) -> bool:
-	return not is_on or [KEY, KNIFE].all(_carries.bind(player_id))
+	var has_blade: bool = _carries(KNIFE, player_id) or _carries(PrizeLink.HAM_KNIFE, player_id)
+	return not is_on or (_carries(KEY, player_id) and has_blade)
 
 
 func _carries(item: StringName, player_id: int) -> bool:
@@ -55,7 +56,8 @@ func _on_panel_used(player_id: int) -> void:
 		_blackout.stop()
 	else:
 		_use_up(KEY, player_id)
-		_use_up(KNIFE, player_id)
+		if not _carries(PrizeLink.HAM_KNIFE, player_id):
+			_use_up(KNIFE, player_id)
 		_blackout.start()
 	EventBus.power_changed.emit(is_on, player_id, _panel.global_position)
 	if not multiplayer.is_server():

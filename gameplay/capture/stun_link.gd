@@ -29,13 +29,18 @@ func begin(find_player: Callable, board: ItemBoard) -> void:
 
 ## Only on the host: that player uses its knife, looking there. False if it is not spent.
 func stab(player: PlayerBase, _item: StringName, look: Vector3) -> bool:
+	return attack(player, look, GameConfig.balance.chef_stun_duration)
+
+
+## Only on the host. False if it does not reach the chef.
+func attack(player: PlayerBase, look: Vector3, duration: float) -> bool:
 	var margin: float = GameConfig.balance.grab_latency_margin
 	var yaw: float = atan2(-look.x, -look.z)
 	var problem: StringName = _find_problem(player, player.sync.latest_place(), yaw, margin)
 	if not problem.is_empty():
 		print("[capture] %d cannot stab: %s" % [player.player_id, problem])
 		return false
-	_stun()
+	_stun(duration)
 	return true
 
 
@@ -45,16 +50,17 @@ func hint(player: PlayerBase) -> StringName:
 	return HINT if problem.is_empty() else &""
 
 
-## `freed_id` is who it carried, or nobody, and `place`, where that one stands now.
+## `freed_id` is who it carried, or nobody, and `place`, where that one stands now. It lasts
+## `duration` seconds.
 @rpc("authority", "call_local", "reliable")
-func notify_chef_stunned(freed_id: int, place: Vector3) -> void:
+func notify_chef_stunned(freed_id: int, place: Vector3, duration: float) -> void:
 	var chef: Chef = capture.find_chef() as Chef
 	if chef == null or not place.is_finite():
 		return
 	var freed: PlayerBase = _find_player.call(freed_id)
 	if freed != null and capture.mark(freed_id, CaptureRules.Status.FREE):
 		freed.captivity.be_dropped(place)
-	chef.be_stunned(GameConfig.balance.chef_stun_duration)
+	chef.be_stunned(duration)
 	EventBus.chef_stunned.emit(chef.player_id, freed_id)
 
 
@@ -74,12 +80,12 @@ func _find_problem(
 func _on_struck(_place: Vector3, _normal: Vector3, victim_id: int) -> void:
 	var chef: PlayerBase = capture.find_chef()
 	if multiplayer.is_server() and chef != null and chef.player_id == victim_id:
-		_stun()
+		_stun(GameConfig.balance.chef_stun_duration)
 
 
 ## Only on the host.
-func _stun() -> void:
-	var freed_id: int = capture.rules.stun_chef(GameConfig.balance.chef_stun_duration)
+func _stun(duration: float) -> void:
+	var freed_id: int = capture.rules.stun_chef(duration)
 	var place: Vector3 = Vector3.ZERO
 	var freed: PlayerBase = _find_player.call(freed_id)
 	if freed != null:
@@ -87,7 +93,7 @@ func _stun() -> void:
 	print("[capture] the chef is stunned, and lets go %d" % freed_id)
 	var players: PackedInt32Array = get_players.call()
 	for id: int in players:
-		notify_chef_stunned.rpc_id(id, freed_id, place)
+		notify_chef_stunned.rpc_id(id, freed_id, place, duration)
 
 
 ## At the feet of the chef: in front of it, or around it if there is no room.

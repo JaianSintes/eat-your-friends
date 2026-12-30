@@ -87,6 +87,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── exit/
 │   ├── traps/  furniture/  fire/  power/
 │   ├── missions/          El veterano, sus misiones y el pincho
+│   ├── prizes/            Los premios del veterano
 │   └── hunger/
 ├── levels/
 │   ├── kitchen/           kitchen.tscn y una subescena por zona
@@ -210,7 +211,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras su ingrediente está en él. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
   - **El aliño** (`DressingLink`). `Dressings` es la regla pura: sortea la preparación de cada ingrediente con el número de la partida (§5.6), así que no viaja, y recuerda lo que ya lleva cada uno. Cada máquina tiene la suya, y la del anfitrión es la de `CaptureRules`, que lleva los estados: `PLACED` (le falta algo), `MARINATING` y `READY`. El bote se usa con `UseLink` (§5.12); se cuenta con `notify_ingredient_dressed` y `notify_dish_ready`.
   - **Comer** (`EatingLink`). La tecla de agarre envía `request_eat` si no hay nadie libre al alcance y el puesto de delante tiene un plato listo; si no, sigue el camino de `CaptureLink`. `CaptureRules` decide a quién se come (`eaten`) y cuenta los 3 s, en los que el chef no agarra a nadie. `notify_ingredient_eaten` llega justo antes de la eliminación. Cada máquina pone entonces un modelo del ingrediente en las manos del chef (`Meal`), porque el cuerpo eliminado desaparece en el acto, y lo deja quieto en el estado `Eating`. Los brazos del chef siguen al ingrediente con código (`EatingArms`) sobre la animación de cargar. La campana (`ServingDome`) es de cada `StationPost`.
-  - **Atacar al chef** (`StunLink`). El cuchillo va por `UseLink` (§5.12), y el anfitrión comprueba su alcance como el de un agarre. El plato lo oye de `Item.struck`, que solo cuenta en el anfitrión. `CaptureRules.stun_chef` libera a quien lleva, corta la comida y no deja agarrar ni comer en 2 s. `notify_chef_stunned` lleva a quién suelta y dónde aparece: el primer sitio alrededor del chef en el que cabe. Cada máquina cuenta los 2 s y enseña las estrellas (`Dizziness`), y la del chef lo deja quieto en el estado `Stunned`, que comparte script con `Eating`.
+  - **Atacar al chef** (`StunLink`). El cuchillo va por `UseLink` (§5.12), y el anfitrión comprueba su alcance como el de un agarre. El plato lo oye de `Item.struck`, que solo cuenta en el anfitrión. `CaptureRules.stun_chef` libera a quien lleva, corta la comida y no deja agarrar ni comer mientras dura. `notify_chef_stunned` lleva a quién suelta, cuánto dura y dónde aparece el liberado: el primer sitio alrededor del chef en el que cabe. Cada máquina cuenta el tiempo y enseña las estrellas (`Dizziness`), y la del chef lo deja quieto en el estado `Stunned`, que comparte script con `Eating`.
   - **El libro** (`RecipeBook`) es un `Interactable` de los dos papeles. Solo la máquina de quien lo usa enseña sus páginas (`RecipePages`), con lo que ya sabe.
   - **Fallar no cuesta nada** (`B3-D13`): si el anfitrión no admite un agarre, solo lo anota en el registro, y el chef puede volver a intentarlo en el acto. Igual con la petición de quien no es el chef o ya carga a alguien.
 
@@ -306,7 +307,7 @@ En `gameplay/items/` (`B6-D28`):
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
 - **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
 - **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
-- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink`, `StunLink`, `FireLink`, `ExtinguisherLink` y `SkewerLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`). Un texto `UI_HUD_CANNOT_…` dice por qué no se puede, y se enseña sin la tecla.
+- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink`, `StunLink`, `FireLink`, `ExtinguisherLink`, `SkewerLink` y `PrizeLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos y los premios (`ItemData.ONLY_ONCE`). `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`). Un texto `UI_HUD_CANNOT_…` dice por qué no se puede, y se enseña sin la tecla.
 - **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
@@ -369,6 +370,13 @@ En `gameplay/missions/`:
 - **`Skewer`** es el aspecto del pincho, con lo que lleva, y **`SkewerLink`**, quien pincha: pide con `request_use`, como los demás usos (§5.12), y avisa con `notify_pierced`.
 
 `UseLink.spend()` gasta un objeto desde cualquier regla del anfitrión.
+
+**Los premios** (`gameplay/prizes/`). Son objetos de `ItemBoard` desde el principio, pero gastados: no están en ningún sitio hasta que `PrizeLink`, al oír la tercera `mission_delivered` de alguien, saca uno con `notify_prize_given`. El orden sale de la semilla, y solo lo tiene el anfitrión. Usarlos va por `UseLink`, y se cuentan con `notify_wrapped`, `notify_preserved`, `notify_buttered`, `notify_slipped` y `notify_slashed`. Cada máquina cuenta sus segundos.
+
+- **El film** apaga el cuerpo y lo que lleva en las otras máquinas (`PlayerBase.is_invisible`). La colisión y las posiciones no cambian, así que el agarre y el Olfato funcionan igual.
+- **El conservante** sube el límite de esa persona en `CaptureRules.limits`.
+- **`Butter`** (clase pura, dentro de `CaptureRules`) decide si un agarre resbala, antes de contar la captura.
+- **El jamonero** es `StunLink.attack()` con sus segundos.
 
 ## 6. EventBus
 

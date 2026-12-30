@@ -308,7 +308,7 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 | Seta, Patata y Zanahoria | Macera | **Eliminado** | — |
 | Filete | Macera (espalda) | Macera (cara) | **Eliminado** |
 
-**[C]** El bote de conservante, un premio del veterano, da una captura más a quien lo usa (§9.3).
+El **conservante**, un premio del veterano, da una captura más a quien lo usa (§7.10).
 
 ### 6.3 Estación de cocinado (`CookingStation`)
 
@@ -331,6 +331,8 @@ Los ingredientes tienen dos armas (`B3-D106`):
 
 - **El cuchillo**, de cerca: clic izquierdo a **1,5 m** o menos del chef, mirando hacia él y sin un muro en medio. El HUD avisa cuando llega. Se gasta solo si acierta, y reaparece como lo demás (§7.4).
 - **Un plato** lanzado que le da. Se rompe, como siempre.
+
+El **cuchillo jamonero**, un premio del veterano, lo aturde más y no se gasta (§7.10).
 
 El chef queda **aturdido 2 s**:
 
@@ -401,7 +403,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
   - Un **plato** lanzado se rompe contra lo primero que toca. Si es el chef, lo aturde (§6.5).
   - Un **tomate** o un **huevo** lanzados que dan a alguien, chef incluido, le manchan la pantalla **2 s**, y se gastan. Contra el suelo o una pared caen enteros.
   - Los demás no le hacen nada a quien golpean.
-- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos.
+- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos y los premios (§7.10).
 - Un **derribo** suelta solo el objeto activo (`B3-D61`): el fusible guardado en el otro hueco no se cae. Una **captura**, la eliminación, la desconexión, la fuga y un ataque al chef lo sueltan todo, donde estaba el jugador.
 - Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
@@ -481,7 +483,7 @@ También lo apaga el corte de luz (§7.8).
 
 Los ingredientes pueden dejar todo el mapa sin luz desde el **cuadro general**, en el almacén (`B3-D93`).
 
-- **Cortarla:** un ingrediente que lleve la **llave del cuadro** y un **cuchillo** mantiene E **3 s** en el cuadro. Las dos cosas se gastan, y reaparecen a los 60 s. El cuadro lleva dibujado lo que hace falta. Sin límite de veces ni espera.
+- **Cortarla:** un ingrediente que lleve la **llave del cuadro** y un **cuchillo** mantiene E **3 s** en el cuadro. Las dos cosas se gastan, y reaparecen a los 60 s. El cuchillo jamonero también sirve, y no se gasta (§7.10). El cuadro lleva dibujado lo que hace falta. Sin límite de veces ni espera.
 - **Sin luz** solo queda un resplandor rojo y tenue en todo el mapa, también en el callejón. Las linternas alumbran igual.
 - **Lo que macera se congela** donde iba, y sigue cuando vuelve la luz. Se puede seguir aliñando y comiendo.
 - **Los fogones se apagan** (`B3-D115`): si hay un fuego, se extingue igual que con el extintor, así que se cierra la salida de emergencia y pasan los 2 min de espera. Sin luz no se puede prender otro, pero sí echar aceite.
@@ -515,7 +517,20 @@ Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a l
 
 **El pincho:** con él en la mano y una de sus piezas en el otro hueco, el clic izquierdo la pincha. La pieza se gasta y se ve en el pincho, que se gasta al entregarlo. Lo que se gasta reaparece a los 60 s, menos los condimentos (§7.4), y el pincho vuelve vacío.
 
-`disable_trap` solo se da con una trampa puesta, y `egg_friend`, con otro ingrediente libre. **[C]** Al entregar la tercera, un premio, y con la séptima del equipo, el mapa de la trampilla (§9.3 y §9.4).
+`disable_trap` solo se da con una trampa puesta, y `egg_friend`, con otro ingrediente libre. Quien entrega la tercera recibe un premio (§7.10). **[C]** Con la séptima del equipo, el mapa de la trampilla (§9.4).
+
+### 7.10 Los premios del veterano (`Prizes`)
+
+Quien entrega su **tercera misión** recibe uno al azar, sin repetir en la partida (`B3-D97`). Es un objeto como los demás: ocupa un hueco, se cae, se lanza, y otro ingrediente puede cogerlo. El chef, no. Sin hueco libre, aparece a los pies. Se usa con el clic izquierdo.
+
+| Premio (`id`) | Efecto |
+|---|---|
+| Film transparente (`cling_film`) | Invisible **10 s**, con lo que lleve. Sus pasos se oyen, el Olfato lo revela y se le puede agarrar, y entonces se termina. Él sigue viendo sus manos |
+| Conservante (`preservative`) | Aguanta **una captura más** antes de ser eliminado (§6.2) |
+| Barra de mantequilla (`butter_bar`) | Al compañero libre que tiene delante, a la distancia de un agarre, o, si no hay nadie, a uno mismo: el siguiente agarre **resbala**, no cuenta como captura, y nadie lo puede agarrar durante **3 s** |
+| Cuchillo jamonero (`ham_knife`) | Aturde al chef **4 s** como un cuchillo (§6.5), con lo que suelta. No se gasta, y tarda **20 s** en poder atacar otra vez. También corta la luz (§7.8) |
+
+Los tres primeros se gastan al usarlos y no reaparecen. Quien hace más de 3 misiones (§7.9) no recibe otro. El HUD dice qué premio se ha recibido y qué efectos siguen (§8.2).
 
 ---
 
@@ -578,6 +593,7 @@ Minimalista. Muestra solo:
 - Con el extintor en la mano: si apagaría o derribaría, cuánto lleva apagado, o que está vacío. No delata a la Seta camuflada (§7.7).
 - Que no hay luz, mientras dura el corte (§7.8).
 - La misión del ingrediente, o que ya puede volver con el veterano. Con el pincho en la mano, si se puede pinchar la pieza (§7.9).
+- El premio que se acaba de recibir y lo que hace: segundos invisible, con mantequilla, los que quedan sin poder ser agarrado, con conservante, o la espera del jamonero. Y al chef, que alguien se le ha resbalado (§7.10).
 - **[C]** Ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -834,6 +850,10 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Veterano | `missions_for_map` | 7 (CERRADA). Las del equipo | — |
 | Veterano | `veteran_hide_distance` | 8 (CERRADA) | m |
 | Veterano | `veteran_view_angle` | 120. 60 a cada lado de donde mira | ° |
+| Premios | `cling_film_duration` | 10 (CERRADA) | s |
+| Premios | `butter_grace_time` | 3 (CERRADA) | s |
+| Premios | `ham_knife_stun` | 4 (CERRADA) | s |
+| Premios | `ham_knife_cooldown` | 20 (CERRADA) | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -930,7 +950,8 @@ Los objetos que se pueden llevar, por su identificador. Los metálicos y la vaji
 | `chickpeas`, `knife`, `skewer`, `blowtorch` | Sí | Sí | Sí | — |
 | `plate` | Sí | Sí | Sí | Se rompe |
 | `trap`, `extinguisher` | Sí | No | Sí | — |
-| `fuse`, `panel_key`, `hatch_key`, `hatch_map` | No | Sí | No | — |
+| `fuse`, `panel_key`, `hatch_key`, `hatch_map`, `cling_film`, `preservative`, `butter_bar` | No | Sí | No | — |
+| `ham_knife` | No | Sí | Sí | — |
 
 Cuántos hay (`copies`) y en qué zonas se sortean (`zones`). Los que no salen aquí los pone su propia regla.
 

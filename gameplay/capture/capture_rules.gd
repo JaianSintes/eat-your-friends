@@ -25,6 +25,10 @@ const DISCONNECTED: StringName = &"disconnected"
 
 ## What has to be done to who is placed before its time begins.
 var dressings: Dressings = Dressings.new()
+## Who slips out of the hands of the chef.
+var butter: Butter
+## Captures that eliminate each ingredient. A preservative gives one more.
+var limits: Dictionary[int, int]
 ## Without light, no dish goes on marinating.
 var is_frozen: bool = false
 
@@ -33,8 +37,6 @@ var _eat_duration: float
 ## Seconds left of the meal of the chef, and of being stunned.
 var _eating: float = 0.0
 var _stunned: float = 0.0
-## Captures that eliminate each ingredient.
-var _limits: Dictionary[int, int]
 var _statuses: Dictionary[int, Status] = {}
 var _captures: Dictionary[int, int] = {}
 ## Why each of the eliminated ones is out.
@@ -44,26 +46,32 @@ var _remaining: Dictionary[int, float] = {}
 
 
 func _init(
-	marinate_duration: float, limits: Dictionary[int, int], eat_duration: float = 0.0
+	marinate_duration: float,
+	first_limits: Dictionary[int, int],
+	eat_duration: float = 0.0,
+	butter_time: float = 0.0
 ) -> void:
 	_marinate_duration = marinate_duration
 	_eat_duration = eat_duration
-	_limits = limits.duplicate()
-	for player_id: int in _limits:
+	butter = Butter.new(butter_time)
+	limits = first_limits.duplicate()
+	for player_id: int in limits:
 		_statuses[player_id] = Status.FREE
 		_captures[player_id] = 0
 
 
 ## The chef catches a free ingredient. False if it cannot: it carries only one, and none while it
-## eats or is stunned.
+## eats or is stunned. Nor somebody with butter.
 func grab(player_id: int) -> bool:
 	if not is_free(player_id) or carried() != 0 or _is_chef_busy():
+		return false
+	if butter.stops_grab(player_id):
 		return false
 	_captures[player_id] += 1
 	_statuses[player_id] = Status.CARRIED
 	grabbed.emit(player_id, _captures[player_id])
 	var finished: Array[int] = []
-	if _captures[player_id] >= _limits[player_id]:
+	if _captures[player_id] >= limits[player_id]:
 		finished.append(player_id)
 	_eliminate(finished, CAPTURES)
 	return true
@@ -142,6 +150,7 @@ func forget(player_id: int) -> void:
 func advance(delta: float) -> void:
 	_eating = maxf(_eating - delta, 0.0)
 	_stunned = maxf(_stunned - delta, 0.0)
+	butter.advance(delta)
 	var cooked: float = 0.0 if is_frozen else delta
 	var finished: Array[int] = []
 	for player_id: int in _remaining:

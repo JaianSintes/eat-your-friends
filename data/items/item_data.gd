@@ -21,6 +21,14 @@ const EXTINGUISH: StringName = &"extinguish"
 const PIERCE: StringName = &"pierce"
 ## Used near the chef, it stuns it.
 const ATTACK: StringName = &"attack"
+## The prizes of the veteran: it is invisible, it stands one more capture, somebody slips out of
+## the hands of the chef, or the chef is stunned for longer.
+const FILM: StringName = &"film"
+const PRESERVE: StringName = &"preserve"
+const BUTTER: StringName = &"butter"
+const HAM: StringName = &"ham"
+## Used up, they do not appear again on their own.
+const ONLY_ONCE: Array[StringName] = [DRESS, FILM, PRESERVE, BUTTER]
 
 @export var is_for_ingredients: bool = true
 @export var is_for_chef: bool = true
@@ -67,9 +75,10 @@ func is_for(is_the_chef: bool) -> bool:
 	return is_for_chef if is_the_chef else is_for_ingredients
 
 
-## Used up, it appears somewhere else after a while. The condiments come out of their boxes.
+## Used up, it appears somewhere else after a while. The condiments come out of their boxes, and
+## there is only one of each prize.
 func comes_back() -> bool:
-	return use != DRESS
+	return use not in ONLY_ONCE
 
 
 func does_stain() -> bool:
