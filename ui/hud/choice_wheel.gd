@@ -6,6 +6,7 @@ extends Control
 const STYLE: StringName = &"ChoiceButton"
 ## Pixels from the middle to each option.
 const RADIUS: float = 230.0
+## At least. A long name makes it wider.
 const OPTION_SIZE: Vector2 = Vector2(300.0, 88.0)
 ## Pixels that the mouse has to move to point at one, and the farthest that it counts.
 const NEAREST: float = 24.0
@@ -105,7 +106,7 @@ func _place(options: Array[String]) -> void:
 		add_child(button)
 		button.size = OPTION_SIZE
 		var way: Vector2 = Vector2.UP.rotated(TAU * index / options.size())
-		button.position = size * 0.5 + way * RADIUS - OPTION_SIZE * 0.5
+		button.position = size * 0.5 + way * RADIUS - button.size * 0.5
 		_buttons.append(button)
 
 

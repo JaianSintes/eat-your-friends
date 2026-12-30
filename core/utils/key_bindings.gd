@@ -89,6 +89,13 @@ static func with(
 	return result
 
 
+## Takes out the actions that only an older version had, not to lose the other changes with them.
+static func forget_removed(changed: Dictionary) -> void:
+	for action: Variant in changed.keys():
+		if not ROLES.has(action):
+			changed.erase(action)
+
+
 ## Whether those are actions that can be changed, with keys that they can have.
 static func are_valid(changed: Dictionary) -> bool:
 	if not changed.is_same_typed({} as Dictionary[StringName, int]):

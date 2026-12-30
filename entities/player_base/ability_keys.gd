@@ -18,6 +18,8 @@ const NOT_HELD: float = -1.0
 const DONE: float = INF
 
 var _held: float = NOT_HELD
+## Seconds since the key was pressed, also the ones in which it could not begin.
+var _pressed_for: float = 0.0
 
 
 ## In each physics step. `has_keys` is whether the player can do anything.
@@ -33,14 +35,16 @@ func update(delta: float, body: PlayerBase, has_keys: bool) -> void:
 	elif not has_keys or intent.is_interrupted:
 		_held = NOT_HELD
 	elif not intent.holds_ability:
-		var was_tap: bool = _held != NOT_HELD and _held < TAP
+		var was_tap: bool = _held != NOT_HELD and _pressed_for < TAP
 		_held = NOT_HELD
 		if was_tap:
 			tapped.emit()
 	elif _held == NOT_HELD:
 		if intent.wants_ability:
 			_held = 0.0
+			_pressed_for = 0.0
 	elif _held != DONE:
+		_pressed_for += delta
 		_hold(delta, ability)
 
 
