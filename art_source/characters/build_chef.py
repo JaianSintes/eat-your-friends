@@ -439,6 +439,22 @@ def smell(pose, t: float) -> None:
     arms(pose, back, REST, 0.25 * sniff)
 
 
+def eat(pose, t: float) -> None:
+    """One bite: up to its mouth, and then it chews with its cheeks full."""
+    up = ease(t / 0.35) * (1 - ease((t - 0.60) / 0.35))
+    chew = abs(wave(t, 3)) * ease((t - 0.45) / 0.15)
+    mouth = (Vector((0.30, 0.72, -0.62)), Vector((-0.42, 0.42, 0.80)), Vector((-0.55, 0.55, 0.62)))
+    arms(pose, HOLD, mouth, up)
+    pose.turn("body", x=3 - 6 * up)
+    pose.stretch("body", 1 + 0.02 * chew)
+    pose.turn("chest", x=-5 * up)
+    pose.turn("head", x=-9 * up + 5 * chew, y=3 * wave(t))
+    pose.turn("hat", x=9 * up - 7 * chew)
+    whiskers(pose, 12 * chew + 6 * up)
+    for tag in "lr":
+        pose.rig.pose.bones[f"eye_{tag}"].scale = (1, 1 - 0.7 * up, 1)
+
+
 def fall(pose, t: float) -> None:
     pose.turn("body", x=6, y=5 * wave(t))
     pose.turn("head", x=-10)
@@ -462,6 +478,7 @@ ANIMATIONS = (
     ("carry_walk", carry_walk, 18, True),
     ("place", place, 36, False),
     ("smell", smell, 60, True),
+    ("eat", eat, 30, True),
 )
 
 if __name__ == "__main__":
