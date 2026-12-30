@@ -115,15 +115,20 @@ func _find_index(player: PlayerBase, from: Vector3, yaw: float, margin: float = 
 
 ## The chef eats it or takes everything out, or an ingredient throws it away.
 func _on_used(player_id: int, appliance: Appliance) -> void:
+	var chef: Chef = capture.find_chef() as Chef
 	var cooking: Cooking = appliance.cooking
 	var recipe: StringName = cooking.recipe
 	var was: Cooking.Status = cooking.status
+	# The key can be held until just after it starts to cook, or after it is ready.
+	var is_the_chef: bool = chef != null and chef.player_id == player_id
+	if is_the_chef == (was == Cooking.Status.COOKING):
+		return
 	cooking.clear()
 	appliance.show_state()
 	if was == Cooking.Status.READY:
 		if capture.rules != null:
 			capture.rules.chef.eat(GameConfig.balance.eat_duration)
-		(capture.find_chef() as Chef).eat_dish(Dish.create(recipe), GameConfig.balance.eat_duration)
+		chef.eat_dish(Dish.create(recipe), GameConfig.balance.eat_duration)
 		EventBus.recipe_eaten.emit(recipe)
 	elif was == Cooking.Status.COOKING:
 		EventBus.recipe_trashed.emit(player_id, recipe)
