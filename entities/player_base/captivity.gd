@@ -2,13 +2,15 @@ class_name Captivity
 extends Node
 ## What happens to the body of an ingredient that is not free to move: the chef carries it, it
 ## marinates in its post, or it is out of the match (GDD §6.1), or it hides inside some furniture
-## (GDD §7.5). Its keys do nothing, except the camera.
+## (GDD §7.5), or it is in a trap (GDD §7.6). Its keys do nothing, except the camera.
 ##
 ## Every machine places the body on its own, from the chef that it shows: it moves as smoothly
 ## as the chef does.
 
 ## The local player wants to come out of where it hides.
 signal leave_pressed
+## The local player presses one of its keys to move, in a trap.
+signal struggled(way: StringName)
 
 ## Metres in front of the chef, and below its eyes, where it carries the middle of its prey.
 const ARMS_LENGTH: float = 0.75
@@ -25,6 +27,7 @@ const MARINATING: StringName = &"Marinating"
 const ELIMINATED: StringName = &"Eliminated"
 const ESCAPED: StringName = &"Escaped"
 const HIDDEN: StringName = &"Hidden"
+const TRAPPED: StringName = &"Trapped"
 ## What the key does while it hides.
 const LEAVE_PROMPT: String = "INTERACT_HIDEOUT_LEAVE"
 
@@ -114,6 +117,26 @@ func come_out(place: Vector3) -> void:
 	if _state == HIDDEN:
 		_stop_hiding()
 		_stand_at(place)
+
+
+## In a trap, in the posture that it had: there may be no room above. It is still in the way.
+func be_trapped(place: Vector3) -> void:
+	var was_crouched: bool = _body.is_crouched
+	_enter(TRAPPED)
+	_body.set_crouched(was_crouched)
+	_body.collision_layer = CollisionLayers.INGREDIENTS
+	_body.teleport(place)
+
+
+## The local player presses one of its keys to move while it is in a trap.
+func struggle(way: StringName) -> void:
+	struggled.emit(way)
+
+
+## Out of the trap, if nobody has taken it out before.
+func be_freed() -> void:
+	if _state == TRAPPED:
+		_stand_at(_body.global_position)
 
 
 ## Rescued.

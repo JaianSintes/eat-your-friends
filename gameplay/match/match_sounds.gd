@@ -7,6 +7,8 @@ const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 const CAMOUFLAGE: StringName = &"camouflage"
 ## Metres over the feet: about the mouth.
 const MOUTH: float = 0.8
+## Metres of what is heard as loud from any place. It still comes from its own.
+const ANYWHERE: float = INF
 
 ## Gives the PlayerBase of a player, or null.
 var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
@@ -26,6 +28,8 @@ func _ready() -> void:
 	EventBus.item_landed.connect(_on_item_landed)
 	EventBus.item_broken.connect(_on_item_broken)
 	EventBus.hideout_moved.connect(_on_hideout_moved)
+	EventBus.trap_sprung.connect(_on_trap_sprung)
+	EventBus.trap_released.connect(_play_from.bind(SoundLibrary.SET_FREE))
 	EventBus.hunger_phase_changed.connect(_on_hunger_phase_changed)
 	EventBus.exit_closed.connect(_play_everywhere.bind(SoundLibrary.EXIT_CLOSED))
 	EventBus.match_finished.connect(_on_match_finished)
@@ -89,6 +93,14 @@ func _on_item_broken(item: StringName, _player_id: int, place: Vector3) -> void:
 func _on_hideout_moved(_is_open: bool, place: Vector3) -> void:
 	var metres: float = GameConfig.balance.footstep_radius_walk
 	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.DRAWER), metres)
+
+
+## The chef hears it wherever it is, and from where (B3-D87).
+func _on_trap_sprung(_player_id: int, place: Vector3) -> void:
+	var chef: Chef = _find_chef.call()
+	var is_chef: bool = chef != null and chef.is_local
+	var metres: float = ANYWHERE if is_chef else GameConfig.balance.item_noise_radius_loud
+	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.TRAP_SNAP), metres)
 
 
 ## In the whole map (B3-D36). The first phase is how the match starts.

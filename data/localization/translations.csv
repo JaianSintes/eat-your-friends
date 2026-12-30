@@ -64,6 +64,7 @@ INTERACT_HIDEOUT_OPEN,Open,Abrir
 INTERACT_HIDEOUT_CLOSE,Close,Cerrar
 INTERACT_HIDEOUT_ENTER,Hide inside,Esconderte dentro
 INTERACT_HIDEOUT_LEAVE,Come out,Salir
+INTERACT_TRAP_HELP,Set free,Soltar
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida
 UI_MATCH_MENU_TITLE,Menu,Menú
 UI_MENU_VOICES,Volume of the other players,Volumen de los demás
@@ -286,6 +287,10 @@ UI_HUD_POST_MISSING,Still needs: %s,Le falta: %s
 UI_HUD_POST_DRESS,Add: %s,Echar: %s
 UI_HUD_POST_MARINATING,Marinating…,Macerando…
 UI_HUD_POST_READY,The dish is ready!,¡El plato está listo!
+UI_HUD_TRAPPED,Trapped! Press [%s],¡Atrapado! Pulsa [%s]
+UI_HUD_TRAP_PLACE,Put the trap here,Poner la trampa aquí
+UI_HUD_TRAP_NEAR,Too near a post or an exit,Demasiado cerca de un puesto o de una salida
+UI_HUD_TRAP_NO_ROOM,The trap does not fit here,Aquí no cabe la trampa
 UI_RECIPES_TITLE,Recipe book,Libro de recetas
 UI_RECIPES_DONE,%s (already on),%s (ya puesto)
 UI_RECIPES_HELP,%s: next page · Esc: close,%s: página siguiente · Esc: cerrar

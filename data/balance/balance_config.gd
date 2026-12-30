@@ -83,6 +83,14 @@ const ASCENDING: Array[Array] = [
 @export var item_noise_radius_loud: float
 @export var screen_stain_duration: float
 
+@export_group("Traps")
+@export var trap_min_distance: float
+@export var trap_place_distance: float
+@export var trap_radius: float
+@export var trap_visibility: float
+@export var trap_escape_sequences: int
+@export var trap_rescue_hold: float
+
 @export_group("Voice, noise and music")
 @export var voice_clear_radius: float
 @export var voice_max_radius: float

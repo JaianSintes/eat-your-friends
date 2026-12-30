@@ -9,6 +9,8 @@ enum Form { BALL, BOX, BOTTLE, DISC }
 const NAME_KEY: String = "ITEM_%s"
 ## Used on who is in a post, it dresses them.
 const DRESS: StringName = &"dress"
+## Used by the chef, it stays on the floor in front of it, ready.
+const TRAP: StringName = &"trap"
 
 @export var is_for_ingredients: bool = true
 @export var is_for_chef: bool = true
