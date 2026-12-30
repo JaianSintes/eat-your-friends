@@ -37,7 +37,7 @@ func _create_items(count: int) -> Array[Node]:
 	for id: StringName in PLACES:
 		_spots.append(ItemSpot.new(id, Transform3D(Basis.IDENTITY, PLACES[id])))
 	var sessions: Array[Node] = await _create_match(count, {})
-	_items(sessions[0]).clock = func() -> float: return _now
+	_items(sessions[0]).charges.clock = func() -> float: return _now
 	return sessions
 
 

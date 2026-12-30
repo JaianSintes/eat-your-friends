@@ -48,7 +48,7 @@ func _ready() -> void:
 	NetSession.tasks.begin(self, _find_player)
 	NetSession.services.exit.begin(self, _find_player)
 	var characters: Dictionary[int, StringName] = NetSession.cast()
-	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_debug()
+	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_touring()
 	NetSession.services.items.begin(self, _find_player, characters, spots)
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())

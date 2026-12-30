@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1")
+copies = 1
+zones = Array[StringName]([&"main_kitchen", &"cold_room"])
 form = 0
 size = Vector3(0.18, 0.2, 0.18)
 colour = Color(0.247, 0.639, 0.302, 1)

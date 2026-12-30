@@ -273,6 +273,48 @@ script = ExtResource("1")
 size = Vector3(0.68, 0.45, 0.68)
 models = Array[PackedScene]([ExtResource("sm_lamp")])
 
+[node name="ItemPlace1" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.95, 14.2)
+
+[node name="ItemPlace2" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0.95, 3.85)
+
+[node name="ItemPlace3" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.5)
+
+[node name="ItemPlace4" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 13.5)
+
+[node name="ItemPlace5" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 7.25)
+
+[node name="ItemPlace6" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0.5)
+
+[node name="ItemPlace7" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 12)
+
+[node name="ItemPlace8" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 8.5)
+
+[node name="ItemPlace9" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 5.3)
+
+[node name="ItemPlace10" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 10.25)
+
+[node name="ItemPlace11" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 4.25)
+
+[node name="ItemPlace12" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.25, 0, 0.5)
+
+[node name="ItemPlace13" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 14.5)
+
+[node name="ItemPlace14" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, 9.3)
+
 [node name="Decor" type="Node3D" parent="."]
 
 [node name="DoorToAnnexFrame" parent="Decor" instance=ExtResource("sm_door_frame")]

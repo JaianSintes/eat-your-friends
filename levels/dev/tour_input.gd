@@ -96,12 +96,19 @@ var _has_used_locker: bool = false
 
 ## Null if the command line does not ask for it.
 static func create_if_requested() -> TourInput:
-	for argument: String in OS.get_cmdline_user_args():
-		if OS.is_debug_build() and argument.begins_with(ARGUMENT):
-			var tour: TourInput = TourInput.new()
-			tour.is_reversed = argument.trim_prefix(ARGUMENT) == BACK
-			return tour
-	return null
+	if not is_requested():
+		return null
+	var tour: TourInput = TourInput.new()
+	tour.is_reversed = ARGUMENT + BACK in OS.get_cmdline_user_args()
+	return tour
+
+
+static func is_requested() -> bool:
+	var arguments: Array = Array(OS.get_cmdline_user_args())
+	return (
+		OS.is_debug_build()
+		and arguments.any(func(argument: String) -> bool: return argument.begins_with(ARGUMENT))
+	)
 
 
 func _ready() -> void:
