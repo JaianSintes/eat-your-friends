@@ -47,7 +47,10 @@ func _process(delta: float) -> void:
 	position.y = _body.head().position.y + RISE
 	rotation.y += TAU * TURNS * delta
 	scale = Vector3.ONE * strength
-	_body.visual.rotation.z = sin(_left * TAU * SWAYS) * deg_to_rad(SWAY) * strength
+	# Its own camera goes with its head: it stays still for who does not want it to turn.
+	var does_sway: bool = GameConfig.settings.does_view_roll or not _body.view.is_active()
+	var sway: float = deg_to_rad(SWAY) * strength if does_sway else 0.0
+	_body.visual.rotation.z = sin(_left * TAU * SWAYS) * sway
 
 
 ## If it was already dizzy, it starts again.
