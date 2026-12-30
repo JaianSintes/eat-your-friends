@@ -40,9 +40,14 @@ var _middle_blend: float = 1.0 - exp(-TAU * HIGH_HZ / VoiceDevice.SAMPLE_RATE)
 ## Samples of 16 bits, one channel, as VoiceDevice gives them.
 func listen(sound: PackedByteArray) -> void:
 	for index: int in sound.size() >> 1:
-		if _pitches.size() >= ENOUGH:
+		if not is_learning():
 			return
 		_hear(sound.decode_s16(index * 2) / 32768.0)
+
+
+## It has not heard enough yet.
+func is_learning() -> bool:
+	return _pitches.size() < ENOUGH
 
 
 func is_known() -> bool:

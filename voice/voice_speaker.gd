@@ -78,10 +78,10 @@ func volume_from(place: Vector3) -> float:
 
 
 ## From now on it resembles another voice. Only for the ones with a place.
-func imitate(own: VoiceProfile, other: VoiceProfile) -> void:
+func imitate(own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData) -> void:
 	be_itself()
 	if _bus != null:
-		_filter = VoiceFilter.new(_bus.name, own, other)
+		_filter = VoiceFilter.new(_bus.name, own, other, data)
 
 
 func be_itself() -> void:

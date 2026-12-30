@@ -92,7 +92,7 @@ func _button(text: String, action: Callable) -> Button:
 func _say(id: String, imitated: String) -> void:
 	_speaker.be_itself()
 	if not imitated.is_empty():
-		_speaker.imitate(_profiles[id], _profiles[imitated])
+		_speaker.imitate(_profiles[id], _profiles[imitated], GameConfig.voice_filter)
 	_sound = _voices[id]
 	_said = 0
 
@@ -123,8 +123,10 @@ func _describe(id: String, sound: PackedByteArray) -> VoiceProfile:
 	profile.listen(sound)
 	var bands: PackedFloat64Array = profile.bands()
 	print(
-		"[booth] %s: %.0f Hz, bands %.1f %.1f %.1f dB"
-		% [id, profile.pitch(), bands[0], bands[1], bands[2]]
+		(
+			"[booth] %s: %.0f Hz, bands %.1f %.1f %.1f dB"
+			% [id, profile.pitch(), bands[0], bands[1], bands[2]]
+		)
 	)
 	return profile
 

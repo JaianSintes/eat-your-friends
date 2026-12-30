@@ -1,10 +1,9 @@
 class_name VoiceFilter
 extends RefCounted
-## Makes the voice of a bus resemble another one (TECH_SPEC §8.1): it moves its pitch, and makes its low,
-## middle and high parts louder or quieter. It only comes near: the accent and the way of talking
-## stay.
+## Makes the voice of a bus resemble another one (TECH_SPEC §8.1): it moves its pitch, and makes
+## its low, middle and high parts louder or quieter. It only comes near: the accent and the way of
+## talking stay.
 
-const DATA: VoiceFilterData = preload("res://data/voice/voice_filter.tres")
 const SEMITONES: float = 12.0
 ## The band of VoiceProfile of each one of AudioEffectEQ6: 32, 100, 320, 1000, 3200 and 10000 Hz.
 const BANDS: PackedInt32Array = [0, 0, 0, 1, 2, 2]
@@ -14,10 +13,8 @@ var _pitch: AudioEffectPitchShift = AudioEffectPitchShift.new()
 var _tone: AudioEffectEQ6 = AudioEffectEQ6.new()
 
 
-## It is taken out with `remove`, or it goes away with the bus. `data` can be another one to try it.
-func _init(
-	bus: StringName, own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData = DATA
-) -> void:
+## It is taken out with `remove`, or it goes away with the bus.
+func _init(bus: StringName, own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData) -> void:
 	_bus = bus
 	_pitch.pitch_scale = pow(2.0, semitones_between(own, other, data) / SEMITONES)
 	var gains: PackedFloat64Array = gains_between(own, other, data)
@@ -30,7 +27,7 @@ func _init(
 
 
 static func semitones_between(
-	own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData = DATA
+	own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData
 ) -> float:
 	var wanted: float = data.unknown_semitones
 	if own.is_known() and other.is_known():
@@ -40,7 +37,7 @@ static func semitones_between(
 
 ## Decibels for each band of VoiceProfile.
 static func gains_between(
-	own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData = DATA
+	own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData
 ) -> PackedFloat64Array:
 	var gains: PackedFloat64Array = [0.0, 0.0, 0.0]
 	if own.is_known() and other.is_known():

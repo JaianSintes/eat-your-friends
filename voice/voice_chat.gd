@@ -54,7 +54,9 @@ func _process(delta: float) -> void:
 	)
 	if not packet.is_empty():
 		_link.send(packet)
-		_learn(multiplayer.get_unique_id(), _device.decode(packet))
+		var own: VoiceProfile = _link.profile_of(multiplayer.get_unique_id())
+		if own.is_learning():
+			own.listen(_device.decode(packet))
 	_set_speaking(multiplayer.get_unique_id(), _capture.is_speaking)
 	for player_id: int in _speakers:
 		_speakers[player_id].gain_db = _link.volumes.gain_db(player_id)
@@ -94,7 +96,9 @@ func place(player_id: int, head: Node3D) -> void:
 func imitate(player_id: int, other_id: int) -> void:
 	_imitated[player_id] = other_id
 	if _speakers.has(player_id):
-		_speakers[player_id].imitate(_link.profile_of(player_id), _link.profile_of(other_id))
+		_speakers[player_id].imitate(
+			_link.profile_of(player_id), _link.profile_of(other_id), GameConfig.voice_filter
+		)
 
 
 func stop_imitating(player_id: int) -> void:
@@ -145,7 +149,7 @@ func _on_received(player_id: int, packet: PackedByteArray) -> void:
 		return
 	var sound: PackedByteArray = _device.decode(packet)
 	if not sound.is_empty():
-		_learn(player_id, sound)
+		_link.profile_of(player_id).listen(sound)
 		_find_speaker(player_id).play(sound)
 
 
@@ -164,11 +168,6 @@ func _find_speaker(player_id: int) -> VoiceSpeaker:
 	if _imitated.has(player_id):
 		imitate(player_id, _imitated[player_id])
 	return speaker
-
-
-## What it would take to imitate it. It costs nothing once it knows enough.
-func _learn(player_id: int, sound: PackedByteArray) -> void:
-	_link.profile_of(player_id).listen(sound)
 
 
 func _set_speaking(player_id: int, value: bool) -> void:

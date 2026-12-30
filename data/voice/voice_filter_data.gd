@@ -1,6 +1,6 @@
 class_name VoiceFilterData
 extends Resource
-## How the voice of who imitates another one changes (GDD, Annex A.8).
+## How the voice of who imitates another one changes (GDD, Annex A.7).
 
 ## From 0 to 1. With 0 there is no filter.
 @export_range(0.0, 1.0) var strength: float = 1.0
