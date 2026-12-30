@@ -139,7 +139,7 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 ### 3.3 Victoria y final
 
-**En juego** significa: ni escapado ni eliminado. Incluye a quien va cargado por el chef y a quien está macerando. **Libre** significa: en juego y sin capturar.
+**En juego** significa: ni escapado ni eliminado. Incluye a quien va cargado por el chef y a quien está en un puesto, aunque su plato esté listo. **Libre** significa: en juego y sin capturar.
 
 | Quién | Gana si… |
 |---|---|
@@ -152,9 +152,9 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 **Reglas de eliminación:**
 
-1. Un ingrediente queda eliminado al llegar a su número de capturas (2, o 3 en el caso del Filete) o si nadie lo rescata en 90 s.
+1. Un ingrediente queda eliminado al llegar a su número de capturas (2, o 3 en el caso del Filete). **[C]** También cuando el chef se come su plato listo (§5.3): hoy, un plato listo espera sin límite.
 2. Si capturan al **último ingrediente en juego**, queda eliminado al instante, sea cual sea su número de capturas. También el Filete.
-3. **Si no queda ningún ingrediente libre, todos los capturados quedan eliminados al instante** (`B3-D24`). Generaliza la regla anterior: nadie podría rescatarlos, y esperar 90 s sería tiempo muerto.
+3. **Si no queda ningún ingrediente libre, todos los capturados quedan eliminados al instante** (`B3-D24`). Generaliza la regla anterior: nadie podría rescatarlos, y esperar sería tiempo muerto.
 
 **Tras cerrarse la salida** (`B3-D25`, **INICIAL**: el autor prevé revisarla en los playtests). Si quedan dos o más ingredientes, el chef recibe la posición de todos cada 10 s. La cuenta de 90 s sigue empezando solo cuando queda uno. Sin esta regla, dos ingredientes escondidos podrían alargar la partida sin límite, porque ya no tendrían ningún objetivo.
 
@@ -215,7 +215,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
-2. Ingrediente macerando.
+2. Ingrediente en un puesto: esperando el aliño, macerando o listo.
 3. La salida, si está abierta.
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
@@ -234,7 +234,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele y lleva objetos (§7.4). Nada más. También aliña (§6.1). **[C]** Comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
+- Se mueve, agarra, huele, lleva objetos (§7.4) y aliña (§6.1). Nada más. **[C]** Comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
