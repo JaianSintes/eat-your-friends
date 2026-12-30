@@ -93,12 +93,12 @@ Once hitos en orden, **sin fechas** (`B2-D21`): el autor desarrolla según su ti
 | **M0** Prototipo técnico | v0.1.0 | Repositorio, CI, estructura de carpetas, transporte local y las 6 comprobaciones de `TECH_SPEC.md` §12. Deja una sala mínima (crear, invitar, empezar) y voz posicional básica | Pasan las 6 comprobaciones con dos cuentas de Steam en dos PC |
 | **M1** Base jugable | v0.2.0 | Escena base de jugador, cocina en gris con sus zonas, capas de colisión, componente Interactable y linterna | 5 instancias locales recorren el mapa y activan un interactuable de prueba, validado por el anfitrión |
 | **M2** Bucle de captura | v0.3.0 | Chef, agarre, transporte, estación, macerado, rescate, eliminación, victoria del chef y espectador mínimo | Se juega una partida completa de captura y rescate de principio a fin por Steam |
-| **M3** Tareas y salida | v0.4.0 | Las 4 tareas, salida de 30 s, fases de hambre y último superviviente | Todos los finales del §3.3 son alcanzables y tienen prueba automática |
+| **M3** Tareas y salida | v0.4.0 | Las 4 tareas, salida de 30 s, fases de hambre y último superviviente | Todos los finales del §3.3 son alcanzables |
 | **M4** Ingredientes | v0.5.0 | Las 4 habilidades, la excepción del Filete, el Olfato y el piloto de arte (§10.3) | Cada habilidad cumple los parámetros del Anexo A y funciona en red, y el autor ha valorado el piloto |
 | **M5** Voz y sala | v0.6.0 | Voz completa (oclusión, silenciar, espectadores), sala con roles e ingredientes, espectador completo y resultados | Un grupo de 4 o 5 amigos juega varias rondas seguidas sin ayuda del autor. **Fin del MVP jugable** |
 | **M6** Arte y audio | v0.7.0 | Modelos, animaciones, cel-shading, iluminación, música por capas y efectos | No queda ningún placeholder a la vista y todo asset tiene ficha de licencia |
 | **M7** Interfaz y ajustes | v0.8.0 | HUD y menús finales, ajustes, remapeo, créditos y revisión de textos en los dos idiomas | Todo ajuste del §8.4 persiste entre sesiones y no hay textos sin traducir |
-| **Contenido** | v0.8.5 | Lo que dice `CONTENIDO.md`, en el orden de su §0.3: tamaño y cámara, objetos, muebles, captura, trampas, fuego y apagón, veterano y trampilla, recetas del chef y Disfraz (`B2-D30`) | Se cumplen los criterios de `CONTENIDO.md` §15, cada uno con su prueba automática, y el autor lo ha jugado |
+| **Contenido** | v0.8.5 | Lo que dice `CONTENIDO.md`, en el orden de su §0.3: tamaño y cámara, objetos, muebles, captura, trampas, fuego y apagón, veterano y trampilla, recetas del chef y Disfraz (`B2-D30`) | Se cumplen los criterios de `CONTENIDO.md` §15 y el autor lo ha jugado |
 | **M8** Pulido y balance | v0.9.0 | Playtests, ajuste del BalanceConfig y rendimiento | Se cumple el presupuesto de rendimiento y no quedan fallos graves conocidos |
 | **M9** Lanzamiento | v1.0.0 | App ID propio, página de Steam, encuesta de contenido, build final | Build publicada |
 

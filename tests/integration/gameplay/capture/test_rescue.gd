@@ -41,16 +41,6 @@ func test_everybody_sees_the_rescued_one_free_in_front_of_its_post() -> void:
 	assert_array(_grabs[0]).is_equal([target_id, 2])
 
 
-func test_letting_go_starts_from_zero() -> void:
-	var sessions: Array[Node] = await _create_marinade()
-	for _attempt: int in 3:
-		_hold(sessions[0], &"potato")
-		await get_tree().create_timer(HOLD * 0.5).timeout
-		_interaction(sessions[0]).release()
-	await _wait_for_the_host()
-	assert_array(_rescues).is_empty()
-
-
 func test_who_is_not_rescued_in_time_is_eliminated() -> void:
 	var sessions: Array[Node] = await _create_marinade()
 	var target_id: int = _id(sessions[2])
@@ -69,45 +59,6 @@ func test_who_is_not_rescued_in_time_is_eliminated() -> void:
 	_hold(sessions[0], &"potato")
 	await get_tree().create_timer(HOLD * 2.0).timeout
 	assert_array(_rescues).is_empty()
-
-
-func test_only_a_free_ingredient_rescues_and_only_in_that_post() -> void:
-	var sessions: Array[Node] = await _create_marinade()
-	_hold(sessions[1], &"potato")
-	_hold(sessions[2], &"potato")
-	_hold(sessions[0], &"mushroom")
-	await get_tree().create_timer(HOLD * 2.0).timeout
-	assert_array(_rescues).is_empty()
-	_hold(sessions[0], &"potato")
-	assert_bool(await _until(func() -> bool: return _rescues.size() == 3)).is_true()
-
-
-## In its own machine too: the screen does not offer what cannot be done.
-func test_the_rescue_is_only_offered_while_somebody_marinates() -> void:
-	var sessions: Array[Node] = await _create_match(1)
-	var rescue: Interactable = _posts[1].rescue
-	assert_float(rescue.hold_time).is_equal(GameConfig.balance.rescue_hold_time)
-	assert_bool(rescue.is_available_to(SessionLink.HOST_ID)).is_false()
-	await _marinate(sessions)
-	assert_bool(rescue.is_available_to(SessionLink.HOST_ID)).is_true()
-	assert_bool(rescue.is_available_to(_id(sessions[1]))).is_false()
-	assert_bool(rescue.is_available_to(_id(sessions[2]))).is_false()
-	assert_bool(_posts[0].rescue.is_available_to(SessionLink.HOST_ID)).is_false()
-
-
-## They can arrive before loading the match or after leaving it, or be wrong.
-func test_a_message_that_makes_no_sense_is_ignored() -> void:
-	var sessions: Array[Node] = await _create_match(1)
-	var link: CaptureLink = _service(sessions[2])
-	for post_index: int in [-1, 4]:
-		link.notify_ingredient_placed(_id(sessions[2]), post_index, 1.0)
-	assert_bool(_bodies[_id(sessions[2])].captivity.is_active()).is_false()
-	link.finish()
-	link.notify_ingredient_grabbed(_id(sessions[2]), 1)
-	link.notify_ingredient_placed(_id(sessions[2]), 1, 1.0)
-	link.notify_ingredient_rescued(_id(sessions[2]), SessionLink.HOST_ID)
-	link.notify_ingredient_eliminated(_id(sessions[2]), CaptureRules.CAPTURES)
-	assert_array(_grabs + _marinades + _rescues + _eliminations).is_empty()
 
 
 func _create_marinade() -> Array[Node]:

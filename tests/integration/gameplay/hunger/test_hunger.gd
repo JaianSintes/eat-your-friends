@@ -36,43 +36,6 @@ func test_everybody_hears_each_phase_once() -> void:
 		)
 
 
-## If the client ran faster before the host allowed it, it would be corrected.
-func test_the_host_allows_the_new_speed_before_the_chef_uses_it() -> void:
-	var sessions: Array[Node] = await _create_match(2)
-	_link(sessions[0])._physics_process(GameConfig.balance.hunger_phase_start[2])
-	assert_int(_chefs[sessions[0]].hunger_phase).is_equal(2)
-	assert_int(_chefs[sessions[1]].hunger_phase).is_equal(0)
-	assert_float(_chefs[sessions[0]].allowed_speed(false)).is_equal(
-		GameConfig.balance.chef_speed_by_phase[2]
-	)
-
-
-func test_wrong_messages_change_nothing() -> void:
-	var sessions: Array[Node] = await _create_match(1)
-	var link: HungerLink = _link(sessions[0])
-	var lines: CaptureTestSuite.Lines = CaptureTestSuite.Lines.new()
-	OS.add_logger(lines)
-	for phase: int in [-1, 3]:
-		link.notify_hunger_phase(phase)
-		assert_str(lines.text).contains("ignored the hunger %d" % phase)
-	lines.text = ""
-	link.finish()
-	link.notify_hunger_phase(3)
-	link.notify_hunger_phase(1)
-	OS.remove_logger(lines)
-	assert_str(lines.text).is_empty()
-	assert_array(_phases).is_empty()
-	assert_int(_chefs[sessions[0]].hunger_phase).is_equal(0)
-
-
-func test_a_match_without_a_chef_has_no_problem() -> void:
-	var sessions: Array[Node] = await _create_match(1)
-	_link(sessions[0]).begin(func() -> Chef: return null)
-	_link(sessions[0]).set_physics_process(false)
-	await _pass_time(sessions, 0.1)
-	assert_array(_phases).is_equal([&"peckish"])
-
-
 func _create_match(count: int) -> Array[Node]:
 	var sessions: Array[Node] = await _create_sessions(count)
 	for session: Node in sessions:

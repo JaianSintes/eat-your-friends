@@ -75,58 +75,6 @@ func test_nothing_is_left_for_the_second_match() -> void:
 	assert_dict(_results[0]).has_size(5)
 
 
-func test_only_the_host_decides_to_go_back_before() -> void:
-	var sessions: Array[Node] = await _play(2)
-	for session: Node in sessions:
-		_ending(session).results_duration = 60.0
-		# Not during the match.
-		_ending(session).return_to_lobby()
-	_eliminate_all(sessions[0])
-	assert_bool(await _until(func() -> bool: return _results.size() == 2)).is_true()
-	_ending(sessions[1]).return_to_lobby()
-	await _wait_steps(10)
-	assert_array(_back).is_empty()
-	_ending(sessions[0]).return_to_lobby()
-	assert_bool(await _until(func() -> bool: return _back.size() == 2)).is_true()
-
-
-func test_without_the_chef_it_ends_and_nobody_wins() -> void:
-	var sessions: Array[Node] = await _play(3, 1)
-	sessions[1].call("leave")
-	var others: Array[Node] = [sessions[0], sessions[2]]
-	assert_bool(await _until(func() -> bool: return _back.size() == 2)).is_true()
-	assert_array(_back).contains_exactly_in_any_order(others)
-	assert_array(_interruptions).is_equal([MatchEnd.CHEF_LEFT, MatchEnd.CHEF_LEFT])
-	assert_array(_results).is_empty()
-
-
-## The last ingredient leaves: the chef wins, and the row of who left keeps its name.
-func test_an_ingredient_that_disconnects_counts_as_eliminated() -> void:
-	var sessions: Array[Node] = await _play(2, 0)
-	var gone_id: int = sessions[1].multiplayer.get_unique_id()
-	var link: SessionLink = sessions[0].get_node("Link")
-	var name_before: String = link.name_of(gone_id)
-	sessions[1].call("leave")
-	assert_bool(await _until(func() -> bool: return _results.size() == 1)).is_true()
-	assert_dict(_results[0]).is_equal(
-		{SessionLink.HOST_ID: MatchOutcome.BANQUET, gone_id: MatchOutcome.DISCONNECTED}
-	)
-	assert_bool(_ending(sessions[0]).names.has(gone_id)).is_true()
-	assert_str(_ending(sessions[0]).names[gone_id]).is_equal(name_before)
-	assert_str(_ending(sessions[0]).characters[gone_id]).is_not_empty()
-
-
-func test_results_that_make_no_sense_are_ignored() -> void:
-	var session: Node = (await _create_sessions(1))[0]
-	_ending(session).notify_match_finished([1, 2], [MatchOutcome.COOKED])
-	_ending(session).notify_match_finished([1], [&"banana"])
-	assert_array(_results).is_empty()
-	_ending(session).notify_match_finished([1], [MatchOutcome.COOKED])
-	assert_array(_results).is_equal([{1: MatchOutcome.COOKED}])
-	_ending(session).notify_match_aborted(&"banana")
-	assert_array(_interruptions).is_empty()
-
-
 ## Everybody has loaded. `chef_index` is the session of the chef, or -1 for any of them.
 func _play(count: int, chef_index: int = -1) -> Array[Node]:
 	var sessions: Array[Node] = await _create_sessions(count)

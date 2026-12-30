@@ -62,18 +62,6 @@ func _create_session(session: Node = Session.new()) -> Node:
 	return session
 
 
-## It stays connected, but it stops answering, like a frozen process.
-func _silence(session: Node) -> void:
-	session.get_node("Link").set_process(false)
-
-
-## The peer has no multiplayer of its own, so it is updated by hand.
-func _host_has_peers(host: Node, peer: MultiplayerPeer, count: int) -> bool:
-	if peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
-		peer.poll()
-	return host.multiplayer.get_peers().size() == count
-
-
 func _players(session: Node) -> PackedInt32Array:
 	return session.call("players")
 

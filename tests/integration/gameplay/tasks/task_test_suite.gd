@@ -140,45 +140,6 @@ func _id(session: Node) -> int:
 	return session.multiplayer.get_unique_id()
 
 
-## What the host says of each message of who walks between two places, with those metres
-## between two of them. The body goes some messages behind.
-func _walk(player_id: int, from: Vector3, to: Vector3, step: float) -> Array[StringName]:
-	const BEHIND: int = 4
-	var body: PlayerBase = _bodies[player_id]
-	var now: Array[float] = [0.0]
-	var places: Array[Vector3] = []
-	var problems: Array[StringName] = []
-	body.sync.clock = func() -> float: return now[0]
-	body.sync.buffer.clear()
-	body.teleport(from)
-	body.sync.start_checking(body.global_position)
-	await _wait_for_the_host()
-	var way: Vector3 = from
-	while not way.is_equal_approx(to):
-		way = way.move_toward(to, step)
-		now[0] += 1.0 / MovementSync.SENDS_PER_SECOND
-		places.append(way)
-		var state: MovementState = MovementState.create(now[0], places[-1], Vector2.ZERO, false)
-		var problem: StringName = body.sync.find_problem(state)
-		if not problem.is_empty():
-			problems.append(problem)
-			break
-		body.sync.buffer.add(state, now[0])
-		body.global_position = places[maxi(places.size() - BEHIND, 0)]
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-	return problems
-
-
-## The margin after closing passes, without waiting for it.
-func _let_the_gates_forget(sessions: Array[Node]) -> void:
-	for session: Node in sessions:
-		for gate: Gate in _levels[session].find_children("*", "Gate", true, false):
-			# In the game it passes by itself.
-			assert_bool(gate.is_physics_processing()).is_true()
-			gate._physics_process(Gate.LATE)
-
-
 ## The messages arrive with the drawn frames, and the level sees them in its next physics step:
 ## when a test starts, several of those steps can pass in only one frame.
 func _wait_for_the_host() -> void:

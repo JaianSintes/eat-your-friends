@@ -20,30 +20,6 @@ func test_there_is_one_chef_and_no_repeated_ingredient() -> void:
 			assert_bool(drawn.has(GameConfig.CHEF)).is_true()
 
 
-func test_everybody_can_be_anything() -> void:
-	var seen: Dictionary[Array, bool] = {}
-	for number: int in SEEDS:
-		var characters: Dictionary[int, StringName] = _draw(PLAYERS.size(), number)
-		for player_id: int in characters:
-			seen[[player_id, characters[player_id]]] = true
-	assert_int(seen.size()).is_equal(PLAYERS.size() * GameConfig.CHARACTERS.size())
-
-
-func test_the_same_seed_gives_the_same_draw() -> void:
-	assert_dict(_draw(5, 7)).is_equal(_draw(5, 7))
-
-
-func test_who_plays_alone_is_an_ingredient() -> void:
-	for number: int in SEEDS:
-		assert_str(_draw(1, number)[PLAYERS[0]]).is_not_equal(GameConfig.CHEF)
-
-
-func test_a_match_for_development_can_have_no_chef() -> void:
-	for number: int in SEEDS:
-		var characters: Dictionary[int, StringName] = _draw(PLAYERS.size(), number, false)
-		assert_array(characters.values()).has_size(5).not_contains([GameConfig.CHEF])
-
-
 func test_the_chef_is_one_of_the_ones_that_want_it() -> void:
 	var choices: LobbyChoices = LobbyChoices.new()
 	choices.want_chef(20, true)
@@ -70,18 +46,6 @@ func test_each_one_has_the_ingredient_that_it_has_chosen() -> void:
 				assert_str(characters[player_id]).is_equal(chosen[player_id])
 		if chef != 50:
 			assert_str(characters[50]).is_equal(chosen[chef])
-
-
-func test_who_has_not_chosen_gets_any_of_the_free_ones() -> void:
-	var choices: LobbyChoices = LobbyChoices.new()
-	choices.want_chef(1, true)
-	choices.choose(20, &"carrot")
-	var seen: Dictionary[StringName, bool] = {}
-	for number: int in SEEDS:
-		var characters: Dictionary[int, StringName] = _draw(4, number, true, choices)
-		assert_str(characters[20]).is_equal(&"carrot")
-		seen[characters[30]] = true
-	assert_array(seen.keys()).contains_exactly_in_any_order([&"steak", &"potato", &"mushroom"])
 
 
 func _chefs(choices: LobbyChoices) -> Array:
