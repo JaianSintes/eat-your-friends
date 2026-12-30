@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="flower_pot"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/rock.tscn" id="rock"]
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_container.glb" id="sm_container"]
+[ext_resource type="PackedScene" path="res://gameplay/fire/extinguisher_station.tscn" id="extinguisher"]
 
 [sub_resource type="BoxShape3D" id="zone1"]
 size = Vector3(45, 3.5, 12)
@@ -381,6 +382,9 @@ light_energy = 1.1
 light_specular = 0.0
 omni_range = 9.0
 omni_attenuation = 0.6
+
+[node name="ExtinguisherStation" parent="." instance=ExtResource("extinguisher")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.5, 0, 11.64)
 
 [node name="Grate3" type="Marker3D" parent="." groups=["task_grate"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16, 0, 11.4)

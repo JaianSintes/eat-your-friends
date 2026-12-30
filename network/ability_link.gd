@@ -120,6 +120,12 @@ func stop() -> void:
 	request_ability_end.rpc_id(SessionLink.HOST_ID)
 
 
+## Only on the host: the same push as the one of a Dash, that way.
+func knock_down(player_id: int, way: Vector3) -> void:
+	var dash: AbilityData = GameConfig.abilities[&"dash"]
+	push(player_id, way * dash.push_distance, dash.distance / dash.duration)
+
+
 ## Only on the host: a Dash knocks that player down, and everybody sees it.
 func push(player_id: int, way: Vector3, speed: float) -> void:
 	print("[ability] %d is pushed" % player_id)

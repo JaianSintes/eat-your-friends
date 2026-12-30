@@ -7,6 +7,8 @@ signal slot_chosen(slot: int)
 signal dropped
 ## Of what it has in its hand.
 signal used
+## The key is let go, or it cannot use it any more.
+signal use_ended
 signal charge_started
 ## Seconds with the key held.
 signal thrown(seconds: float)
@@ -21,6 +23,7 @@ var pockets: Pockets
 
 var _charged: float = NOT_CHARGING
 var _was_held: bool = false
+var _is_using: bool = false
 ## What it has asked for and the host has not said yet: the wheel can turn faster than that.
 var _asked: int = NO_SLOT
 var _waited: float = 0.0
@@ -41,6 +44,10 @@ func update(delta: float, intent: PlayerIntent, can_use: bool) -> void:
 		dropped.emit()
 	if is_ready and intent.wants_use:
 		used.emit()
+		_is_using = true
+	if _is_using and not (is_ready and intent.holds_use):
+		_is_using = false
+		use_ended.emit()
 	_charge(delta, intent.holds_throw, is_ready and not intent.is_interrupted)
 
 

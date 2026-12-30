@@ -15,6 +15,8 @@ const TRAP: StringName = &"trap"
 const OIL: StringName = &"oil"
 ## Used on a stove with oil, it lights it.
 const BURN: StringName = &"burn"
+## Used by the chef, it puts out a fire or knocks somebody down.
+const EXTINGUISH: StringName = &"extinguish"
 ## Used near the chef, it stuns it.
 const ATTACK: StringName = &"attack"
 

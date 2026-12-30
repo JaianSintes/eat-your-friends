@@ -78,6 +78,7 @@ func read_keys() -> PlayerIntent:
 	intent.wants_smell = Input.is_action_just_pressed("smell")
 	intent.wants_drop = Input.is_action_just_pressed("drop_item")
 	intent.wants_use = Input.is_action_just_pressed("use_item")
+	intent.holds_use = Input.is_action_pressed("use_item")
 	intent.holds_throw = Input.is_action_pressed("throw_item")
 	intent.slot_step = (
 		int(Input.is_action_just_pressed("slot_next"))

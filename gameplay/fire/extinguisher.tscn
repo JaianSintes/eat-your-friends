@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/fire/extinguisher.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.82, 0.149, 0.106, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.13, 0.13, 0.14, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.95, 0.93, 0.88, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="green"]
+shading_mode = 0
+albedo_color = Color(0.25, 0.85, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="warning"]
+shading_mode = 0
+albedo_color = Color(1, 0.75, 0.1, 1)
+
+[sub_resource type="CapsuleMesh" id="tank"]
+material = SubResource("red")
+radius = 0.09
+height = 0.36
+radial_segments = 16
+rings = 4
+
+[sub_resource type="CylinderMesh" id="label"]
+material = SubResource("white")
+top_radius = 0.092
+bottom_radius = 0.092
+height = 0.1
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="valve"]
+material = SubResource("black")
+size = Vector3(0.05, 0.06, 0.12)
+
+[sub_resource type="CylinderMesh" id="nozzle"]
+material = SubResource("black")
+top_radius = 0.035
+bottom_radius = 0.018
+height = 0.12
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="full"]
+material = SubResource("green")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.012
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="empty"]
+material = SubResource("warning")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.012
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_foam"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.97, 0.97, 0.95, 1)
+disable_fog = true
+
+[sub_resource type="SphereMesh" id="bubble"]
+material = SubResource("mat_foam")
+radius = 0.09
+height = 0.18
+radial_segments = 10
+rings = 5
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.25), 0.0, 1.5, 0, 0, Vector2(1, 1.7), 0.8, 0.0, 0, 0]
+max_value = 2.0
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grow_texture"]
+curve = SubResource("grow")
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="fade_texture"]
+gradient = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="spray"]
+direction = Vector3(0, 0, -1)
+spread = 11.0
+initial_velocity_min = 4.0
+initial_velocity_max = 5.5
+damping_min = 3.0
+damping_max = 4.0
+gravity = Vector3(0, -1.5, 0)
+scale_curve = SubResource("grow_texture")
+color_ramp = SubResource("fade_texture")
+
+[node name="Extinguisher" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Tank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("tank")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+mesh = SubResource("label")
+
+[node name="Valve" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -0.02)
+mesh = SubResource("valve")
+
+[node name="Nozzle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.38, -0.13)
+mesh = SubResource("nozzle")
+
+[node name="Full" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.385, 0.045)
+mesh = SubResource("full")
+
+[node name="Empty" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.385, 0.045)
+mesh = SubResource("empty")
+
+[node name="Foam" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -0.2)
+cast_shadow = 0
+emitting = false
+amount = 48
+lifetime = 0.7
+visibility_aabb = AABB(-2, -2, -4, 4, 4, 5)
+process_material = SubResource("spray")
+draw_pass_1 = SubResource("bubble")
