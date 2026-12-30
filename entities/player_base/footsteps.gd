@@ -133,7 +133,7 @@ func _is_on_floor() -> bool:
 ## It is only quiet if all of it was walked crouched: otherwise, who changes its posture again and
 ## again would be fast and quiet. To slow down only when the foot goes down does not help either.
 func _take_step() -> void:
-	var is_chef: bool = _body is Chef
+	var is_chef: bool = Chef.is_seen_as(_body)
 	var is_crouched: bool = is_equal_approx(_done_crouched, _done)
 	var is_sprinting: bool = _done_sprinting > _done * 0.5
 	gain_db = own_gain(_body)

@@ -40,7 +40,7 @@ func find_room(from: Vector3, way: Vector3) -> Vector3:
 
 ## An ingredient can be there, or next to it with nothing in between, as beside a counter.
 func can_be_reached(place: Vector3) -> bool:
-	if place.y > GameConfig.balance.max_standing_height + SKIN or _is_forbidden(place):
+	if place.y > GameConfig.balance.max_standing_height + SKIN or is_forbidden(place):
 		return false
 	if _can_stand_at(place):
 		return true
@@ -66,11 +66,12 @@ func _can_stand_at(place: Vector3) -> bool:
 	return (
 		_space.intersect_shape(query).all(_is_open_furniture)
 		and not _cast(place + Vector3.UP * SKIN, place + Vector3.DOWN * SKIN).is_empty()
-		and not _is_forbidden(place)
+		and not is_forbidden(place)
 	)
 
 
-func _is_forbidden(place: Vector3) -> bool:
+## Getting there needs a task.
+func is_forbidden(place: Vector3) -> bool:
 	var query: PhysicsPointQueryParameters3D = PhysicsPointQueryParameters3D.new()
 	query.position = place + Vector3.UP * SKIN
 	query.collision_mask = CollisionLayers.TRIGGERS

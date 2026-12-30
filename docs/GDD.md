@@ -223,7 +223,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
 
-**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan, con los ojos cerrados y los brazos y las piernas sueltos (`B3-D67`). Durante esos 1,5 s no pueden hacer nada, sueltan lo que llevan en la mano y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
+**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan, con los ojos cerrados y los brazos y las piernas sueltos (`B3-D67`). Durante esos 1,5 s no pueden hacer nada, sueltan lo que llevan en la mano y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta, salvo que vaya disfrazado (§5.6). A cambio de una habilidad más floja, hay que capturarlo una vez más.
 
 ---
 
@@ -232,10 +232,10 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 ### 5.1 Movimiento
 
 - Notablemente más grande que los ingredientes: no cabe por los huecos pequeños.
-- Con el plato Chili de las prisas corre un 15 % más (§6.6). **[C]** Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
+- Con el plato Chili de las prisas corre un 15 % más (§6.6). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta y corre como él (§5.6).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1), pone trampas (§7.6), usa el extintor (§7.7) y cocina (§6.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5).
+- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1), pone trampas (§7.6), usa el extintor (§7.7), cocina (§6.6) y se disfraza (§5.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -275,6 +275,25 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 ### 5.5 Qué sabe el chef
 
 Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas ni marcadores en el mundo**, tampoco el chef (`B3-D39`). Él vigila y escucha. Los ingredientes exploran, se lo cuentan por voz o usan la Visión de la Zanahoria.
+
+### 5.6 Disfraz (`Disguise`)
+
+Con el **Pastel camaleón** (§6.6), el chef se hace pasar **una vez** por uno de los ingredientes, durante **60 s** (`B3-D103`). Con **R** abre una rueda con los que estén libres y elige uno. No puede con alguien en brazos, comiendo, oliendo ni aturdido.
+
+- **Es como él:** su aspecto de ese momento, también si ya lo cocinaron, su tamaño, su velocidad, su salto, su resistencia, su linterna y su habilidad. Cabe por los huecos, y la Embestida lo derriba como a los demás.
+- **Habla con un filtro de voz**, que la acerca a la del imitado (`B3-D123`).
+- **Puede** agarrar, con el mismo alcance de siempre, coger lo que llevan los dos bandos, usar objetos y abrir y cerrar muebles.
+- **No puede** hacer tareas ni misiones, salir, rescatar, esconderse en un mueble, oler, cocinar, aliñar, comer ni atrancar muebles (`B3-D137`).
+- **Conserva sus objetos.** Las trampas y el extintor, que un ingrediente no puede llevar, no se ven en su mano ni se usan. Sus trampas no le afectan.
+- **Nada lo delata** (`B3-D105`): la música de tensión no lo tiene en cuenta, sus pasos suenan como los de un ingrediente, el veterano no se esconde, y el HUD de quien lleva un cuchillo no avisa de que lo alcanza.
+
+**Se acaba** a los 60 s, si un ingrediente le ataca o si agarra a alguien:
+
+- **Si le atacan** (§6.5), vuelve a ser chef y queda aturdido. Con el Estofado no lo aturden, pero se lo quitan igual, y el cuchillo se gasta.
+- **Si agarra**, vuelve a ser chef con el ingrediente en brazos.
+- **Vuelve en el suelo más cercano donde quepa de pie**, si estaba sobre un mueble o en un hueco.
+
+Si capturan al imitado o se va, el chef sigue disfrazado.
 
 ---
 
@@ -330,7 +349,7 @@ Es comida, no carne humana. **Sí:** peladuras, dorado, vapor, humo, lágrimas d
 
 Los ingredientes tienen dos armas (`B3-D106`):
 
-- **El cuchillo**, de cerca: clic izquierdo a **1,5 m** o menos del chef, mirando hacia él y sin un muro en medio. El HUD avisa cuando llega. Se gasta solo si acierta, y reaparece como lo demás (§7.4).
+- **El cuchillo**, de cerca: clic izquierdo a **1,5 m** o menos del chef, mirando hacia él y sin un muro en medio. El HUD avisa cuando llega, menos si el chef va disfrazado (§5.6). Se gasta solo si acierta, y reaparece como lo demás (§7.4).
 - **Un plato** lanzado que le da. Se rompe, como siempre.
 
 El **cuchillo jamonero**, un premio del veterano, lo aturde más y no se gasta (§7.10).
@@ -354,14 +373,14 @@ El chef puede cocinar **doce platos** en los cinco aparatos de la cocina princip
 
 Lo de dentro se ve, con el color de cada cosa, y un piloto dice si cocina (naranja) o si está a punto (verde). La Tarta cerrojo (huevo y harina) está dentro del Pastel camaleón: para hacer el pastel, primero va el pimiento o el queso.
 
-**Las ventajas** (`B3-D101`) duran toda la partida y se acumulan, una de cada: repetir un plato no da nada más. La del Caldo exprés se gasta, y se consigue cocinándolo otra vez. El HUD del chef dice cuáles tiene, y el libro, qué da cada plato.
+**Las ventajas** (`B3-D101`) duran toda la partida y se acumulan, una de cada: repetir un plato no da nada más. Las del Caldo exprés y el Pastel camaleón se gastan, y se consiguen cocinándolos otra vez. El HUD del chef dice cuáles tiene, y el libro, qué da cada plato.
 
 | Plato | Ventaja |
 |---|---|
 | Chili de las prisas | Corre un 15 % más: de 6,5 a 7,48 m/s, y en la fase 3, de 7,0 a 8,05 |
-| Pastel camaleón | **[C]** Un uso del Disfraz (`CONTENIDO.md` §11). Hasta entonces no da nada |
+| Pastel camaleón | Un uso del Disfraz (§5.6) |
 | Adobo relámpago | El macerado pasa de 90 a 60 s. Quien ya estuviera macerando sigue con el suyo |
-| Estofado de piel dura | Los cuchillos, el jamonero incluido, y los objetos lanzados no le hacen nada: ni lo aturden ni le manchan la pantalla. El cuchillo no se gasta, y su HUD avisa al ingrediente |
+| Estofado de piel dura | Los cuchillos, el jamonero incluido, y los objetos lanzados no le hacen nada: ni lo aturden ni le manchan la pantalla. El cuchillo no se gasta, y su HUD avisa al ingrediente. El Disfraz sí se lo quitan (§5.6) |
 | Sopa de nariz fina | Al oler, además del rastro, siluetas (§5.3) |
 | Espaguetis larguiruchos | Agarra a 2,2 m en vez de a 1,8 (§5.2). Solo al agarrar a alguien |
 | Helado ignífugo | El humo no le tapa la vista, y apaga el fuego sin extintor, con E durante 4 s en el fogón que arde. La alarma le afecta igual (§7.7) |
@@ -532,7 +551,7 @@ Todos leen que no hay luz: los ingredientes, qué se ha parado, y el chef, dónd
 Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a los demás delante de su armario. Es una ruta **opcional** (`B3-D95`).
 
 - **Su sitio** se sortea al empezar entre cuatro, en el comedor, el almacén, la cámara fría y la oficina y vestuario, y no cambia.
-- **Se esconde** en su armario cuando **ve al chef** a **8 m** o menos: hasta 60° a cada lado de donde mira y sin un muro en medio. Por la espalda no se entera. Sale cuando el chef se aleja a más de 8 m. Escondido no atiende, y no se le puede atrapar.
+- **Se esconde** en su armario cuando **ve al chef** a **8 m** o menos: hasta 60° a cada lado de donde mira y sin un muro en medio. Por la espalda no se entera. Sale cuando el chef se aleja a más de 8 m. Escondido no atiende, y no se le puede atrapar. El chef disfrazado no lo asusta (§5.6).
 - **Una misión activa por ingrediente**, distinta de las que tengan los demás y que no se puede cambiar. Se pide con E, y se entrega volviendo a hablar con él. Al entregarla, da la siguiente.
 - **Tres como máximo.** Si por las eliminaciones ya no se puede llegar a 7 entre todos, los que quedan pueden hacer más. Los escapes no lo cambian. Las entregadas por quien ya no está cuentan para el equipo.
 - **Si se vuelve imposible**, la cambia al momento por otra, y el HUD lo dice.
@@ -631,7 +650,7 @@ Minimalista. Muestra solo:
 - Que no hay luz, mientras dura el corte (§7.8).
 - La misión del ingrediente, o que ya puede volver con el veterano. Con el pincho en la mano, si se puede pinchar la pieza (§7.9).
 - El premio que se acaba de recibir y lo que hace: segundos invisible, con mantequilla, los que quedan sin poder ser agarrado, con conservante, o la espera del jamonero. Y al chef, que alguien se le ha resbalado (§7.10).
-- Las ventajas que tiene el chef por sus platos (§6.6).
+- Las ventajas que tiene el chef por sus platos (§6.6). Con el Disfraz, la tecla que lo usa y, una vez puesto, a quién se parece, cuánto le queda, y la habilidad y la resistencia del ingrediente (§5.6).
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
@@ -761,7 +780,7 @@ Cadenciosa y juguetona, de cocina, con percusión y ritmo ligero. Tres capas sin
 | Tensión | **Solo cada ingrediente** | Según la distancia al chef: empieza a 15 m y es máxima a 6 m. Si el chef va agachado, empieza a 6 m y es máxima a 2 m |
 | Hambre | Todos | Desde la fase 3 |
 
-El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La reducción cuando va agachado evita que la música delate su sigilo. **[C]** Al chef disfrazado no lo tiene en cuenta (§11). Un espectador oye la mezcla del jugador al que sigue.
+El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La reducción cuando va agachado evita que la música delate su sigilo. Al chef disfrazado no lo tiene en cuenta (§5.6). Un espectador oye la mezcla del jugador al que sigue.
 
 ### 11.2 Efectos mínimos
 
@@ -902,6 +921,7 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Ventajas | `express_cook_duration` | 10 (CERRADA) | s |
 | Ventajas | `lock_tart_duration` | 30 (CERRADA) | s |
 | Ventajas | `sous_croissant_item_slots` | 5 (CERRADA) | — |
+| Ventajas | `chef_disguise_duration` | 60 (CERRADA) | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -1019,7 +1039,7 @@ Cuántos hay (`copies`) y en qué zonas se sortean (`zones`). Los que no salen a
 
 ### A.7 `VoiceFilterData` (`data/voice/voice_filter.tres`)
 
-Cuánto cambia la voz del chef disfrazado (`B3-D123`). El Disfraz aún no está en el juego: es el [C] de `CONTENIDO.md` §11.
+Cuánto cambia la voz del chef disfrazado (`B3-D123`, §5.6).
 
 | Campo | Valor | Unidad |
 |---|---|---|

@@ -46,9 +46,10 @@ func find_target(chef: Chef) -> int:
 	return find_dish(chef) if prey == CaptureLink.NOBODY else prey
 
 
-## Whose dish is ready in front of the local chef, or NOBODY. Not with its arms full.
+## Whose dish is ready in front of the local chef, or NOBODY. Not with its arms full, nor in
+## disguise.
 func find_dish(chef: Chef) -> int:
-	if not capture.players_in(CaptureRules.Status.CARRIED).is_empty():
+	if chef.is_masked() or not capture.players_in(CaptureRules.Status.CARRIED).is_empty():
 		return CaptureLink.NOBODY
 	return _dish_in(StationPost.find_in_front_of(chef, chef.global_position, chef.input.yaw))
 
@@ -76,7 +77,7 @@ func notify_ingredient_eaten(player_id: int) -> void:
 
 ## Why it cannot, or empty.
 func _eat(player: PlayerBase, yaw: float) -> StringName:
-	if capture.rules == null or not player is Chef:
+	if capture.rules == null or not Chef.is_seen_as(player):
 		return NOT_THE_CHEF
 	var margin: float = GameConfig.balance.grab_latency_margin
 	var place: Vector3 = player.sync.latest_place()

@@ -19,9 +19,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_nothing_left -= delta
-	# With somebody in its arms it cannot smell.
-	visible = _capture.players_in(CaptureRules.Status.CARRIED).is_empty()
+	# With somebody in its arms it cannot smell, and neither can it in disguise.
 	var chef: Chef = _capture.find_chef() as Chef
+	var is_masked: bool = chef != null and chef.is_masked()
+	visible = _capture.players_in(CaptureRules.Status.CARRIED).is_empty() and not is_masked
 	if chef != null and chef.dizziness.is_active:
 		text = tr("UI_HUD_STUNNED")
 	elif _smell.is_smelling():

@@ -6,7 +6,7 @@ extends Node
 const MAX_PITCH: float = deg_to_rad(89.0)
 const SLOTS: int = 5
 ## What a wheel uses to choose. After closing it, they do nothing else until they are let go.
-const KEYS_OF_WHEEL: Array[StringName] = [&"use_item", &"throw_item", &"ability"]
+const KEYS_OF_WHEEL: Array[StringName] = [&"use_item", &"throw_item", &"ability", &"chef_disguise"]
 
 var yaw: float = 0.0
 var pitch: float = 0.0
@@ -76,6 +76,7 @@ func read_keys() -> PlayerIntent:
 	intent.wants_ability = Input.is_action_just_pressed("ability")
 	intent.holds_ability = Input.is_action_pressed("ability")
 	intent.wants_smell = Input.is_action_just_pressed("smell")
+	intent.wants_disguise = Input.is_action_just_pressed("chef_disguise")
 	intent.wants_drop = Input.is_action_just_pressed("drop_item")
 	intent.wants_use = Input.is_action_just_pressed("use_item")
 	intent.holds_use = Input.is_action_pressed("use_item")

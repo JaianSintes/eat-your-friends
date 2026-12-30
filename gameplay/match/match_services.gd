@@ -49,6 +49,8 @@ var hunger: HungerLink = HungerLink.new()
 var finale: FinaleLink = FinaleLink.new()
 ## What each ingredient can do.
 var abilities: AbilityLink = AbilityLink.new()
+## How the chef passes itself off as one of them.
+var disguise: DisguiseLink = DisguiseLink.new()
 ## How the chef finds them.
 var smell: SmellLink = SmellLink.new()
 ## The results, and the way back to the lobby.
@@ -81,6 +83,7 @@ func _init() -> void:
 		[hunger, "Hunger"],
 		[finale, "Finale"],
 		[abilities, "Abilities"],
+		[disguise, "Disguise"],
 		[smell, "Smell"],
 		[ending, "Ending"]
 	]:
@@ -90,6 +93,10 @@ func _init() -> void:
 	dressing.capture = capture
 	eating.capture = capture
 	stuns.capture = capture
+	stuns.disguise = disguise
+	disguise.capture = capture
+	disguise.abilities = abilities
+	disguise.hideouts = hideouts
 	uses.items = items
 	uses.users[ItemData.DRESS] = dressing.dress
 	uses.users[ItemData.TRAP] = traps.put
@@ -103,6 +110,7 @@ func _init() -> void:
 	finale.exit = exit
 	finale.fire = fire
 	abilities.capture = capture
+	abilities.disguise = disguise
 	smell.capture = capture
 	smell.fire = fire
 	uses.users[ItemData.OIL] = fire.pour
@@ -188,6 +196,7 @@ func start(get_players: Callable) -> void:
 	hunger.get_players = get_players
 	finale.get_players = get_players
 	abilities.get_players = get_players
+	disguise.get_players = get_players
 	smell.get_players = get_players
 	ending.get_players = get_players
 
@@ -224,6 +233,7 @@ func stop() -> void:
 	hunger.finish()
 	finale.finish()
 	abilities.finish()
+	disguise.finish()
 	smell.finish()
 
 

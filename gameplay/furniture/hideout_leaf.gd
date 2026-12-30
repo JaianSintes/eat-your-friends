@@ -34,7 +34,7 @@ func _init() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	_collision.shape = _box
-	_gate.is_free_for = func(player: PlayerBase) -> bool: return not player is Chef
+	_gate.is_free_for = func(player: PlayerBase) -> bool: return not Chef.is_seen_as(player)
 	for child: Node in [_collision, _gate, _look] as Array[Node]:
 		add_child(child)
 	touch.disabled = true

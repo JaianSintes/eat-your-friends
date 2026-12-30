@@ -106,10 +106,7 @@ func _describe_dishes(difficulty: int) -> String:
 			names.append(tr(ItemData.name_key_of(item)))
 		var appliance: String = tr(Appliance.NAME_KEY % String(recipe.appliance).to_upper())
 		var values: Array[String] = [tr(RecipeData.name_key_of(id)), appliance, ", ".join(names)]
-		var dish: String = tr("UI_RECIPES_DISH") % values
-		if id != ChefPerks.DISGUISE:
-			dish += "\n" + tr(RecipeData.effect_key_of(id))
-		lines.append(dish)
+		lines.append(tr("UI_RECIPES_DISH") % values + "\n" + tr(RecipeData.effect_key_of(id)))
 	return "\n\n".join(lines)
 
 
