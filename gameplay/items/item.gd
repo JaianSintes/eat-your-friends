@@ -175,9 +175,10 @@ func _find_hand(is_own: bool) -> Vector3:
 	return IN_HAND if is_own else IN_HAND_OF_OTHERS
 
 
-## Not with its hands full of something else, nor inside some closed furniture.
+## Not with its hands full of something else, inside some closed furniture or if it is invisible.
 func _is_seen_with(body: PlayerBase) -> bool:
-	return body.can_use_objects() and not body.captivity.is_sheltered
+	var is_hidden: bool = body.captivity.is_sheltered or body.is_invisible
+	return body.can_use_objects() and not is_hidden
 
 
 ## Between the last two steps, as the engine shows the bodies.

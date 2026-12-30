@@ -63,6 +63,21 @@ UI_HUD_MISSION_CHANGED,The other mission was not possible any more: the veteran 
 UI_HUD_MISSION_OVER,The veteran has nothing else for you,El veterano no tiene nada más para ti
 UI_HUD_PIERCE,Put the piece on the skewer,Pinchar la pieza
 UI_HUD_CANNOT_PIERCE,Carry one of its pieces in the other slot,Lleva una de sus piezas en el otro hueco
+ITEM_CLING_FILM,Cling film,Film transparente
+ITEM_PRESERVATIVE,Preservative,Conservante
+ITEM_BUTTER_BAR,Butter bar,Barra de mantequilla
+ITEM_HAM_KNIFE,Ham knife,Cuchillo jamonero
+UI_HUD_PRIZE,The veteran gives you a prize: %s,El veterano te da un premio: %s
+UI_HUD_WRAP,Become invisible,Volverte invisible
+UI_HUD_INVISIBLE,Invisible: %d s,Invisible: %d s
+UI_HUD_PRESERVE,Stand one more capture,Aguantar una captura más
+UI_HUD_PRESERVED,Preserved: you stand one more capture,Con conservante: aguantas una captura más
+UI_HUD_SPREAD,Spread butter on yourself,Untarte de mantequilla
+UI_HUD_SPREAD_ON_FRIEND,Spread butter on your companion,Untar de mantequilla a tu compañero
+UI_HUD_CANNOT_SPREAD,There is already butter there,Ahí ya hay mantequilla
+UI_HUD_BUTTERED,Buttered: the next grab slips,Con mantequilla: el próximo agarre resbala
+UI_HUD_SLIPPERY,You slip! Nobody can grab you: %d s,¡Resbalas! No te pueden agarrar: %d s
+UI_HUD_SLIPPED,It has slipped out of your hands!,¡Se te ha resbalado de las manos!
 UI_HUD_POWER,No light: the dishes and the stoves have stopped,Sin luz: los platos y los fogones están parados
 UI_HUD_POWER_CHEF,No light! Turn it on at the panel in the storage,¡Sin luz! Devuélvela en el cuadro del almacén
 UI_HUD_CANNOT_LIGHT_POWER,Without light the stoves do not work,Sin luz los fogones no funcionan

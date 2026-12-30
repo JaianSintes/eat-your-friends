@@ -114,6 +114,10 @@ const ASCENDING: Array[Array] = [
 @export var missions_for_map: int
 @export var veteran_hide_distance: float
 @export var veteran_view_angle: float
+@export var cling_film_duration: float
+@export var butter_grace_time: float
+@export var ham_knife_stun: float
+@export var ham_knife_cooldown: float
 @export var smoke_view_distance_ingredients: float
 
 @export_group("Voice, noise and music")

@@ -28,6 +28,7 @@ var _is_click_outside: bool = false
 @onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _use_label: UseLabel = %UseLabel
 @onready var _mission_label: MissionLabel = %MissionLabel
+@onready var _prize_label: PrizeLabel = %PrizeLabel
 @onready var _smoke: SmokeView = $Smoke
 @onready var _wheel: ChoiceWheel = %ChoiceWheel
 @onready var _voice: VoiceChat = $VoiceChat
@@ -57,7 +58,7 @@ func _ready() -> void:
 	NetSession.services.fire.begin()
 	var characters: Dictionary[int, StringName] = NetSession.cast()
 	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_touring()
-	spots += ExtinguisherStation.spots(get_tree())
+	spots += ExtinguisherStation.spots(get_tree()) + PrizeLink.spots()
 	NetSession.services.items.begin(self, _find_player, characters, spots)
 	NetSession.services.traps.begin(_find_player, characters)
 	NetSession.services.extinguisher.begin(_find_player)
@@ -66,6 +67,7 @@ func _ready() -> void:
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	NetSession.capture.begin(_find_player, characters)
+	NetSession.services.prizes.begin(_find_player)
 	NetSession.services.dressing.begin(characters)
 	NetSession.services.eating.begin(_find_player)
 	NetSession.services.stuns.begin(_find_player, NetSession.services.items.board)
@@ -148,6 +150,7 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		if book != null:
 			_recipes.watch(player, book, NetSession.services.dressing)
 		_countdowns.is_of_the_chef = is_chef
+		_prize_label.watch(player_id, is_chef, NetSession.services.prizes)
 		if is_chef:
 			player.item_keys.use_ended.connect(NetSession.services.extinguisher.let_go)
 			var eating: EatingLink = NetSession.services.eating
@@ -229,6 +232,7 @@ func _on_out_of_match(player_id: int) -> void:
 	if player_id == multiplayer.get_unique_id():
 		_spectator.start()
 		_mission_label.stop()
+		_prize_label.stop()
 		_role.stop()
 	_show_followed()
 
@@ -263,6 +267,7 @@ func _on_match_over() -> void:
 	_smell_label.stop()
 	_use_label.stop()
 	_mission_label.stop()
+	_prize_label.stop()
 	_smoke.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false

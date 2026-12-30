@@ -17,6 +17,8 @@ var is_crouched: bool = false
 var can_move: bool = true
 ## It looks like an object: it only looks around and speaks.
 var is_disguised: bool = false
+## Nobody else sees its body, for a prize of the veteran.
+var is_invisible: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
 var ability_keys: AbilityKeys = AbilityKeys.new()

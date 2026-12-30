@@ -104,7 +104,8 @@ func hint(player: PlayerBase) -> StringName:
 		return PUT_OUT
 	var target: PlayerBase = null if aim == NOTHING else _find_player.call(aim)
 	# It does not give away who looks like something else.
-	return &"" if target == null or target.is_disguised else SPRAY
+	var is_unseen: bool = target != null and (target.is_disguised or target.is_invisible)
+	return &"" if target == null or is_unseen else SPRAY
 
 
 ## How much of the fire that player has put out, from 0 to 1, or less than 0.

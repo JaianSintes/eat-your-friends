@@ -116,4 +116,4 @@ func _physics_process(delta: float) -> void:
 func _set_disguised(is_disguised: bool) -> void:
 	body.is_disguised = is_disguised
 	_disguises.visible = is_disguised
-	body.visual.set_shown(not is_disguised)
+	body.visual.set_shown(not is_disguised and not body.is_invisible)
