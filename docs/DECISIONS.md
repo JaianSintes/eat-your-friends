@@ -97,7 +97,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
 |---|---|---|---|---|---|---|
 | B3-D01 | Cámara | 3D en primera persona en ambos roles | CERRADA | GDD §1.1 | Autor | 2026-12-18 |
-| B3-D02 | Voz de proximidad | Universal, chef incluido. [C] Con la alarma de incendios, el chef no oye a los ingredientes | CERRADA | GDD §9, CONTENIDO §7.2 | Autor | 2026-12-18 |
+| B3-D02 | Voz de proximidad | Universal, chef incluido. Con la alarma de incendios, el chef no oye a los ingredientes | CERRADA | GDD §9 y §7.7 | Autor | 2026-12-18 |
 | B3-D03 | Micrófono | Abierto o pulsar para hablar | CERRADA | GDD §9 | Autor | 2026-12-18 |
 | B3-D04 | Inicio | Ingredientes juntos, chef lejos, sin periodo de gracia | CERRADA | GDD §3.1 | Autor | 2026-12-18 |
 | B3-D05 | Límite de tiempo | No hay | CERRADA | GDD §3.3 | Autor | 2026-12-18 |
