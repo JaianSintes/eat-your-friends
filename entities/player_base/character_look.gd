@@ -23,6 +23,8 @@ const SHORTEST_ROLL: float = 0.001
 var moves: LookMoves
 ## The arm that takes what it carries.
 var arm: HoldingArm
+## How it crouches.
+var squat: Squat
 ## Of the body of who plays in this machine, that moves in the physics steps and not in each
 ## frame. The others are seen to move.
 var own_velocity: Vector3 = Vector3.ZERO
@@ -36,7 +38,6 @@ var _animations: AnimationPlayer
 var _shadow: RoundShadow
 var _skeleton: Skeleton3D
 var _limbs: LimpLimbs
-var _squat: Squat
 var _is_seen_from_inside: bool = false
 var _is_lying: bool = false
 ## Lying: where it goes, as an angle of the level, and how much it has turned.
@@ -70,7 +71,7 @@ func start(data: CharacterData, model: PackedScene = data.model) -> void:
 
 func set_crouched(value: bool) -> void:
 	moves.is_crouched = value
-	_squat.set_down(value and not _is_lying)
+	squat.set_down(value and not _is_lying)
 
 
 ## On its side, for the Roll and for who has been knocked down: across its way, and it turns as
@@ -82,7 +83,7 @@ func set_lying(value: bool) -> void:
 	if value != _is_lying:
 		_change_from_here()
 	_is_lying = value
-	_squat.set_down(moves.is_crouched and not value)
+	squat.set_down(moves.is_crouched and not value)
 	_place()
 
 
@@ -236,7 +237,7 @@ func _animate(delta: float) -> void:
 		return
 	moves.is_rolling = _is_lying
 	moves.advance(delta, _speed, _rise)
-	_squat.is_walking = LookMoves.STEPS.has(moves.animation)
+	squat.is_walking = LookMoves.STEPS.has(moves.animation)
 	if moves.is_bored():
 		var reaction: StringName = LookMoves.REACTIONS.pick_random()
 		do_once(reaction)
@@ -263,10 +264,10 @@ func _put_on(scene: PackedScene) -> void:
 	_model = scene.instantiate()
 	_skeleton = _model.find_children("*", "Skeleton3D", true, false)[0]
 	_skeleton.skeleton_updated.connect(drawn.emit)
-	_squat = Squat.new()
-	_squat.pose = _data.squat
-	_skeleton.add_child(_squat)
-	_squat.set_down(moves.is_crouched and not _is_lying)
+	squat = Squat.new()
+	squat.pose = _data.squat
+	_skeleton.add_child(squat)
+	squat.set_down(moves.is_crouched and not _is_lying)
 	_skeleton.add_child(arm)
 	_limbs = LimpLimbs.new()
 	_skeleton.add_child(_limbs)

@@ -32,13 +32,15 @@ static func find_miss(chef: Chef, yaw: float, target: PlayerBase) -> StringName:
 
 
 ## The same for any point: also for the posts of the station, and with less reach for a knife.
+## `lowest` are the metres from the feet to the lowest point that is reached.
 static func find_reach_problem(
 	world: World3D,
 	from: Vector3,
 	yaw: float,
 	centre: Vector3,
 	margin: float = 0.0,
-	reach: float = GameConfig.balance.grab_range
+	reach: float = GameConfig.balance.grab_range,
+	lowest: float = 0.0
 ) -> StringName:
 	var balance: BalanceConfig = GameConfig.balance
 	var way: Vector2 = Vector2(centre.x - from.x, centre.z - from.z)
@@ -48,7 +50,7 @@ static func find_reach_problem(
 	if not angle_to(from, yaw, centre) <= deg_to_rad(balance.grab_half_angle):
 		return OUT_OF_VIEW
 	var height: float = centre.y - from.y
-	if height < 0.0 or height > balance.grab_max_height:
+	if height < lowest or height > balance.grab_max_height:
 		return WRONG_HEIGHT
 	# Furniture does not protect.
 	var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(

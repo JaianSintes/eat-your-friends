@@ -195,7 +195,7 @@ Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velo
 
 - Solo la llevan los ingredientes. Batería infinita, se enciende y apaga con una tecla y empieza apagada.
 - Solo hace falta en el **almacén**, único lugar oscuro del mapa, y en todas partes durante un corte de luz (§7.8).
-- La luz es real: **el chef la ve** (`B3-D35`). El chef no tiene linterna. El almacén conserva una luz ambiental mínima para que las siluetas se distingan sin ella.
+- La luz es real: **el chef la ve** (`B3-D35`). El chef no tiene linterna, salvo con el Disfraz (§5.6). El almacén conserva una luz ambiental mínima para que las siluetas se distingan sin ella.
 
 ### 4.3 Habilidades
 
@@ -349,7 +349,7 @@ Es comida, no carne humana. **Sí:** peladuras, dorado, vapor, humo, lágrimas d
 
 Los ingredientes tienen dos armas (`B3-D106`):
 
-- **El cuchillo**, de cerca: clic izquierdo a **1,5 m** o menos del chef, mirando hacia él y sin un muro en medio. El HUD avisa cuando llega, menos si el chef va disfrazado (§5.6). Se gasta solo si acierta, y reaparece como lo demás (§7.4).
+- **El cuchillo**, de cerca: clic izquierdo a **1,5 m** o menos del chef, mirando hacia él y sin un muro en medio, también desde encima de un mueble. El HUD avisa cuando llega, menos si el chef va disfrazado (§5.6). Se gasta solo si acierta, y reaparece como lo demás (§7.4).
 - **Un plato** lanzado que le da. Se rompe, como siempre.
 
 El **cuchillo jamonero**, un premio del veterano, lo aturde más y no se gasta (§7.10).
@@ -672,7 +672,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Menú principal | Crear sala, unirse, cómo se juega, ajustes, créditos, salir |
 | Sala (`Lobby`) | Lista de jugadores, casilla «Quiero ser chef», los 4 ingredientes con su habilidad (los ya elegidos aparecen bloqueados), botón Listo e invitar. El anfitrión puede empezar con 4 o 5 listos y expulsar jugadores. La voz de la sala es global, sin proximidad |
 | Resultados | Una fila por jugador: *Escapó*, *Sobrevivió*, *Cocinado* o *Desconectado*, y si ganó. Chef: *¡Menudo banquete!* si gana o *Se quedó con hambre* si no. Cada fila dice también el personaje. Si se va el chef, no hay filas: solo el motivo (`B7-D16`). Vuelve a la sala a los 20 s o cuando lo decide el anfitrión |
-| Ajustes | Volumen de los 5 buses, modo de micrófono y acceso a los ajustes de Steam para elegirlo, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), que la cámara gire al rodar, agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
+| Ajustes | Volumen de los 5 buses, modo de micrófono y acceso a los ajustes de Steam para elegirlo, umbral con indicador de nivel, sensibilidad, invertir eje Y, campo de visión del ingrediente (80-100°), que la cámara gire al rodar o caer, agacharse manteniendo o alternando, controles, idioma, calidad gráfica, resolución, modo de ventana y límite de FPS |
 | Menú en partida | Volver, ajustes, volumen y silencio por jugador, abandonar |
 
 ### 8.5 Espectador
@@ -705,6 +705,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Saltar agachado (`B4-D36`) | — | 2 m |
 | Objeto que llega al suelo (`B3-D72`) | — | 6 m; 12 m si es de metal o vajilla |
 | Plato que se rompe | — | 12 m |
+| Tomate o huevo que revienta contra alguien | — | 6 m |
 | Chef aturdido (`B3-D126`) | — | 12 m |
 | Trampa que salta (`B3-D87`) | — | 12 m. El chef la oye desde cualquier sitio |
 | Extintor (`B3-D129`) | — | 12 m |

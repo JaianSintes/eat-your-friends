@@ -58,17 +58,18 @@ func _change_to(new_status: Status, player_id: int) -> void:
 	victim = player_id
 	help.collision_layer = CollisionLayers.INTERACTABLES if status == Status.HOLDING else 0
 	for mesh: MeshInstance3D in _meshes():
-		mesh.material_override = null
+		# The other material is of ItemLook, that has it in the hand.
+		mesh.set_surface_override_material(0, null)
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _fade(alpha: float) -> void:
 	for mesh: MeshInstance3D in _meshes():
-		var usual: StandardMaterial3D = mesh.get_active_material(0)
+		var usual: StandardMaterial3D = mesh.mesh.surface_get_material(0)
 		var faint: StandardMaterial3D = usual.duplicate()
 		faint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		faint.albedo_color.a = alpha
-		mesh.material_override = faint
+		mesh.set_surface_override_material(0, faint)
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

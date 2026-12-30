@@ -199,11 +199,14 @@ func _on_helped(_helper_id: int, trap: Trap) -> void:
 
 
 ## A thrown object has touched something there. Every machine sees it, but only the host tells it.
+## ItemLink has heard it before, and already knows where it falls, if it has not broken.
 func _on_struck(where: Vector3, item: Item) -> void:
 	if not multiplayer.is_server():
 		return
+	var lands: Vector3 = item.resting_place() if item.status == Item.Status.PLACED else where
 	for number: int in _armed():
-		if TrapPlace.is_near(items.board.find(number).resting_place(), where):
+		var trap: Vector3 = items.board.find(number).resting_place()
+		if TrapPlace.is_near(trap, where) or TrapPlace.is_near(trap, lands):
 			_tell_sprung(number, NOBODY)
 			disabled.emit(item.thrower_id)
 

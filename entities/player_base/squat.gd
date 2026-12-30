@@ -45,6 +45,17 @@ func is_down() -> bool:
 	return _is_down
 
 
+## How much the head is turned by the posture itself, without the animation.
+func turned() -> Quaternion:
+	var whole: float = 0.0
+	if pose != null:
+		var bone: int = SeenFromInside.find_head(get_skeleton())
+		while bone >= 0:
+			whole += pose.leans.get(StringName(get_skeleton().get_bone_name(bone)), 0.0)
+			bone = get_skeleton().get_bone_parent(bone)
+	return Quaternion(Vector3.RIGHT, -deg_to_rad(whole * influence))
+
+
 func _process_modification_with_delta(_delta: float) -> void:
 	var skeleton: Skeleton3D = get_skeleton()
 	var swings: PackedVector3Array = [_swing(skeleton, 0), _swing(skeleton, 1)]

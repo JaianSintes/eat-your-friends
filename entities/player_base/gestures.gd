@@ -1,10 +1,10 @@
 class_name Gestures
 extends RefCounted
-## What a player is doing, besides moving, for the body that the others see and for the hands that
-## it sees. Each machine finds it in what it already knows of that player: there is no message.
+## What a player is doing, besides moving, for its body, that the others see and that it sees from
+## inside. Each machine finds it in what it already knows of that player: there is no message.
 
 
-## In each frame, for the bodies and the hands that are seen.
+## In each frame, for the bodies that are seen.
 static func show(body: PlayerBase) -> void:
 	var moves: LookMoves = body.visual.moves
 	moves.deed = _find_deed(body)

@@ -13,6 +13,8 @@ var is_of_the_chef: bool = false
 var is_active: bool = true
 ## It holds the key on an object, as the host says. The others are seen like that too.
 var is_using: bool = false
+## The key does something else now: the chef has somebody within reach.
+var is_key_taken: bool = false
 ## What can be used now, or null.
 var target: Interactable
 ## Key of the text of what the key does without pointing at anything, or empty.
@@ -96,13 +98,13 @@ func _find_target(eye: Vector3, camera: Transform3D) -> Interactable:
 	var body: Node3D = get_parent()
 	var space: PhysicsDirectSpaceState3D = body.get_world_3d().direct_space_state
 	var hit: Dictionary = space.intersect_ray(query)
-	# What only the others can use is not in the way.
+	# What it cannot use now is not in the way: with its slots full, an object on the floor.
 	var object: Interactable = _object_of(hit)
-	while object != null and not InteractionRules.is_for(object, body as PlayerBase):
+	while object != null and not _can_use(object):
 		query.exclude += [object.get_rid()]
 		hit = space.intersect_ray(query)
 		object = _object_of(hit)
-	if object == null or not object.is_available_to(player_id):
+	if object == null:
 		return null
 	_point = hit["position"]
 	if _point.distance_to(eye) > reach:
@@ -111,6 +113,11 @@ func _find_target(eye: Vector3, camera: Transform3D) -> Interactable:
 		eye, _point, CollisionLayers.WORLD_WALLS
 	)
 	return object if space.intersect_ray(line).is_empty() else null
+
+
+func _can_use(object: Interactable) -> bool:
+	var is_for: bool = InteractionRules.is_for(object, get_parent() as PlayerBase)
+	return is_for and object.is_available_to(player_id)
 
 
 ## Or null.
