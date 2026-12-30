@@ -312,6 +312,7 @@ El agente trabaja en sesiones largas **sin esperar al autor** (`B8-D16`). Quien 
 | Falta algo que pide la issue | Los demás fallos: se encuentran jugando y se arreglan cuando molestan |
 | Se rompe una regla inviolable de `CLAUDE.md` | Pruebas que faltan. Las trampas y los clientes modificados ni se anotan |
 | CI en rojo o errores nuevos en la consola | Estilo y otras mejoras |
+| Se relajan sin un buen motivo los avisos, `gdlintrc` o `tools/import_allowlist.txt`. Quitar pruebas no cuenta | |
 | Una herramienta o una regla deja de funcionar, o deja pasar por accidente un cambio sin revisión o sin CI | |
 | Un documento dice algo falso sobre cómo funciona el juego | |
 
