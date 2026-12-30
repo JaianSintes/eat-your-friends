@@ -45,5 +45,7 @@ func stop() -> void:
 
 
 func _on_player_hit(player_id: int, item: StringName) -> void:
-	_stains[player_id] = Splashes.new(GameConfig.items[item])
-	set_process(true)
+	var data: ItemData = GameConfig.items[item]
+	if data.does_stain():
+		_stains[player_id] = Splashes.new(data)
+		set_process(true)
