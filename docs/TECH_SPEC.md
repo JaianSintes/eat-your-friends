@@ -180,6 +180,8 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 | `counter` | Encimeras y cajas a las que se sube con un salto | 1 |
 | `disguise_lookalike` | Objetos parecidos a los disfraces | 1 en cada zona |
 | `zone` | Volúmenes que dan nombre a cada zona | 6 |
+| `item_place` | Sitios donde puede aparecer un objeto, en la zona que los contiene | Más que objetos de esa zona |
+| `condiment_box` | Cajas de condimentos (`CondimentBox`), en el almacén | 8, una de cada |
 
 Una prueba automática cuenta los mínimos de los puestos de la estación, las tareas y la salida. Los demás se miran al cambiar el nivel.
 
@@ -196,7 +198,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
 - El `id` de cada `Interactable` no puede estar vacío ni repetido: `InteractionLink` da un error al empezar la partida.
 - La petición lleva el identificador del objeto y el punto apuntado. El anfitrión comprueba que el punto esté en el objeto, a distancia y sin un muro en medio, y lo repite mientras se mantiene la tecla. Los muebles no cuentan para él: el objeto puede estar sobre uno.
 - El anfitrión mide desde la última posición que ha recibido del jugador, no desde la que muestra: tras un corte breve, la que muestra va más atrasada (§7.4). Los últimos mensajes pueden llegar tarde o perderse, así que admite, además de `interact_ray_length`, lo que ese personaje corre en 0,1 s más un envío (`B6-D23`). No es un número de balance.
-- En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`) y cinco objetos a su alrededor (`TestItems`).
+- En las compilaciones de depuración hay un timbre de prueba en el comedor (`levels/dev/test_bell.tscn`). El recorrido `--tour` pone además cinco objetos a su alrededor (`TestItems`).
 - El agarre del chef no usa este rayo: tiene su propia comprobación (`GDD.md` §5.2), en `gameplay/capture/` (`B6-D25`):
   - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, no envía nada.
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
@@ -294,7 +296,9 @@ En `gameplay/items/` (`B6-D28`):
 - **La carga la mide el cliente**, pero el anfitrión no acepta más tiempo del que ha pasado desde `request_charge`, con 0,25 s de margen.
 - **El vuelo** (`Flight`) lo calcula cada máquina con la misma salida. Solo el anfitrión decide dónde termina: lo manda con `notify_item_dropped`, o con `notify_item_broken` si se rompe o mancha a alguien, y mientras tanto el objeto espera donde ha chocado.
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
-- **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los de los objetos de la partida que están libres.
+- **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
+- **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
+- **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
 - **`ItemGround`** dice dónde cae un objeto y si alguien puede llegar a él. El grupo `no_items` marca las zonas donde no puede quedarse.

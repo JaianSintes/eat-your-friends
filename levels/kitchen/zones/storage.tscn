@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/bin.tscn" id="bin"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/flower_pot.tscn" id="flower_pot"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/objects/rock.tscn" id="rock"]
+[ext_resource type="PackedScene" path="res://gameplay/items/condiment_box.tscn" id="condiment_box"]
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_door_frame.glb" id="sm_door_frame"]
 [ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_rack_boxes.glb" id="sm_rack_boxes"]
 
@@ -221,6 +222,74 @@ light_bake_mode = 1
 light_specular = 0.0
 omni_range = 9.0
 omni_attenuation = 0.6
+
+[node name="ItemPlace1" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.95, 1.1)
+
+[node name="ItemPlace2" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3, 0.95, 14.2)
+
+[node name="ItemPlace3" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0.95, 8.9)
+
+[node name="ItemPlace4" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 7.9)
+
+[node name="ItemPlace5" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, 0.5)
+
+[node name="ItemPlace6" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 14.5)
+
+[node name="ItemPlace7" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 7.4)
+
+[node name="ItemPlace8" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 3.25)
+
+[node name="ItemPlace9" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0, 6)
+
+[node name="ItemPlace10" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 10)
+
+[node name="ItemPlace11" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 10.5)
+
+[node name="ItemPlace12" type="Marker3D" parent="." groups=["item_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 4.75)
+
+[node name="BoxSalt" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0, 8)
+item = &"salt"
+
+[node name="BoxPepper" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0, 8.55)
+item = &"pepper"
+
+[node name="BoxSoySauce" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0, 9.1)
+item = &"soy_sauce"
+
+[node name="BoxChili" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0, 9.65)
+item = &"chili"
+
+[node name="BoxHoney" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0.45, 8)
+item = &"honey"
+
+[node name="BoxParsley" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0.45, 8.55)
+item = &"parsley"
+
+[node name="BoxMustard" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0.45, 9.1)
+item = &"mustard"
+
+[node name="BoxVinegar" parent="." instance=ExtResource("condiment_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.885, 0.45, 9.65)
+item = &"vinegar"
 
 [node name="Decor" type="Node3D" parent="."]
 

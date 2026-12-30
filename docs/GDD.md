@@ -379,11 +379,17 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
   - Un **plato** lanzado se rompe contra lo primero que toca.
   - Un **tomate** o un **huevo** lanzados que dan a alguien, chef incluido, le manchan la pantalla **2 s**, y se gastan. Contra el suelo o una pared caen enteros.
   - Los demás no le hacen nada a quien golpean.
-- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio.
+- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos.
 - Un **derribo** suelta solo el objeto activo (`B3-D61`): el fusible guardado en el otro hueco no se cae. Una **captura**, la eliminación, la desconexión y la fuga lo sueltan todo, donde estaba el jugador.
 - Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
-- **[C]** De momento solo está el fusible. Los demás se sortearán por la cocina al empezar (§4). Las versiones de depuración ponen cinco junto al timbre de prueba.
+
+**Dónde están** (`B3-D80`, `B3-D81`)
+
+- Al empezar se **sortea** en qué sitio aparece cada uno, siempre dentro de sus zonas y con las copias del Anexo A.6. Están encima de los muebles o en el suelo, a la vista.
+- En la cocina principal hay ingredientes de receta, cubiertos y el trapo. En el comedor, solo cubiertos y condimentos, con el aceite. En el almacén y la cámara, más ingredientes; en la oficina y vestuario, las gomas y el trapo, y en el callejón, el soplete.
+- Hay **un bote de cada condimento** (`B3-D76`). En el almacén hay ocho **cajas**, una por condimento, con una etiqueta de su color: con E, el chef saca otro bote y el anterior desaparece de donde esté, también de las manos de un ingrediente. Los ingredientes no las usan (`B3-D77`).
+- Un condimento gastado no reaparece solo: hay que sacarlo de su caja.
 
 ### 7.5 Muebles que se abren (`Hideouts`)
 
@@ -780,3 +786,17 @@ Los objetos que se pueden llevar, por su identificador. Los metálicos y la vaji
 | `plate` | Sí | Sí | Sí | Se rompe |
 | `trap`, `extinguisher` | Sí | No | Sí | — |
 | `fuse`, `panel_key`, `hatch_key`, `hatch_map` | No | Sí | No | — |
+
+Cuántos hay (`copies`) y en qué zonas se sortean (`zones`). Los que no salen aquí los pone su propia regla.
+
+| Objetos | Copias | Zonas |
+|---|---|---|
+| `salt`, `pepper`, `soy_sauce`, `chili`, `honey`, `parsley`, `mustard`, `vinegar`, `oil` | 1 | `dining_room` |
+| `plate` | 8 | `main_kitchen`, `dining_room` |
+| `knife`, `skewer` | 2 | `main_kitchen`, `dining_room` |
+| `tomato`, `egg` | 3 | `main_kitchen`, `cold_room` |
+| `meat`, `bell_pepper`, `cheese`, `garlic`, `onion`, `milk`, `butter` | 1 | `main_kitchen`, `cold_room` |
+| `flour`, `pasta`, `chickpeas`, `coffee`, `bread`, `corn`, `chocolate` | 1 | `main_kitchen`, `storage` |
+| `rag` | 2 | `main_kitchen`, `staff_room` |
+| `rubber_band` | 2 | `staff_room` |
+| `blowtorch` | 1 | `loading_bay` |

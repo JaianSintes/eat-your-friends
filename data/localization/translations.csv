@@ -228,6 +228,7 @@ UI_CREDITS_ASSETS,Art and sound by other authors,Arte y sonido de otros autores
 UI_CREDITS_SOFTWARE,Software,Programas
 UI_CREDITS_LICENCES,License texts,Textos de las licencias
 INTERACT_TAKE,Take: %s,Coger: %s
+INTERACT_CONDIMENT_BOX,Take out a new one: %s,Sacar otro: %s
 ITEM_SALT,Salt,Sal
 ITEM_PEPPER,Pepper,Pimienta
 ITEM_SOY_SAUCE,Soy sauce,Salsa de soja

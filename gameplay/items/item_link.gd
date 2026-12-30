@@ -17,16 +17,15 @@ const RUBBER_BAND: StringName = &"rubber_band"
 
 ## Gives the players of the session: who is connected but not accepted hears nothing.
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
-## Seconds. The tests give their own, so that they do not wait.
-var clock: Callable = func() -> float: return Time.get_ticks_usec() / 1_000_000.0
-
 ## Empty out of a match.
 var board: ItemBoard = ItemBoard.new()
+## Only on the host.
+var charges: ThrowCharges = ThrowCharges.new()
 
+var _seed: int = 0
 ## Only on the host.
 var _returns: ItemReturns = ItemReturns.new()
 var _losses: ItemLosses = ItemLosses.new()
-var _charging_since: Dictionary[int, float] = {}
 
 
 func _ready() -> void:
@@ -42,7 +41,13 @@ func _physics_process(delta: float) -> void:
 			notify_item_returned.rpc_id(id, number, place)
 
 
-## The level is ready. It has to be called before InteractionLink begins.
+## A match starts to load: the host has drawn that number.
+func prepare(random_seed: int) -> void:
+	_seed = random_seed
+
+
+## The level is ready. It has to be called before InteractionLink begins. `spots` are the objects
+## that are not drawn here.
 func begin(
 	level: Node,
 	find_player: Callable,
@@ -56,7 +61,8 @@ func begin(
 		var is_chef: bool = characters[player_id] == GameConfig.CHEF
 		var slots: int = balance.chef_item_slots if is_chef else balance.ingredient_item_slots
 		board.add_player(player_id, slots)
-	for spot: ItemSpot in spots:
+	board.places = ItemPlaces.new(level)
+	for spot: ItemSpot in spots + board.places.draw(_seed):
 		var item: Item = Item.create(board.next_number(), spot)
 		level.add_child(item)
 		var number: int = board.add(item)
@@ -64,6 +70,9 @@ func begin(
 		item.taken.connect(_on_taken.bind(number))
 		item.struck.connect(_on_struck.bind(number))
 		item.landed.connect(_on_landed.bind(item))
+	for box: CondimentBox in CondimentBox.find_all(level):
+		box.interactable.can_use = board.has_room
+		box.interactable.used.connect(_on_box_used.bind(box.item))
 	if multiplayer.is_server():
 		_losses.board = board
 		set_physics_process(true)
@@ -79,7 +88,7 @@ func finish() -> void:
 	board = ItemBoard.new()
 	_losses.board = null
 	_returns.clear()
-	_charging_since.clear()
+	charges.clear()
 	set_physics_process(false)
 
 
@@ -108,7 +117,7 @@ func request_slot(slot: int) -> void:
 	if slot < 0 or slot >= board.pockets_of(player.player_id).size():
 		_reject(player.player_id, WRONG_SLOT)
 		return
-	_charging_since.erase(player.player_id)
+	charges.cancel(player.player_id)
 	for id: int in _everybody():
 		notify_slot.rpc_id(id, player.player_id, slot)
 
@@ -132,7 +141,7 @@ func request_drop() -> void:
 func request_charge() -> void:
 	var player: PlayerBase = _find_sender()
 	if player != null:
-		_charging_since[player.player_id] = clock.call()
+		charges.start(player.player_id)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -145,15 +154,11 @@ func request_throw(look: Vector3, seconds: float) -> void:
 	if not look.is_finite() or look.is_zero_approx() or not is_finite(seconds):
 		_reject(id, WRONG_THROW)
 		return
-	var now: float = clock.call()
-	var highest: float = now - _charging_since.get(id, now)
-	# The start of the charge can arrive later than its player counts it.
-	highest += GameConfig.balance.throw_latency_margin
-	_charging_since.erase(id)
+	var charged: float = charges.finish(id, seconds)
 	var band: int = board.find_carried(id, RUBBER_BAND)
 	var has_band: bool = band != Pockets.NOTHING and band != number
 	var balance: BalanceConfig = GameConfig.balance
-	var distance: float = ThrowRules.distance_of(minf(seconds, highest), has_band, balance)
+	var distance: float = ThrowRules.distance_of(charged, has_band, balance)
 	var height: float = player.head().position.y
 	var from: Vector3 = player.sync.latest_place() + Vector3.UP * height
 	var velocity: Vector3 = ThrowRules.velocity_of(look.normalized(), distance, height, balance)
@@ -220,6 +225,14 @@ func _on_taken(player_id: int, number: int) -> void:
 		EventBus.item_picked_up.emit(item.id, player_id, place)
 
 
+## Every machine hears it, in the same order.
+func _on_box_used(player_id: int, id: StringName) -> void:
+	var number: int = board.refill(id, player_id)
+	if number != Pockets.NOTHING:
+		_returns.forget(number)
+		EventBus.item_picked_up.emit(id, player_id, board.find(number).resting_place())
+
+
 ## Every machine sees it, but only the host tells it.
 func _on_struck(place: Vector3, normal: Vector3, victim_id: int, number: int) -> void:
 	if not multiplayer.is_server():
@@ -243,7 +256,7 @@ func _on_landed(item: Item) -> void:
 
 
 func _on_lost(number: int, player_id: int, place: Vector3) -> void:
-	_charging_since.erase(player_id)
+	charges.cancel(player_id)
 	_tell_dropped(number, player_id, place)
 
 
