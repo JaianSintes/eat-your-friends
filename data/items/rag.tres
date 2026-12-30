@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+use = &"burn"
 copies = 2
 zones = Array[StringName]([&"main_kitchen", &"staff_room"])
 form = 1

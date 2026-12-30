@@ -17,6 +17,7 @@ const NOBODY: int = 0
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
 var capture: CaptureLink
 var exit: ExitLink
+var fire: FireLink
 
 ## Only on the host.
 var _rules: FinaleRules
@@ -101,7 +102,8 @@ func _tell_survivor() -> void:
 func _tell_places() -> void:
 	var players: PackedInt32Array = get_players.call()
 	var chef_id: int = _find_chef()
-	if not players.has(chef_id):
+	# With the alarm the chef gets nothing, and that ingredient does not hear its pulse.
+	if not players.has(chef_id) or fire.is_alarm_on():
 		return
 	var in_play: Array[int] = _in_play()
 	var places: PackedVector3Array = []

@@ -9,6 +9,8 @@ const CAN_BE_ZERO: Array[StringName] = [&"hunger_phase_start", &"smell_wall_radi
 const ASCENDING: Array[Array] = [
 	[&"max_standing_height", &"grab_max_height"],
 	[&"throw_max_distance", &"throw_max_distance_band"],
+	[&"fire_smoke_start", &"fire_alarm_start"],
+	[&"smoke_view_distance", &"smoke_view_distance_ingredients"],
 	[&"voice_clear_radius", &"voice_max_radius"],
 	[&"voice_wall_clear_radius", &"voice_wall_max_radius"],
 	[&"footstep_radius_crouch", &"footstep_radius_walk"],
@@ -93,6 +95,13 @@ const ASCENDING: Array[Array] = [
 @export var trap_visibility: float
 @export var trap_escape_sequences: int
 @export var trap_rescue_hold: float
+
+@export_group("Fire")
+@export var fire_smoke_start: float
+@export var fire_alarm_start: float
+@export var fire_cooldown: float
+@export var smoke_view_distance: float
+@export var smoke_view_distance_ingredients: float
 
 @export_group("Voice, noise and music")
 @export var voice_clear_radius: float

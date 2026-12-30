@@ -1,6 +1,6 @@
 shader_type spatial;
 // White edge around what highlight_mask has marked: the mesh again, a bit bigger.
-render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
 stencil_mode read, compare_not_equal, 1;
 
 uniform vec4 color : source_color = vec4(1.0);

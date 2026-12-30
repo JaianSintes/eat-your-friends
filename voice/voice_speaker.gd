@@ -68,6 +68,8 @@ func _process(delta: float) -> void:
 
 
 func volume_from(place: Vector3) -> float:
+	if AudioManager.is_deaf:
+		return Attenuation.SILENCE_DB
 	var distance: float = global_position.distance_to(place)
 	return _occlusion.volume_db(
 		Attenuation.volume_db(distance, _balance.voice_clear_radius, _balance.voice_max_radius),

@@ -9,6 +9,8 @@ const NO_FILTER_HZ: float = 20500.0
 ## Metres from the feet to the highest eyes, the ones of the chef. The radii are along the floor,
 ## and this difference of height is only that of a body.
 const BODY_HEIGHT: float = 2.0
+## Metres. Who is deaf still hears what is nearer, or what started there: its own body.
+const OWN_REACH: float = 0.6
 
 ## Metres that it reaches in sight, and behind a wall.
 var radius: float = 0.0
@@ -23,6 +25,8 @@ var is_frequent: bool = false
 ## It goes away when it ends.
 var is_for_once: bool = false
 
+## Of who listens here: it can walk away while it sounds.
+var _is_own: bool = false
 var _player: AudioStreamPlayer3D
 var _occlusion: Occlusion
 ## Only while it sounds: most of them are silent most of the time.
@@ -79,6 +83,9 @@ func play(stream: AudioStream, metres: float, behind: float = -1.0) -> void:
 		_player.bus = _bus.name
 	_player.stream = stream
 	_player.pitch_scale = pitch
+	var listener: Camera3D = get_viewport().get_camera_3d()
+	if is_for_once and listener != null:
+		_is_own = _distance_to(listener.global_position) <= OWN_REACH
 	_process(0.0)
 	_player.play()
 	set_process(true)
@@ -104,10 +111,17 @@ func is_sounding() -> bool:
 
 ## For who hears it from there, with the walls of now.
 func volume_from(ear: Vector3) -> float:
-	var way: Vector3 = ear - global_position
-	way.y = maxf(absf(way.y) - BODY_HEIGHT, 0.0)
-	var distance: float = way.length()
+	var distance: float = _distance_to(ear)
+	if AudioManager.is_deaf and not _is_own and distance > OWN_REACH:
+		return Attenuation.SILENCE_DB
 	return _occlusion.volume_db(
 		Attenuation.volume_db(distance, 0.0, radius),
 		Attenuation.volume_db(distance, 0.0, wall_radius)
 	)
+
+
+## Along the floor, and what is left of the height.
+func _distance_to(ear: Vector3) -> float:
+	var way: Vector3 = ear - global_position
+	way.y = maxf(absf(way.y) - BODY_HEIGHT, 0.0)
+	return way.length()

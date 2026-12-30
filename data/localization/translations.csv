@@ -42,6 +42,13 @@ UI_HUD_ABILITY_CHOOSE,Tap [%s]: choose another,Toca [%s]: elegir otro
 UI_HUD_WHEEL,Point with the mouse · %s: choose · %s: cancel,Apunta con el ratón · %s: elegir · %s: cancelar
 UI_HUD_ABILITY_STOP,[%s] Take off the disguise,[%s] Quitarte el disfraz
 UI_HUD_STUNNED,Stunned!,¡Aturdido!
+UI_HUD_OIL_POUR,Pour the oil on the stove,Echar el aceite en el fogón
+UI_HUD_FIRE_LIGHT,Set the stove on fire,Prender fuego al fogón
+UI_HUD_CANNOT_LIGHT_DRY,This stove needs oil first,Este fogón necesita aceite primero
+UI_HUD_CANNOT_LIGHT_YET,Too soon for another fire,Es pronto para otro fuego
+UI_HUD_ALARM,Fire alarm! The chef can't hear you,¡Alarma de incendios! El chef no te oye
+UI_HUD_ALARM_CHEF,Fire alarm! You can't hear anything else,¡Alarma de incendios! No oyes nada más
+UI_HUD_SMELL_BURNING,Smells like burning,Huele a quemado
 UI_HUD_ATTACK,Attack the chef,Atacar al chef
 UI_HUD_SMELLING,Smelling…,Oliendo…
 UI_HUD_SMELL_NOTHING,No trail around here,No hay ningún rastro cerca

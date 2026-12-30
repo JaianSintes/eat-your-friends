@@ -7,6 +7,9 @@ extends Node
 ## It lives with the session, like the other links: a message that arrives out of the match is
 ## ignored without errors.
 
+## Only in the machine of the chef: there is a fire, and it smells nothing else.
+signal smelt_burning
+
 const NOT_THE_CHEF: StringName = &"not_the_chef"
 const NOT_PLAYING: StringName = &"not_playing"
 const CARRYING: StringName = &"carrying"
@@ -17,6 +20,7 @@ const IN_THE_AIR: StringName = &"in_the_air"
 ## Gives the players of the session.
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
 var capture: CaptureLink
+var fire: FireLink
 ## Seconds until the chef can smell again. The one of the host decides; the one of the chef is
 ## only shown.
 var cooldown_left: float = 0.0
@@ -159,6 +163,13 @@ func notify_smell_revealed(
 	EventBus.smell_revealed.emit(player_ids)
 
 
+## Only for the chef. It costs nothing.
+@rpc("authority", "call_local", "reliable")
+func notify_smell_burning() -> void:
+	if _smell != null:
+		smelt_burning.emit()
+
+
 func _are_trails(
 	player_ids: PackedInt32Array, lengths: PackedInt32Array, places: PackedVector3Array
 ) -> bool:
@@ -213,9 +224,14 @@ func _advance(delta: float) -> void:
 		_cancel()
 		return
 	_left -= delta
-	if _left <= 0.0:
+	if _left > 0.0:
+		return
+	if fire.is_alarm_on():
+		print("[smell] the chef smells the fire")
+		notify_smell_burning.rpc_id(_smell.body.player_id)
+	else:
 		_reveal()
-		_tell_ended()
+	_tell_ended()
 
 
 ## It costs nothing.

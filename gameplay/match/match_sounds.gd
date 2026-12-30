@@ -10,6 +10,8 @@ const MOUTH: float = 0.8
 ## Metres of what is heard as loud from any place. It still comes from its own.
 const ANYWHERE: float = INF
 
+## Of the fire, while it sounds.
+var _alarm: AudioStreamPlayer
 ## Gives the PlayerBase of a player, or null.
 var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 ## Gives the chef, or null.
@@ -33,6 +35,7 @@ func _ready() -> void:
 	EventBus.hideout_moved.connect(_on_hideout_moved)
 	EventBus.trap_sprung.connect(_on_trap_sprung)
 	EventBus.trap_released.connect(_play_from.bind(SoundLibrary.SET_FREE))
+	EventBus.fire_stage_changed.connect(_on_fire_stage_changed)
 	EventBus.hunger_phase_changed.connect(_on_hunger_phase_changed)
 	EventBus.exit_closed.connect(_play_everywhere.bind(SoundLibrary.EXIT_CLOSED))
 	EventBus.match_finished.connect(_on_match_finished)
@@ -104,6 +107,14 @@ func _on_trap_sprung(_player_id: int, place: Vector3) -> void:
 	var is_chef: bool = chef != null and chef.is_local
 	var metres: float = ANYWHERE if is_chef else GameConfig.balance.item_noise_radius_loud
 	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.TRAP_SNAP), metres)
+
+
+## Until somebody puts the fire out.
+func _on_fire_stage_changed(stage: StringName) -> void:
+	if stage == FireRules.ALARM:
+		_alarm = AudioManager.play(SOUNDS.find(SoundLibrary.FIRE_ALARM))
+	elif is_instance_valid(_alarm):
+		_alarm.queue_free()
 
 
 ## In the whole map (B3-D36). The first phase is how the match starts.

@@ -17,6 +17,8 @@ func _ready() -> void:
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.no_depth_test = true
+	# Also through the smoke of a fire.
+	_material.disable_fog = true
 	var data: CharacterData = GameConfig.characters[GameConfig.INGREDIENT]
 	_mesh.radius = data.body_radius
 	_mesh.height = data.body_height

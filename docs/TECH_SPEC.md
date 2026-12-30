@@ -85,6 +85,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── cooking_station/
 │   ├── items/             Huecos, lanzamientos y dónde se queda cada objeto
 │   ├── exit/
+│   ├── fire/
 │   └── hunger/
 ├── levels/
 │   ├── kitchen/           kitchen.tscn y una subescena por zona
@@ -303,7 +304,7 @@ En `gameplay/items/` (`B6-D28`):
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
 - **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
 - **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
-- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink` y `StunLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`).
+- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink`, `StunLink` y `FireLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`). Un texto `UI_HUD_CANNOT_…` dice por qué no se puede, y se enseña sin la tecla.
 - **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
@@ -335,6 +336,17 @@ En `gameplay/traps/`:
 - **Las teclas** las cuenta primero la máquina del atrapado, para que la barra no espere a la red. Solo envía las que avanzan (`request_struggle`), y el anfitrión lleva su propia cuenta, que es la que libera.
 - **El cuerpo del atrapado** lo coloca cada máquina (`Captivity`, §7.4), en el centro de la trampa y en la postura que tenía.
 
+### 5.15 Fuego
+
+En `gameplay/fire/`:
+
+- **`FireRules`** es la regla pura: qué fogones tienen aceite, por dónde va el fuego (`out`, `burning`, `smoke`, `alarm`) y cuánto falta para poder prender otro.
+- **`Stove`** es el marcador de cada fogón, en el grupo `stove`. Su número es su puesto en el nivel. Se alcanza como un puesto. El aceite y las llamas (`Flames`) se crean al jugar, con formas del motor y una luz sin sombra, así que no cuentan para la luz calculada (§11).
+- **`FireLink`** es el único con RPC: `notify_oil_poured`, `notify_fire_started` y `notify_fire_put_out`. Echar el aceite y prender van por `UseLink` (§5.12). **Cada máquina cuenta el tiempo** desde esos mensajes, así que el humo y la alarma no viajan. `put_out()` lo apaga, en el anfitrión.
+- **`SmokeView`** pone el humo: una niebla por distancia en la cámara de ahora (`Camera3D.environment`), más cerrada si quien mira es el chef. Depende de la zona (`LevelZone`) donde está la cámara. Las llamas, las siluetas del chef, el rastro del Olfato y lo que marca la Visión se ven a través.
+- **La sordera está en un solo sitio**, `AudioManager.is_deaf`, que pone `SmokeView`. Lo miran `PlacedSound` y `VoiceSpeaker` (§8.2), así que un sonido nuevo con sitio la cumple sin hacer nada.
+- **`SmellLink`** y **`FinaleLink`** preguntan a `is_alarm_on()` en el anfitrión: el primero avisa solo al chef con `notify_smell_burning`, y el segundo no manda posiciones.
+
 ## 6. EventBus
 
 Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabla en el mismo PR. Los emite cada máquina **localmente** cuando conoce el hecho: el bus no viaja por la red.
@@ -364,6 +376,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `hideout_moved` | si queda abierto, posición |
 | `trap_sprung` | quién ha caído, o 0 si ha saltado sola, y posición |
 | `trap_released` | quién ha salido, solo o con ayuda |
+| `fire_stage_changed` | `out`, `burning`, `smoke` o `alarm` |
 | `exit_opened` / `exit_closed` | duración / — |
 | `hunger_phase_changed` | fase |
 | `ingredients_revealed` | posiciones (solo en el cliente del chef) |
@@ -527,6 +540,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 3. Más allá del máximo, silencio.
 4. Si un muro (capa `world_walls`) corta la línea entre emisor y oyente, se usan los radios a través de paredes y un filtro paso bajo de 1500 Hz.
 5. La oclusión se comprueba 10 veces por segundo y se suaviza en 0,15 s.
+6. Con `AudioManager.is_deaf`, silencio, salvo los efectos a menos de 0,6 m de quien oye, o que empezaron ahí: los de su propio cuerpo (§5.15).
 
 `Occlusion` (`core/utils/`) decide si hay muro y cuánto queda del cambio. Una puerta abierta (`Gate.is_open`) no cuenta, aunque la línea toque lo que queda de ella: la persiana de la salida no sube hasta arriba. El filtro de `AudioStreamPlayer3D` no sirve: depende de su volumen y de cerca no hace nada. Por eso cada voz con sitio tiene su propio bus, `MuffledBus`, con el filtro y con salida a `Voice`, que desaparece con ella. Los efectos con sitio son `PlacedSound`, que hace lo mismo con salida a `SFX` y solo tiene bus mientras suena, salvo los que se repiten sin parar, como los pasos, que lo conservan. Sus radios se miden por el suelo: de la diferencia de altura entre el sonido y los ojos de quien oye se descuentan 2 m, los de un cuerpo de pie (`PlacedSound.BODY_HEIGHT`). Si no, el chef no oiría nunca unos pasos agachados.
 
