@@ -9,6 +9,8 @@ const NO_FILTER_HZ: float = 20500.0
 ## Metres from the feet to the highest eyes, the ones of the chef. The radii are along the floor,
 ## and this difference of height is only that of a body.
 const BODY_HEIGHT: float = 2.0
+## Metres. Who is deaf still hears what is nearer: its own body.
+const OWN_REACH: float = 0.6
 
 ## Metres that it reaches in sight, and behind a wall.
 var radius: float = 0.0
@@ -107,6 +109,8 @@ func volume_from(ear: Vector3) -> float:
 	var way: Vector3 = ear - global_position
 	way.y = maxf(absf(way.y) - BODY_HEIGHT, 0.0)
 	var distance: float = way.length()
+	if AudioManager.is_deaf and distance > OWN_REACH:
+		return Attenuation.SILENCE_DB
 	return _occlusion.volume_db(
 		Attenuation.volume_db(distance, 0.0, radius),
 		Attenuation.volume_db(distance, 0.0, wall_radius)

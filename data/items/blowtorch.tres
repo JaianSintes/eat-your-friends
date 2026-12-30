@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+use = &"burn"
 is_loud = true
 copies = 1
 zones = Array[StringName]([&"loading_bay"])

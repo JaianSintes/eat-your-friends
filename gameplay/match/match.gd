@@ -27,6 +27,7 @@ var _is_click_outside: bool = false
 @onready var _stain: ScreenStain = %ScreenStain
 @onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _use_label: UseLabel = %UseLabel
+@onready var _smoke: SmokeView = $Smoke
 @onready var _wheel: ChoiceWheel = %ChoiceWheel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _music: MatchMusic = $Music
@@ -52,6 +53,7 @@ func _ready() -> void:
 	LevelGaps.fit(get_tree(), GameConfig.ingredient_size.gap_height)
 	NetSession.tasks.begin(self, _find_player)
 	NetSession.services.exit.begin(self, _find_player)
+	NetSession.services.fire.begin()
 	var characters: Dictionary[int, StringName] = NetSession.cast()
 	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_touring()
 	NetSession.services.items.begin(self, _find_player, characters, spots)
@@ -72,6 +74,7 @@ func _ready() -> void:
 	NetSession.services.smell.begin(_find_player, characters)
 	_music.begin(_find_ears, _find_chef)
 	_stain.watch(_find_ears)
+	_smoke.watch(NetSession.services.fire, _find_ears)
 	_sounds.begin(_find_player, _find_chef)
 	_set_menu_open(not get_window().has_focus())
 	MovementReport.add_if_requested(self, _players)
@@ -139,6 +142,7 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		var book: RecipeBook = RecipeBook.find(get_tree())
 		if book != null:
 			_recipes.watch(player, book, NetSession.services.dressing)
+		_countdowns.is_of_the_chef = is_chef
 		if is_chef:
 			var eating: EatingLink = NetSession.services.eating
 			(player as Chef).find_prey = eating.find_target.bind(player)
@@ -249,6 +253,7 @@ func _on_match_over() -> void:
 	_stain.stop()
 	_smell_label.stop()
 	_use_label.stop()
+	_smoke.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false
 	_prompt.watch(null)

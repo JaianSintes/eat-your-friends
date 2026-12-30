@@ -23,6 +23,9 @@ const FADE_TIME: float = 1.0
 ## From 0 to 1: how loud the tension has to be, and the hunger.
 var tension: float = 0.0
 var hunger: float = 0.0
+## Who listens here hears nothing that comes from a place, except itself: the chef, with the alarm
+## of a fire (GDD §7.7).
+var is_deaf: bool = false
 
 var _layers: AudioStreamSynchronized
 var _music: AudioStreamPlayer = AudioStreamPlayer.new()

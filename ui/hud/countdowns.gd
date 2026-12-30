@@ -1,9 +1,12 @@
 class_name Countdowns
 extends VBoxContainer
-## Seconds left of the exit and of the last survivor, only while they count (GDD §8.2). The host
-## decides when they end: this only shows it.
+## Seconds left of the exit and of the last survivor, only while they count, and whether the alarm of
+## a fire is on (GDD §8.2). The host decides when they end: this only shows it.
 
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
+
+## The alarm is not the same for it.
+var is_of_the_chef: bool = false
 
 var _exit_left: float = 0.0
 var _survivor_left: float = 0.0
@@ -11,11 +14,14 @@ var _survivor_text: String = ""
 
 @onready var _exit: Label = $Exit
 @onready var _survivor: Label = $Survivor
+@onready var _alarm: Label = $Alarm
 
 
 func _ready() -> void:
 	EventBus.exit_opened.connect(func(duration: float) -> void: _exit_left = duration)
 	EventBus.exit_closed.connect(func() -> void: _exit_left = 0.0)
+	EventBus.fire_stage_changed.connect(_on_fire_stage_changed)
+	_alarm.hide()
 	_process(0.0)
 
 
@@ -47,3 +53,8 @@ func pulse() -> void:
 func stop() -> void:
 	set_process(false)
 	hide()
+
+
+func _on_fire_stage_changed(stage: StringName) -> void:
+	_alarm.visible = stage == FireRules.ALARM
+	_alarm.text = tr("UI_HUD_ALARM_CHEF" if is_of_the_chef else "UI_HUD_ALARM")

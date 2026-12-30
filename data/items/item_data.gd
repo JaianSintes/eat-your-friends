@@ -11,6 +11,10 @@ const NAME_KEY: String = "ITEM_%s"
 const DRESS: StringName = &"dress"
 ## Used by the chef, it stays on the floor in front of it, ready.
 const TRAP: StringName = &"trap"
+## Used on a stove, it leaves it ready to burn.
+const OIL: StringName = &"oil"
+## Used on a stove with oil, it lights it.
+const BURN: StringName = &"burn"
 ## Used near the chef, it stuns it.
 const ATTACK: StringName = &"attack"
 

@@ -23,6 +23,8 @@ var uses: UseLink = UseLink.new()
 var traps: TrapLink = TrapLink.new()
 ## The furniture that opens, and who hides in it.
 var hideouts: HideoutLink = HideoutLink.new()
+## The fire that they start.
+var fire: FireLink = FireLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
 ## How hungry the chef is.
@@ -50,6 +52,7 @@ func _init() -> void:
 		[uses, "Uses"],
 		[traps, "Traps"],
 		[hideouts, "Hideouts"],
+		[fire, "Fire"],
 		[exit, "Exit"],
 		[hunger, "Hunger"],
 		[finale, "Finale"],
@@ -73,8 +76,14 @@ func _init() -> void:
 	exit.capture = capture
 	finale.capture = capture
 	finale.exit = exit
+	finale.fire = fire
 	abilities.capture = capture
 	smell.capture = capture
+	smell.fire = fire
+	uses.users[ItemData.OIL] = fire.pour
+	uses.hints[ItemData.OIL] = fire.hint_of_oil
+	uses.users[ItemData.BURN] = fire.light
+	uses.hints[ItemData.BURN] = fire.hint_of_spark
 	abilities.tasks = tasks
 	abilities.items = items
 	tasks.carries = func(id: int, item: StringName) -> bool:
@@ -97,6 +106,7 @@ func start(get_players: Callable) -> void:
 	uses.get_players = get_players
 	traps.get_players = get_players
 	hideouts.get_players = get_players
+	fire.get_players = get_players
 	exit.get_players = get_players
 	hunger.get_players = get_players
 	finale.get_players = get_players
@@ -122,6 +132,7 @@ func stop() -> void:
 	dressing.finish()
 	hideouts.finish()
 	traps.finish()
+	fire.finish()
 	exit.finish()
 	hunger.finish()
 	finale.finish()

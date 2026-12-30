@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/trap_label.tscn" id="trap_label"]
 [ext_resource type="PackedScene" path="res://ui/hud/recipe_pages.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://ui/hud/use_label.tscn" id="use_label"]
+[ext_resource type="Script" path="res://gameplay/fire/smoke_view.gd" id="smoke"]
 [ext_resource type="PackedScene" path="res://ui/hud/choice_wheel.tscn" id="21"]
 
 [node name="Match" type="Node3D"]
@@ -76,6 +77,9 @@ script = ExtResource("16")
 
 [node name="Sounds" type="Node3D" parent="."]
 script = ExtResource("17")
+
+[node name="Smoke" type="Node" parent="."]
+script = ExtResource("smoke")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 

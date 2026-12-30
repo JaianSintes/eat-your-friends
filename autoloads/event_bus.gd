@@ -30,6 +30,7 @@ signal player_stained(player_id: int, item: StringName)
 signal hideout_moved(is_open: bool, position: Vector3)
 signal trap_sprung(player_id: int, position: Vector3)
 signal trap_released(player_id: int)
+signal fire_stage_changed(stage: StringName)
 signal exit_opened(duration: float)
 signal exit_closed
 signal hunger_phase_changed(phase: StringName)
