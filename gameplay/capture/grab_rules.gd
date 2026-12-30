@@ -30,13 +30,18 @@ static func find_miss(chef: PlayerBase, yaw: float, target: PlayerBase) -> Strin
 	return find_problem(place, yaw, target, GameConfig.balance.grab_latency_margin)
 
 
-## The same for any point: also for the posts of the station.
+## The same for any point: also for the posts of the station, and with less reach for a knife.
 static func find_reach_problem(
-	world: World3D, from: Vector3, yaw: float, centre: Vector3, margin: float = 0.0
+	world: World3D,
+	from: Vector3,
+	yaw: float,
+	centre: Vector3,
+	margin: float = 0.0,
+	reach: float = GameConfig.balance.grab_range
 ) -> StringName:
 	var balance: BalanceConfig = GameConfig.balance
 	var way: Vector2 = Vector2(centre.x - from.x, centre.z - from.z)
-	if way.length() > balance.grab_range + margin:
+	if way.length() > reach + margin:
 		return TOO_FAR
 	# Not a number is never less.
 	if not angle_to(from, yaw, centre) <= deg_to_rad(balance.grab_half_angle):

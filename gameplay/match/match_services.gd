@@ -11,6 +11,8 @@ var capture: CaptureLink = CaptureLink.new()
 var dressing: DressingLink = DressingLink.new()
 ## And how it eats it.
 var eating: EatingLink = EatingLink.new()
+## How the others defend themselves from it.
+var stuns: StunLink = StunLink.new()
 ## What the ingredients have to do to open the exit.
 var tasks: TaskLink = TaskLink.new()
 ## What the players carry.
@@ -40,6 +42,7 @@ func _init() -> void:
 		[capture, "Capture"],
 		[dressing, "Dressing"],
 		[eating, "Eating"],
+		[stuns, "Stuns"],
 		[tasks, "Tasks"],
 		[items, "Items"],
 		[uses, "Uses"],
@@ -56,8 +59,11 @@ func _init() -> void:
 		add_child(node)
 	dressing.capture = capture
 	eating.capture = capture
+	stuns.capture = capture
 	uses.items = items
 	uses.users[ItemData.DRESS] = dressing.dress
+	uses.users[ItemData.ATTACK] = stuns.stab
+	uses.hints[ItemData.ATTACK] = stuns.hint
 	exit.capture = capture
 	finale.capture = capture
 	finale.exit = exit
@@ -79,6 +85,7 @@ func start(get_players: Callable) -> void:
 	capture.get_players = get_players
 	dressing.get_players = get_players
 	eating.get_players = get_players
+	stuns.get_players = get_players
 	tasks.get_players = get_players
 	items.get_players = get_players
 	uses.get_players = get_players

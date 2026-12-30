@@ -28,8 +28,9 @@ var dressings: Dressings = Dressings.new()
 
 var _marinate_duration: float
 var _eat_duration: float
-## Seconds left of the meal of the chef.
+## Seconds left of the meal of the chef, and of being stunned.
 var _eating: float = 0.0
+var _stunned: float = 0.0
 ## Captures that eliminate each ingredient.
 var _limits: Dictionary[int, int]
 var _statuses: Dictionary[int, Status] = {}
@@ -52,9 +53,9 @@ func _init(
 
 
 ## The chef catches a free ingredient. False if it cannot: it carries only one, and none while it
-## eats.
+## eats or is stunned.
 func grab(player_id: int) -> bool:
-	if not is_free(player_id) or carried() != 0 or is_chef_eating():
+	if not is_free(player_id) or carried() != 0 or _is_chef_busy():
 		return false
 	_captures[player_id] += 1
 	_statuses[player_id] = Status.CARRIED
@@ -86,10 +87,21 @@ func dress(player_id: int, condiment: StringName) -> bool:
 
 ## The chef eats a dish that is ready: it is out from the first bite. False if it cannot.
 func eat(player_id: int) -> bool:
-	if status_of(player_id) != Status.READY or carried() != 0 or is_chef_eating():
+	if status_of(player_id) != Status.READY or carried() != 0 or _is_chef_busy():
 		return false
 	_eliminate([player_id], MARINATED)
 	return true
+
+
+## Somebody attacks the chef: it leaves its meal and lets go who it carries. Returns who, or 0.
+## That capture counts.
+func stun_chef(duration: float) -> int:
+	var freed: int = carried()
+	if freed != 0:
+		_statuses[freed] = Status.FREE
+	_eating = 0.0
+	_stunned = duration
+	return freed
 
 
 ## False if nobody has to be rescued there, or the rescuer is not a free ingredient.
@@ -124,9 +136,10 @@ func forget(player_id: int) -> void:
 		_eliminate([player_id], DISCONNECTED)
 
 
-## Lets the time of the marinating ones pass, and the one of the meal.
+## Lets the time of the marinating ones pass, and the one of what holds the chef.
 func advance(delta: float) -> void:
 	_eating = maxf(_eating - delta, 0.0)
+	_stunned = maxf(_stunned - delta, 0.0)
 	var finished: Array[int] = []
 	for player_id: int in _remaining:
 		_remaining[player_id] -= delta
@@ -141,10 +154,6 @@ func advance(delta: float) -> void:
 ## Who is not an ingredient of this match counts as eliminated: it can do nothing.
 func status_of(player_id: int) -> Status:
 	return _statuses.get(player_id, Status.ELIMINATED)
-
-
-func captures_of(player_id: int) -> int:
-	return _captures.get(player_id, 0)
 
 
 ## Why it was eliminated. Who left before the rules existed counts as disconnected.
@@ -192,6 +201,10 @@ func chef_wins() -> bool:
 		and not _players_in([Status.ELIMINATED]).is_empty()
 		and _players_in([Status.SURVIVED]).is_empty()
 	)
+
+
+func _is_chef_busy() -> bool:
+	return is_chef_eating() or _stunned > 0.0
 
 
 ## Also the captured ones if nobody is free: nobody could rescue them (B3-D24).

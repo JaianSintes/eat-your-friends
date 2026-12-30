@@ -7,7 +7,8 @@
 [ext_resource type="Script" path="res://entities/chef/smelling_state.gd" id="5"]
 [ext_resource type="Script" path="res://entities/chef/scent_clouds.gd" id="6"]
 [ext_resource type="Script" path="res://entities/chef/meal.gd" id="7"]
-[ext_resource type="Script" path="res://entities/chef/eating_state.gd" id="8"]
+[ext_resource type="Script" path="res://entities/chef/still_state.gd" id="8"]
+[ext_resource type="Script" path="res://entities/chef/dizziness.gd" id="9"]
 
 [node name="Chef" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -25,5 +26,11 @@ script = ExtResource("5")
 [node name="Eating" type="Node" parent="StateMachine"]
 script = ExtResource("8")
 
+[node name="Stunned" type="Node" parent="StateMachine"]
+script = ExtResource("8")
+
 [node name="Meal" type="Node3D" parent="Visual"]
 script = ExtResource("7")
+
+[node name="Dizziness" type="Node3D" parent="Visual"]
+script = ExtResource("9")

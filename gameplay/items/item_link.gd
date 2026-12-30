@@ -21,10 +21,10 @@ var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array(
 var board: ItemBoard = ItemBoard.new()
 ## Only on the host.
 var charges: ThrowCharges = ThrowCharges.new()
+var returns: ItemReturns = ItemReturns.new()
 
 var _seed: int = 0
 ## Only on the host.
-var _returns: ItemReturns = ItemReturns.new()
 var _losses: ItemLosses = ItemLosses.new()
 
 
@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	for number: int in _returns.advance(delta):
+	for number: int in returns.advance(delta):
 		var place: Vector3 = board.find_way_back(number)
 		print("[items] %d goes back to %s" % [number, place])
 		for id: int in _everybody():
@@ -87,7 +87,7 @@ func finish() -> void:
 			item.landed.disconnect(_on_landed)
 	board = ItemBoard.new()
 	_losses.board = null
-	_returns.clear()
+	returns.clear()
 	charges.clear()
 	set_physics_process(false)
 
@@ -180,10 +180,10 @@ func notify_item_dropped(number: int, player_id: int, place: Vector3) -> void:
 		return
 	board.take_out(number)
 	item.rest_at(place)
-	_returns.forget(number)
+	returns.forget(number)
 	if multiplayer.is_server():
 		if not ItemGround.new(item.get_world_3d()).can_be_reached(place):
-			_returns.wait(number, GameConfig.balance.item_respawn_delay)
+			returns.wait(number, GameConfig.balance.item_respawn_delay)
 	EventBus.item_dropped.emit(item.id, player_id, place)
 
 
@@ -191,7 +191,7 @@ func notify_item_dropped(number: int, player_id: int, place: Vector3) -> void:
 @rpc("authority", "call_local", "reliable")
 func notify_item_returned(number: int, place: Vector3) -> void:
 	if place.is_finite() and board.put_back(number, place):
-		_returns.forget(number)
+		returns.forget(number)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -221,7 +221,7 @@ func _on_taken(player_id: int, number: int) -> void:
 	var item: Item = board.find(number)
 	var place: Vector3 = item.resting_place()
 	if board.give(number, player_id):
-		_returns.forget(number)
+		returns.forget(number)
 		EventBus.item_picked_up.emit(item.id, player_id, place)
 
 
@@ -229,7 +229,7 @@ func _on_taken(player_id: int, number: int) -> void:
 func _on_box_used(player_id: int, id: StringName) -> void:
 	var number: int = board.refill(id, player_id)
 	if number != Pockets.NOTHING:
-		_returns.forget(number)
+		returns.forget(number)
 		EventBus.item_picked_up.emit(id, player_id, board.find(number).resting_place())
 
 
@@ -244,7 +244,7 @@ func _on_struck(place: Vector3, normal: Vector3, victim_id: int, number: int) ->
 		print("[items] %s of %d breaks against %d" % [item.id, thrower, victim_id])
 		for id: int in _everybody():
 			notify_item_broken.rpc_id(id, number, thrower, place, victim_id)
-		_returns.wait(number, GameConfig.balance.item_respawn_consumed_delay)
+		returns.wait(number, GameConfig.balance.item_respawn_consumed_delay)
 		return
 	var ground: ItemGround = ItemGround.new(item.get_world_3d())
 	_tell_dropped(number, thrower, ground.find_landing(place + normal * Flight.RADIUS))

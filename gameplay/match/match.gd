@@ -25,6 +25,7 @@ var _is_click_outside: bool = false
 @onready var _slots: ItemSlots = %ItemSlots
 @onready var _stain: ScreenStain = %ScreenStain
 @onready var _smell_label: SmellLabel = %SmellLabel
+@onready var _use_label: UseLabel = %UseLabel
 @onready var _wheel: ChoiceWheel = %ChoiceWheel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _music: MatchMusic = $Music
@@ -58,6 +59,7 @@ func _ready() -> void:
 	NetSession.capture.begin(_find_player, characters)
 	NetSession.services.dressing.begin(characters)
 	NetSession.services.eating.begin(_find_player)
+	NetSession.services.stuns.begin(_find_player, NetSession.services.items.board)
 	if characters.has(multiplayer.get_unique_id()):
 		_role.show_character(characters[multiplayer.get_unique_id()])
 	_spectator.prepare(characters.keys(), _find_player)
@@ -129,6 +131,7 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		_prompt.watch(player.interactor)
 		_watch_items(player)
 		_post_label.watch(player, NetSession.services)
+		_use_label.watch(player, NetSession.services.uses)
 		var book: RecipeBook = RecipeBook.find(get_tree())
 		if book != null:
 			_recipes.watch(player, book, NetSession.services.dressing)
@@ -240,6 +243,7 @@ func _on_match_over() -> void:
 	_recipes.stop()
 	_stain.stop()
 	_smell_label.stop()
+	_use_label.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false
 	_prompt.watch(null)

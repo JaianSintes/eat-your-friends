@@ -28,6 +28,7 @@ var _is_grabbing: bool = false
 @onready var silhouettes: Silhouettes = $Silhouettes
 @onready var scents: ScentClouds = $ScentClouds
 @onready var meal: Meal = $Visual/Meal
+@onready var dizziness: Dizziness = $Visual/Dizziness
 
 
 func _ready() -> void:
@@ -39,7 +40,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if meal.is_active:
+	if is_busy():
 		return
 	if intent.wants_grab and (_is_grabbing or interactor.target == null):
 		grab_pressed.emit()
@@ -55,9 +56,14 @@ func top_speed() -> float:
 	return walk_speed()
 
 
-## Not with somebody in its arms, or in its mouth.
+## Not with somebody in its arms.
 func can_use_objects() -> bool:
-	return not visual.moves.is_loaded and not meal.is_active
+	return not visual.moves.is_loaded and not is_busy()
+
+
+## It eats, or it is stunned: it can only look around and speak.
+func is_busy() -> bool:
+	return meal.is_active or dizziness.is_active
 
 
 ## In every machine. It stands still until it ends.
@@ -66,6 +72,14 @@ func eat(prey: CharacterData, duration: float) -> void:
 	# If it has just grabbed it, its hands do not wait: they go with the bites.
 	visual.moves.forget_once()
 	enter_state(&"Eating")
+
+
+## In every machine. It leaves what it was doing, also a meal.
+func be_stunned(duration: float) -> void:
+	meal.stop()
+	visual.moves.forget_once()
+	dizziness.start(self, duration)
+	enter_state(&"Stunned")
 
 
 func _holds_use_key() -> bool:

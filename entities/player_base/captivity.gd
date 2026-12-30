@@ -116,6 +116,14 @@ func come_out(place: Vector3) -> void:
 		_stand_at(place)
 
 
+## The chef has let it go. It is not cooked: it has not been in its post.
+func be_dropped(place: Vector3) -> void:
+	if _state == CARRIED:
+		set_process(false)
+		_show_load(false)
+		_stand_at(place)
+
+
 ## Rescued.
 func be_released(place: Vector3) -> void:
 	_stand_at(place)

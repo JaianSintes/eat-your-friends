@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+use = &"attack"
 is_loud = true
 copies = 2
 zones = Array[StringName]([&"main_kitchen", &"dining_room"])
