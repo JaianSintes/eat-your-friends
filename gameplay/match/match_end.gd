@@ -1,7 +1,8 @@
 class_name MatchEnd
 extends Node
-## The end of the match (GDD §3.3 and §8.4). The host sees that nobody is left in play, tells
-## the results and, after a while, takes everybody back to the lobby.
+## The end of the match (GDD §3.3 and §8.4). The host sees that nobody is left in play, waits for
+## the last bite of the chef, tells the results and, after a while, takes everybody back to the
+## lobby.
 ##
 ## It lives with the session, like the other links.
 
@@ -36,11 +37,12 @@ func _physics_process(delta: float) -> void:
 		_remaining -= delta
 		if _remaining <= 0.0:
 			return_to_lobby()
-	elif _has_chef_left():
-		print("[match] interrupted: the chef has left")
-		_show_results()
-		_tell_aborted(CHEF_LEFT)
-	elif not _rules.is_anybody_in_play():
+	elif _rules.is_anybody_in_play():
+		if _has_chef_left():
+			print("[match] interrupted: the chef has left")
+			_show_results()
+			_tell_aborted(CHEF_LEFT)
+	elif not _rules.is_chef_eating() or _has_chef_left():
 		var outcomes: Dictionary[int, StringName] = MatchOutcome.find_all(characters, _rules)
 		print("[match] results: %s" % outcomes)
 		_show_results()

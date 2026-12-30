@@ -159,6 +159,8 @@ func _eliminate(player_id: int) -> void:
 
 func _step(seconds: float) -> void:
 	_services().finale._physics_process(seconds)
+	# The last bite.
+	_rules.advance(GameConfig.balance.eat_duration)
 	for _index: int in 3:
 		await get_tree().physics_frame
 

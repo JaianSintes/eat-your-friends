@@ -9,6 +9,8 @@ var interaction: InteractionLink = InteractionLink.new()
 var capture: CaptureLink = CaptureLink.new()
 ## What the chef does to who it has caught.
 var dressing: DressingLink = DressingLink.new()
+## And how it eats it.
+var eating: EatingLink = EatingLink.new()
 ## What the ingredients have to do to open the exit.
 var tasks: TaskLink = TaskLink.new()
 ## What the players carry.
@@ -37,6 +39,7 @@ func _init() -> void:
 		[interaction, "Interaction"],
 		[capture, "Capture"],
 		[dressing, "Dressing"],
+		[eating, "Eating"],
 		[tasks, "Tasks"],
 		[items, "Items"],
 		[uses, "Uses"],
@@ -52,6 +55,7 @@ func _init() -> void:
 		node.name = service[1]
 		add_child(node)
 	dressing.capture = capture
+	eating.capture = capture
 	uses.items = items
 	uses.users[ItemData.DRESS] = dressing.dress
 	exit.capture = capture
@@ -74,6 +78,7 @@ func start(get_players: Callable) -> void:
 	interaction.get_players = get_players
 	capture.get_players = get_players
 	dressing.get_players = get_players
+	eating.get_players = get_players
 	tasks.get_players = get_players
 	items.get_players = get_players
 	uses.get_players = get_players

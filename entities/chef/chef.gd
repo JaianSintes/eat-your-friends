@@ -3,8 +3,8 @@ extends PlayerBase
 ## The chef (GDD §5.1): bigger, always at the same speed, and without jump, sprint or
 ## flashlight, because its data has none. It goes up low steps on its own.
 
-## The local player wants to grab, or to place who it carries. Without anybody to grab, the same
-## key takes the object in front, and that goes like any other one.
+## The local player wants to grab, to place who it carries, or to eat. Without anybody to grab or
+## to eat, the same key takes the object in front, and that goes like any other one.
 signal grab_pressed
 ## The local player wants to smell.
 signal smell_pressed
@@ -19,14 +19,15 @@ const LOWEST_STEP: float = 0.02
 var hunger_phase: int = 0
 ## Null out of a match.
 var smell: Smell
-## Gives who it would grab now, or NOBODY.
+## Gives who it would grab or eat now, or NOBODY.
 var find_prey: Callable = func() -> int: return NOBODY
 
-## The press of the key that it is holding is to grab.
+## The press of the key that it is holding is to grab or to eat.
 var _is_grabbing: bool = false
 
 @onready var silhouettes: Silhouettes = $Silhouettes
 @onready var scents: ScentClouds = $ScentClouds
+@onready var meal: Meal = $Visual/Meal
 
 
 func _ready() -> void:
@@ -38,6 +39,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if meal.is_active:
+		return
 	if intent.wants_grab and (_is_grabbing or interactor.target == null):
 		grab_pressed.emit()
 	if intent.wants_smell:
@@ -52,9 +55,17 @@ func top_speed() -> float:
 	return walk_speed()
 
 
-## Not with somebody in its arms.
+## Not with somebody in its arms, or in its mouth.
 func can_use_objects() -> bool:
-	return not visual.moves.is_loaded
+	return not visual.moves.is_loaded and not meal.is_active
+
+
+## In every machine. It stands still until it ends.
+func eat(prey: CharacterData, duration: float) -> void:
+	meal.start(prey, duration)
+	# If it has just grabbed it, its hands do not wait: they go with the bites.
+	visual.moves.forget_once()
+	enter_state(&"Eating")
 
 
 func _holds_use_key() -> bool:
