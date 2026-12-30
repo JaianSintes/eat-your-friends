@@ -7,9 +7,13 @@ extends Resource
 enum Form { BALL, BOX, BOTTLE, DISC }
 
 const NAME_KEY: String = "ITEM_%s"
+## Used on who is in a post, it dresses them.
+const DRESS: StringName = &"dress"
 
 @export var is_for_ingredients: bool = true
 @export var is_for_chef: bool = true
+## What its key does with it in the hand, or empty.
+@export var use: StringName = &""
 ## Metal and crockery: it is heard from farther when it falls.
 @export var is_loud: bool = false
 ## Thrown, it breaks against whatever it hits.

@@ -5,6 +5,8 @@ extends Node
 
 signal slot_chosen(slot: int)
 signal dropped
+## Of what it has in its hand.
+signal used
 signal charge_started
 ## Seconds with the key held.
 signal thrown(seconds: float)
@@ -37,6 +39,8 @@ func update(delta: float, intent: PlayerIntent, can_use: bool) -> void:
 	var is_ready: bool = can_use and pockets.at(slot) != Pockets.NOTHING
 	if is_ready and intent.wants_drop:
 		dropped.emit()
+	if is_ready and intent.wants_use:
+		used.emit()
 	_charge(delta, intent.holds_throw, is_ready and not intent.is_interrupted)
 
 

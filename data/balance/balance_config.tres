@@ -17,6 +17,7 @@ exit_closed_reveal_interval = 10.0
 last_survivor_duration = 90.0
 last_survivor_reveal_interval = 10.0
 reveal_silhouette_duration = 2.0
+dressing_condiment_count = 2
 marinate_duration = 90.0
 rescue_hold_time = 2.5
 grab_range = 1.8

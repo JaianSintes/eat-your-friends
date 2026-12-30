@@ -146,11 +146,13 @@ func _escape(player_id: int) -> void:
 	await _step(0.1)
 
 
-## Nobody rescues it in time.
+## The others rescue it until its last capture.
 func _eliminate(player_id: int) -> void:
-	assert_bool(_rules.grab(player_id)).is_true()
-	_rules.place()
-	_rules.advance(GameConfig.balance.marinate_duration)
+	while _rules.is_in_play(player_id):
+		assert_bool(_rules.grab(player_id)).is_true()
+		_rules.place()
+		if _rules.is_in_play(player_id):
+			_rules.rescue(player_id, _rules.free_players()[0])
 	assert_int(_rules.status_of(player_id)).is_equal(CaptureRules.Status.ELIMINATED)
 	await _step(0.1)
 

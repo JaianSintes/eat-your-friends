@@ -64,13 +64,15 @@ static func find_target(from: Vector3, yaw: float, candidates: Array[PlayerBase]
 
 ## Index of the point that is the closest to the centre of the view, or -1 if it reaches none.
 static func find_most_centred(
-	world: World3D, from: Vector3, yaw: float, centres: Array[Vector3]
+	world: World3D, from: Vector3, yaw: float, centres: Array[Vector3], margin: float = 0.0
 ) -> int:
 	var best: int = -1
 	var smallest: float = INF
 	for index: int in centres.size():
 		var angle: float = angle_to(from, yaw, centres[index])
-		if angle < smallest and find_reach_problem(world, from, yaw, centres[index]).is_empty():
+		if angle >= smallest:
+			continue
+		if find_reach_problem(world, from, yaw, centres[index], margin).is_empty():
 			best = index
 			smallest = angle
 	return best

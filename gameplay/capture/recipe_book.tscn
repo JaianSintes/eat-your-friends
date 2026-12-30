@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/capture/recipe_book.gd" id="1"]
+[ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(0.6, 0.72, 0.4)
+
+[sub_resource type="BoxShape3D" id="volume"]
+size = Vector3(0.9, 1.2, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.45, 0.29, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="cover"]
+albedo_color = Color(0.72, 0.16, 0.14, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.97, 0.94, 0.85, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="ink"]
+albedo_color = Color(0.25, 0.2, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="stand"]
+material = SubResource("wood")
+size = Vector3(0.36, 0.6, 0.26)
+
+[sub_resource type="BoxMesh" id="covers"]
+material = SubResource("cover")
+size = Vector3(0.66, 0.03, 0.46)
+
+[sub_resource type="BoxMesh" id="page"]
+material = SubResource("paper")
+size = Vector3(0.3, 0.05, 0.42)
+
+[sub_resource type="BoxMesh" id="title"]
+material = SubResource("cover")
+size = Vector3(0.2, 0.01, 0.05)
+
+[sub_resource type="BoxMesh" id="text"]
+material = SubResource("ink")
+size = Vector3(0.22, 0.01, 0.02)
+
+[node name="RecipeBook" type="StaticBody3D" groups=["recipe_book"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+shape = SubResource("body")
+
+[node name="Stand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+gi_mode = 2
+mesh = SubResource("stand")
+
+[node name="Book" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819, -0.574, 0, 0.574, 0.819, 0, 0.7, 0)
+
+[node name="Covers" type="MeshInstance3D" parent="Book"]
+gi_mode = 2
+mesh = SubResource("covers")
+
+[node name="Left" type="MeshInstance3D" parent="Book"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.155, 0.03, 0)
+gi_mode = 2
+mesh = SubResource("page")
+
+[node name="LeftTitle" type="MeshInstance3D" parent="Book/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.14)
+gi_mode = 2
+mesh = SubResource("title")
+
+[node name="LeftText1" type="MeshInstance3D" parent="Book/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.04)
+gi_mode = 2
+mesh = SubResource("text")
+
+[node name="LeftText2" type="MeshInstance3D" parent="Book/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.04)
+gi_mode = 2
+mesh = SubResource("text")
+
+[node name="Right" type="MeshInstance3D" parent="Book"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.155, 0.03, 0)
+gi_mode = 2
+mesh = SubResource("page")
+
+[node name="RightTitle" type="MeshInstance3D" parent="Book/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.14)
+gi_mode = 2
+mesh = SubResource("title")
+
+[node name="RightText1" type="MeshInstance3D" parent="Book/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.04)
+gi_mode = 2
+mesh = SubResource("text")
+
+[node name="RightText2" type="MeshInstance3D" parent="Book/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.04)
+gi_mode = 2
+mesh = SubResource("text")
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.1)
+script = ExtResource("2")
+id = &"recipe_book"
+kind = &"recipe_book"
+prompt = "INTERACT_RECIPE_BOOK"
+roles = 3
+
+[node name="Shape" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("volume")

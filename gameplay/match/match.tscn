@@ -32,6 +32,8 @@
 [ext_resource type="PackedScene" path="res://ui/hud/item_slots.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://ui/hud/screen_stain.tscn" id="20"]
 
+[ext_resource type="PackedScene" path="res://ui/hud/post_label.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://ui/hud/recipe_pages.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://ui/hud/choice_wheel.tscn" id="21"]
 
 [node name="Match" type="Node3D"]
@@ -96,6 +98,9 @@ unique_name_in_owner = true
 [node name="InteractionPrompt" parent="Interface" instance=ExtResource("4")]
 unique_name_in_owner = true
 
+[node name="PostLabel" parent="Interface" instance=ExtResource("22")]
+unique_name_in_owner = true
+
 [node name="SpectatorLabel" parent="Interface" instance=ExtResource("9")]
 unique_name_in_owner = true
 
@@ -109,6 +114,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="SmellLabel" parent="Interface" instance=ExtResource("12")]
+unique_name_in_owner = true
+
+[node name="RecipePages" parent="Interface" instance=ExtResource("23")]
 unique_name_in_owner = true
 
 [node name="ChoiceWheel" parent="Interface" instance=ExtResource("21")]

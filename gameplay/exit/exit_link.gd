@@ -90,7 +90,7 @@ func notify_exit_closed() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func notify_ingredient_escaped(player_id: int) -> void:
-	if door == null or not capture.mark_escaped(player_id):
+	if door == null or not capture.mark(player_id, CaptureRules.Status.ESCAPED):
 		return
 	var ingredient: PlayerBase = _find_player.call(player_id)
 	if ingredient != null:

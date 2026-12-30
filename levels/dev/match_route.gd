@@ -67,7 +67,7 @@ func _ready() -> void:
 	var character: StringName = GameConfig.characters.find_key(_body.data)
 	_steps = steps_of(character)
 	EventBus.ingredient_grabbed.connect(_on_grabbed)
-	EventBus.marinating_started.connect(_on_marinating_started)
+	EventBus.ingredient_placed.connect(_on_placed)
 	EventBus.ingredient_rescued.connect(_on_rescued)
 	EventBus.ingredient_eliminated.connect(_on_eliminated)
 	EventBus.match_finished.connect(_on_match_finished)
@@ -169,7 +169,7 @@ func _on_grabbed(player_id: int, captures: int) -> void:
 	_note("grabbed", [player_id, captures])
 
 
-func _on_marinating_started(player_id: int, post_index: int, _duration: float) -> void:
+func _on_placed(player_id: int, post_index: int) -> void:
 	_note("placed", [player_id, post_index])
 
 
