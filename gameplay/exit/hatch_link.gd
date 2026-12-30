@@ -62,8 +62,8 @@ func _show() -> void:
 	var eyes: PlayerBase = _find_eyes.call()
 	if eyes == null:
 		return
-	var has_map: bool = _has_in_hand(eyes.player_id, MAP)
-	hatch.show_to_eyes(has_map or eyes is Chef, has_map)
+	var is_marked: bool = hatch.is_spotted or _has_in_hand(eyes.player_id, MAP)
+	hatch.show_to_eyes(is_marked or eyes is Chef, is_marked)
 
 
 func _can_open(player_id: int) -> bool:

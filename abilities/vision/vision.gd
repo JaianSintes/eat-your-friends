@@ -3,8 +3,12 @@ extends Ability
 ## Vision of the carrot (GDD §4.3): for a while it sees, through the walls, the nearest thing of
 ## interest. The host chooses it, and only the carrot sees it.
 
+const ROUTE_OBJECTS: Array[StringName] = [HatchLink.KEY, PowerLink.KEY, HatchLink.MAP]
+
 var _highlight: Highlight = Highlight.new()
 var _left: float = 0.0
+## The trapdoor that it shows, or null: nobody else sees that one, so it has to appear first.
+var _hatch: Hatch
 
 
 func _ready() -> void:
@@ -19,15 +23,20 @@ func _process(delta: float) -> void:
 
 func finish() -> void:
 	_highlight.clear()
+	if is_instance_valid(_hatch):
+		_hatch.is_spotted = false
+	_hatch = null
 	set_process(false)
 	super()
 
 
-## Index in `targets`. An unfinished task goes before who marinates, and that before the exit
-## (B3-D34), however near they are.
+## Index in `targets`. Each group goes before the next one, however near they are (B3-D34).
 func choose(_option: int) -> int:
 	var place: Vector3 = body.sync.latest_place()
-	for group: Array[Node3D] in [_pending_tasks(), _busy_posts(), _open_exit()]:
+	var groups: Array[Array] = [
+		_pending_tasks(), _busy_posts(), _open_exits(), _route_objects(), _veteran()
+	]
+	for group: Array[Node3D] in groups:
 		var nearest: Node3D = _find_nearest(place, group)
 		if nearest != null:
 			return targets().find(nearest)
@@ -39,7 +48,11 @@ func start(choice: int) -> bool:
 	if choice < 0 or choice >= all.size():
 		return false
 	if is_own():
-		_highlight.show_on(_shown_for(all[choice]))
+		_hatch = all[choice] as Hatch
+		if _hatch == null:
+			_highlight.show_on(_shown_for(all[choice]))
+		else:
+			_hatch.is_spotted = true
 	_left = data.highlight_duration
 	body.visual.do_once(LookMoves.LOOK_FAR)
 	set_process(true)
@@ -52,8 +65,11 @@ func targets() -> Array[Node3D]:
 	all.append_array(link.tasks.objects())
 	all.append_array(link.items.board.items())
 	all.append_array(StationPost.find_all(get_tree()))
-	if link.exit.door != null:
-		all.append(link.exit.door)
+	for place: Node3D in [
+		link.exit.door, link.exit.emergency, link.hatch.hatch, link.missions.find_veteran()
+	]:
+		if place != null:
+			all.append(place)
 	return all
 
 
@@ -74,11 +90,31 @@ func _busy_posts() -> Array[Node3D]:
 	return busy
 
 
-func _open_exit() -> Array[Node3D]:
-	var doors: Array[Node3D] = []
-	if link.exit.door != null and link.exit.door.is_open:
-		doors.append(link.exit.door)
-	return doors
+func _open_exits() -> Array[Node3D]:
+	var open: Array[Node3D] = []
+	for door: ExitDoor in [link.exit.door, link.exit.emergency]:
+		if door != null and door.is_open:
+			open.append(door)
+	if link.hatch.hatch != null and link.hatch.hatch.is_open:
+		open.append(link.hatch.hatch)
+	return open
+
+
+## The keys of the other ways out and of the light, and the map, if nobody carries them.
+func _route_objects() -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	for id: StringName in ROUTE_OBJECTS:
+		found.append_array(link.items.board.placed(id))
+	return found
+
+
+## Not while it hides from the chef.
+func _veteran() -> Array[Node3D]:
+	var veteran: Veteran = link.missions.find_veteran()
+	var found: Array[Node3D] = []
+	if veteran != null and not veteran.is_hidden:
+		found.append(veteran)
+	return found
 
 
 func _find_nearest(place: Vector3, group: Array[Node3D]) -> Node3D:

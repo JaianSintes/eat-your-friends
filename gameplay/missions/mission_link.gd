@@ -73,6 +73,11 @@ func begin(level: Node, characters: Dictionary[int, StringName]) -> void:
 	set_physics_process(true)
 
 
+## Null out of a match, or if the level has no place for it.
+func find_veteran() -> Veteran:
+	return _veteran
+
+
 func finish() -> void:
 	_veteran = null
 	_rules = null

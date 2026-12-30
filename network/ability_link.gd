@@ -29,6 +29,8 @@ var capture: CaptureLink
 var tasks: TaskLink
 var items: ItemLink
 var exit: ExitLink
+var hatch: HatchLink
+var missions: MissionLink
 var cooldowns: Cooldowns = Cooldowns.new()
 ## Gives the PlayerBase of a player, or null.
 var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
