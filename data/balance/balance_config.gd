@@ -121,6 +121,15 @@ const ASCENDING: Array[Array] = [
 @export var hatch_open_duration: float
 @export var cook_duration: float
 @export var dish_trash_hold: float
+@export var rush_chili_speed_factor: float
+@export var quick_marinade_duration: float
+@export var keen_nose_range: float
+@export var keen_nose_duration: float
+@export var long_spaghetti_grab_range: float
+@export var fireproof_put_out_hold: float
+@export var express_cook_duration: float
+@export var lock_tart_duration: float
+@export var sous_croissant_item_slots: int
 @export var smoke_view_distance_ingredients: float
 
 @export_group("Voice, noise and music")

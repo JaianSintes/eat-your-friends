@@ -29,12 +29,13 @@ var dressings: Dressings = Dressings.new()
 var butter: Butter
 ## Captures that eliminate each ingredient. A preservative gives one more.
 var limits: Dictionary[int, int]
+## Seconds that the next ones marinate.
+var marinate_duration: float
 ## What the chef is doing.
 var chef: ChefBusy = ChefBusy.new()
 ## Without light, no dish goes on marinating.
 var is_frozen: bool = false
 
-var _marinate_duration: float
 var _eat_duration: float
 var _statuses: Dictionary[int, Status] = {}
 var _captures: Dictionary[int, int] = {}
@@ -45,12 +46,12 @@ var _remaining: Dictionary[int, float] = {}
 
 
 func _init(
-	marinate_duration: float,
+	new_marinate_duration: float,
 	first_limits: Dictionary[int, int],
 	eat_duration: float = 0.0,
 	butter_time: float = 0.0
 ) -> void:
-	_marinate_duration = marinate_duration
+	marinate_duration = new_marinate_duration
 	_eat_duration = eat_duration
 	butter = Butter.new(butter_time)
 	limits = first_limits.duplicate()
@@ -242,7 +243,7 @@ func _start_meal(reasons: Dictionary[int, StringName], in_arms: int) -> void:
 func _marinate_if_dressed(player_id: int) -> void:
 	if dressings.missing_of(player_id).is_empty():
 		_statuses[player_id] = Status.MARINATING
-		_remaining[player_id] = _marinate_duration
+		_remaining[player_id] = marinate_duration
 
 
 func _leave_match(player_id: int) -> void:

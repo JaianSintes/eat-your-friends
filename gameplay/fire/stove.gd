@@ -9,9 +9,32 @@ const OIL: Color = Color(0.85, 0.68, 0.16)
 const OIL_RADIUS: float = 0.3
 ## Metres over its top where it is reached from.
 const REACHED: float = 0.15
+const SMOTHER: StringName = &"smother"
+const PROMPT: String = "INTERACT_SMOTHER"
+## Of the volume to put its fire out without the extinguisher: over whatever is on it.
+const VOLUME: Vector3 = Vector3(0.95, 0.7, 0.95)
+
+## The chef puts its fire out with its hands, if its dish lets it (GDD §6.6).
+var smother: Interactable = Interactable.new()
 
 var _oil: MeshInstance3D
 var _flames: Flames
+
+
+func _ready() -> void:
+	smother.id = "smother_%s" % name
+	smother.kind = SMOTHER
+	smother.prompt = PROMPT
+	smother.roles = Interactable.CHEF
+	smother.hold_time = GameConfig.balance.fireproof_put_out_hold
+	var volume: BoxShape3D = BoxShape3D.new()
+	volume.size = VOLUME
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = volume
+	shape.position.y = VOLUME.y * 0.5
+	smother.add_child(shape)
+	add_child(smother)
+	let_smother(false)
 
 
 ## In the order of the level, which is the same in every machine.
@@ -23,6 +46,11 @@ static func find_all(tree: SceneTree) -> Array[Stove]:
 
 func reached_place() -> Vector3:
 	return global_position + Vector3.UP * REACHED
+
+
+## Without it, it is not in the way of what is on it.
+func let_smother(can_be: bool) -> void:
+	smother.collision_layer = CollisionLayers.INTERACTABLES if can_be else 0
 
 
 func show_oil(has_oil: bool) -> void:

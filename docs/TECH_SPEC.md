@@ -238,7 +238,7 @@ En `gameplay/exit/` (`B3-D54`):
 
 - **`ExitRules`** es la regla pura de una salida: sin abrir, abierta o cerrada, y el tiempo que queda. La de cada puerta solo la tiene el anfitrión; la de la trampilla, todas las máquinas. La principal se abre una vez; la de emergencia, las que haga falta, sin límite de tiempo hasta que `close_in` se lo pone.
 - **`ExitLink`** enciende las luces, abre la puerta principal con la última tarea y la cierra. Mira cuánto lleva ardiendo el fuego (`FireLink.has_burnt_long`) para abrir y cerrar la de emergencia. Es el único con RPC: `notify_exit_opened`, `notify_exit_closed`, `notify_emergency_opened`, `notify_emergency_closed` y `notify_ingredient_escaped`.
-- **`HatchLink`** es la trampilla, y no tiene RPC. `DrawnPlace` la pone en uno de los `Marker3D` del grupo `hatch_place` con la semilla de la partida, como al veterano. Abrirla es usar un `Interactable` (§5.5), así que cada máquina la abre y cuenta sus 30 s al oír `notify_used`. El anfitrión mira quién la pisa y usa `ExitLink.let_out()`. En cada máquina, `HatchLink` mira si quien se ve en pantalla es el chef o lleva el mapa en la mano, y la enseña o la esconde.
+- **`HatchLink`** es la trampilla, y no tiene RPC. `DrawnPlace` la pone en uno de los `Marker3D` del grupo `hatch_place` con la semilla de la partida, como al veterano. Abrirla es usar un `Interactable` (§5.5), así que cada máquina la abre y cuenta sus 30 s al oír `notify_used`. El anfitrión mira quién la pisa y usa `ExitLink.let_out()`. En cada máquina, `HatchLink` mira si quien se ve en pantalla es el chef o lleva el mapa en la mano, o si la Visión de esa máquina la marca (`Hatch.is_spotted`), y la enseña o la esconde.
 - **`ExitDoor`** es cada puerta del nivel, y su `id` dice cuál: `main` o `emergency`. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias. El cartel de la de emergencia sale de `translations.csv`, como cualquier texto.
 - El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
 - Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
@@ -384,11 +384,13 @@ En `gameplay/missions/`:
 
 En `gameplay/cooking/`:
 
-- **`Cooking`** (clase pura) es lo que tiene dentro un aparato: vacío, a medias, cocinando o a punto. Dice si acepta una cosa: tiene que haber un plato de ese aparato que la lleve junto con lo que ya hay. **`RecipeData`** es el recurso de cada plato (`data/recipes/`): uno nuevo solo necesita su archivo y su texto, `RECIPE_<ID>`.
+- **`Cooking`** (clase pura) es lo que tiene dentro un aparato: vacío, a medias, cocinando o a punto. Dice si acepta una cosa: tiene que haber un plato de ese aparato que la lleve junto con lo que ya hay. **`RecipeData`** es el recurso de cada plato (`data/recipes/`): uno nuevo solo necesita su archivo y sus textos, `RECIPE_<ID>` y `RECIPE_<ID>_EFFECT`.
 - **`Appliance`** es la escena de cada aparato, con un `Interactable` que cambia según lo que tenga: el chef lo vacía o se lo come, y un ingrediente lo tira. Todas las máquinas tienen los mismos, en el orden del nivel.
 - **`CookingLink`** es el servicio. Meter algo va por `UseLink`, que le pregunta antes que a nadie (`cook`), sea cual sea el uso del objeto: así un tomate se cocina, y la sal, delante de un aparato, también. Se cuenta con `notify_put_in`. Cada máquina cuenta los 60 s, y para cuando no hay luz, pero solo el anfitrión dice que está a punto, con `notify_dish_cooked`. Vaciar, tirar y comer son usos del `Interactable` (§5.5), sin mensajes propios.
 - **`ChefBusy`**, dentro de `CaptureRules`, lleva lo que ocupa al chef: una comida, de lo que sea, o estar aturdido.
 - **`Dish`** es lo que el chef se lleva a la boca (`Meal`).
+- **`ChefPerks`** (clase pura) son las ventajas que tiene el chef, en `Chef.perks`. Todas las máquinas oyen qué se come, así que todas lo saben sin mensajes. Lo que cambia lo que alguien puede hacer se pregunta donde se decide: la velocidad y el alcance, en `Chef`; los ataques, en `StunLink`; el humo, en `SmokeView`; los muebles, en `HideoutLink`; las siluetas, en `SmellLink` (`notify_smell_places`, solo para el chef), y el caldo, en `CookingLink`.
+- **`PerkLink`** es el servicio de las que cambian algo una vez, al oír `recipe_eaten`: el macerado, los huecos, el sonido de las tareas, el fogón que se apaga con las manos y la tercera trampa. Esa existe desde el principio, gastada, como los premios (§5.17), y sale con `notify_trap_given`.
 
 ## 6. EventBus
 
@@ -637,7 +639,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `use_item` | Clic izq. | Ambos |
 | `throw_item` | Clic der. | Ambos |
 | `drop_item` | G | Ambos |
-| `slot_1` … `slot_5` | 1 a 5 | Ambos: 1 y 2 el ingrediente, y 1 a 3 el chef. **[C]** 4 y 5, solo el chef con el Cruasán |
+| `slot_1` … `slot_5` | 1 a 5 | Ambos: 1 y 2 el ingrediente, y 1 a 3 el chef. 4 y 5, solo el chef con el Cruasán de pinche (`GDD.md` §6.6) |
 | `slot_next` / `slot_prev` | Rueda | Ambos |
 | `ability` | Q | Ingrediente. La Seta la mantiene para disfrazarse, y un toque abre su rueda (`GDD.md` §4.3) |
 | `smell` | Q | Chef |

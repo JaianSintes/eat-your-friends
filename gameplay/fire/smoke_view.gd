@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	AudioManager.is_deaf = viewer is Chef and _fire.is_alarm_on()
 	if camera == null or viewer == null:
 		return
-	_is_inside = _is_smoky(camera.global_position)
+	_is_inside = _is_smoky(camera.global_position) and not _is_fireproof(viewer)
 	_amount = move_toward(_amount, 1.0 if _is_inside else 0.0, delta / FADE)
 	if camera != _camera or is_zero_approx(_amount):
 		_clear()
@@ -68,6 +68,11 @@ func stop() -> void:
 	set_process(false)
 	AudioManager.is_deaf = false
 	_clear()
+
+
+## Its dish: the smoke does nothing to it, but the alarm does.
+func _is_fireproof(viewer: PlayerBase) -> bool:
+	return viewer is Chef and (viewer as Chef).perks.has(ChefPerks.FIREPROOF)
 
 
 ## Between two zones, as in a door, it is as it was.

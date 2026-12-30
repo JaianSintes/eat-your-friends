@@ -86,9 +86,16 @@ func find_in_front_of(player: PlayerBase) -> Appliance:
 
 @rpc("authority", "call_local", "reliable")
 func notify_put_in(index: int, item: StringName) -> void:
-	if index >= 0 and index < appliances.size():
-		appliances[index].cooking.add(item, GameConfig.balance.cook_duration)
-		appliances[index].show_state()
+	var chef: Chef = capture.find_chef() as Chef
+	if chef == null or index < 0 or index >= appliances.size():
+		return
+	var is_express: bool = chef.perks.has(ChefPerks.EXPRESS)
+	var balance: BalanceConfig = GameConfig.balance
+	var cooking: Cooking = appliances[index].cooking
+	cooking.add(item, balance.express_cook_duration if is_express else balance.cook_duration)
+	if cooking.status == Cooking.Status.COOKING:
+		chef.perks.spend(ChefPerks.EXPRESS)
+	appliances[index].show_state()
 
 
 @rpc("authority", "call_local", "reliable")

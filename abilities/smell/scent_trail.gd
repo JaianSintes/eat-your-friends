@@ -21,6 +21,18 @@ static func capacity() -> int:
 	return ceili(GameConfig.balance.smell_trail_duration / STEP) + 1
 
 
+## Whether what has arrived makes sense: the trails one after another, and how many places each one
+## has.
+static func are_whole(lengths: PackedInt32Array, places: PackedVector3Array) -> bool:
+	var total: int = 0
+	for length: int in lengths:
+		if length < 0 or length > capacity():
+			return false
+		total += length
+	var can_be: Callable = func(place: Vector3) -> bool: return place.is_finite() or place == GAP
+	return total == places.size() and Array(places).all(can_be)
+
+
 ## In each physics step, with the clock of the host.
 func add(place: Vector3, now: float) -> void:
 	if not _times.is_empty() and now - _times[-1] < STEP:

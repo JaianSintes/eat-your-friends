@@ -24,6 +24,8 @@ func _process(_delta: float) -> void:
 		return
 	var keys: ItemKeys = _player.item_keys
 	var pockets: Pockets = keys.pockets
+	if pockets.size() != _lines.size():
+		_add_lines()
 	for slot: int in _lines.size():
 		var item: Item = _board.find(pockets.at(slot))
 		var number: int = slot + 1
@@ -41,10 +43,15 @@ func _process(_delta: float) -> void:
 func watch(player: PlayerBase, board: ItemBoard) -> void:
 	_player = player
 	_board = board
+	_add_lines()
+
+
+## One for each slot.
+func _add_lines() -> void:
 	for line: Label in _lines:
 		line.queue_free()
 	_lines.clear()
-	for _slot: int in player.item_keys.pockets.size():
+	for _slot: int in _player.item_keys.pockets.size():
 		var line: Label = Label.new()
 		line.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

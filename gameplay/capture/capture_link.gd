@@ -95,7 +95,7 @@ func find_prey(chef: Chef) -> int:
 		var body: PlayerBase = _find_player.call(player_id)
 		if body != null and not body.captivity.is_sheltered:
 			free.append(body)
-	var prey: PlayerBase = GrabRules.find_target(chef.global_position, chef.input.yaw, free)
+	var prey: PlayerBase = GrabRules.find_target(chef, free)
 	return NOBODY if prey == null else prey.player_id
 
 
@@ -111,7 +111,7 @@ func request_grab(target_id: int, yaw: float) -> void:
 		print("[capture] ignored the grab of %d: %s" % [player_id, rejection])
 		return
 	var target: PlayerBase = _find_player.call(target_id) if rules.is_free(target_id) else null
-	var problem: StringName = GrabRules.find_miss(chef, yaw, target)
+	var problem: StringName = GrabRules.find_miss(chef as Chef, yaw, target)
 	if problem.is_empty():
 		rules.grab(target_id)
 	else:

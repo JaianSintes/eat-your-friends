@@ -5,6 +5,8 @@ extends Resource
 enum Difficulty { EASY, MEDIUM, HARD }
 
 const NAME_KEY: String = "RECIPE_%s"
+## What it gives to the chef.
+const EFFECT_KEY: String = "RECIPE_%s_EFFECT"
 
 ## In the order in which the book says them.
 @export var ingredients: Array[StringName] = []
@@ -24,3 +26,7 @@ func find_problems() -> PackedStringArray:
 
 static func name_key_of(id: StringName) -> String:
 	return NAME_KEY % String(id).to_upper()
+
+
+static func effect_key_of(id: StringName) -> String:
+	return EFFECT_KEY % String(id).to_upper()

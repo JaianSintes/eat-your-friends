@@ -34,7 +34,12 @@ func finish() -> void:
 func choose(_option: int) -> int:
 	var place: Vector3 = body.sync.latest_place()
 	var groups: Array[Array] = [
-		_pending_tasks(), _busy_posts(), _open_exits(), _route_objects(), _veteran()
+		_open_shortcuts(),
+		_pending_tasks(),
+		_busy_posts(),
+		_open_exit(),
+		_route_objects(),
+		_veteran(),
 	]
 	for group: Array[Node3D] in groups:
 		var nearest: Node3D = _find_nearest(place, group)
@@ -90,13 +95,20 @@ func _busy_posts() -> Array[Node3D]:
 	return busy
 
 
-func _open_exits() -> Array[Node3D]:
+## The other ways out. They are open for a while, and there is nearly always some task near.
+func _open_shortcuts() -> Array[Node3D]:
 	var open: Array[Node3D] = []
-	for door: ExitDoor in [link.exit.door, link.exit.emergency]:
-		if door != null and door.is_open:
-			open.append(door)
+	if link.exit.emergency != null and link.exit.emergency.is_open:
+		open.append(link.exit.emergency)
 	if link.hatch.hatch != null and link.hatch.hatch.is_open:
 		open.append(link.hatch.hatch)
+	return open
+
+
+func _open_exit() -> Array[Node3D]:
+	var open: Array[Node3D] = []
+	if link.exit.door != null and link.exit.door.is_open:
+		open.append(link.exit.door)
 	return open
 
 

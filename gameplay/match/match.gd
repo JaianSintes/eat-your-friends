@@ -29,6 +29,7 @@ var _is_click_outside: bool = false
 @onready var _use_label: UseLabel = %UseLabel
 @onready var _mission_label: MissionLabel = %MissionLabel
 @onready var _prize_label: PrizeLabel = %PrizeLabel
+@onready var _perk_label: PerkLabel = %PerkLabel
 @onready var _smoke: SmokeView = $Smoke
 @onready var _wheel: ChoiceWheel = %ChoiceWheel
 @onready var _voice: VoiceChat = $VoiceChat
@@ -58,12 +59,13 @@ func _ready() -> void:
 	NetSession.services.fire.begin()
 	var characters: Dictionary[int, StringName] = NetSession.cast()
 	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_touring()
-	spots += ExtinguisherStation.spots(get_tree()) + PrizeLink.spots()
+	spots += ExtinguisherStation.spots(get_tree()) + PrizeLink.spots() + PerkLink.spots()
 	NetSession.services.items.begin(self, _find_player, characters, spots)
 	NetSession.services.traps.begin(_find_player, characters)
 	NetSession.services.extinguisher.begin(_find_player)
 	NetSession.services.power.begin()
 	NetSession.services.cooking.begin()
+	NetSession.services.perks.begin()
 	NetSession.services.missions.begin(self, characters)
 	NetSession.services.hatch.begin(self, _find_ears)
 	NetSession.interaction.begin(self, _find_player)
@@ -160,6 +162,7 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 			(player as Chef).grab_pressed.connect(eating.press.bind(player))
 			(player as Chef).smell_pressed.connect(NetSession.services.smell.press)
 			_smell_label.watch(NetSession.services.smell, NetSession.capture)
+			_perk_label.watch(player as Chef)
 		else:
 			player.ability_keys.pressed.connect(NetSession.services.abilities.press)
 			player.ability_keys.holding.connect(NetSession.services.abilities.hold.bind(true))
@@ -270,6 +273,7 @@ func _on_match_over() -> void:
 	_use_label.stop()
 	_mission_label.stop()
 	_prize_label.stop()
+	_perk_label.stop()
 	_smoke.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false
