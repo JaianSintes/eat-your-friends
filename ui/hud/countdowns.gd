@@ -1,7 +1,7 @@
 class_name Countdowns
 extends VBoxContainer
-## Seconds left of the exit and of the last survivor, only while they count, and whether the alarm of
-## a fire is on (GDD §8.2). The host decides when they end: this only shows it.
+## Seconds left of the exit and of the last survivor, only while they count, and whether the alarm
+## of a fire is on (GDD §8.2). The host decides when they end: this only shows it.
 
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 

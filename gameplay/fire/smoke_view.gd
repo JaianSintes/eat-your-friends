@@ -4,7 +4,7 @@ extends Node
 ## and, with the alarm, hears nothing else. The ingredients hardly notice it. It is a fog in the
 ## camera of now, so it depends on where that one is.
 
-const COLOUR: Color = Color(0.3, 0.285, 0.275)
+const COLOUR: Color = Color(0.46, 0.44, 0.42)
 const KITCHEN: StringName = &"main_kitchen"
 const OUTSIDE: StringName = &"loading_bay"
 ## Seconds that it takes to cover everything, or to go away.

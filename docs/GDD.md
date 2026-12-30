@@ -235,7 +235,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1) y pone trampas (§7.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5). **[C]** Apagará fuegos y cocinará (§3 a §10).
+- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1) y pone trampas (§7.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5). **[C]** Apagará fuegos y cocinará (§7.3 y §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -257,7 +257,8 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si no h
 - Si no hay ningún rastro en el radio, un texto se lo dice.
 - **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para seguir a quien ha salido de la sala y para encontrar a quien se esconde en ella, que es justo a quien no puede ver.
 - Mejora con el hambre (§5.4). No se puede usar mientras carga a alguien.
-- **[C]** Con la Sopa de nariz fina verá además siluetas a 10 m, también tras muros (§10.2). Con la alarma de incendios solo leerá «Huele a quemado», sin rastro y sin gastar la espera (§7.2).
+- **[C]** Con la Sopa de nariz fina verá además siluetas a 10 m, también tras muros (§10.2).
+- Con la **alarma de incendios** solo lee «Huele a quemado», sin rastro y sin gastar la espera (§7.7).
 
 ### 5.4 Hambre (`Hunger`)
 
@@ -380,7 +381,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 | Acción | Tecla | Regla |
 |---|---|---|
 | Coger | E | El objeto apuntado. El chef primero agarra: solo coge si no tiene a ningún ingrediente a tiro |
-| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1); las trampas, para ponerlas (§7.6), y el cuchillo, para atacar al chef (§6.5). **[C]** Los demás no se usan todavía (§5.4 y §7) |
+| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1); las trampas, para ponerlas (§7.6); el cuchillo, para atacar al chef (§6.5), y el aceite, el trapo y el soplete, para prender fuego (§7.7). **[C]** Los demás no se usan todavía (§5.4 y §7) |
 | Soltar | G | El activo cae medio metro por delante |
 | Lanzar | Clic der. | Se mantiene para cargar y se suelta para lanzar. La distancia crece en línea con el tiempo, hasta el máximo a los 3 s |
 | Cambiar | 1 a 5 y rueda | Elige el objeto activo |
@@ -437,7 +438,31 @@ Hay **dos**, iguales, y son del chef: solo él las coge y las pone (`B3-D87`). A
   - Con ayuda: otro ingrediente libre mantiene E sobre él **2,5 s**.
 - **Cualquier objeto lanzado** que da en ella o al lado la hace saltar.
 - **Una vez que salta**, con alguien o sin nadie, queda cerrada y a la vista. No vuelve a atrapar hasta que el chef la coge y la pone otra vez. Con alguien dentro no la puede coger.
-- **Al saltar**, el chef la oye esté donde esté, y desde dónde. Los demás, a 12 m (§9). **[C]** Con la alarma de incendios, el chef no la oye (§7.2).
+- **Al saltar**, el chef la oye esté donde esté, y desde dónde. Los demás, a 12 m (§9). Con la alarma de incendios, el chef no la oye (§7.7).
+
+### 7.7 Fuego (`Fire`)
+
+Los ingredientes pueden prender uno de los **3 fogones** de la cocina principal (`B3-D89`).
+
+- **Prenderlo:** clic izquierdo delante del fogón con el **aceite** en la mano y después con **algo que arda**, el trapo o el soplete. Cada cosa se gasta, y reaparece a los 60 s. El HUD dice qué haría la tecla o qué falta. El chef no puede prenderlo.
+- **Uno a la vez.** El aceite se queda en su fogón hasta que alguien lo prende.
+
+| Desde que prende | Qué pasa |
+|---|---|
+| 15 s | **Humo en la cocina principal**: ahí el chef solo ve a unos **6 m**. Los ingredientes casi no lo notan |
+| 30 s | **Humo en todo el interior y alarma de incendios** |
+
+**Con la alarma, el chef:**
+
+- No oye **nada que venga de un sitio**: pasos, objetos, trampas, habilidades ni voces de ingredientes. Solo a sí mismo.
+- No recibe **posiciones**, tampoco la del último superviviente ni la de quien queda tras cerrarse la salida.
+- Al oler, solo lee «Huele a quemado», y no gasta la espera.
+
+Todos leen que suena la alarma y qué le hace al chef. En la zona de carga, que es la calle, no hay humo, pero la alarma vale igual.
+
+**Al apagarlo**, el humo se va y la alarma acaba en el acto, y pasan **2 min** hasta poder prender otro.
+
+**[C]** Todavía no se puede apagar: faltan el extintor (§7.3) y el corte de luz (§8). A los 2 min se abrirá la salida de emergencia (§7.2).
 
 ---
 
@@ -496,11 +521,12 @@ Minimalista. Muestra solo:
 - Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo y, para el chef, con qué tecla se lo come. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
 - En una trampa: la tecla que toca y lo que falta para salir. Con una en la mano, si el chef la puede poner ahí (§7.6).
 - Con un cuchillo en la mano, si alcanza al chef. Y para el chef, que está aturdido (§6.5).
+- Delante de un fogón, con el aceite o con algo que arda en la mano: qué haría la tecla o qué falta. Y a todos, que suena la alarma de incendios (§7.7).
 - **[C]** Ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
-**Último superviviente** (`B7-D07`): recibe un aviso, sin sonido por ahora (`B4-D37`), ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s. **[C]** Con la alarma de incendios no la recibe (§7.2).
+**Último superviviente** (`B7-D07`): recibe un aviso, sin sonido por ahora (`B4-D37`), ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s. Con la alarma de incendios no la recibe, y el pulso no suena (§7.7).
 
 ### 8.3 Explicar el juego en 30 segundos (`B1-D12`)
 
@@ -531,7 +557,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 
 ## 9. Voz y ruido
 
-- La voz de proximidad es **universal**: el chef oye a los ingredientes y al revés. **[C]** Con la alarma de incendios, el chef no oye a los ingredientes (§7.2).
+- La voz de proximidad es **universal**: el chef oye a los ingredientes y al revés. Con la alarma de incendios, el chef no oye a los ingredientes (§7.7).
 - Las paredes atenúan mucho, pero no eliminan.
 - Micrófono abierto con umbral (por defecto) o pulsar para hablar.
 - El **ruido** es solo sonido que oyen otras personas. No alimenta ningún sistema de detección.
@@ -553,6 +579,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Plato que se rompe | — | 12 m |
 | Chef aturdido (`B3-D126`) | — | 12 m |
 | Trampa que salta (`B3-D87`) | — | 12 m. El chef la oye desde cualquier sitio |
+| Alarma de incendios (`B3-D89`) | — | En todo el mapa. Con ella, el chef no oye nada más (§7.7) |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
 
@@ -634,11 +661,11 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Habilidades | Activación de cada una; fin de camuflaje; Visión sin resultados |
 | Muebles | Abrir y cerrar |
 | Tareas | Coger y colocar el fusible, serrar, palanca y trampilla, interruptor, reinicio, tarea completada |
-| Partida | Alarma de salida, cierre, último superviviente, pulso de revelado, victoria, derrota |
+| Partida | Alarma de salida, alarma de incendios, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer o al quedar aturdido ni las trampas, hasta que el autor elija en la #279 (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer o al quedar aturdido, las trampas ni la alarma de incendios, hasta que el autor elija en la #279 (`B4-D43`).
 
 ### 11.3 Selección de audio
 
@@ -734,6 +761,10 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Trampas | `trap_visibility` | 0,08. Opacidad con la que la ven los ingredientes | — |
 | Trampas | `trap_escape_sequences` | 15 (CERRADA) | — |
 | Trampas | `trap_rescue_hold` | 2,5 | s |
+| Fuego | `fire_smoke_start` / `fire_alarm_start` | 15 / 30 (CERRADA) | s |
+| Fuego | `fire_cooldown` | 120 (CERRADA). Desde que se apaga | s |
+| Fuego | `smoke_view_distance` | 6. A lo que el humo lo tapa todo, para el chef | m |
+| Fuego | `smoke_view_distance_ingredients` | 25. Lo mismo, para los ingredientes | m |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
