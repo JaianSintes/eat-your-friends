@@ -35,6 +35,7 @@ func _process(delta: float) -> void:
 	if _elapsed >= _duration:
 		stop()
 		return
+	_hold()
 	var part: float = _part()
 	position = HANDS.lerp(MOUTH, nearness())
 	var bites: int = floori(_elapsed / BITE) + (1 if part >= BITTEN else 0)
@@ -54,9 +55,6 @@ func start(prey: CharacterData, duration: float) -> void:
 		mesh.material_override = CharacterLook.MATERIAL
 		mesh.layers = RoundShadow.CHARACTERS
 	add_child(_model)
-	_arms = EatingArms.new()
-	_arms.meal = self
-	(get_parent() as CharacterLook).arm.get_skeleton().add_child(_arms)
 	var animations: AnimationPlayer = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	animations.play(LookMoves.MARINATE)
 	set_process(true)
@@ -69,7 +67,9 @@ func stop() -> void:
 	if _model != null:
 		_model.queue_free()
 		_model = null
+	if is_instance_valid(_arms):
 		_arms.queue_free()
+	_arms = null
 
 
 ## From 0, in its hands, to 1, at its mouth.
@@ -80,6 +80,15 @@ func nearness() -> float:
 ## From 0 to 1, up and down while it has something in its mouth.
 func chewing() -> float:
 	return absf(sin(_elapsed * PI * CHEWS)) if _part() >= BITTEN else 0.0
+
+
+## The look of the chef is made again, with another skeleton, when somebody begins or stops looking
+## through its eyes: the arms go away with the old one.
+func _hold() -> void:
+	if not is_instance_valid(_arms):
+		_arms = EatingArms.new()
+		_arms.meal = self
+		(get_parent() as CharacterLook).arm.get_skeleton().add_child(_arms)
 
 
 ## Of the bite that it is giving.
