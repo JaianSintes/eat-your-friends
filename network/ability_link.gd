@@ -41,6 +41,7 @@ func _ready() -> void:
 	set_physics_process(false)
 	# Every machine hears it. Whatever it was doing, it is over.
 	EventBus.ingredient_grabbed.connect(_end_of.unbind(1))
+	EventBus.trap_sprung.connect(_end_of.unbind(1))
 
 
 func _physics_process(delta: float) -> void:

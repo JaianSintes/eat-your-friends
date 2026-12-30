@@ -154,7 +154,7 @@ Nodo `StateMachine` con un nodo hijo por estado. Solo hay un estado activo, y lo
 
 | Máquina | Estados |
 |---|---|
-| Ingrediente | `Idle`, `Walk`, `Sprint`, `Crouch`, `Air`, `UsingAbility`, `Pushed`, `Carried`, `Marinating`, `Eliminated`, `Escaped` |
+| Ingrediente | `Idle`, `Walk`, `Sprint`, `Crouch`, `Air`, `UsingAbility`, `Pushed`, `Carried`, `Marinating`, `Hidden`, `Trapped`, `Eliminated`, `Escaped` |
 | Chef | `Idle`, `Walk`, `Crouch`, `Air` (solo caídas), `Smelling`, `Eating` |
 | Partida (`MatchController`) | `Waiting`, `Playing`, `ExitOpen`, `ExitClosed`, `LastSurvivor`, `Finished` |
 
@@ -302,7 +302,7 @@ En `gameplay/items/` (`B6-D28`):
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
 - **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
 - **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
-- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`.
+- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink` y `TrapLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`.
 - **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
@@ -322,6 +322,17 @@ En `gameplay/furniture/`:
 - **No se cierra encima del chef:** cada máquina mira al chef que muestra. En la suya, el chef puede haber entrado en el hueco de la puerta antes de saber que está abierta, así que el anfitrión lo deja estar ahí hasta 1 s después de verlo salir. Con la puerta abierta desde hace más tiempo, no lo deja entrar.
 - **`HideoutInside`** es lo que ve quien mira desde dentro: una caja oscura con una rendija. Solo existe en su máquina, que mientras tanto no dibuja el mueble, porque sus caras de atrás la taparían.
 - `ItemGround` (§5.12) no cuenta las puertas ni los cajones abiertos como sitio donde dejar un objeto.
+
+### 5.14 Trampas
+
+En `gameplay/traps/`:
+
+- **Una trampa es un objeto más** (§5.12): se coge, se lleva, se suelta y se lanza igual. **`Trap`** es su aspecto (`ItemData.model`), y sabe si está cerrada, lista o con alguien. Lleva un `Interactable` para el compañero que ayuda, que solo existe con alguien dentro.
+- **`TrapPlace`** dice dónde queda y si puede estar ahí. Lo usan el HUD del chef (`TrapLabel`) y el anfitrión, cada uno con lo que sabe. Las salidas son los `LevelBlock` del grupo `exit_door`, y los huecos, los de `ingredient_gap`.
+- **`EscapeSequence`** es la regla pura de las teclas. Usa las acciones de moverse, así que sigue a las teclas remapeadas.
+- **`TrapLink`** es el único con RPC. Ponerla va por `UseLink`, y se cuenta con `notify_trap_placed`. El anfitrión mira en cada paso quién ha pisado una, entre el último sitio de cada ingrediente y el de ahora, para que nadie la cruce de un salto entre dos mensajes, y lo cuenta con `notify_trap_sprung`. Salir se cuenta con `notify_trap_released`. A quien agarran o eliminan lo saca cada máquina al oír ese evento.
+- **Las teclas** las cuenta primero la máquina del atrapado, para que la barra no espere a la red. Solo envía las que avanzan (`request_struggle`), y el anfitrión lleva su propia cuenta, que es la que libera.
+- **El cuerpo del atrapado** lo coloca cada máquina (`Captivity`, §7.4), en el centro de la trampa y en la postura que tenía.
 
 ## 6. EventBus
 
@@ -349,6 +360,8 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `item_broken` | objeto, quién lo ha lanzado, posición |
 | `player_stained` | jugador, objeto |
 | `hideout_moved` | si queda abierto, posición |
+| `trap_sprung` | quién ha caído, o 0 si ha saltado sola, y posición |
+| `trap_released` | quién ha salido, solo o con ayuda |
 | `exit_opened` / `exit_closed` | duración / — |
 | `hunger_phase_changed` | fase |
 | `ingredients_revealed` | posiciones (solo en el cliente del chef) |
@@ -392,7 +405,7 @@ El transporte `local` solo escucha en `127.0.0.1` y admite unas pocas conexiones
 |---|---|
 | Fases, victoria, hambre, tareas, salida, capturas, macerado, rescate y enfriamientos | Anfitrión |
 | Movimiento, cámara y postura propios | Cada cliente. El anfitrión comprueba que sea verosímil |
-| Quién está cargado, macerando o escondido en un mueble, y dónde | Anfitrión. Cada máquina coloca el cuerpo con eso (§7.4), y su cliente deja de enviar movimiento |
+| Quién está cargado, macerando, escondido en un mueble o en una trampa, y dónde | Anfitrión. Cada máquina coloca el cuerpo con eso (§7.4), y su cliente deja de enviar movimiento |
 | Sorteos (chef, tareas) | Anfitrión |
 
 Nombres de los RPC (`B6-D17`):

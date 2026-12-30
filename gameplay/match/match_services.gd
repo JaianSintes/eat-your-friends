@@ -17,6 +17,8 @@ var tasks: TaskLink = TaskLink.new()
 var items: ItemLink = ItemLink.new()
 ## What they do with it.
 var uses: UseLink = UseLink.new()
+## The ones that the chef puts on the floor.
+var traps: TrapLink = TrapLink.new()
 ## The furniture that opens, and who hides in it.
 var hideouts: HideoutLink = HideoutLink.new()
 ## The door that they open, and who escapes.
@@ -43,6 +45,7 @@ func _init() -> void:
 		[tasks, "Tasks"],
 		[items, "Items"],
 		[uses, "Uses"],
+		[traps, "Traps"],
 		[hideouts, "Hideouts"],
 		[exit, "Exit"],
 		[hunger, "Hunger"],
@@ -58,6 +61,9 @@ func _init() -> void:
 	eating.capture = capture
 	uses.items = items
 	uses.users[ItemData.DRESS] = dressing.dress
+	uses.users[ItemData.TRAP] = traps.put
+	traps.items = items
+	traps.capture = capture
 	exit.capture = capture
 	finale.capture = capture
 	finale.exit = exit
@@ -82,6 +88,7 @@ func start(get_players: Callable) -> void:
 	tasks.get_players = get_players
 	items.get_players = get_players
 	uses.get_players = get_players
+	traps.get_players = get_players
 	hideouts.get_players = get_players
 	exit.get_players = get_players
 	hunger.get_players = get_players
@@ -107,6 +114,7 @@ func stop() -> void:
 	capture.finish()
 	dressing.finish()
 	hideouts.finish()
+	traps.finish()
 	exit.finish()
 	hunger.finish()
 	finale.finish()
@@ -125,6 +133,7 @@ func forget(player_id: int) -> void:
 	interaction.forget(player_id)
 	capture.forget(player_id)
 	hideouts.forget(player_id)
+	traps.forget(player_id)
 	abilities.forget(player_id)
 	smell.forget(player_id)
 

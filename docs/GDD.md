@@ -235,7 +235,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1). Nada más. **[C]** Pondrá trampas, apagará fuegos y cocinará (§3 a §10).
+- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1) y pone trampas (§7.6). Nada más. **[C]** Apagará fuegos y cocinará (§3 a §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -369,7 +369,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 | Acción | Tecla | Regla |
 |---|---|---|
 | Coger | E | El objeto apuntado. El chef primero agarra: solo coge si no tiene a ningún ingrediente a tiro |
-| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1). **[C]** Los demás no se usan todavía (§6 y §7) |
+| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1), y las trampas, para ponerlas (§7.6). **[C]** Los demás no se usan todavía (§5.4 y §7) |
 | Soltar | G | El activo cae medio metro por delante |
 | Lanzar | Clic der. | Se mantiene para cargar y se suelta para lanzar. La distancia crece en línea con el tiempo, hasta el máximo a los 3 s |
 | Cambiar | 1 a 5 y rueda | Elige el objeto activo |
@@ -412,6 +412,21 @@ Los armarios bajos de la cocina, los colgados, las taquillas y los cajones del e
 - A los armarios colgados los ingredientes solo llegan subidos a algo. El chef llega desde el suelo.
 - Un objeto nunca se queda encima de una puerta o de un cajón abierto: cae al suelo.
 - Abrir y cerrar se oye a 6 m (§9).
+
+### 7.6 Trampas (`Traps`)
+
+Hay **dos**, iguales, y son del chef: solo él las coge y las pone (`B3-D87`). Al empezar están en el almacén.
+
+- **Ponerla:** clic izquierdo con la trampa en la mano. Queda lista en el suelo, 1 m por delante. Tiene que estar a **3 m o más** de los puestos y de las salidas, y nunca dentro de un hueco. El HUD dice si ahí se puede. Soltada con G, o perdida, queda cerrada y no atrapa a nadie.
+- **Lista, los ingredientes casi no la ven.** El chef la ve con normalidad, y no cae en ella (`B3-D88`).
+- **Atrapa al primer ingrediente que la pisa**, también rodando, embistiendo o derribado. Saltando se pasa por encima.
+- **El atrapado** solo puede mirar, hablar y liberarse. Cuenta como libre, y el chef lo puede agarrar.
+- **Sale** de dos formas:
+  - Solo, con **15 secuencias** de avanzar, izquierda, atrás y derecha, en ese orden (W-A-S-D). Una tecla que no toca no hace nada: hay que pulsar la que falta. Lo avanzado no se pierde.
+  - Con ayuda: otro ingrediente libre mantiene E sobre él **2,5 s**.
+- **Cualquier objeto lanzado** que da en ella o al lado la hace saltar.
+- **Una vez que salta**, con alguien o sin nadie, queda cerrada y a la vista. No vuelve a atrapar hasta que el chef la coge y la pone otra vez. Con alguien dentro no la puede coger.
+- **Al saltar**, el chef la oye esté donde esté, y desde dónde. Los demás, a 12 m (§9). **[C]** Con la alarma de incendios, el chef no la oye (§7.2).
 
 ---
 
@@ -468,7 +483,8 @@ Minimalista. Muestra solo:
 - Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
 - La mancha de un tomate o de un huevo, durante 2 s.
 - Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo y, para el chef, con qué tecla se lo come. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
-- **[C]** Progreso al liberarse de una trampa y ventajas activas del chef.
+- En una trampa: la tecla que toca y lo que falta para salir. Con una en la mano, si el chef la puede poner ahí (§7.6).
+- **[C]** Ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
@@ -523,6 +539,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Saltar agachado (`B4-D36`) | — | 2 m |
 | Objeto que llega al suelo (`B3-D72`) | — | 6 m; 12 m si es de metal o vajilla |
 | Plato que se rompe | — | 12 m |
+| Trampa que salta (`B3-D87`) | — | 12 m. El chef la oye desde cualquier sitio |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
 
@@ -608,7 +625,7 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse ni los muebles al abrirse y cerrarse, hasta que el autor elija en la #279 (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer ni las trampas, hasta que el autor elija en la #279 (`B4-D43`).
 
 ### 11.3 Selección de audio
 
@@ -696,6 +713,12 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Objetos | `item_respawn_consumed_delay` | 60 (CERRADA) | s |
 | Objetos | `item_noise_radius_small` / `item_noise_radius_loud` | 6 / 12 (CERRADA) | m |
 | Objetos | `screen_stain_duration` | 2 (CERRADA) | s |
+| Trampas | `trap_min_distance` | 3 (CERRADA). A la sartén del puesto y al borde de la salida | m |
+| Trampas | `trap_place_distance` | 1. A cuánto del chef queda | m |
+| Trampas | `trap_radius` | 0,4. A cuánto se pisa, y a cuánto la hace saltar un objeto | m |
+| Trampas | `trap_visibility` | 0,08. Opacidad con la que la ven los ingredientes | — |
+| Trampas | `trap_escape_sequences` | 15 (CERRADA) | — |
+| Trampas | `trap_rescue_hold` | 2,5 | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -807,6 +830,7 @@ Cuántos hay (`copies`) y en qué zonas se sortean (`zones`). Los que no salen a
 | `rag` | 2 | `main_kitchen`, `staff_room` |
 | `rubber_band` | 2 | `staff_room` |
 | `blowtorch` | 1 | `loading_bay` |
+| `trap` | 2 (CERRADA) | `storage` |
 
 ### A.7 `VoiceFilterData` (`data/voice/voice_filter.tres`)
 
