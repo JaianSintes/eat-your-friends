@@ -15,7 +15,7 @@ static func show(body: PlayerBase) -> void:
 
 static func _find_deed(body: PlayerBase) -> StringName:
 	match body.captivity.state_name():
-		Captivity.CARRIED:
+		Captivity.CARRIED, Captivity.TRAPPED:
 			return LookMoves.CARRIED
 		Captivity.MARINATING:
 			return LookMoves.MARINATE

@@ -19,6 +19,7 @@ var _is_click_outside: bool = false
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
 @onready var _post_label: PostLabel = %PostLabel
 @onready var _recipes: RecipePages = %RecipePages
+@onready var _trap_label: TrapLabel = %TrapLabel
 @onready var _countdowns: Countdowns = %Countdowns
 @onready var _ability_label: AbilityLabel = %AbilityLabel
 @onready var _stamina: StaminaBar = %StaminaBar
@@ -54,6 +55,7 @@ func _ready() -> void:
 	var characters: Dictionary[int, StringName] = NetSession.cast()
 	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_touring()
 	NetSession.services.items.begin(self, _find_player, characters, spots)
+	NetSession.services.traps.begin(_find_player, characters)
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	NetSession.capture.begin(_find_player, characters)
@@ -131,6 +133,8 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		_prompt.watch(player.interactor)
 		_watch_items(player)
 		_post_label.watch(player, NetSession.services)
+		_trap_label.watch(player, NetSession.services)
+		player.captivity.struggled.connect(NetSession.services.traps.struggle)
 		_use_label.watch(player, NetSession.services.uses)
 		var book: RecipeBook = RecipeBook.find(get_tree())
 		if book != null:
@@ -240,6 +244,7 @@ func _on_match_over() -> void:
 	_stamina.stop()
 	_slots.stop()
 	_post_label.stop()
+	_trap_label.stop()
 	_recipes.stop()
 	_stain.stop()
 	_smell_label.stop()

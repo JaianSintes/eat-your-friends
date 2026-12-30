@@ -74,9 +74,7 @@ static func _create_star() -> ArrayMesh:
 		corners.append(Vector3.UP.rotated(Vector3.FORWARD, PI * index / POINTS) * length)
 	var vertices: PackedVector3Array = []
 	for index: int in corners.size():
-		vertices.append_array(
-			[Vector3.ZERO, corners[index], corners[(index + 1) % corners.size()]]
-		)
+		vertices.append_array([Vector3.ZERO, corners[index], corners[(index + 1) % corners.size()]])
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices

@@ -61,6 +61,7 @@ func read(_delta: float) -> PlayerIntent:
 func read_keys() -> PlayerIntent:
 	var intent: PlayerIntent = PlayerIntent.new()
 	intent.direction = Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+	intent.pressed_ways = EscapeSequence.WAYS.filter(Input.is_action_just_pressed)
 	intent.wants_sprint = Input.is_action_pressed("sprint")
 	if not GameConfig.settings.is_crouch_toggled:
 		_is_crouched = Input.is_action_pressed("crouch")

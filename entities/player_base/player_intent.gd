@@ -28,6 +28,8 @@ var wants_drop: bool = false
 var wants_use: bool = false
 ## While the key is pressed.
 var holds_throw: bool = false
+## The ones of EscapeSequence that are pressed in this step.
+var pressed_ways: Array[StringName] = []
 ## A menu is open: what was being held is let go without doing it.
 var is_interrupted: bool = false
 ## From 1 to 5, or 0. Only in the step in which its key is pressed.

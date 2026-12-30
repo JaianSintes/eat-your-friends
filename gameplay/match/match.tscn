@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/screen_stain.tscn" id="20"]
 
 [ext_resource type="PackedScene" path="res://ui/hud/post_label.tscn" id="22"]
+[ext_resource type="PackedScene" path="res://ui/hud/trap_label.tscn" id="trap_label"]
 [ext_resource type="PackedScene" path="res://ui/hud/recipe_pages.tscn" id="23"]
 [ext_resource type="PackedScene" path="res://ui/hud/use_label.tscn" id="use_label"]
 [ext_resource type="PackedScene" path="res://ui/hud/choice_wheel.tscn" id="21"]
@@ -100,6 +101,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="PostLabel" parent="Interface" instance=ExtResource("22")]
+unique_name_in_owner = true
+
+[node name="TrapLabel" parent="Interface" instance=ExtResource("trap_label")]
 unique_name_in_owner = true
 
 [node name="SpectatorLabel" parent="Interface" instance=ExtResource("9")]
