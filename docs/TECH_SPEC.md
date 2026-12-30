@@ -343,7 +343,7 @@ En `gameplay/fire/`:
 - **`FireRules`** es la regla pura: qué fogones tienen aceite, por dónde va el fuego (`out`, `burning`, `smoke`, `alarm`) y cuánto falta para poder prender otro.
 - **`Stove`** es el marcador de cada fogón, en el grupo `stove`. Su número es su puesto en el nivel. Se alcanza como un puesto. El aceite y las llamas (`Flames`) se crean al jugar, con formas del motor y una luz sin sombra, así que no cuentan para la luz calculada (§11).
 - **`FireLink`** es el único con RPC: `notify_oil_poured`, `notify_fire_started` y `notify_fire_put_out`. Echar el aceite y prender van por `UseLink` (§5.12). **Cada máquina cuenta el tiempo** desde esos mensajes, así que el humo y la alarma no viajan. `put_out()` lo apaga, en el anfitrión.
-- **`SmokeView`** pone el humo: una niebla por distancia en la cámara de ahora (`Camera3D.environment`), más cerrada si quien mira es el chef. Depende de la zona (`LevelZone`) donde está la cámara. Las siluetas y las llamas no la tienen en cuenta.
+- **`SmokeView`** pone el humo: una niebla por distancia en la cámara de ahora (`Camera3D.environment`), más cerrada si quien mira es el chef. Depende de la zona (`LevelZone`) donde está la cámara. Las llamas, las siluetas del chef, el rastro del Olfato y lo que marca la Visión se ven a través.
 - **La sordera está en un solo sitio**, `AudioManager.is_deaf`, que pone `SmokeView`. Lo miran `PlacedSound` y `VoiceSpeaker` (§8.2), así que un sonido nuevo con sitio la cumple sin hacer nada.
 - **`SmellLink`** y **`FinaleLink`** preguntan a `is_alarm_on()` en el anfitrión: el primero avisa solo al chef con `notify_smell_burning`, y el segundo no manda posiciones.
 
@@ -540,7 +540,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 3. Más allá del máximo, silencio.
 4. Si un muro (capa `world_walls`) corta la línea entre emisor y oyente, se usan los radios a través de paredes y un filtro paso bajo de 1500 Hz.
 5. La oclusión se comprueba 10 veces por segundo y se suaviza en 0,15 s.
-6. Con `AudioManager.is_deaf`, silencio, salvo los efectos a menos de 0,6 m de quien oye: los de su propio cuerpo (§5.15).
+6. Con `AudioManager.is_deaf`, silencio, salvo los efectos a menos de 0,6 m de quien oye, o que empezaron ahí: los de su propio cuerpo (§5.15).
 
 `Occlusion` (`core/utils/`) decide si hay muro y cuánto queda del cambio. Una puerta abierta (`Gate.is_open`) no cuenta, aunque la línea toque lo que queda de ella: la persiana de la salida no sube hasta arriba. El filtro de `AudioStreamPlayer3D` no sirve: depende de su volumen y de cerca no hace nada. Por eso cada voz con sitio tiene su propio bus, `MuffledBus`, con el filtro y con salida a `Voice`, que desaparece con ella. Los efectos con sitio son `PlacedSound`, que hace lo mismo con salida a `SFX` y solo tiene bus mientras suena, salvo los que se repiten sin parar, como los pasos, que lo conservan. Sus radios se miden por el suelo: de la diferencia de altura entre el sonido y los ojos de quien oye se descuentan 2 m, los de un cuerpo de pie (`PlacedSound.BODY_HEIGHT`). Si no, el chef no oiría nunca unos pasos agachados.
 
