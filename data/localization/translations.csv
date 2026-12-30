@@ -230,6 +230,7 @@ UI_CREDITS_ASSETS,Art and sound by other authors,Arte y sonido de otros autores
 UI_CREDITS_SOFTWARE,Software,Programas
 UI_CREDITS_LICENCES,License texts,Textos de las licencias
 INTERACT_TAKE,Take: %s,Coger: %s
+INTERACT_RECIPE_BOOK,Read the recipe book,Leer el libro de recetas
 INTERACT_CONDIMENT_BOX,Take out a new one: %s,Sacar otro: %s
 ITEM_SALT,Salt,Sal
 ITEM_PEPPER,Pepper,Pimienta
@@ -280,5 +281,12 @@ UI_ACTION_SLOT_NEXT,Next slot,Hueco siguiente
 UI_ACTION_SLOT_PREV,Previous slot,Hueco anterior
 UI_KEY_MOUSE_4,Wheel up,Rueda arriba
 UI_KEY_MOUSE_5,Wheel down,Rueda abajo
+UI_HUD_POST_MISSING,Still needs: %s,Le falta: %s
+UI_HUD_POST_DRESS,Add: %s,Echar: %s
+UI_HUD_POST_MARINATING,Marinating…,Macerando…
+UI_HUD_POST_READY,The dish is ready!,¡El plato está listo!
+UI_RECIPES_TITLE,Recipe book,Libro de recetas
+UI_RECIPES_DONE,%s (already on),%s (ya puesto)
+UI_RECIPES_HELP,%s: next page · %s: close,%s: página siguiente · %s: cerrar
 UI_HUD_SLOT,%d · %s,%d · %s
 UI_HUD_SLOT_EMPTY,%d · —,%d · —

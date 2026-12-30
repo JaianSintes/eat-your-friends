@@ -111,7 +111,7 @@ func throw(look: Vector3, seconds: float) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_slot(slot: int) -> void:
-	var player: PlayerBase = _find_sender()
+	var player: PlayerBase = find_sender()
 	if player == null:
 		return
 	if slot < 0 or slot >= board.pockets_of(player.player_id).size():
@@ -124,8 +124,8 @@ func request_slot(slot: int) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_drop() -> void:
-	var player: PlayerBase = _find_sender()
-	var number: int = _find_in_hand(player)
+	var player: PlayerBase = find_sender()
+	var number: int = find_in_hand(player)
 	if number == Pockets.NOTHING:
 		return
 	var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, player.head().rotation.y)
@@ -139,15 +139,15 @@ func request_drop() -> void:
 ## Its player starts to hold the key: a throw cannot count more seconds than the ones since then.
 @rpc("any_peer", "call_local", "reliable")
 func request_charge() -> void:
-	var player: PlayerBase = _find_sender()
+	var player: PlayerBase = find_sender()
 	if player != null:
 		charges.start(player.player_id)
 
 
 @rpc("any_peer", "call_local", "reliable")
 func request_throw(look: Vector3, seconds: float) -> void:
-	var player: PlayerBase = _find_sender()
-	var number: int = _find_in_hand(player)
+	var player: PlayerBase = find_sender()
+	var number: int = find_in_hand(player)
 	if number == Pockets.NOTHING:
 		return
 	var id: int = player.player_id
@@ -271,7 +271,7 @@ func _everybody() -> PackedInt32Array:
 
 
 ## Only on the host: who asks, or null if it cannot use its hands now.
-func _find_sender() -> PlayerBase:
+func find_sender() -> PlayerBase:
 	if not multiplayer.is_server():
 		return null
 	var player_id: int = multiplayer.get_remote_sender_id()
@@ -286,7 +286,7 @@ func _find_sender() -> PlayerBase:
 	return player
 
 
-func _find_in_hand(player: PlayerBase) -> int:
+func find_in_hand(player: PlayerBase) -> int:
 	if player == null:
 		return Pockets.NOTHING
 	var number: int = board.pockets_of(player.player_id).in_hand()

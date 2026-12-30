@@ -7,10 +7,14 @@ extends Node
 var interaction: InteractionLink = InteractionLink.new()
 ## Who the chef catches.
 var capture: CaptureLink = CaptureLink.new()
+## What the chef does to who it has caught.
+var dressing: DressingLink = DressingLink.new()
 ## What the ingredients have to do to open the exit.
 var tasks: TaskLink = TaskLink.new()
 ## What the players carry.
 var items: ItemLink = ItemLink.new()
+## What they do with it.
+var uses: UseLink = UseLink.new()
 ## The furniture that opens, and who hides in it.
 var hideouts: HideoutLink = HideoutLink.new()
 ## The door that they open, and who escapes.
@@ -32,8 +36,10 @@ func _init() -> void:
 	for service: Array in [
 		[interaction, "Interaction"],
 		[capture, "Capture"],
+		[dressing, "Dressing"],
 		[tasks, "Tasks"],
 		[items, "Items"],
+		[uses, "Uses"],
 		[hideouts, "Hideouts"],
 		[exit, "Exit"],
 		[hunger, "Hunger"],
@@ -45,6 +51,9 @@ func _init() -> void:
 		var node: Node = service[0]
 		node.name = service[1]
 		add_child(node)
+	dressing.capture = capture
+	uses.items = items
+	uses.users[ItemData.DRESS] = dressing.dress
 	exit.capture = capture
 	finale.capture = capture
 	finale.exit = exit
@@ -64,8 +73,10 @@ func _init() -> void:
 func start(get_players: Callable) -> void:
 	interaction.get_players = get_players
 	capture.get_players = get_players
+	dressing.get_players = get_players
 	tasks.get_players = get_players
 	items.get_players = get_players
+	uses.get_players = get_players
 	hideouts.get_players = get_players
 	exit.get_players = get_players
 	hunger.get_players = get_players
@@ -82,12 +93,14 @@ func prepare(
 	ending.prepare(characters, find_name)
 	tasks.prepare(random_seed)
 	items.prepare(random_seed)
+	dressing.prepare(random_seed)
 
 
 ## The results are on the screen: nobody plays. The kitchen stays as it is, behind them.
 func stop() -> void:
 	interaction.finish()
 	capture.finish()
+	dressing.finish()
 	hideouts.finish()
 	exit.finish()
 	hunger.finish()

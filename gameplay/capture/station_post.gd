@@ -27,13 +27,16 @@ static func find_all(tree: SceneTree) -> Array[StationPost]:
 
 
 ## The one that the chef has in front, or null. If it reaches two, the one that it looks at.
-static func find_in_front_of(chef: Chef) -> StationPost:
+## `margin` are the metres that the host adds for the delay.
+static func find_in_front_of(
+	chef: PlayerBase, from: Vector3, yaw: float, margin: float = 0.0
+) -> StationPost:
 	var posts: Array[StationPost] = find_all(chef.get_tree())
 	var seats: Array[Vector3] = []
 	for post: StationPost in posts:
 		seats.append(post.seat_place())
 	var index: int = GrabRules.find_most_centred(
-		chef.get_world_3d(), chef.global_position, chef.input.yaw, seats
+		chef.get_world_3d(), from, yaw, seats, margin
 	)
 	return null if index < 0 else posts[index]
 

@@ -69,7 +69,7 @@ func _pending_tasks() -> Array[Node3D]:
 func _busy_posts() -> Array[Node3D]:
 	var busy: Array[Node3D] = []
 	for post: StationPost in StationPost.find_all(get_tree()):
-		if link.capture.find_marinating(post.ingredient) != CaptureLink.NOBODY:
+		if link.capture.find_in_post(post.ingredient) != CaptureLink.NOBODY:
 			busy.append(post)
 	return busy
 
@@ -97,4 +97,4 @@ func _shown_for(target: Node3D) -> Node3D:
 	var post: StationPost = target as StationPost
 	if post == null:
 		return target
-	return link.find_player.call(link.capture.find_marinating(post.ingredient))
+	return link.find_player.call(link.capture.find_in_post(post.ingredient))

@@ -7,13 +7,21 @@ extends RefCounted
 signal grabbed(player_id: int, captures: int)
 ## An ingredient is out of the match. The rules are already up to date when it arrives.
 signal eliminated(player_id: int, reason: StringName)
+## Its time to marinate has ended. It can still be rescued.
+signal dish_ready(player_id: int)
 
-enum Status { FREE, CARRIED, MARINATING, ELIMINATED, ESCAPED, SURVIVED }
+enum Status { FREE, CARRIED, PLACED, MARINATING, READY, ELIMINATED, ESCAPED, SURVIVED }
+
+## Where the others can rescue it: before its dressing is complete, while it marinates, or ready.
+const IN_POST: Array[Status] = [Status.PLACED, Status.MARINATING, Status.READY]
 
 const CAPTURES: StringName = &"captures"
 const MARINATED: StringName = &"marinated"
 const NOBODY_FREE: StringName = &"nobody_free"
 const DISCONNECTED: StringName = &"disconnected"
+
+## What has to be done to who is placed before its time begins.
+var dressings: Dressings = Dressings.new()
 
 var _marinate_duration: float
 ## Captures that eliminate each ingredient.
@@ -53,14 +61,22 @@ func place() -> bool:
 	var player_id: int = carried()
 	if player_id == 0:
 		return false
-	_statuses[player_id] = Status.MARINATING
-	_remaining[player_id] = _marinate_duration
+	_statuses[player_id] = Status.PLACED
+	_marinate_if_dressed(player_id)
+	return true
+
+
+## The chef uses a condiment on who is in a post. False if that one does not need it.
+func dress(player_id: int, condiment: StringName) -> bool:
+	if status_of(player_id) != Status.PLACED or not dressings.apply(player_id, condiment):
+		return false
+	_marinate_if_dressed(player_id)
 	return true
 
 
 ## False if nobody has to be rescued there, or the rescuer is not a free ingredient.
 func rescue(player_id: int, rescuer_id: int) -> bool:
-	if status_of(player_id) != Status.MARINATING or not is_free(rescuer_id):
+	if not status_of(player_id) in IN_POST or not is_free(rescuer_id):
 		return false
 	_statuses[player_id] = Status.FREE
 	_remaining.erase(player_id)
@@ -97,7 +113,10 @@ func advance(delta: float) -> void:
 		_remaining[player_id] -= delta
 		if _remaining[player_id] <= 0.0:
 			finished.append(player_id)
-	_eliminate(finished, MARINATED)
+	for player_id: int in finished:
+		_statuses[player_id] = Status.READY
+		_remaining.erase(player_id)
+		dish_ready.emit(player_id)
 
 
 ## Who is not an ingredient of this match counts as eliminated: it can do nothing.
@@ -114,7 +133,7 @@ func reason_of(player_id: int) -> StringName:
 	return _reasons.get(player_id, DISCONNECTED)
 
 
-## Seconds until it is eliminated. 0 if it is not marinating.
+## Seconds until its dish is ready. 0 if it is not marinating.
 func remaining_of(player_id: int) -> float:
 	return _remaining.get(player_id, 0.0)
 
@@ -158,12 +177,18 @@ func _eliminate(player_ids: Array[int], reason: StringName) -> void:
 		reasons[player_id] = reason
 		_leave_match(player_id)
 	if _players_in([Status.FREE]).is_empty():
-		for player_id: int in _players_in([Status.CARRIED, Status.MARINATING]):
+		for player_id: int in _players_in([Status.CARRIED, Status.PLACED, Status.MARINATING, Status.READY]):
 			reasons[player_id] = NOBODY_FREE
 			_leave_match(player_id)
 	_reasons.merge(reasons)
 	for player_id: int in reasons:
 		eliminated.emit(player_id, reasons[player_id])
+
+
+func _marinate_if_dressed(player_id: int) -> void:
+	if dressings.missing_of(player_id).is_empty():
+		_statuses[player_id] = Status.MARINATING
+		_remaining[player_id] = _marinate_duration
 
 
 func _leave_match(player_id: int) -> void:

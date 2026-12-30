@@ -17,6 +17,8 @@ var _is_click_outside: bool = false
 @onready var _leave: Button = %Leave
 @onready var _role: RoleScreen = %RoleScreen
 @onready var _prompt: InteractionPrompt = %InteractionPrompt
+@onready var _post_label: PostLabel = %PostLabel
+@onready var _recipes: RecipePages = %RecipePages
 @onready var _countdowns: Countdowns = %Countdowns
 @onready var _ability_label: AbilityLabel = %AbilityLabel
 @onready var _stamina: StaminaBar = %StaminaBar
@@ -53,6 +55,7 @@ func _ready() -> void:
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	NetSession.capture.begin(_find_player, characters)
+	NetSession.services.dressing.begin(characters)
 	if characters.has(multiplayer.get_unique_id()):
 		_role.show_character(characters[multiplayer.get_unique_id()])
 	_spectator.prepare(characters.keys(), _find_player)
@@ -123,6 +126,10 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		player.interactor.released.connect(NetSession.interaction.release)
 		_prompt.watch(player.interactor)
 		_watch_items(player)
+		_post_label.watch(player, NetSession.services)
+		var book: RecipeBook = RecipeBook.find(get_tree())
+		if book != null:
+			_recipes.watch(player, book, NetSession.services.dressing)
 		if is_chef:
 			(player as Chef).find_prey = NetSession.capture.find_prey.bind(player)
 			(player as Chef).grab_pressed.connect(NetSession.capture.press.bind(player))
@@ -142,6 +149,11 @@ func _watch_items(player: PlayerBase) -> void:
 	keys.pockets = items.board.pockets_of(player.player_id)
 	keys.slot_chosen.connect(items.choose)
 	keys.dropped.connect(items.drop)
+	keys.used.connect(
+		func() -> void:
+			var item: Item = items.board.find(keys.pockets.in_hand())
+			NetSession.services.uses.use(item, -player.head().basis.z)
+	)
 	keys.charge_started.connect(items.charge)
 	keys.thrown.connect(func(seconds: float) -> void: items.throw(-player.head().basis.z, seconds))
 	_slots.watch(player, items.board)
@@ -213,6 +225,8 @@ func _on_match_over() -> void:
 	_ability_label.stop()
 	_stamina.stop()
 	_slots.stop()
+	_post_label.stop()
+	_recipes.stop()
 	_stain.stop()
 	_smell_label.stop()
 	for player: PlayerBase in _players.values():
