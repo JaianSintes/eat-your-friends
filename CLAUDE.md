@@ -29,7 +29,7 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 9. **Ningún asset sin ficha.** Licencias verdes, adelante; ámbar, pregunta; rojas, nunca (`CODING_GUIDELINES.md` §10).
 10. **Ninguna dependencia nueva, carpeta de primer nivel ni autoload** sin aprobación.
 11. **Nunca hagas push directo a `main`.** Un PR lo fusiona el agente revisor, nunca quien lo ha escrito, y con las condiciones de `CODING_GUIDELINES.md` §9.5. Los que cambian la barrera de fusión, los hooks o la CI necesitan dos revisores.
-12. **No hay bots ni IA.** El chef es una persona: no programes detección, conos de visión ni persecución automática. Única excepción: el veterano se esconde al ver o acercarse el chef, y es decorativo (`B2-D02`).
+12. **No hay bots ni IA.** El chef es una persona: no programes detección, conos de visión ni persecución automática. Única excepción: el veterano se esconde cuando ve al chef, y es decorativo (`B2-D02`).
 
 ## Cómo trabajar
 

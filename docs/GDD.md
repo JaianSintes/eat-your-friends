@@ -65,7 +65,7 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 
 **Descartado, no aplazado:** bots, IA y dificultad seleccionable. Todos los jugadores son humanos. En consecuencia, ningún sistema del juego «detecta» a nadie: el chef ve y oye con los ojos y oídos de una persona.
 
-**Única excepción** (`B2-D02`): el veterano, un ingrediente viejo que da misiones, se esconde cuando ve al chef o se le acerca. Es decorativo: no decide nada, no persigue y no se le puede atrapar. **[C]** (§9)
+**Única excepción** (`B2-D02`): el veterano, un ingrediente viejo que da misiones, se esconde cuando ve al chef a 8 m o menos. Es decorativo: no decide nada, no persigue y no se le puede atrapar. **[C]** (§9)
 
 ### 2.2 Salas
 
@@ -222,7 +222,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 
 **[C]** Marcará también llaves, mapa, veterano y cualquier salida abierta (§13.2).
 
-**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan, con los ojos cerrados y los brazos y las piernas sueltos (`B3-D67`). Durante esos 1,5 s no pueden hacer nada, sueltan el fusible y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
+**Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan, con los ojos cerrados y los brazos y las piernas sueltos (`B3-D67`). Durante esos 1,5 s no pueden hacer nada, sueltan lo que llevan en la mano y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
 
 ---
 
@@ -256,7 +256,7 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si no h
 - Si no hay ningún rastro en el radio, un texto se lo dice.
 - **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para seguir a quien ha salido de la sala y para encontrar a quien se esconde en ella, que es justo a quien no puede ver.
 - Mejora con el hambre (§5.4). No se puede usar mientras carga a alguien.
-- **[C]** Con la Sopa de nariz fina verá además siluetas a 10 m, también tras muros (§10.2). Con la alarma de incendios solo leerá «Huele a quemado» (§7.2).
+- **[C]** Con la Sopa de nariz fina verá además siluetas a 10 m, también tras muros (§10.2). Con la alarma de incendios solo leerá «Huele a quemado», sin rastro y sin gastar la espera (§7.2).
 
 ### 5.4 Hambre (`Hunger`)
 
@@ -268,7 +268,7 @@ Aumenta con el tiempo de partida y sus mejoras se acumulan.
 | 2 · Hambre (`hungry`) | 6 min | Olfato: enfriamiento de 20 s y radio de 13 m, también para el sonido que avisa |
 | 3 · Hambre voraz (`ravenous`) | 12 min | Olfato: enfriamiento de 12 s y atraviesa muros hasta 6 m, también para el sonido que avisa. Velocidad de 7,0 m/s |
 
-**Señal de cambio de fase** (`B3-D36`): el chef echa más vapor por la cabeza desde entonces: poco en la fase 1, bastante en la 2 y mucho en la 3 (`B3-D68`). Él no ve el suyo. No hay barra ni texto. El rugido de tripas, que se oiría en todo el mapa, no suena por ahora (`B4-D37`).
+**Señal de cambio de fase** (`B3-D36`): no hay ninguna propia. El chef no echa vapor (`B3-D68`), y no hay barra ni texto. El rugido de tripas, que se oiría en todo el mapa, no suena por ahora (`B4-D37`). La fase se nota por lo que cambia: desde la 2, el Olfato se oye desde más lejos; en la 3, el chef corre más y suena la capa de hambre de la música (§11.1).
 
 ### 5.5 Qué sabe el chef
 
@@ -306,6 +306,8 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 |---|---|---|---|
 | Seta, Patata y Zanahoria | Macera | **Eliminado** | — |
 | Filete | Macera (espalda) | Macera (cara) | **Eliminado** |
+
+**[C]** El bote de conservante, un premio del veterano, da una captura más a quien lo usa (§9.3).
 
 ### 6.3 Estación de cocinado (`CookingStation`)
 
@@ -378,7 +380,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
   - Un **tomate** o un **huevo** lanzados que dan a alguien, chef incluido, le manchan la pantalla **2 s**, y se gastan. Contra el suelo o una pared caen enteros.
   - Los demás no le hacen nada a quien golpean.
 - Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio.
-- Un **derribo** suelta el objeto activo y el fusible (`B3-D61`). Una **captura**, la eliminación, la desconexión y la fuga lo sueltan todo, donde estaba el jugador.
+- Un **derribo** suelta solo el objeto activo (`B3-D61`): el fusible guardado en el otro hueco no se cae. Una **captura**, la eliminación, la desconexión y la fuga lo sueltan todo, donde estaba el jugador.
 - Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
 - **[C]** De momento solo está el fusible. Los demás se sortearán por la cocina al empezar (§4). Las versiones de depuración ponen cinco junto al timbre de prueba.
@@ -459,7 +461,7 @@ Minimalista. Muestra solo:
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
-**Último superviviente** (`B7-D07`): recibe un aviso, sin sonido por ahora (`B4-D37`), ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s.
+**Último superviviente** (`B7-D07`): recibe un aviso, sin sonido por ahora (`B4-D37`), ve la cuenta atrás y oye un pulso cada vez que el chef recibe su posición. El chef ve la posición como una silueta que dura 2 s. **[C]** Con la alarma de incendios no la recibe (§7.2).
 
 ### 8.3 Explicar el juego en 30 segundos (`B1-D12`)
 
@@ -754,7 +756,7 @@ La velocidad de pie viene de `chef_speed_by_phase`. La gravedad y el control en 
 
 ### A.5 `IngredientSize` (`data/characters/sizes/*.tres`)
 
-En metros. Todos son A CONFIRMAR (`B3-D70`): cuando el autor elija uno, los otros dos desaparecen.
+En metros (`B3-D70`). El autor aún tiene que elegir un tamaño (`B3-D69`): entonces, los otros dos desaparecen.
 
 | Campo | 75 % | 65 % | 50 % |
 |---|---|---|---|

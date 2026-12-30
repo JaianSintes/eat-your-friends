@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://entities/chef/silhouettes.gd" id="4"]
 [ext_resource type="Script" path="res://entities/chef/smelling_state.gd" id="5"]
 [ext_resource type="Script" path="res://entities/chef/scent_clouds.gd" id="6"]
-[ext_resource type="Script" path="res://entities/chef/hunger_steam.gd" id="7"]
 
 [node name="Chef" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -17,9 +16,6 @@ script = ExtResource("4")
 
 [node name="ScentClouds" type="MultiMeshInstance3D" parent="."]
 script = ExtResource("6")
-
-[node name="HungerSteam" type="GPUParticles3D" parent="Visual"]
-script = ExtResource("7")
 
 [node name="Smelling" type="Node" parent="StateMachine"]
 script = ExtResource("5")

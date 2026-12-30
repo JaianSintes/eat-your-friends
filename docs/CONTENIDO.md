@@ -18,6 +18,8 @@ No sustituye a `builds/PENDIENTES.md`: lo anotado allí (entre otros, la cámara
 
 Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que lleve otra.
 
+El 2026-12-30 el autor contestó a las propuestas y dio el OK a las demás, que ahora son **[S]** (#291). Quedan **[P]** los sonidos y los modelos (§13.5), que tiene que elegir él, y lo propuesto después.
+
 ### 0.2 Antes de programar
 
 1. El autor aprobó los cambios de decisiones de §1. Para la barrera de fusión, abre una issue `decision-change` con esa tabla y pide al autor que la confirme allí.
@@ -27,8 +29,8 @@ Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que 
 
 ### 0.3 Hito y orden de trabajo
 
-- **[P]** Se llama «Contenido», va entre M7 y M8 sin renumerar los demás y se etiqueta `v0.8.5`.
-- **[P]** Orden:
+- **[S]** Se llama «Contenido», va entre M7 y M8 sin renumerar los demás y se etiqueta `v0.8.5`.
+- **[S]** Orden:
   1. Tamaño, agacharse y cámara real (A1).
   2. Objetos.
   3. Muebles y reparto.
@@ -45,7 +47,7 @@ Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que 
 
 | ID | Estado actual | Hoy dice | Pasa a ser |
 |---|---|---|---|
-| `B2-D02` + regla 12 de `CLAUDE.md` | CERRADA | No hay bots ni IA | Única excepción: el veterano se esconde al ver o acercarse el chef. Es decorativo. Sigue sin haber detección ni persecución en ningún otro sistema |
+| `B2-D02` + regla 12 de `CLAUDE.md` | CERRADA | No hay bots ni IA | Única excepción: el veterano se esconde cuando ve al chef. Es decorativo. Sigue sin haber detección ni persecución en ningún otro sistema |
 | `B2-D06` | CERRADA | Una ruta de escape | Tres rutas: puerta principal, salida de emergencia y trampilla |
 | `B2-D21` | CERRADA | M0 a M9 en orden | Se intercala el hito «Contenido» |
 | `B3-D02` | CERRADA | Voz de proximidad universal | Con la alarma de incendios, el chef no oye a los ingredientes |
@@ -53,15 +55,19 @@ Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que 
 | `B3-D12` | CERRADA | Chef a 6,5 m/s, grande | El Chili le sube un 15 %. Con el Disfraz tiene el tamaño de un ingrediente |
 | `B3-D13` | CERRADA | 1 s de espera al fallar el agarre | Sin espera ni animación al fallar |
 | `B3-D14`, `B3-D37` | CERRADA, INICIAL | El olfato enseña rastros, no posiciones | La Sopa de nariz fina añade siluetas, también tras muros |
+| `B3-D07` | CERRADA | El último superviviente se revela cada 10 s | Con la alarma de incendios, no |
+| `B3-D14` | CERRADA | Oler enseña el rastro y gasta la espera | Con la alarma solo sale «Huele a quemado», y no la gasta |
+| `B3-D20` | CERRADA | Eliminado a la 2.ª captura; el Filete, a la 3.ª | El bote de conservante da una más |
+| `B3-D61` | CERRADA | Un derribo suelta el fusible | Solo suelta el objeto activo |
 | `B3-D18` | CERRADA | Macerado de 90 s desde que se coloca | Empieza al aliñar. Se elimina cuando el chef se lo come |
 | `B3-D27` | CERRADA | El chef no salta | Disfrazado de ingrediente, sí |
 | `B3-D33` | INICIAL | No se libera a nadie durante el transporte | Un ataque al chef libera a quien lleva |
 | `B3-D41`, `B3-D59` | INICIAL | Disfraz con 1-4, activación instantánea | Rueda con Q y 1,5 s manteniendo Q |
 | `B3-D51` | INICIAL | No se puede soltar a propósito | Se suelta con G |
 | `B4-D03` | CERRADA | El almacén es el único sitio oscuro | El apagón oscurece todo |
-| `B4-D15` | INICIAL | La tensión sigue al chef | Ignora al chef disfrazado (§11) **[P]** |
+| `B4-D15` | INICIAL | La tensión sigue al chef | Ignora al chef disfrazado (§11) **[S]** |
 | `B4-D36` | INICIAL | Una tarea completada se oye a 12 m | Con las Palomitas chivatas, el chef la oye desde cualquier sitio |
-| `B7-D06` | CERRADA | HUD minimalista | Se añaden huecos de objetos, progreso al liberarse y ventajas activas **[P]** |
+| `B7-D06` | CERRADA | HUD minimalista | Se añaden huecos de objetos, progreso al liberarse y ventajas activas **[S]** |
 | `B7-D10` | INICIAL | Teclas por defecto | Teclas nuevas (§3.1) y se puede asignar la rueda |
 
 ---
@@ -69,7 +75,7 @@ Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que 
 ## 2. Tamaño de los ingredientes y agacharse
 
 - **[A]** Preparar tres tamaños, al 75, 65 y 50 %, con un ajuste de depuración para cambiarlos. El autor elige jugando.
-- **[P]** Se escalan a la vez altura, radio y cámara. No cambian velocidades ni salto.
+- **[S]** Se escalan a la vez altura, radio y cámara. No cambian velocidades ni salto.
 
 | Campo de `CharacterData` | 100 % (hoy) | 75 % | 65 % | 50 % |
 |---|---|---|---|---|
@@ -78,11 +84,11 @@ Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que 
 | `body_radius` | 0,30 | 0,23 | 0,20 | 0,15 |
 | `camera_height` | 0,85 | 0,64 | 0,55 | 0,43 |
 | `camera_height_crouched` | 0,45 | 0,34 | 0,29 | 0,23 |
-| Altura de los huecos **[P]** | 0,80 | 0,55 | 0,49 | 0,40 |
+| Altura de los huecos **[S]** | 0,80 | 0,55 | 0,49 | 0,40 |
 
 - **[A]** Los huecos de ingredientes se bajan: hay que agacharse para cruzarlos.
 - **[A]** El ingrediente agachado va **en cuclillas, casi a ras de suelo**, con las piernas abiertas y los brazos apoyando. El chef también tiene su animación de agacharse. Ya no vale aplastar el modelo.
-- **[P]** Los disfraces de la Seta no cambian de tamaño. La altura máxima pisable sigue en 2,2 m.
+- **[S]** Los disfraces de la Seta no cambian de tamaño. La altura máxima pisable sigue en 2,2 m.
 - A comprobar en la prueba: al 50 %, si el chef los ve y los agarra con comodidad.
 
 ---
@@ -101,7 +107,7 @@ Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que 
 
 - **[A]** El ingrediente lleva **2** objetos y el chef **3**.
 - **[A]** Alcance máximo del lanzamiento: **15 m**, o **25 m** si quien lanza lleva una goma elástica.
-- **[P]** La goma no se gasta al lanzar y ocupa su hueco. Sirve a quien la lleve, para el objeto activo.
+- **[S]** La goma no se gasta al lanzar y ocupa su hueco. Sirve a quien la lleve, para el objeto activo.
 - **[S]** Solo se ve el objeto activo. Con los huecos llenos, E no coge nada. El fusible ocupa un hueco.
 - **[S]** Se puede coger todo lo suelto, salvo las sartenes de los puestos y los objetos que imita la Seta.
 - **[S]** Un objeto en un sitio inaccesible vuelve a su origen a los 5 s.
@@ -117,14 +123,14 @@ Un título o una tabla con marca la aplica a todo lo que contiene, salvo lo que 
 
 | Objetos (`id`) | Chef | Ingr. | Gasta | Para qué |
 |---|---|---|---|---|
-| Sal, pimienta, soja, chile, miel, perejil, mostaza, vinagre (`salt`, `pepper`, `soy_sauce`, `chili`, `honey`, `parsley`, `mustard`, `vinegar`) | Sí | Sí | Al cocinar | Aliñar y cocinar |
+| Sal, pimienta, soja, chile, miel, perejil, mostaza, vinagre (`salt`, `pepper`, `soy_sauce`, `chili`, `honey`, `parsley`, `mustard`, `vinegar`) | Sí | Sí | Al cocinar o aliñar | Aliñar y cocinar |
 | Tomate, huevo (`tomato`, `egg`) | Sí | Sí | Sí | Recetas. Lanzados, manchan la pantalla 2 s **[A]** |
 | Café, carne, harina, pimiento, queso, ajo, cebolla, pasta, pan, garbanzos, leche, chocolate, maíz, mantequilla (`coffee`, `meat`, `flour`, `bell_pepper`, `cheese`, `garlic`, `onion`, `pasta`, `bread`, `chickpeas`, `milk`, `chocolate`, `corn`, `butter`) | Sí | Sí | Sí | Recetas y misiones |
 | Cuchillo (`knife`) | Sí | Sí | Sí | Atacar al chef y cortar cables |
 | Plato (`plate`) | Sí | Sí | Se rompe | Atacar al chef |
-| Pincho (`skewer`) | Sí | Sí | Al entregarlo **[P]** | Misión de la brocheta. Futuras tareas |
+| Pincho (`skewer`) | Sí | Sí | Al entregarlo **[S]** | Misión de la brocheta. Futuras tareas |
 | Goma elástica (`rubber_band`) | Sí | Sí | Al cocinar | Tirachinas, Estofado y futuras tareas |
-| Aceite, trapo, soplete (`oil`, `rag`, `blowtorch`) | Sí | Sí | Al prender **[P]** | Fuego |
+| Aceite, trapo, soplete (`oil`, `rag`, `blowtorch`) | Sí | Sí | Al prender **[S]** | Fuego |
 | Trampa (`trap`) | Sí | **No** | No | §6 |
 | Extintor (`extinguisher`) | Sí | **No** **[S]** | Se vacía | §7.3 |
 | Fusible (`fuse`) | **No** | Sí | Como hoy | Tarea |
@@ -141,7 +147,7 @@ Que el chef coja utensilios y cosas para el fuego es **[S]**.
 - **[A]** Hay **un bote** de cada uno. En el almacén hay **cajas** de las que sacar otro.
 - **[S]** Las cajas son infinitas y solo las usa el chef. Al sacar un bote nuevo, el anterior desaparece.
 - **[A]** Cocinar gasta el bote. El chef saca otro de la caja.
-- **[P]** Aliñar no lo gasta.
+- **[A]** Aliñar también lo gasta. Si no hay otro bote a mano, el chef tiene que ir a buscarlo a las cajas del almacén.
 
 ---
 
@@ -154,16 +160,19 @@ Que el chef coja utensilios y cosas para el fuego es **[S]**.
 - **[A]** A los cajones altos se llega subiendo a encimeras o cajas.
 - **[A]** Los objetos se **sortean por zonas** al empezar, con mínimos garantizados.
 
-**[P]** Zonas y cantidades:
+**[A]** Lo de la cocina principal y el comedor. **[S]** Las demás zonas y las cantidades:
 
 | Zona | Puede aparecer |
 |---|---|
-| Cocina principal | Utensilios, condimentos, aceite, trapo |
+| Cocina principal | Ingredientes de receta, cubiertos y herramientas de cocina |
 | Almacén | Harina, pasta, garbanzos, café, pan, maíz, chocolate, cajas de condimentos |
 | Cámara frigorífica | Carne, huevo, leche, mantequilla, queso, verduras |
-| Comedor | Platos, condimentos |
+| Comedor | Solo cubiertos y condimentos, con el aceite |
 | Oficina y vestuario | Gomas, trapo, llaves |
 | Callejón | Soplete, extintor con su estación de recarga |
+
+- **[P]** Cubiertos: cuchillo, pincho y plato. Herramientas de cocina: trapo.
+- **[A]** Si no está claro dónde va un objeto, se pregunta al autor en una issue `question` y se sigue trabajando. Mientras tanto, va en la zona que más se le parezca.
 
 Copias mínimas: platos 8; tomate y huevo 3; cuchillo, trapo, pincho y goma 2; el resto, 1.
 
@@ -179,7 +188,7 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 
 - **[A]** En la cocina hay un **libro de recetas** con una pestaña por cada jugador ingrediente, con su nombre. Dice qué preparación le toca en esa partida (p. ej. soja y chile). Lo puede leer cualquiera.
 - **[S]** Cada preparación son 2 condimentos distintos de los 8, sorteados en cada partida.
-- **[P]** El chef aplica cada uno con clic izquierdo sobre el puesto, con el bote activo.
+- **[S]** El chef aplica cada uno con clic izquierdo sobre el puesto, con el bote activo. **[A]** El bote se gasta (§3.3).
 - **[A]** Los **90 s** empiezan con la preparación completa. Antes, el capturado espera **sin límite**.
 - **[A]** Lo aliñado **se conserva** tras un rescate.
 - **[A]** Al acabar el tiempo, el plato queda **listo**, pero no está eliminado: se le puede rescatar hasta que el chef se lo coma.
@@ -191,15 +200,15 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 - **[A]** En la captura que llega al límite, se lo come en el acto. **[S]** El plato listo tarda lo mismo.
 - **[A]** El chef está **3 s** quieto comiendo.
 - **[S]** Si no queda ningún ingrediente libre, todos se eliminan al instante (`B3-D24`) y se ve comer al último antes de los resultados. A quien se desconecta no se lo come.
-- **[P]** La campana de servir se levanta cuando el plato queda listo.
+- **[S]** La campana de servir se levanta cuando el plato queda listo.
 
 ---
 
 ## 6. Trampas
 
 - **[A]** Un solo tipo, **2 unidades**. Solo el chef las coge y las coloca.
-- **[A]** A **3 m o más** de puestos y salidas (**[P]** las tres), nunca dentro de un hueco.
-- **[A]** Casi invisibles para los ingredientes. **[P]** El chef las ve con normalidad.
+- **[A]** A **3 m o más** de puestos y salidas (**[S]** las tres), nunca dentro de un hueco.
+- **[A]** Casi invisibles para los ingredientes. **[S]** El chef las ve con normalidad.
 - **[A]** Salir: ayuda de un compañero, o solo, con **15 secuencias W-A-S-D en orden**. Una tecla que no toca no avanza: hay que pulsar la que falta. Usa las acciones de movimiento, aunque estén remapeadas.
 - **[S]** El compañero mantiene E **2,5 s**. El progreso propio no se pierde.
 - **[A]** El atrapado solo puede mirar, hablar y liberarse.
@@ -214,7 +223,7 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 ### 7.1 Prender
 
 - **[A]** Hacen falta **aceite y algo que arda** (trapo o soplete), en un fogón.
-- **[P]** Clic izquierdo en el fogón con el aceite activo y después con lo que arda.
+- **[S]** Clic izquierdo en el fogón con el aceite activo y después con lo que arda.
 - **[S]** Como mucho un fuego a la vez.
 
 ### 7.2 Mientras arde
@@ -228,10 +237,10 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 
 ### 7.3 Extintor
 
-- **[A]** El chef apaga con el extintor, que hay que ir a buscar. **[P]** Manteniendo clic izquierdo 2 s a menos de 2 m.
+- **[A]** El chef apaga con el extintor, que hay que ir a buscar. **[S]** Manteniendo clic izquierdo 2 s a menos de 2 m.
 - **[A]** Usado contra un ingrediente, **lo derriba** y **se gasta**. Se recarga en la estación que hay donde aparece.
 - **[S]** Apagar fuegos no lo gasta. Vacío no apaga ni derriba. Recargar: E 5 s.
-- **[P]** Alcance contra ingredientes 3 m; derribo de 1,5 s, como el de la Embestida.
+- **[S]** Alcance contra ingredientes 3 m; derribo de 1,5 s, como el de la Embestida.
 
 ### 7.4 Al apagar
 
@@ -244,10 +253,10 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 ## 8. Corte de luz
 
 - **[A]** Cuadro general en el almacén. Hacen falta la **llave del cuadro** y un **cuchillo**. Los dos se gastan y reaparecen a los 60 s.
-- **[P]** Mantener E 3 s en el cuadro llevando ambos.
+- **[S]** Mantener E 3 s en el cuadro llevando ambos.
 - **[A]** Sin límite de veces ni espera.
 - **[A]** Queda una luz roja tenue, se **congela el macerado** y se **apagan los fogones**: se extingue el fuego y no se puede prender otro.
-- **[P]** También se paran las recetas en todos los aparatos, sin perder lo cocinado.
+- **[S]** También se paran las recetas en todos los aparatos, sin perder lo cocinado.
 - **[S]** Cuenta como apagar el fuego (§7.4). Se puede seguir aliñando y comiendo.
 - **[A]** El chef la devuelve manteniendo E **8 s** en el cuadro.
 
@@ -258,17 +267,19 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 ### 9.1 El veterano (`Veteran`)
 
 - **[A]** Un ingrediente viejo. Su sitio se sortea al empezar y no cambia.
-- **[A]** Cuando el chef lo ve o se acerca, **se esconde**. Es ambientación. No se le puede atrapar.
-- **[P]** Se mete en su armario si el chef está a 8 m o menos y sin muro en medio, y sale cuando se aleja. Escondido no atiende. El chef disfrazado no lo asusta.
+- **[A]** Cuando **ve al chef** a 8 m o menos, **se esconde**. Es ambientación. No se le puede atrapar.
+- **[A]** Si el chef no está en su campo de visión, no se esconde: por la espalda no se entera. Un muro en medio también se lo tapa.
+- **[P]** Su campo de visión es de 120°, 60° a cada lado de donde mira.
+- **[S]** Se mete en su armario, y sale cuando el chef se aleja a más de 8 m. Escondido no atiende. El chef disfrazado no lo asusta.
 
 ### 9.2 Misiones
 
 - **[A]** La ruta es opcional. Cada ingrediente tiene **una misión activa**, distinta de las de los demás.
 - **[A]** No se puede cambiar. Si se vuelve imposible, el veterano la cambia.
 - **[A]** Máximo **3 por ingrediente**. Si por las eliminaciones ya no se puede llegar a 7, los demás pueden hacer más de 3; el premio sigue siendo uno.
-- **[P]** Toda misión se entrega volviendo a hablar con él. Las de eliminados ya entregadas cuentan para el equipo.
+- **[S]** Toda misión se entrega volviendo a hablar con él. Las de eliminados ya entregadas cuentan para el equipo.
 
-| # | Tipo | Misión (`id`) | Se cumple cuando… **[P]** |
+| # | Tipo | Misión (`id`) | Se cumple cuando… **[S]** |
 |---|---|---|---|
 | 1 | Traer | `bring_skewer` | Entrega un pincho con las 3 piezas pedidas. Cada pieza se pincha con **clic** con el pincho activo **[A]** |
 | 2 | Traer | `bring_condiment` | Entrega el condimento pedido |
@@ -281,7 +292,7 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 | 9 | Proeza | `cut_power` | Corta la luz |
 | 10 | Proeza | `disable_trap` | Desactiva una trampa |
 
-**[P]** `trash_dish` y `disable_trap` dependen de lo que haga el chef. El veterano solo las da si en ese momento hay un plato cocinando o una trampa puesta, y las cambia si dejan de estarlo.
+**[S]** `trash_dish` y `disable_trap` dependen de lo que haga el chef. El veterano solo las da si en ese momento hay un plato cocinando o una trampa puesta, y las cambia si dejan de estarlo.
 
 ### 9.3 Premios
 
@@ -289,9 +300,9 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 
 | Premio (`id`) | Efecto |
 |---|---|
-| Film transparente (`cling_film`) | Invisible 10 s. Un uso. **[P]** Sus pasos se oyen, el olfato lo revela y se le puede agarrar |
-| Bote de conservante (`preservative`) | Una captura más antes de ser eliminado. **[P]** Se usa en uno mismo y se gasta |
-| Barra de mantequilla (`butter_bar`) | Se usa en uno mismo o en un aliado: el siguiente agarre resbala y da **3 s** sin poder ser agarrado. **[P]** Se gasta al usarla |
+| Film transparente (`cling_film`) | Invisible 10 s. Un uso. **[S]** Sus pasos se oyen, el olfato lo revela y se le puede agarrar |
+| Bote de conservante (`preservative`) | Una captura más antes de ser eliminado. **[S]** Se usa en uno mismo y se gasta |
+| Barra de mantequilla (`butter_bar`) | Se usa en uno mismo o en un aliado: el siguiente agarre resbala y da **3 s** sin poder ser agarrado. **[S]** Se gasta al usarla |
 | Cuchillo jamonero (`ham_knife`) | Aturde al chef **4 s**. No se gasta; **20 s** de espera |
 
 **[S]** Ocupan un hueco, se caen, otro ingrediente puede cogerlos y el chef no. El jamonero también hace soltar al capturado y corta cables.
@@ -302,7 +313,7 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 - **[A]** La trampilla es invisible para los ingredientes. El chef la ve siempre.
 - **[A]** Se abre con la llave. Basta con saber dónde está, aunque sea de oídas.
 - **[A]** Queda abierta **30 s** para cualquier ingrediente. La llave se gasta y reaparece a los 60 s.
-- **[P]** Su sitio se sortea entre puntos del nivel. Se abre con E sobre ella, con la llave activa. Suena a 12 m.
+- **[S]** Su sitio se sortea entre puntos del nivel. Se abre con E sobre ella, con la llave activa. **[A]** No se oye al abrirse.
 
 ---
 
@@ -314,8 +325,8 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 - **[A]** Cada receta se cocina **60 s**. Acabada, espera sin estropearse. La ventaja se obtiene al comerla.
 - **[A]** Las ventajas duran toda la partida y se **acumulan, una de cada**. Las de un uso se consiguen cocinando de nuevo.
 - **[A]** Un ingrediente puede **tirar** el plato que se cocina manteniendo E **3 s**. Se pierden los ingredientes.
-- **[P]** El chef mete los ingredientes uno a uno con clic izquierdo. Un plato por aparato. Comer son 3 s quieto.
-- **[P]** Aparatos: sartén, horno, olla, microondas y nevera. Las sartenes de los puestos de maceración no cuentan.
+- **[S]** El chef mete los ingredientes uno a uno con clic izquierdo. Un plato por aparato. Comer son 3 s quieto.
+- **[S]** Aparatos: sartén, horno, olla, microondas y nevera. Las sartenes de los puestos de maceración no cuentan.
 
 ### 10.2 Recetario **[A]**
 
@@ -349,8 +360,8 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 - **[S]** Con el Estofado el ataque no le aturde, pero le quita igualmente el Disfraz.
 - **[A]** Si al volver está sobre un mueble, baja al suelo más cercano. **[S]** Igual si está en un hueco o donde no quepa.
 - **[S]** Tiene el tamaño de un ingrediente y sus trampas no le afectan.
-- **[P]** Para no delatarlo: la música de tensión lo ignora, no echa vapor, sus pasos suenan como los del ingrediente y el veterano no se esconde.
-- **[P]** Conserva sus objetos. Los que un ingrediente no puede llevar no se ven ni se usan.
+- **[S]** Para no delatarlo: la música de tensión lo ignora, sus pasos suenan como los del ingrediente y el veterano no se esconde.
+- **[S]** Conserva sus objetos. Los que un ingrediente no puede llevar no se ven ni se usan.
 
 ---
 
@@ -359,7 +370,7 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 - **[A]** Armas: **cuchillo** (de cerca) y **plato** (lanzado). El chef queda **aturdido 2 s** y suelta todo, también al capturado.
 - **[A]** No hay inmunidad posterior. El cuchillo se gasta.
 - **[S]** El liberado aparece libre a los pies del chef, y la captura le sigue contando.
-- **[P]** Alcance del cuchillo: 1,5 m. Aturdido, el chef puede mirar y hablar, pero no moverse ni agarrar.
+- **[S]** Alcance del cuchillo: 1,5 m. Aturdido, el chef puede mirar y hablar, pero no moverse ni agarrar.
 
 ---
 
@@ -369,7 +380,7 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 
 - **[A]** Un toque de Q abre una **rueda** de disfraces. Mantener Q la disfraza en **1,5 s**. Disfrazada, un toque de Q lo quita.
 - **[S]** Moverse, saltar, soltar Q o recibir un golpe durante los 1,5 s lo cancela sin gastar la espera. Se ve la animación de plantarse.
-- **[P]** Un toque dura menos de 0,2 s. Sin elección previa, sale la roca.
+- **[S]** Un toque dura menos de 0,2 s. Sin elección previa, sale la roca.
 
 ### 13.2 Visión de la Zanahoria **[A]**
 
@@ -386,9 +397,9 @@ Marca tareas y sus objetos, llaves de ruta, mapa, veterano, ingredientes maceran
 - **[A]** Cerrada la puerta principal, el chef sigue recibiendo posiciones cada 10 s (salvo con la alarma).
 - **[S]** El último superviviente puede escapar por cualquier ruta.
 - **[S]** Escapar por cualquiera gana igual. El chef gana como hoy: todos los que no escaparon han sido comidos, y al menos uno.
-- **[P]** La salida de emergencia tiene el mismo ancho y alto de paso que la principal.
+- **[S]** La salida de emergencia tiene el mismo ancho y alto de paso que la principal.
 
-### 13.4 Tarjetas de rol **[P]**
+### 13.4 Tarjetas de rol **[S]**
 
 - Ingrediente: «Escapad por la puerta, por la emergencia o por la trampilla. Si atrapan a alguien, rescatadlo. Habla bajito: el chef también oye.»
 - Chef: «Atrapa, aliña y cómete a los ingredientes. Cocina platos para mejorar. Vigila fuegos, luces y trampas.»
@@ -397,14 +408,14 @@ Marca tareas y sus objetos, llaves de ruta, mapa, veterano, ingredientes maceran
 
 ### 13.5 Sonido y arte **[P]**
 
-- Sonidos nuevos: comer, cajón, impactos, plato roto, trampa, liberarse, alarma, extintor, cuadro general, cocina lista, trampilla, misión entregada, aturdimiento. El autor elige (`B4-D21`); hasta entonces, callan.
+- Sonidos nuevos: comer, cajón, impactos, plato roto, trampa, liberarse, alarma, extintor, cuadro general, cocina lista, misión entregada, aturdimiento. El autor elige (`B4-D21`); hasta entonces, callan.
 - Modelos nuevos: objetos del catálogo, muebles que se abren, veterano, trampa, salidas y aparatos. Con licencia y ficha, como siempre.
 
 ---
 
 ## 14. Valores para `data/`
 
-**[P]** Los nombres. Cada valor lleva la marca de su apartado.
+**[S]** Los nombres. Cada valor lleva la marca de su apartado.
 
 | Sistema | Campo | Valor |
 |---|---|---|
@@ -425,6 +436,7 @@ Marca tareas y sus objetos, llaves de ruta, mapa, veterano, ingredientes maceran
 | Extintor | `extinguisher_range` / `extinguisher_recharge_hold` | 3 m / 5 s |
 | Apagón | `power_cut_hold` / `power_restore_hold` | 3 / 8 s |
 | Veterano | `veteran_hide_distance` | 8 m |
+| Veterano | `veteran_view_angle` | 120° |
 | Misiones | `missions_per_ingredient` / `missions_for_map` | 3 / 7 |
 | Trampilla | `hatch_open_duration` | 30 s |
 | Premios | `cling_film_duration` / `butter_grace_time` | 10 / 3 s |
@@ -435,7 +447,7 @@ Marca tareas y sus objetos, llaves de ruta, mapa, veterano, ingredientes maceran
 | Disfraz | `chef_disguise_duration` | 60 s |
 | Camuflaje | `disguise_hold_time` | 1,5 s |
 
-**[P]** Recursos nuevos: `data/items/`, `data/recipes/`, `data/missions/`.
+**[S]** Recursos nuevos: `data/items/`, `data/recipes/`, `data/missions/`.
 
 ---
 

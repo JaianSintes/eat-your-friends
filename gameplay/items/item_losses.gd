@@ -21,13 +21,13 @@ func _lose_all(player_id: int) -> void:
 		_lose(player_id, board.pockets_of(player_id).all())
 
 
-## The fuse falls too, whatever its slot: B3-D61 says it.
+## What it keeps in the other slots, the fuse too, stays with it (B3-D61).
 func _lose_the_active_one(player_id: int) -> void:
 	if board == null or board.pockets_of(player_id) == null:
 		return
 	var pockets: Pockets = board.pockets_of(player_id)
-	var falling: Array[int] = [pockets.in_hand(), board.find_carried(player_id, TaskBoard.FUSE)]
-	_lose(player_id, pockets.all().filter(falling.has))
+	var active: int = pockets.in_hand()
+	_lose(player_id, pockets.all().filter(func(number: int) -> bool: return number == active))
 
 
 ## They fall where the host last heard that this player was: its body can be in the arms of the
