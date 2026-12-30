@@ -1,8 +1,9 @@
 class_name HatchLink
 extends Node
 ## Service of the trapdoor (GDD §7.3): an ingredient opens it with its key, and it closes after a
-## while. It is only seen by the chef and by who has the map in its hand. To open it is like using
-## any other object, so it sends nothing: every machine does the same when it hears of the use.
+## while. It is only seen by the chef, by who has the map in its hand and, while it is open, with
+## the Vision. To open it is like using any other object, so it sends nothing: every machine does
+## the same when it hears of the use.
 ##
 ## It lives with the session, like the other links.
 

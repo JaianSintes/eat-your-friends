@@ -4,6 +4,9 @@ extends Node3D
 ## of the LevelBlock that it opens: its origin is in the middle of the base of the hole, and its
 ## front is +Z.
 
+## It gets stuck, or it does not any more.
+signal jammed
+
 const GROUP: StringName = &"hideout"
 const NOBODY: int = 0
 ## Metres that the volume to use it comes out of the front.
@@ -17,6 +20,9 @@ const PEEK: float = 0.12
 const EYES: float = 0.2
 ## Metres between the front and the body of who comes out.
 const EXIT_MARGIN: float = 0.1
+## Of the dough that keeps it closed.
+const DOUGH: float = 0.09
+const DOUGH_COLOUR: Color = Color(0.93, 0.76, 0.45)
 
 ## The block that it opens.
 @export var furniture: LevelBlock
@@ -31,10 +37,13 @@ const EXIT_MARGIN: float = 0.1
 var is_open: bool = false
 ## Who hides in it, as the host says.
 var occupant: int = NOBODY
+## Seconds that only the chef can open it (GDD §6.6).
+var jam_left: float = 0.0
 
 var _leaves: Array[HideoutLeaf] = []
 var _hole: MeshInstance3D = MeshInstance3D.new()
 var _inside: HideoutInside
+var _dough: MeshInstance3D = MeshInstance3D.new()
 
 @onready var interactable: Interactable = $Interactable
 @onready var _front: CollisionShape3D = $Interactable/Front
@@ -48,6 +57,8 @@ func _ready() -> void:
 	_front.shape = volume
 	_front.position.y = size.y * 0.5
 	_add_hole()
+	_add_dough()
+	set_physics_process(false)
 	if doors == 0:
 		var drawer: HideoutLeaf = _add_leaf(Vector3.ZERO)
 		drawer.be_drawer(Vector3(size.x, size.y, drawer_depth), colour)
@@ -59,6 +70,12 @@ func _ready() -> void:
 	for leaf: HideoutLeaf in _leaves:
 		leaf.touch.transform = leaf.transform * leaf.touch.transform
 		interactable.add_child(leaf.touch)
+
+
+func _physics_process(delta: float) -> void:
+	jam_left -= delta
+	if jam_left <= 0.0:
+		jam(0.0)
 
 
 ## In the order of the level, which is the same in every machine.
@@ -88,6 +105,16 @@ func show_state(is_it_open: bool, its_occupant: int) -> void:
 	_hole.visible = is_open
 	for leaf: HideoutLeaf in _leaves:
 		leaf.set_open(is_open)
+
+
+## For that many seconds, or not any more.
+func jam(seconds: float) -> void:
+	var was_jammed: bool = _dough.visible
+	jam_left = seconds
+	_dough.visible = seconds > 0.0
+	set_physics_process(_dough.visible)
+	if was_jammed != _dough.visible:
+		jammed.emit()
 
 
 ## For who sees from inside it, only while it is closed. The model of the furniture has faces
@@ -130,6 +157,20 @@ func _add_leaf(hinge: Vector3) -> HideoutLeaf:
 	add_child(leaf)
 	_leaves.append(leaf)
 	return leaf
+
+
+## Across the front, for everybody to see that it is stuck.
+func _add_dough() -> void:
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = Vector3(size.x * 0.9, DOUGH, DOUGH)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = DOUGH_COLOUR
+	mesh.material = material
+	_dough.mesh = mesh
+	_dough.position = Vector3(0.0, size.y * 0.5, REACH)
+	_dough.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+	_dough.hide()
+	add_child(_dough)
 
 
 func _add_hole() -> void:

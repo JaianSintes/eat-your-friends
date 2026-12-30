@@ -32,7 +32,9 @@ func _draw() -> void:
 ## The one of whose eyes are used, or null.
 func shown() -> Splashes:
 	var eyes: PlayerBase = _find_eyes.call()
-	return null if eyes == null else _stains.get(eyes.player_id)
+	if eyes == null or (eyes is Chef and (eyes as Chef).perks.has(ChefPerks.TOUGH)):
+		return null
+	return _stains.get(eyes.player_id)
 
 
 func watch(find_eyes: Callable) -> void:

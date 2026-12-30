@@ -19,6 +19,8 @@ const LOWEST_STEP: float = 0.02
 var hunger_phase: int = 0
 ## Null out of a match.
 var smell: Smell
+## What its dishes have given it.
+var perks: ChefPerks = ChefPerks.new()
 ## Gives who it would grab or eat now, or NOBODY.
 var find_prey: Callable = func() -> int: return NOBODY
 
@@ -49,11 +51,20 @@ func _physics_process(delta: float) -> void:
 
 
 func walk_speed() -> float:
-	return GameConfig.balance.chef_speed_by_phase[hunger_phase]
+	var balance: BalanceConfig = GameConfig.balance
+	var factor: float = balance.rush_chili_speed_factor if perks.has(ChefPerks.FASTER) else 1.0
+	return balance.chef_speed_by_phase[hunger_phase] * factor
 
 
 func top_speed() -> float:
 	return walk_speed()
+
+
+## Metres that its hands reach, to catch somebody.
+func grab_range() -> float:
+	var balance: BalanceConfig = GameConfig.balance
+	var has_long_arms: bool = perks.has(ChefPerks.LONG_ARMS)
+	return balance.long_spaghetti_grab_range if has_long_arms else balance.grab_range
 
 
 ## Not with somebody in its arms.

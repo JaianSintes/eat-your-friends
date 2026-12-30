@@ -150,7 +150,10 @@ func notify_smell_revealed(
 ) -> void:
 	if _smell == null:
 		return
-	if player_ids.size() > _ingredients.size() or not _are_trails(player_ids, lengths, places):
+	var is_possible: bool = (
+		player_ids.size() <= _ingredients.size() and player_ids.size() == lengths.size()
+	)
+	if not is_possible or not ScentTrail.are_whole(lengths, places):
 		print("[smell] ignored the trails: they are not valid")
 		return
 	cooldown_left = _cooldown()
@@ -163,30 +166,20 @@ func notify_smell_revealed(
 	EventBus.smell_revealed.emit(player_ids)
 
 
+## Only for the chef, with its dish: where they are now.
+@rpc("authority", "call_local", "reliable")
+func notify_smell_places(places: PackedVector3Array) -> void:
+	if _smell == null or places.size() > _ingredients.size():
+		return
+	if Array(places).all(func(place: Vector3) -> bool: return place.is_finite()):
+		_smell.body.silhouettes.show_at(places, GameConfig.balance.keen_nose_duration)
+
+
 ## Only for the chef. It costs nothing.
 @rpc("authority", "call_local", "reliable")
 func notify_smell_burning() -> void:
 	if _smell != null:
 		smelt_burning.emit()
-
-
-func _are_trails(
-	player_ids: PackedInt32Array, lengths: PackedInt32Array, places: PackedVector3Array
-) -> bool:
-	var total: int = 0
-	for length: int in lengths:
-		if length < 0 or length > ScentTrail.capacity():
-			return false
-		total += length
-	return (
-		lengths.size() == player_ids.size()
-		and total == places.size()
-		and Array(places).all(_can_be_in_a_trail)
-	)
-
-
-func _can_be_in_a_trail(place: Vector3) -> bool:
-	return place.is_finite() or place == ScentTrail.GAP
 
 
 ## Why that player cannot smell now, or empty.
@@ -264,6 +257,20 @@ func _reveal() -> void:
 	print("[smell] the chef finds %d" % found.size())
 	cooldown_left = _cooldown()
 	notify_smell_revealed.rpc_id(chef.player_id, found, lengths, places)
+	if chef.perks.has(ChefPerks.KEEN_NOSE):
+		notify_smell_places.rpc_id(chef.player_id, _find_near(chef.global_position))
+
+
+## Behind the walls too.
+func _find_near(from: Vector3) -> PackedVector3Array:
+	var places: PackedVector3Array = []
+	for player_id: int in _ingredients:
+		var body: PlayerBase = _find_player.call(player_id)
+		if body == null or not capture.rules.is_free(player_id):
+			continue
+		if body.global_position.distance_to(from) <= GameConfig.balance.keen_nose_range:
+			places.append(body.global_position)
+	return places
 
 
 func _tell_ended() -> void:

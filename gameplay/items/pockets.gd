@@ -16,6 +16,12 @@ func _init(slots: int) -> void:
 	_numbers.fill(NOTHING)
 
 
+## It never loses one.
+func grow(slots: int) -> void:
+	while _numbers.size() < slots:
+		_numbers.append(NOTHING)
+
+
 func size() -> int:
 	return _numbers.size()
 

@@ -39,6 +39,7 @@
 [ext_resource type="Script" path="res://gameplay/fire/smoke_view.gd" id="smoke"]
 [ext_resource type="PackedScene" path="res://ui/hud/choice_wheel.tscn" id="21"]
 [ext_resource type="PackedScene" path="res://ui/hud/prize_label.tscn" id="prize_label"]
+[ext_resource type="PackedScene" path="res://ui/hud/perk_label.tscn" id="perk_label"]
 [ext_resource type="PackedScene" path="res://ui/hud/mission_label.tscn" id="mission_label"]
 
 [node name="Match" type="Node3D"]
@@ -130,18 +131,22 @@ unique_name_in_owner = true
 [node name="UseLabel" parent="Interface" instance=ExtResource("use_label")]
 unique_name_in_owner = true
 
-[node name="OfTheVeteran" type="VBoxContainer" parent="Interface"]
+[node name="News" type="VBoxContainer" parent="Interface"]
 offset_left = 32.0
 offset_top = 32.0
 offset_right = 532.0
 offset_bottom = 160.0
 mouse_filter = 2
 
-[node name="MissionLabel" parent="Interface/OfTheVeteran" instance=ExtResource("mission_label")]
+[node name="MissionLabel" parent="Interface/News" instance=ExtResource("mission_label")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PrizeLabel" parent="Interface/OfTheVeteran" instance=ExtResource("prize_label")]
+[node name="PrizeLabel" parent="Interface/News" instance=ExtResource("prize_label")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PerkLabel" parent="Interface/News" instance=ExtResource("perk_label")]
 unique_name_in_owner = true
 layout_mode = 2
 

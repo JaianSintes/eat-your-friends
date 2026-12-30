@@ -6,6 +6,7 @@ extends Node
 ## It lives with the session: a message that arrives out of a match is ignored without errors.
 
 const NOBODY: int = 0
+const JAMMED: String = "INTERACT_HIDEOUT_JAMMED"
 const PROMPTS: Dictionary[HideoutRules.Act, String] = {
 	HideoutRules.Act.OPEN: "INTERACT_HIDEOUT_OPEN",
 	HideoutRules.Act.CLOSE: "INTERACT_HIDEOUT_CLOSE",
@@ -38,6 +39,7 @@ func begin(level: Node, find_player: Callable, player_ids: Array[int]) -> void:
 		var hideout: Hideout = _hideouts[index]
 		hideout.interactable.can_use = _can_use.bind(hideout)
 		hideout.interactable.used.connect(_on_used.bind(index))
+		hideout.jammed.connect(_show_way_out.bind(hideout))
 		_show_prompt(hideout)
 	for player_id: int in player_ids:
 		var body: PlayerBase = find_player.call(player_id)
@@ -56,6 +58,7 @@ func finish() -> void:
 	for hideout: Hideout in _hideouts:
 		if is_instance_valid(hideout):
 			hideout.interactable.used.disconnect(_on_used)
+			hideout.jammed.disconnect(_show_way_out)
 	_hideouts.clear()
 	rules = null
 
@@ -79,6 +82,10 @@ func request_leave_hideout() -> void:
 	if not multiplayer.is_server() or rules == null:
 		return
 	var player_id: int = multiplayer.get_remote_sender_id()
+	for hideout: Hideout in _hideouts:
+		if hideout.occupant == player_id and hideout.jam_left > 0.0:
+			print("[furniture] %d cannot come out: it is stuck" % player_id)
+			return
 	var index: int = rules.leave(player_id)
 	if index < 0:
 		print("[furniture] %d is not hidden" % player_id)
@@ -114,9 +121,21 @@ func _show(hideout: Hideout, is_open: bool, occupant: int) -> void:
 ## Every machine hears it, but only the host has the rules.
 func _on_used(player_id: int, index: int) -> void:
 	var body: PlayerBase = _find_player.call(player_id)
+	var hideout: Hideout = _hideouts[index]
+	var is_stuck: bool = (
+		body is Chef and hideout.is_open and (body as Chef).perks.has(ChefPerks.LOCKS)
+	)
+	hideout.jam(GameConfig.balance.lock_tart_duration if is_stuck else 0.0)
 	if rules != null and body != null:
-		rules.use(index, player_id, _can_enter(body, _hideouts[index]))
+		rules.use(index, player_id, _can_enter(body, hideout))
 		_tell(index)
+
+
+## For who is inside.
+func _show_way_out(hideout: Hideout) -> void:
+	var body: PlayerBase = _find_player.call(hideout.occupant)
+	if body != null and hideout.occupant != NOBODY:
+		body.interactor.note = JAMMED if hideout.jam_left > 0.0 else Captivity.LEAVE_PROMPT
 
 
 func _tell(index: int) -> void:
@@ -137,6 +156,8 @@ func _can_use(player_id: int, hideout: Hideout) -> bool:
 	var body: PlayerBase = _find_player.call(player_id)
 	if body == null or body is Chef:
 		return body != null
+	if hideout.jam_left > 0.0:
+		return false
 	var rise: float = hideout.global_position.y - body.sync.latest_place().y
 	# The host sees the others a bit late, maybe still in the air: that is only for the local one.
 	if body.is_local and not body.is_on_floor():

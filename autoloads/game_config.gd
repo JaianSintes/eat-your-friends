@@ -201,7 +201,8 @@ func load_texts(folder: String) -> PackedStringArray:
 
 ## Of anybody, at any moment of the match.
 func fastest_speed() -> float:
-	return maxf(characters[INGREDIENT].sprint_speed, balance.chef_speed_by_phase[-1])
+	var of_the_chef: float = balance.chef_speed_by_phase[-1] * balance.rush_chili_speed_factor
+	return maxf(characters[INGREDIENT].sprint_speed, of_the_chef)
 
 
 func allows_small_matches(is_debug_build: bool = OS.is_debug_build()) -> bool:

@@ -7,6 +7,8 @@ extends Node
 ## ignored without errors.
 
 const HINT: StringName = &"UI_HUD_ATTACK"
+const TOO_TOUGH_HINT: StringName = &"UI_HUD_CANNOT_ATTACK"
+const TOO_TOUGH: StringName = &"too_tough"
 const NOT_AN_INGREDIENT: StringName = &"not_an_ingredient"
 ## Places around the chef where who it carried can stand, the first one in front.
 const SIDES: int = 8
@@ -47,6 +49,8 @@ func attack(player: PlayerBase, look: Vector3, duration: float) -> bool:
 ## What the key of the local player does now with a knife, or empty.
 func hint(player: PlayerBase) -> StringName:
 	var problem: StringName = _find_problem(player, player.global_position, player.input.yaw)
+	if problem == TOO_TOUGH:
+		return TOO_TOUGH_HINT
 	return HINT if problem.is_empty() else &""
 
 
@@ -73,13 +77,23 @@ func _find_problem(
 		return NOT_AN_INGREDIENT
 	var reach: float = GameConfig.balance.knife_range
 	var world: World3D = player.get_world_3d()
-	return GrabRules.find_reach_problem(world, from, yaw, chef.centre(), margin, reach)
+	var problem: StringName = GrabRules.find_reach_problem(
+		world, from, yaw, chef.centre(), margin, reach
+	)
+	return TOO_TOUGH if problem.is_empty() and _is_tough(chef) else problem
+
+
+## Its dish: nothing of what they use against it does anything.
+func _is_tough(chef: PlayerBase) -> bool:
+	return (chef as Chef).perks.has(ChefPerks.TOUGH)
 
 
 ## Every machine sees it, but only the host tells it.
 func _on_struck(_place: Vector3, _normal: Vector3, victim_id: int) -> void:
 	var chef: PlayerBase = capture.find_chef()
-	if multiplayer.is_server() and chef != null and chef.player_id == victim_id:
+	if not multiplayer.is_server() or chef == null or _is_tough(chef):
+		return
+	if chef.player_id == victim_id:
 		_stun(GameConfig.balance.chef_stun_duration)
 
 

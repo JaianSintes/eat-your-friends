@@ -13,21 +13,22 @@ const INSIDE_FURNITURE: StringName = &"inside_furniture"
 ## Empty if the chef, with its feet in `from` and looking to `yaw`, can grab the target.
 ## `margin` are the metres that the host adds for the delay.
 static func find_problem(
-	from: Vector3, yaw: float, target: PlayerBase, margin: float = 0.0
+	from: Vector3, yaw: float, target: PlayerBase, reach: float, margin: float = 0.0
 ) -> StringName:
 	if target.captivity.is_sheltered:
 		return INSIDE_FURNITURE
-	return find_reach_problem(target.get_world_3d(), from, yaw, target.centre(), margin)
+	return find_reach_problem(target.get_world_3d(), from, yaw, target.centre(), margin, reach)
 
 
 ## For the host: why that grab is a miss, or empty. `target` is null if it cannot be grabbed.
-static func find_miss(chef: PlayerBase, yaw: float, target: PlayerBase) -> StringName:
+static func find_miss(chef: Chef, yaw: float, target: PlayerBase) -> StringName:
 	if target == null:
 		return NOBODY_THERE
 	# The chef is shown a bit in the past, but its last place is already known. The target is
 	# used as shown: the chef saw it even later.
 	var place: Vector3 = chef.sync.latest_place()
-	return find_problem(place, yaw, target, GameConfig.balance.grab_latency_margin)
+	var margin: float = GameConfig.balance.grab_latency_margin
+	return find_problem(place, yaw, target, chef.grab_range(), margin)
 
 
 ## The same for any point: also for the posts of the station, and with less reach for a knife.
@@ -57,19 +58,26 @@ static func find_reach_problem(
 
 
 ## The closest one to the centre of the view of those that it reaches, or null.
-static func find_target(from: Vector3, yaw: float, candidates: Array[PlayerBase]) -> PlayerBase:
+static func find_target(chef: Chef, candidates: Array[PlayerBase]) -> PlayerBase:
 	if candidates.is_empty():
 		return null
 	var centres: Array[Vector3] = []
 	for candidate: PlayerBase in candidates:
 		centres.append(candidate.centre())
-	var index: int = find_most_centred(candidates[0].get_world_3d(), from, yaw, centres)
+	var index: int = find_most_centred(
+		chef.get_world_3d(), chef.global_position, chef.input.yaw, centres, 0.0, chef.grab_range()
+	)
 	return null if index < 0 else candidates[index]
 
 
 ## Index of the point that is the closest to the centre of the view, or -1 if it reaches none.
 static func find_most_centred(
-	world: World3D, from: Vector3, yaw: float, centres: Array[Vector3], margin: float = 0.0
+	world: World3D,
+	from: Vector3,
+	yaw: float,
+	centres: Array[Vector3],
+	margin: float = 0.0,
+	reach: float = GameConfig.balance.grab_range
 ) -> int:
 	var best: int = -1
 	var smallest: float = INF
@@ -77,7 +85,7 @@ static func find_most_centred(
 		var angle: float = angle_to(from, yaw, centres[index])
 		if angle >= smallest:
 			continue
-		if find_reach_problem(world, from, yaw, centres[index], margin).is_empty():
+		if find_reach_problem(world, from, yaw, centres[index], margin, reach).is_empty():
 			best = index
 			smallest = angle
 	return best

@@ -214,11 +214,12 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 - La cámara **da las mismas vueltas que el cuerpo** (`B3-D65`), sin límite, y al terminar se endereza. Lo mismo al ser derribado. Hacia dónde mira el jugador no cambia. Un ajuste lo quita a quien se maree.
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
-1. Tarea pendiente u objeto de tarea que nadie lleva.
-2. Ingrediente en un puesto: esperando el aliño, macerando o listo.
-3. Una salida abierta: la persiana, la de emergencia o la trampilla. Esa solo la ve, además del chef y de quien lleva el mapa, mientras dura la marca (§7.3).
-4. La llave de la trampilla, la del cuadro o el mapa, si nadie los lleva.
-5. El veterano, si no está escondido.
+1. La salida de emergencia o la trampilla, si está abierta. La trampilla la ve mientras dura la marca, aunque no lleve el mapa (§7.3).
+2. Tarea pendiente u objeto de tarea que nadie lleva.
+3. Ingrediente en un puesto: esperando el aliño, macerando o listo.
+4. La salida, si está abierta.
+5. La llave de la trampilla, la del cuadro o el mapa, si nadie los lleva.
+6. El veterano, si no está escondido.
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
 
@@ -231,7 +232,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 ### 5.1 Movimiento
 
 - Notablemente más grande que los ingredientes: no cabe por los huecos pequeños.
-- **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
+- Con el plato Chili de las prisas corre un 15 % más (§6.6). **[C]** Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
 - Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1), pone trampas (§7.6), usa el extintor (§7.7) y cocina (§6.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5).
@@ -241,7 +242,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 
 Instantáneo al pulsar la tecla. Es válido si se cumplen las cinco condiciones:
 
-1. La distancia horizontal entre los centros del chef y del ingrediente es de 1,8 m o menos.
+1. La distancia horizontal entre los centros del chef y del ingrediente es de 1,8 m o menos. Con los Espaguetis larguiruchos, 2,2 m (§6.6).
 2. El ingrediente está a 45° o menos a cada lado de donde mira el chef, en horizontal.
 3. El centro del ingrediente está entre 0 y 2,7 m por encima del suelo que pisa el chef.
 4. Ningún **muro** corta la línea horizontal entre ambos, trazada a la altura del centro del ingrediente. Estar detrás o encima de un mueble no protege.
@@ -256,7 +257,7 @@ Si hay varios candidatos, agarra al más cercano al centro de la mirada. Si no h
 - Si no hay ningún rastro en el radio, un texto se lo dice.
 - **Atraviesa muebles, objetos y disfraces, pero no muros** en las fases 1 y 2 (`B3-D37`). Por eso sirve para seguir a quien ha salido de la sala y para encontrar a quien se esconde en ella, que es justo a quien no puede ver.
 - Mejora con el hambre (§5.4). No se puede usar mientras carga a alguien.
-- **[C]** Con la Sopa de nariz fina verá además siluetas a 10 m, también tras muros (§10.2).
+- Con la **Sopa de nariz fina** ve además, durante 5 s, la silueta de quien esté libre a 10 m o menos, también tras muros y dentro de un mueble (§6.6). Está donde estaba al acabar de oler, y no se mueve.
 - Con la **alarma de incendios** solo lee «Huele a quemado», sin rastro y sin gastar la espera (§7.7).
 
 ### 5.4 Hambre (`Hunger`)
@@ -347,11 +348,28 @@ El chef puede cocinar **doce platos** en los cinco aparatos de la cocina princip
 
 - **Cocinar:** con un ingrediente del plato en la mano y el aparato delante, a la distancia de un agarre, el clic izquierdo lo mete. Van uno a uno y en cualquier orden, y se gastan. Solo entra lo que siga siendo de algún plato de ese aparato. Hay un plato por aparato.
 - Empieza solo en cuanto está completo, y tarda **60 s**. Sin luz se para, y sigue donde iba cuando vuelve (§7.8). Acabado, espera sin estropearse.
-- **Comérselo:** el chef lo coge con E y se lo come en **3 s**, quieto, como a un ingrediente (§6.1). **[C]** Cada plato le dará una ventaja (`CONTENIDO.md` §10.2).
+- **Comérselo:** el chef lo coge con E y se lo come en **3 s**, quieto, como a un ingrediente (§6.1). Al empezar a comérselo consigue su ventaja.
 - **Tirarlo:** mientras se cocina, un ingrediente mantiene E **3 s** en el aparato, y se pierde todo. Llega a los cinco desde el suelo; a los tres de la encimera, mirando hacia arriba.
 - **Vaciarlo:** antes de que empiece, el chef puede tirar lo que ha metido, también con E durante 3 s.
 
 Lo de dentro se ve, con el color de cada cosa, y un piloto dice si cocina (naranja) o si está a punto (verde). La Tarta cerrojo (huevo y harina) está dentro del Pastel camaleón: para hacer el pastel, primero va el pimiento o el queso.
+
+**Las ventajas** (`B3-D101`) duran toda la partida y se acumulan, una de cada: repetir un plato no da nada más. La del Caldo exprés se gasta, y se consigue cocinándolo otra vez. El HUD del chef dice cuáles tiene, y el libro, qué da cada plato.
+
+| Plato | Ventaja |
+|---|---|
+| Chili de las prisas | Corre un 15 % más: de 6,5 a 7,48 m/s, y en la fase 3, de 7,0 a 8,05 |
+| Pastel camaleón | **[C]** Un uso del Disfraz (`CONTENIDO.md` §11). Hasta entonces no da nada |
+| Adobo relámpago | El macerado pasa de 90 a 60 s. Quien ya estuviera macerando sigue con el suyo |
+| Estofado de piel dura | Los cuchillos, el jamonero incluido, y los objetos lanzados no le hacen nada: ni lo aturden ni le manchan la pantalla. El cuchillo no se gasta, y su HUD avisa al ingrediente |
+| Sopa de nariz fina | Al oler, además del rastro, siluetas (§5.3) |
+| Espaguetis larguiruchos | Agarra a 2,2 m en vez de a 1,8 (§5.2). Solo al agarrar a alguien |
+| Helado ignífugo | El humo no le tapa la vista, y apaga el fuego sin extintor, con E durante 4 s en el fogón que arde. La alarma le afecta igual (§7.7) |
+| Fondue pegajosa | Una tercera trampa, en la mano o a sus pies |
+| Caldo exprés | El siguiente plato que empiece a cocinarse tarda 10 s |
+| Tarta cerrojo | Los muebles que cierra se quedan atascados 30 s (§7.5) |
+| Palomitas chivatas | Oye desde cualquier sitio cada tarea que se completa, y desde dónde (§9) |
+| Cruasán de pinche | Lleva 5 objetos |
 
 ---
 
@@ -446,13 +464,14 @@ Los armarios bajos de la cocina, los colgados, las taquillas y los cajones del e
 - **Cerrado protege del agarre**, y nadie ve a quien está dentro. El Olfato lo sigue revelando, y su voz se oye igual. Él ve la sala por una rendija.
 - **Si otro lo abre**, quien está dentro asoma por la puerta y el chef lo puede agarrar. Puede volver a cerrarlo cualquiera desde fuera, con él dentro.
 - Para salir, E otra vez, en cualquier momento. Sale por delante y el mueble se queda abierto.
+- **Con la Tarta cerrojo** (§6.6), lo que cierra el chef se queda atascado 30 s, con una tira de masa por delante. Un ingrediente no puede abrirlo, ni salir si está dentro. El chef sí lo abre, y entonces deja de estar atascado (`B3-D117`).
 - A los armarios colgados los ingredientes solo llegan subidos a algo. El chef llega desde el suelo.
 - Un objeto nunca se queda encima de una puerta o de un cajón abierto: cae al suelo.
 - Abrir y cerrar se oye a 6 m (§9).
 
 ### 7.6 Trampas (`Traps`)
 
-Hay **dos**, iguales, y son del chef: solo él las coge y las pone (`B3-D87`). Al empezar están en el almacén.
+Hay **dos**, iguales, y son del chef: solo él las coge y las pone (`B3-D87`). Al empezar están en el almacén. La Fondue pegajosa le da una tercera (§6.6).
 
 - **Ponerla:** clic izquierdo con la trampa en la mano. Queda lista en el suelo, 1 m por delante. Tiene que estar a **3 m o más** de los puestos y de las tres salidas, y nunca dentro de un hueco. El HUD dice si ahí se puede. Soltada con G, o perdida, queda cerrada y no atrapa a nadie.
 - **Lista, los ingredientes casi no la ven.** El chef la ve con normalidad, y no cae en ella (`B3-D88`).
@@ -494,7 +513,7 @@ Todos leen que suena la alarma y qué le hace al chef. En la zona de carga, que 
 - **Derriba a un ingrediente** a **3 m** o menos, como una Embestida (§5.4): lo empuja y lo deja **1,5 s** en el suelo. Eso lo **vacía**.
 - **Vacío** no hace nada, y se ve en su piloto, que pasa de verde a amarillo. El chef lo recarga en la estación con E, **5 s**, llevándolo encima.
 
-También lo apaga el corte de luz (§7.8).
+También lo apaga el corte de luz (§7.8), y el chef con las manos si se ha comido el Helado ignífugo (§6.6).
 
 ### 7.8 Corte de luz (`Power`)
 
@@ -604,7 +623,7 @@ Minimalista. Muestra solo:
 - Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
 - La mancha de un tomate o de un huevo, durante 2 s.
 - Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo y, para el chef, con qué tecla se lo come. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
-- Delante de un aparato: qué lleva dentro, qué plato se cocina y cuánto le falta, o si está a punto. Con algo en la mano, si el chef lo puede meter (§6.6).
+- Delante de un aparato: qué lleva dentro, qué plato se cocina y cuánto le falta, o si está a punto. Con algo en la mano, si el chef lo puede meter (§6.6). Un ingrediente solo lee el plato mientras se cocina; antes y después, ve las piezas y el piloto.
 - En una trampa: la tecla que toca y lo que falta para salir. Con una en la mano, si el chef la puede poner ahí (§7.6).
 - Con un cuchillo en la mano, si alcanza al chef. Y para el chef, que está aturdido (§6.5).
 - Delante de un fogón, con el aceite o con algo que arda en la mano: qué haría la tecla o qué falta. Y a todos, que suena la alarma de incendios (§7.7).
@@ -612,7 +631,7 @@ Minimalista. Muestra solo:
 - Que no hay luz, mientras dura el corte (§7.8).
 - La misión del ingrediente, o que ya puede volver con el veterano. Con el pincho en la mano, si se puede pinchar la pieza (§7.9).
 - El premio que se acaba de recibir y lo que hace: segundos invisible, con mantequilla, los que quedan sin poder ser agarrado, con conservante, o la espera del jamonero. Y al chef, que alguien se le ha resbalado (§7.10).
-- **[C]** Ventajas activas del chef.
+- Las ventajas que tiene el chef por sus platos (§6.6).
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
 
@@ -673,7 +692,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Cuadro general, al cortar o devolver la luz (`B3-D130`) | — | 12 m |
 | Alarma de incendios (`B3-D89`) | — | En todo el mapa. Con ella, el chef no oye nada más (§7.7) |
 
-A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
+A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§6.6).
 
 > El Bloque 3 no fijaba el radio de los pasos del chef de pie: solo hablaba de «caminar» (6 m). Como el chef se mueve a la velocidad de un esprint, se le aplica el radio de esprint, 12 m (`B3-D42`, INICIAL).
 
@@ -875,6 +894,14 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Trampilla | `hatch_open_duration` | 30 (CERRADA) | s |
 | Platos | `cook_duration` | 60 (CERRADA) | s |
 | Platos | `dish_trash_hold` | 3 (CERRADA). También para vaciar un aparato | s |
+| Ventajas | `rush_chili_speed_factor` | 1,15 (CERRADA) | × |
+| Ventajas | `quick_marinade_duration` | 60 (CERRADA) | s |
+| Ventajas | `keen_nose_range` / `keen_nose_duration` | 10 / 5 (CERRADA) | m / s |
+| Ventajas | `long_spaghetti_grab_range` | 2,2 (CERRADA) | m |
+| Ventajas | `fireproof_put_out_hold` | 4 (CERRADA) | s |
+| Ventajas | `express_cook_duration` | 10 (CERRADA) | s |
+| Ventajas | `lock_tart_duration` | 30 (CERRADA) | s |
+| Ventajas | `sous_croissant_item_slots` | 5 (CERRADA) | — |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |

@@ -22,6 +22,8 @@ var number: int = 0
 var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 ## Whether a player carries an object of that kind.
 var carries: Callable = func(_player_id: int, _item: StringName) -> bool: return false
+## Only in the machine of the chef, if its dish tells it (GDD §6.6).
+var is_heard_anywhere: bool = false
 ## The rest of the objects of the same task.
 var others: Array[TaskObject] = []
 
@@ -34,7 +36,8 @@ func start() -> void:
 ## The host has said that the task is completed, here or in another of its objects.
 func complete() -> void:
 	is_completed = true
-	_play(SoundLibrary.TASK_DONE, GameConfig.balance.footstep_radius_sprint)
+	var metres: float = INF if is_heard_anywhere else GameConfig.balance.footstep_radius_sprint
+	_play(SoundLibrary.TASK_DONE, metres)
 
 
 ## The host has said that the task goes back to the start.
