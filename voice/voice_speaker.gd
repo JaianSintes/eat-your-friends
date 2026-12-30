@@ -21,6 +21,8 @@ var _flat: AudioStreamPlayer
 var _balance: BalanceConfig
 var _occlusion: Occlusion = Occlusion.new()
 var _bus: MuffledBus
+## Null while it sounds as itself.
+var _filter: VoiceFilter
 
 
 static func create(balance: BalanceConfig = null) -> VoiceSpeaker:
@@ -73,6 +75,24 @@ func volume_from(place: Vector3) -> float:
 			distance, _balance.voice_wall_clear_radius, _balance.voice_wall_max_radius
 		)
 	)
+
+
+## From now on it resembles another voice. Only for the ones with a place.
+func imitate(own: VoiceProfile, other: VoiceProfile, data: VoiceFilterData) -> void:
+	be_itself()
+	if _bus != null:
+		_filter = VoiceFilter.new(_bus.name, own, other, data)
+
+
+func be_itself() -> void:
+	if _filter != null:
+		_filter.remove()
+		_filter = null
+
+
+## The one that only this voice goes through, or the one of all the voices.
+func bus_name() -> StringName:
+	return BUS if _bus == null else _bus.name
 
 
 ## There is something left to sound.

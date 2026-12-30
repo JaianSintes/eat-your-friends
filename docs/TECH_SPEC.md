@@ -99,6 +99,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── abilities/         camouflage, roll, vision, dash, smell
 │   ├── sounds/            sounds.tres, con el sonido de cada cosa
 │   ├── items/             un archivo por objeto del catálogo
+│   ├── voice/             voice_filter.tres, el filtro del chef disfrazado
 │   ├── recipes/  missions/     [C]
 │   └── localization/      translations.csv
 ├── assets/
@@ -491,6 +492,13 @@ Detalles (`B5-D32`, INICIAL):
 - Con el micrófono abierto, se envía mientras el volumen supere `voice_threshold_db` (−45 dB) y 0,4 s más, para no cortar palabras. Con pulsar para hablar, **el micrófono permanece cerrado** hasta que se pulsa la tecla.
 - Quien escucha espera 0,1 s antes de empezar a reproducir, para absorber retrasos, y descarta lo que acumule más de 0,5 s.
 - El modo se elige en los ajustes o con un botón de la sala, que dice cuál está activo. **El micrófono se elige en Steam**, que es quien graba: los ajustes abren los suyos (`B7-D23`). `MicrophoneMeter` enseña el nivel sin enviar nada. Solo uno a la vez puede leer lo que graba Steam: si hay un `VoiceChat`, le pregunta a él. La sala marca en verde a quien habla.
+
+**Filtro para imitar una voz** (`B3-D123`). Es para el chef disfrazado. **[C]** Todavía no lo usa nadie: lo conectará el Disfraz (`CONTENIDO.md` §11), con `VoiceChat.imitate` y `stop_imitating`.
+
+- `VoiceProfile` aprende cómo es una voz mientras la oye: su tono, y cuánto pesan sus graves, medios y agudos. Le bastan 4 s de voz. Cada máquina aprende las que oye y la suya, sin mensajes, y las guarda en `VoiceLink` toda la sesión, así que la charla de la sala ya sirve.
+- `VoiceFilter` pone dos efectos en el bus de esa voz: uno mueve el tono y otro ajusta las tres partes. Se aplica **al oírla**, en cada máquina, y lo que viaja no cambia. Con `strength` a 0 no hace nada.
+- **Límites.** El tono se acerca bien. El timbre, muy poco: al subir el tono también se desplaza. El acento y la forma de hablar no cambian.
+- **Para oírlo:** `godot --path . res://levels/dev/voice_booth.tscn -- --voices=<carpeta>`. La carpeta lleva `chef.wav` y una grabación por cada voz imitada, con cualquier nombre, en WAV de 16 bits. Sin `--voices`, busca en `builds/voices/`. Con `--voice-save` las guarda ya filtradas y se cierra.
 
 ### 8.2 Atenuación y oclusión
 
