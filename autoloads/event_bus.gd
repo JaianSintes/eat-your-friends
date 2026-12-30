@@ -33,6 +33,8 @@ signal trap_released(player_id: int)
 signal fire_stage_changed(stage: StringName)
 signal exit_opened(duration: float)
 signal exit_closed
+signal emergency_exit_opened(seconds: float)
+signal emergency_exit_closed
 signal hunger_phase_changed(phase: StringName)
 signal ingredients_revealed(positions: PackedVector3Array)
 signal ability_activated(player_id: int, ability: StringName)

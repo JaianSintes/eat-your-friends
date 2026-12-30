@@ -57,7 +57,7 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 | Salas privadas de 4 o 5 jugadores por Steam | Emparejamiento público |
 | 1 mapa: cocina de restaurante, interior y exterior conectados | Más mapas |
 | 4 ingredientes: Seta, Patata, Zanahoria y Filete | Más ingredientes, otros tipos de criatura |
-| 1 ruta de escape con 4 tareas (2 individuales y 2 cooperativas). **[C]** Dos más: la salida de emergencia y la trampilla (§13.3) | Más rutas de escape que esas |
+| 1 ruta de escape con 4 tareas (2 individuales y 2 cooperativas). Y la salida de emergencia, que abre un fuego. **[C]** Una más: la trampilla (§13.3) | Más rutas de escape que esas |
 | Captura, macerado y rescate | Cosméticos (confirmados para después del MVP) |
 | Hambre del chef en 3 fases | Progresión, rangos y eventos |
 | Voz de proximidad integrada | Mando, Linux y Mac |
@@ -135,7 +135,7 @@ Reglas del roadmap:
 
 La fase de último superviviente puede empezar con la salida sin abrir, abierta o cerrada. Si está abierta, el último puede escapar por ella. Si aún no se ha abierto y logra completar la última tarea, se abre con normalidad.
 
-> **[C]** Habrá tres salidas (§13.3). Las fases hablan solo de la puerta principal. El último superviviente podrá escapar por cualquiera.
+Las fases hablan solo de la **puerta principal**. La salida de emergencia (§7.3) no las cambia, y el último superviviente también puede escapar por ella.
 
 ### 3.3 Victoria y final
 
@@ -143,7 +143,7 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 | Quién | Gana si… |
 |---|---|
-| Ingrediente | Cruza la salida mientras está abierta |
+| Ingrediente | Cruza una salida mientras está abierta, la que sea |
 | Último ingrediente | Es el único en juego y sobrevive 90 s |
 | Chef | Al terminar la partida, todos los que no escaparon han sido eliminados, y hay al menos uno eliminado |
 
@@ -372,7 +372,14 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 - Se abre al completar las 4 tareas, durante **30 s**. Todos lo saben por la cuenta atrás, incluido el chef; la alarma no suena por ahora (`B4-D37`). Después se cierra para siempre.
 - Quien la cruza escapa, gana y pasa a espectador.
 - El hueco mide **4 m o más de ancho**, para que el chef no pueda taparlo con su cuerpo.
-- **[C]** Habrá dos salidas más: la de emergencia, en el comedor, y la trampilla, en un sitio sorteado (§7, §9.4 y §13.3).
+
+**La salida de emergencia** (`B3-D111`) está en el comedor, en la pared oeste, con su cartel. Es una persiana como la principal, igual de ancha y de alta.
+
+- Se abre cuando un **fuego** (§7.7) lleva **2 min** ardiendo, y se cierra **15 s** después de que se apague. Puede abrirse más de una vez.
+- Todos leen que está abierta y, al apagarse el fuego, la cuenta atrás.
+- Quien la cruza escapa y gana igual que por la principal. No hace falta ninguna tarea.
+
+**[C]** Habrá otra salida, la trampilla, en un sitio sorteado (§9.4 y §13.3).
 
 ### 7.4 Objetos (`Items`)
 
@@ -451,6 +458,7 @@ Los ingredientes pueden prender uno de los **3 fogones** de la cocina principal 
 |---|---|
 | 15 s | **Humo en la cocina principal**: ahí el chef solo ve a unos **6 m**. Los ingredientes casi no lo notan |
 | 30 s | **Humo en todo el interior y alarma de incendios** |
+| 2 min | Se abre la **salida de emergencia** (§7.3) |
 
 **Con la alarma, el chef:**
 
@@ -462,7 +470,7 @@ Todos leen que suena la alarma y qué le hace al chef. En la zona de carga, que 
 
 **Al apagarlo**, el humo se va y la alarma acaba en el acto, y pasan **2 min** hasta poder prender otro.
 
-**[C]** Todavía no se puede apagar: faltan el extintor (§7.3) y el corte de luz (§8). A los 2 min se abrirá la salida de emergencia (§7.2).
+**[C]** Todavía no se puede apagar: faltan el extintor (§7.3) y el corte de luz (§8).
 
 ---
 
@@ -487,7 +495,7 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 | Cocina principal (`main_kitchen`) | Fogones, planchas, hornos. La más viva | Estación de cocinado, cuadro eléctrico |
 | Almacén (`storage`) | **Único lugar oscuro** | Fusible |
 | Cámara frigorífica (`cold_room`) | Fría, cerrada, con eco | Escondites |
-| Comedor (`dining_room`) | Abierto, con mesas y sillas | Punto de inicio de los ingredientes |
+| Comedor (`dining_room`) | Abierto, con mesas y sillas | Punto de inicio de los ingredientes, salida de emergencia |
 | Oficina y vestuario (`staff_room`) | Taquillas | Un punto de interruptor, escondites |
 | Callejón y zona de carga (`loading_bay`) | Exterior, contenedores | Salida, montacargas |
 
@@ -515,7 +523,7 @@ Minimalista. Muestra solo:
 - Indicador de interacción con su progreso.
 - Resistencia, solo mientras no esté llena.
 - Icono de micrófono propio: abierto, hablando o silenciado.
-- Cuentas atrás de la salida (30 s) y del último superviviente (90 s), cuando toca.
+- Cuentas atrás de la salida (30 s), de la de emergencia (15 s) y del último superviviente (90 s), cuando toca. Y que la de emergencia está abierta, mientras arde el fuego.
 - Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
 - La mancha de un tomate o de un huevo, durante 2 s.
 - Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo y, para el chef, con qué tecla se lo come. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
@@ -762,6 +770,8 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Trampas | `trap_escape_sequences` | 15 (CERRADA) | — |
 | Trampas | `trap_rescue_hold` | 2,5 | s |
 | Fuego | `fire_smoke_start` / `fire_alarm_start` | 15 / 30 (CERRADA) | s |
+| Fuego | `fire_exit_unlock` | 120 (CERRADA). Lo que tiene que arder para que se abra la salida de emergencia | s |
+| Fuego | `fire_exit_relock_delay` | 15 (CERRADA). Lo que tarda en cerrarse desde que se apaga | s |
 | Fuego | `fire_cooldown` | 120 (CERRADA). Desde que se apaga | s |
 | Fuego | `smoke_view_distance` | 6. A lo que el humo lo tapa todo, para el chef | m |
 | Fuego | `smoke_view_distance_ingredients` | 25. Lo mismo, para los ingredientes | m |

@@ -176,7 +176,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 | `task_lift_lever` | Palancas del montacargas | 2 |
 | `task_lift` | Hueco del montacargas | 1 |
 | `task_switch` | Interruptores | 4, en al menos 3 salas |
-| `exit_door` | Salida | 1 |
+| `exit_door` | Persiana de cada salida | 2 |
 | `ingredient_gap` / `ingredient_gap_frame` | Dintel y marco de cada hueco para ingredientes | 1 |
 | `ramp` | Rampas de 5° a 15° | 2 |
 | `counter` | Encimeras y cajas a las que se sube con un salto | 1 |
@@ -232,9 +232,9 @@ En `gameplay/tasks/` (`B6-D27`):
 
 En `gameplay/exit/` (`B3-D54`):
 
-- **`ExitRules`** es la regla pura: sin abrir, abierta o cerrada, y el tiempo que queda. Solo la tiene el anfitrión.
-- **`ExitLink`** enciende las luces, abre la puerta con la última tarea y la cierra. Es el único con RPC: `notify_exit_opened`, `notify_exit_closed` y `notify_ingredient_escaped`.
-- **`ExitDoor`** es la puerta del nivel. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias.
+- **`ExitRules`** es la regla pura de una salida: sin abrir, abierta o cerrada, y el tiempo que queda. Solo la tiene el anfitrión, una por salida. La principal se abre una vez; la de emergencia, las que haga falta, sin límite de tiempo hasta que `close_in` se lo pone.
+- **`ExitLink`** enciende las luces, abre la puerta principal con la última tarea y la cierra. Mira cuánto lleva ardiendo el fuego (`FireLink.has_burnt_long`) para abrir y cerrar la de emergencia. Es el único con RPC: `notify_exit_opened`, `notify_exit_closed`, `notify_emergency_opened`, `notify_emergency_closed` y `notify_ingredient_escaped`.
+- **`ExitDoor`** es cada puerta del nivel, y su `id` dice cuál: `main` o `emergency`. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias. El cartel de la de emergencia sale de `translations.csv`, como cualquier texto.
 - El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
 - Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
 - La alarma está preparada, pero no tiene sonido por ahora (`B4-D37`).
@@ -377,7 +377,8 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `trap_sprung` | quién ha caído, o 0 si ha saltado sola, y posición |
 | `trap_released` | quién ha salido, solo o con ayuda |
 | `fire_stage_changed` | `out`, `burning`, `smoke` o `alarm` |
-| `exit_opened` / `exit_closed` | duración / — |
+| `exit_opened` / `exit_closed` | duración / —. Solo la puerta principal |
+| `emergency_exit_opened` / `emergency_exit_closed` | lo que le queda, o 0 mientras arde el fuego / — |
 | `hunger_phase_changed` | fase |
 | `ingredients_revealed` | posiciones (solo en el cliente del chef) |
 | `ability_activated` / `ability_ended` | jugador, habilidad |

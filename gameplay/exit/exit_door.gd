@@ -1,15 +1,21 @@
 class_name ExitDoor
 extends Node3D
-## The door of the loading bay (GDD §7.3), with a light for each task. It is a shutter that goes
-## up only a bit: an ingredient goes under it standing, and the chef does not fit.
+## A door to the street (GDD §7.3). It is a shutter that goes up only a bit: an ingredient goes
+## under it standing, and the chef does not fit. The main one, in the loading bay, has a light for
+## each task.
 
 ## Metres under the shutter once it is open. As in the gaps of the ingredients, the chef does
 ## not go in, not even crouched.
 const OPENING: float = 1.3
+const MAIN: StringName = &"main"
+## The one that a fire opens, in the dining room.
+const EMERGENCY: StringName = &"emergency"
 const LIT: Color = Color(0.3, 1.0, 0.35)
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 ## The alarm has no place: everybody hears it, the chef too.
 const ALARM_SECONDS: float = 4.0
+
+@export var id: StringName = MAIN
 
 var is_open: bool = false
 
@@ -38,7 +44,8 @@ func open() -> void:
 	is_open = true
 	_shutter.position.y = OPENING
 	_gate.open()
-	_alarm = AudioManager.play(SOUNDS.find(SoundLibrary.EXIT_ALARM), ALARM_SECONDS)
+	if id == MAIN:
+		_alarm = AudioManager.play(SOUNDS.find(SoundLibrary.EXIT_ALARM), ALARM_SECONDS)
 
 
 func close() -> void:

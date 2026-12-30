@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/exit/exit_door.gd" id="1"]
+[ext_resource type="Script" path="res://levels/kitchen/level_block.gd" id="2"]
+[ext_resource type="Script" path="res://core/components/gate.gd" id="gate"]
+[ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_shutter.glb" id="shutter"]
+[ext_resource type="FontFile" path="res://assets/fonts/ui_font_grandstander.ttf" id="font"]
+
+[sub_resource type="FontVariation" id="bold"]
+base_font = ExtResource("font")
+variation_opentype = {
+"weight": 650
+}
+
+[sub_resource type="BoxShape3D" id="crossing"]
+size = Vector3(4, 3, 4.5)
+
+[sub_resource type="StandardMaterial3D" id="green"]
+shading_mode = 0
+albedo_color = Color(0.05, 0.5, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="sign"]
+material = SubResource("green")
+size = Vector3(0.08, 0.36, 2.7)
+
+[node name="EmergencyExit" type="Node3D"]
+script = ExtResource("1")
+id = &"emergency"
+
+[node name="ExitDoor" type="StaticBody3D" parent="." groups=["exit_door"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("2")
+size = Vector3(0.2, 3, 4.5)
+models = Array[PackedScene]([ExtResource("shutter")])
+quarters = 1
+
+[node name="Gate" type="Node" parent="ExitDoor"]
+script = ExtResource("gate")
+
+[node name="Crossing" type="Area3D" parent="." groups=["no_items"]]
+collision_layer = 32
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape3D" parent="Crossing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.5, 0)
+shape = SubResource("crossing")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Sign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 3.25, 0)
+gi_mode = 0
+cast_shadow = 0
+mesh = SubResource("sign")
+
+[node name="Text" type="Label3D" parent="Sign"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.045, -0.015, 0)
+pixel_size = 0.0028
+text = "SIGN_EMERGENCY_EXIT"
+font = SubResource("bold")
+font_size = 72
+outline_size = 0

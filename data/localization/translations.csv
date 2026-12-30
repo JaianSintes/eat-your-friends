@@ -54,6 +54,9 @@ UI_HUD_SMELLING,Smelling…,Oliendo…
 UI_HUD_SMELL_NOTHING,No trail around here,No hay ningún rastro cerca
 UI_HUD_ABILITY_WAIT,%s: %d s,%s: %d s
 UI_HUD_EXIT_OPEN,The exit closes in %d s,La salida se cierra en %d s
+UI_HUD_EMERGENCY_OPEN,The emergency exit is open,La salida de emergencia está abierta
+UI_HUD_EMERGENCY_CLOSING,The emergency exit closes in %d s,La salida de emergencia se cierra en %d s
+SIGN_EMERGENCY_EXIT,EMERGENCY EXIT,SALIDA DE EMERGENCIA
 UI_HUD_LAST_SURVIVOR,Last survivor: %d s left,Último superviviente: quedan %d s
 UI_HUD_LAST_SURVIVOR_ME,You are the last one! Survive for %d s,¡Solo quedas tú! Aguanta %d s
 UI_HUD_WATCHING,Watching %s (%s),Viendo a %s (%s)

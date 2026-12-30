@@ -11,7 +11,7 @@ const MINIMUMS: Dictionary[StringName, int] = {
 	&"task_lift_lever": 2,
 	&"task_lift": 1,
 	&"task_switch": 4,
-	&"exit_door": 1,
+	&"exit_door": 2,
 }
 const GAP_WIDTH: float = 0.8
 const MAX_GAP_LENGTH: float = 2.4
