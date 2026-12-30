@@ -53,10 +53,10 @@ func _process(delta: float) -> void:
 	_body.visual.rotation.z = sin(_left * TAU * SWAYS) * sway
 
 
-## If it was already dizzy, it starts again.
+## If it was already dizzy, it starts again, but it never ends before.
 func start(body: Chef, duration: float) -> void:
 	_body = body
-	_left = duration
+	_left = maxf(_left, duration)
 	is_active = true
 	show()
 	set_process(true)

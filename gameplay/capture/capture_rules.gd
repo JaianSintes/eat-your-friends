@@ -110,7 +110,7 @@ func stun_chef(duration: float) -> int:
 	if freed != 0:
 		_statuses[freed] = Status.FREE
 	_eating = 0.0
-	_stunned = duration
+	_stunned = maxf(_stunned, duration)
 	return freed
 
 

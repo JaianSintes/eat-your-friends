@@ -338,7 +338,7 @@ El chef queda **aturdido 2 s**:
 
 - Suelta todos sus objetos y a quien lleve en brazos. El liberado aparece **a sus pies**, libre, y esa captura le cuenta (`B3-D107`).
 - Puede mirar y hablar, pero no moverse, agarrar, oler ni usar objetos. Si estaba oliendo o comiendo, lo deja; a quien se comía sigue eliminado (`B3-D126`).
-- No hay inmunidad después: otro ataque empieza otra vez los 2 s.
+- No hay inmunidad después: otro ataque empieza otra vez los 2 s. Nunca acorta lo que le quedaba del jamonero.
 - Le dan vueltas unas estrellas alrededor de la cabeza y se tambalea. Lo ven todos, él también.
 
 ---
@@ -403,7 +403,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
   - Un **plato** lanzado se rompe contra lo primero que toca. Si es el chef, lo aturde (§6.5).
   - Un **tomate** o un **huevo** lanzados que dan a alguien, chef incluido, le manchan la pantalla **2 s**, y se gastan. Contra el suelo o una pared caen enteros.
   - Los demás no le hacen nada a quien golpean.
-- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos y los premios (§7.10).
+- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos.
 - Un **derribo** suelta solo el objeto activo (`B3-D61`): el fusible guardado en el otro hueco no se cae. Una **captura**, la eliminación, la desconexión, la fuga y un ataque al chef lo sueltan todo, donde estaba el jugador.
 - Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
@@ -530,7 +530,7 @@ Quien entrega su **tercera misión** recibe uno al azar, sin repetir en la parti
 | Barra de mantequilla (`butter_bar`) | Al compañero libre que tiene delante, a la distancia de un agarre, o, si no hay nadie, a uno mismo: el siguiente agarre **resbala**, no cuenta como captura, y nadie lo puede agarrar durante **3 s** |
 | Cuchillo jamonero (`ham_knife`) | Aturde al chef **4 s** como un cuchillo (§6.5), con lo que suelta. No se gasta, y tarda **20 s** en poder atacar otra vez. También corta la luz (§7.8) |
 
-Los tres primeros se gastan al usarlos y no reaparecen. Quien hace más de 3 misiones (§7.9) no recibe otro. El HUD dice qué premio se ha recibido y qué efectos siguen (§8.2).
+Los tres primeros se gastan al usarlos y no vuelven en la partida (A CONFIRMAR, `B3-D133`). Quien hace más de 3 misiones (§7.9) no recibe otro. El HUD dice qué premio se ha recibido y qué efectos siguen (§8.2).
 
 ---
 
