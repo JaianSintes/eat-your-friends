@@ -29,6 +29,8 @@ var fire: FireLink = FireLink.new()
 var extinguisher: ExtinguisherLink = ExtinguisherLink.new()
 ## The light of the level, which they can cut.
 var power: PowerLink = PowerLink.new()
+## What the chef cooks.
+var cooking: CookingLink = CookingLink.new()
 ## The veteran, and what it asks the ingredients for.
 var missions: MissionLink = MissionLink.new()
 ## The skewer that it can ask for.
@@ -67,6 +69,7 @@ func _init() -> void:
 		[fire, "Fire"],
 		[extinguisher, "Extinguisher"],
 		[power, "Power"],
+		[cooking, "Cooking"],
 		[missions, "Missions"],
 		[skewers, "Skewers"],
 		[prizes, "Prizes"],
@@ -112,6 +115,12 @@ func _init() -> void:
 	power.items = items
 	power.capture = capture
 	power.fire = fire
+	cooking.items = items
+	cooking.capture = capture
+	cooking.power = power
+	uses.cook = cooking.put_in
+	uses.cook_hint = cooking.hint
+	missions.cooking = cooking
 	missions.items = items
 	missions.uses = uses
 	missions.capture = capture
@@ -161,6 +170,7 @@ func start(get_players: Callable) -> void:
 	hideouts.get_players = get_players
 	fire.get_players = get_players
 	extinguisher.get_players = get_players
+	cooking.get_players = get_players
 	missions.get_players = get_players
 	skewers.get_players = get_players
 	prizes.get_players = get_players
@@ -192,6 +202,7 @@ func stop() -> void:
 	dressing.finish()
 	hideouts.finish()
 	traps.finish()
+	cooking.finish()
 	missions.finish()
 	prizes.finish()
 	power.finish()

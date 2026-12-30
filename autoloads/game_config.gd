@@ -19,6 +19,7 @@ const SIZES: Array[int] = [75, 65, 50]
 
 const ITEMS_FOLDER: String = "items"
 const MISSIONS_FOLDER: String = "missions"
+const RECIPES_FOLDER: String = "recipes"
 
 ## The theme of the interface names no font, for the same reason as the texts.
 const FONT: String = "res://assets/fonts/ui_font_grandstander.ttf"
@@ -56,6 +57,8 @@ var ingredient_size: IngredientSize
 var items: Dictionary[StringName, ItemData] = {}
 ## The ones that the veteran gives, by the name of their file.
 var missions: Dictionary[StringName, MissionData] = {}
+## The ones of the chef, by the name of their file.
+var recipes: Dictionary[StringName, RecipeData] = {}
 ## By their own identifier.
 var abilities: Dictionary[StringName, AbilityData] = {}
 ## How the voice of who imitates another one changes.
@@ -155,7 +158,8 @@ func load_data(folder: String) -> PackedStringArray:
 		problems.append_array(DataFiles.with_path(path, characters[id].find_problems(id == CHEF)))
 	problems.append_array(_load_abilities(folder))
 	problems.append_array(_load_items(folder.path_join(ITEMS_FOLDER)))
-	return problems + _load_missions(folder.path_join(MISSIONS_FOLDER))
+	problems.append_array(DataFiles.fill(folder.path_join(MISSIONS_FOLDER), missions))
+	return problems + DataFiles.fill(folder.path_join(RECIPES_FOLDER), recipes)
 
 
 ## All the machines of a match have to use the same one. Returns false if there is no such size.
@@ -280,15 +284,4 @@ func _load_items(folder: String) -> PackedStringArray:
 			)
 	if items.is_empty():
 		problems.append("there are no objects in %s" % folder)
-	return problems
-
-
-func _load_missions(folder: String) -> PackedStringArray:
-	missions.clear()
-	var problems: PackedStringArray = []
-	var found: Dictionary[StringName, Resource] = DataFiles.load_all(folder)
-	for id: StringName in found:
-		missions[id] = found[id] as MissionData
-		var its_problems: PackedStringArray = missions[id].find_problems()
-		problems.append_array(DataFiles.with_path(folder.path_join(id), its_problems))
 	return problems

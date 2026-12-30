@@ -33,6 +33,8 @@ signal trap_released(player_id: int)
 signal fire_stage_changed(stage: StringName)
 signal extinguisher_used(position: Vector3)
 signal power_changed(is_on: bool, player_id: int, position: Vector3)
+signal recipe_eaten(recipe: StringName)
+signal recipe_trashed(player_id: int, recipe: StringName)
 signal mission_delivered(player_id: int, count: int, team_count: int)
 signal exit_opened(duration: float)
 signal exit_closed

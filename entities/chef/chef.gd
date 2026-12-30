@@ -69,9 +69,13 @@ func is_busy() -> bool:
 ## In every machine. It stands still until it ends.
 func eat(prey: CharacterData, duration: float) -> void:
 	meal.start(prey, duration)
-	# If it has just grabbed it, its hands do not wait: they go with the bites.
-	visual.moves.forget_once()
-	enter_state(&"Eating")
+	_start_eating()
+
+
+## The same with one of its own dishes.
+func eat_dish(dish: Node3D, duration: float) -> void:
+	meal.start_with(dish, duration)
+	_start_eating()
 
 
 ## In every machine. It leaves what it was doing, also a meal.
@@ -80,6 +84,12 @@ func be_stunned(duration: float) -> void:
 	visual.moves.forget_once()
 	dizziness.start(self, duration)
 	enter_state(&"Stunned")
+
+
+func _start_eating() -> void:
+	# If it has just grabbed it, its hands do not wait: they go with the bites.
+	visual.moves.forget_once()
+	enter_state(&"Eating")
 
 
 func _holds_use_key() -> bool:
