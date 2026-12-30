@@ -41,6 +41,8 @@ UI_HUD_ABILITY_OPTION,%s: %s,%s: %s
 UI_HUD_ABILITY_CHOOSE,Tap [%s]: choose another,Toca [%s]: elegir otro
 UI_HUD_WHEEL,Point with the mouse · %s: choose · %s: cancel,Apunta con el ratón · %s: elegir · %s: cancelar
 UI_HUD_ABILITY_STOP,[%s] Take off the disguise,[%s] Quitarte el disfraz
+UI_HUD_STUNNED,Stunned!,¡Aturdido!
+UI_HUD_ATTACK,Attack the chef,Atacar al chef
 UI_HUD_SMELLING,Smelling…,Oliendo…
 UI_HUD_SMELL_NOTHING,No trail around here,No hay ningún rastro cerca
 UI_HUD_ABILITY_WAIT,%s: %d s,%s: %d s

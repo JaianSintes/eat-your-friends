@@ -155,7 +155,7 @@ Nodo `StateMachine` con un nodo hijo por estado. Solo hay un estado activo, y lo
 | Máquina | Estados |
 |---|---|
 | Ingrediente | `Idle`, `Walk`, `Sprint`, `Crouch`, `Air`, `UsingAbility`, `Pushed`, `Carried`, `Marinating`, `Hidden`, `Trapped`, `Eliminated`, `Escaped` |
-| Chef | `Idle`, `Walk`, `Crouch`, `Air` (solo caídas), `Smelling`, `Eating` |
+| Chef | `Idle`, `Walk`, `Crouch`, `Air` (solo caídas), `Smelling`, `Eating`, `Stunned` |
 | Partida (`MatchController`) | `Waiting`, `Playing`, `ExitOpen`, `ExitClosed`, `LastSurvivor`, `Finished` |
 
 - «Cargando a alguien» **no** es un estado del chef, sino una condición que convive con caminar o agacharse.
@@ -207,6 +207,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras su ingrediente está en él. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
   - **El aliño** (`DressingLink`). `Dressings` es la regla pura: sortea la preparación de cada ingrediente con el número de la partida (§5.6), así que no viaja, y recuerda lo que ya lleva cada uno. Cada máquina tiene la suya, y la del anfitrión es la de `CaptureRules`, que lleva los estados: `PLACED` (le falta algo), `MARINATING` y `READY`. El bote se usa con `UseLink` (§5.12); se cuenta con `notify_ingredient_dressed` y `notify_dish_ready`.
   - **Comer** (`EatingLink`). La tecla de agarre envía `request_eat` si no hay nadie libre al alcance y el puesto de delante tiene un plato listo; si no, sigue el camino de `CaptureLink`. `CaptureRules` decide a quién se come (`eaten`) y cuenta los 3 s, en los que el chef no agarra a nadie. `notify_ingredient_eaten` llega justo antes de la eliminación. Cada máquina pone entonces un modelo del ingrediente en las manos del chef (`Meal`), porque el cuerpo eliminado desaparece en el acto, y lo deja quieto en el estado `Eating`. Los brazos del chef siguen al ingrediente con código (`EatingArms`) sobre la animación de cargar. La campana (`ServingDome`) es de cada `StationPost`.
+  - **Atacar al chef** (`StunLink`). El cuchillo va por `UseLink` (§5.12), y el anfitrión comprueba su alcance como el de un agarre. El plato lo oye de `Item.struck`, que solo cuenta en el anfitrión. `CaptureRules.stun_chef` libera a quien lleva, corta la comida y no deja agarrar ni comer en 2 s. `notify_chef_stunned` lleva a quién suelta y dónde aparece: el primer sitio alrededor del chef en el que cabe. Cada máquina cuenta los 2 s y enseña las estrellas (`Dizziness`), y la del chef lo deja quieto en el estado `Stunned`, que comparte script con `Eating`.
   - **El libro** (`RecipeBook`) es un `Interactable` de los dos papeles. Solo la máquina de quien lo usa enseña sus páginas (`RecipePages`), con lo que ya sabe.
   - **Fallar no cuesta nada** (`B3-D13`): si el anfitrión no admite un agarre, solo lo anota en el registro, y el chef puede volver a intentarlo en el acto. Igual con la petición de quien no es el chef o ya carga a alguien.
 
@@ -302,7 +303,7 @@ En `gameplay/items/` (`B6-D28`):
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
 - **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
 - **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
-- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink` y `TrapLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`.
+- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink` y `StunLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`).
 - **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
@@ -353,6 +354,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (el chef se comió su plato), `nobody_free` (no queda nadie libre) o `disconnected` |
 | `ingredient_escaped` | ingrediente |
 | `ingredient_knocked_down` | ingrediente |
+| `chef_stunned` | chef, y a quién suelta, o 0 |
 | `task_progressed` | tarea, progreso de 0 a 1 |
 | `task_completed` | tarea, jugador o jugadores |
 | `item_picked_up` / `item_dropped` | objeto, jugador, posición |

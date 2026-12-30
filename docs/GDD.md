@@ -235,7 +235,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1) y pone trampas (§7.6). Nada más. **[C]** Apagará fuegos y cocinará (§3 a §10).
+- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1) y pone trampas (§7.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5). **[C]** Apagará fuegos y cocinará (§3 a §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -294,15 +294,12 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 
 - El capturado puede mirar y hablar en todo momento, pero no moverse, usar habilidades ni soltarse solo. Su linterna se apaga (`B3-D47`).
 - El chef no puede soltar a su presa fuera de la estación, ni agarrar u oler mientras la carga.
-- No se puede liberar a nadie durante el transporte.
+- Durante el transporte, solo un ataque al chef libera a quien lleva (§6.5).
 - Lo aliñado **se conserva** tras un rescate: si lo vuelven a colocar con la preparación completa, macera en el acto.
 - El tiempo de macerado es completo en cada captura.
 - Dos macerados a la vez son independientes.
 
 **El libro de recetas** está en un atril junto a la estación, y lo puede leer cualquiera con E (`B3-D82`). Tiene una pestaña por cada jugador ingrediente, con su nombre, su personaje y sus dos condimentos, y marca los que ya lleva. E pasa la página; se cierra con Esc o al alejarse. Leerlo no para la partida ni impide moverse.
-
-> **[C]** Cambios de la captura (§5, §9.3 y §12):
-> - Un ataque al chef durante el transporte libera a quien lleva.
 
 ### 6.2 Capturas hasta la eliminación
 
@@ -327,6 +324,20 @@ Una única zona del mapa con cuatro puestos, uno por ingrediente. No tiene que e
 ### 6.4 Límite del humor gore (`B4-D13`)
 
 Es comida, no carne humana. **Sí:** peladuras, dorado, vapor, humo, lágrimas de dibujos, ojos en espiral. **No:** sangre, vísceras, heridas, huesos rotos ni gritos realistas de dolor. Cuando un plato está listo, una campana de servir lo tapa un momento, se levanta y se queda encima. El chef se come al ingrediente, ya cocinado y con cara cómica, en tres bocados: con cada uno es más pequeño, y al final no queda nada (`B3-D124`).
+
+### 6.5 Atacar al chef
+
+Los ingredientes tienen dos armas (`B3-D106`):
+
+- **El cuchillo**, de cerca: clic izquierdo a **1,5 m** o menos del chef, mirando hacia él y sin un muro en medio. El HUD avisa cuando llega. Se gasta solo si acierta, y reaparece como lo demás (§7.4).
+- **Un plato** lanzado que le da. Se rompe, como siempre.
+
+El chef queda **aturdido 2 s**:
+
+- Suelta todos sus objetos y a quien lleve en brazos. El liberado aparece **a sus pies**, libre, y esa captura le cuenta (`B3-D107`).
+- Puede mirar y hablar, pero no moverse, agarrar, oler ni usar objetos. Si estaba oliendo o comiendo, lo deja; a quien se comía sigue eliminado (`B3-D126`).
+- No hay inmunidad después: otro ataque empieza otra vez los 2 s.
+- Le dan vueltas unas estrellas alrededor de la cabeza y se tambalea. Lo ven todos, él también.
 
 ---
 
@@ -369,7 +380,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 | Acción | Tecla | Regla |
 |---|---|---|
 | Coger | E | El objeto apuntado. El chef primero agarra: solo coge si no tiene a ningún ingrediente a tiro |
-| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1), y las trampas, para ponerlas (§7.6). **[C]** Los demás no se usan todavía (§5.4 y §7) |
+| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1); las trampas, para ponerlas (§7.6), y el cuchillo, para atacar al chef (§6.5). **[C]** Los demás no se usan todavía (§5.4 y §7) |
 | Soltar | G | El activo cae medio metro por delante |
 | Lanzar | Clic der. | Se mantiene para cargar y se suelta para lanzar. La distancia crece en línea con el tiempo, hasta el máximo a los 3 s |
 | Cambiar | 1 a 5 y rueda | Elige el objeto activo |
@@ -380,11 +391,11 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 - Lo lanzado se para contra el primer jugador, pared o mueble que toca, y cae ahí. No atraviesa nada, salvo a quien lo lanza.
 - Al llegar al suelo hace **ruido**: se oye a **6 m**, o a **12 m** si es de metal o vajilla (§9). También lo que se suelta o se pierde.
 - Un golpe solo tiene el efecto propio del objeto (`B3-D120`):
-  - Un **plato** lanzado se rompe contra lo primero que toca.
+  - Un **plato** lanzado se rompe contra lo primero que toca. Si es el chef, lo aturde (§6.5).
   - Un **tomate** o un **huevo** lanzados que dan a alguien, chef incluido, le manchan la pantalla **2 s**, y se gastan. Contra el suelo o una pared caen enteros.
   - Los demás no le hacen nada a quien golpean.
 - Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos.
-- Un **derribo** suelta solo el objeto activo (`B3-D61`): el fusible guardado en el otro hueco no se cae. Una **captura**, la eliminación, la desconexión y la fuga lo sueltan todo, donde estaba el jugador.
+- Un **derribo** suelta solo el objeto activo (`B3-D61`): el fusible guardado en el otro hueco no se cae. Una **captura**, la eliminación, la desconexión, la fuga y un ataque al chef lo sueltan todo, donde estaba el jugador.
 - Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
 
@@ -484,6 +495,7 @@ Minimalista. Muestra solo:
 - La mancha de un tomate o de un huevo, durante 2 s.
 - Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo y, para el chef, con qué tecla se lo come. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
 - En una trampa: la tecla que toca y lo que falta para salir. Con una en la mano, si el chef la puede poner ahí (§7.6).
+- Con un cuchillo en la mano, si alcanza al chef. Y para el chef, que está aturdido (§6.5).
 - **[C]** Ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -539,6 +551,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Saltar agachado (`B4-D36`) | — | 2 m |
 | Objeto que llega al suelo (`B3-D72`) | — | 6 m; 12 m si es de metal o vajilla |
 | Plato que se rompe | — | 12 m |
+| Chef aturdido (`B3-D126`) | — | 12 m |
 | Trampa que salta (`B3-D87`) | — | 12 m. El chef la oye desde cualquier sitio |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
@@ -625,7 +638,7 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer ni las trampas, hasta que el autor elija en la #279 (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer o al quedar aturdido ni las trampas, hasta que el autor elija en la #279 (`B4-D43`).
 
 ### 11.3 Selección de audio
 
@@ -684,6 +697,8 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Agarre | `grab_half_angle` | 45 | ° |
 | Agarre | `grab_max_height` | 2,7 | m |
 | Agarre | `grab_latency_margin` | 0,5 | m |
+| Ataques | `chef_stun_duration` | 2 (CERRADA) | s |
+| Ataques | `knife_range` | 1,5 | m |
 | Olfato | `smell_channel_time` | 2 | s |
 | Olfato | `smell_reveal_duration` | 3 | s |
 | Olfato | `smell_trail_duration` | 15 | s |

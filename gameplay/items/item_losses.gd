@@ -13,6 +13,7 @@ func _init() -> void:
 	EventBus.ingredient_eliminated.connect(_lose_all.unbind(1))
 	EventBus.ingredient_escaped.connect(_lose_all)
 	EventBus.ingredient_knocked_down.connect(_lose_the_active_one)
+	EventBus.chef_stunned.connect(_lose_all.unbind(1))
 	EventBus.player_left.connect(_lose_all)
 
 

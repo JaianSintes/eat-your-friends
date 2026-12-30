@@ -12,12 +12,24 @@ var items: ItemLink
 ## Who does each use, only on the host: with the player, the identifier of the object and where it
 ## looks. True if the object is spent.
 var users: Dictionary[StringName, Callable] = {}
+## What the key of the local player does now with each use, for the HUD: with the player. Empty if
+## it would do nothing.
+var hints: Dictionary[StringName, Callable] = {}
 
 
 ## The local player presses the key. `item` is what it has in its hand, or null.
 func use(item: Item, look: Vector3) -> void:
 	if item != null and not item.data.use.is_empty():
 		request_use.rpc_id(SessionLink.HOST_ID, look)
+
+
+## What the key does now with what that player has in its hand, or empty.
+func find_hint(player: PlayerBase) -> StringName:
+	var item: Item = items.board.find(player.item_keys.pockets.in_hand())
+	var can_use: bool = player.can_use_objects() and not player.captivity.is_active()
+	if item == null or not can_use or not hints.has(item.data.use):
+		return &""
+	return hints[item.data.use].call(player)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -32,6 +44,8 @@ func request_use(look: Vector3) -> void:
 		return
 	if not users[item.data.use].call(player, item.id, look):
 		return
+	if item.data.comes_back():
+		items.returns.wait(number, GameConfig.balance.item_respawn_consumed_delay)
 	var players: PackedInt32Array = get_players.call()
 	for id: int in players:
 		notify_item_used_up.rpc_id(id, number)

@@ -24,6 +24,7 @@ func _ready() -> void:
 	EventBus.ingredient_eaten.connect(_play_from_chef.bind(SoundLibrary.EAT).unbind(1))
 	EventBus.ingredient_rescued.connect(_on_rescued.unbind(1))
 	EventBus.ingredient_knocked_down.connect(_on_knocked_down)
+	EventBus.chef_stunned.connect(_play_from_chef.bind(SoundLibrary.STUNNED).unbind(2))
 	EventBus.ability_activated.connect(_on_ability_activated)
 	EventBus.ability_ended.connect(_on_ability_ended)
 	EventBus.item_picked_up.connect(_on_item_picked_up)

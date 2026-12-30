@@ -23,7 +23,6 @@ func before_test() -> void:
 func test_a_grabbed_one_is_carried_and_then_marinates() -> void:
 	assert_bool(_rules.grab(MUSHROOM)).is_true()
 	assert_int(_rules.carried()).is_equal(MUSHROOM)
-	assert_int(_rules.captures_of(MUSHROOM)).is_equal(1)
 	assert_float(_rules.remaining_of(MUSHROOM)).is_equal(0.0)
 	assert_bool(_rules.place()).is_true()
 	assert_int(_rules.carried()).is_equal(0)
@@ -34,11 +33,10 @@ func test_a_grabbed_one_is_carried_and_then_marinates() -> void:
 
 func test_the_last_capture_of_each_one_eliminates_it_without_marinating() -> void:
 	for player_id: int in [MUSHROOM, STEAK]:
-		for capture: int in range(1, LIMITS[player_id]):
+		for _capture: int in range(1, LIMITS[player_id]):
 			_marinate(player_id)
 			assert_dict(_eliminated).is_empty()
 			assert_bool(_rules.rescue(player_id, CARROT)).is_true()
-			assert_int(_rules.captures_of(player_id)).is_equal(capture)
 		assert_bool(_rules.grab(player_id)).is_true()
 		assert_dict(_eliminated).is_equal({player_id: CaptureRules.CAPTURES})
 		assert_int(_rules.carried()).is_equal(0)

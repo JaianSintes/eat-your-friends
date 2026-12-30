@@ -1,7 +1,7 @@
 class_name SmellLabel
 extends Label
 ## The smell of the chef of this machine: its key, how long it has to wait, or that there is no
-## trail around it.
+## trail around it. Also why its keys do nothing while it is stunned.
 
 const ACTION: StringName = &"smell"
 
@@ -20,7 +20,10 @@ func _process(delta: float) -> void:
 	_nothing_left -= delta
 	# With somebody in its arms it cannot smell.
 	visible = _capture.players_in(CaptureRules.Status.CARRIED).is_empty()
-	if _smell.is_smelling():
+	var chef: Chef = _capture.find_chef() as Chef
+	if chef != null and chef.dizziness.is_active:
+		text = tr("UI_HUD_STUNNED")
+	elif _smell.is_smelling():
 		text = tr("UI_HUD_SMELLING")
 	elif _nothing_left > 0.0:
 		text = tr("UI_HUD_SMELL_NOTHING")

@@ -187,7 +187,7 @@ func _find_rejection(player_id: int) -> StringName:
 		return NOT_THE_CHEF
 	if capture.rules.carried() != CaptureLink.NOBODY:
 		return CARRYING
-	if _smell.is_active:
+	if _smell.is_active or _smell.body.is_busy():
 		return IN_USE
 	return WAITING if cooldown_left > 0.0 else _find_floor_problem()
 

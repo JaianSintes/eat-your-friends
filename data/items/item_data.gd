@@ -11,6 +11,8 @@ const NAME_KEY: String = "ITEM_%s"
 const DRESS: StringName = &"dress"
 ## Used by the chef, it stays on the floor in front of it, ready.
 const TRAP: StringName = &"trap"
+## Used near the chef, it stuns it.
+const ATTACK: StringName = &"attack"
 
 @export var is_for_ingredients: bool = true
 @export var is_for_chef: bool = true
@@ -20,6 +22,8 @@ const TRAP: StringName = &"trap"
 @export var is_loud: bool = false
 ## Thrown, it breaks against whatever it hits.
 @export var does_break: bool = false
+## Thrown at the chef, it stuns it.
+@export var does_stun: bool = false
 ## Thrown at somebody, what it leaves on their screen. Without alpha, nothing.
 @export var stain: Color = Color.TRANSPARENT
 ## The yolk or the seeds of each splash, so that it looks like food (B4-D13).
@@ -53,6 +57,11 @@ func find_problems() -> PackedStringArray:
 
 func is_for(is_the_chef: bool) -> bool:
 	return is_for_chef if is_the_chef else is_for_ingredients
+
+
+## Used up, it appears somewhere else after a while. The condiments come out of their boxes.
+func comes_back() -> bool:
+	return use != DRESS
 
 
 func does_stain() -> bool:

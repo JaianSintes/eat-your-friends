@@ -45,6 +45,8 @@ const ASCENDING: Array[Array] = [
 @export var grab_half_angle: float
 @export var grab_max_height: float
 @export var grab_latency_margin: float
+@export var chef_stun_duration: float
+@export var knife_range: float
 
 @export_group("Smell and hunger")
 @export var smell_channel_time: float

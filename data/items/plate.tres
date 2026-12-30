@@ -6,6 +6,7 @@
 script = ExtResource("1")
 is_loud = true
 does_break = true
+does_stun = true
 copies = 8
 zones = Array[StringName]([&"main_kitchen", &"dining_room"])
 form = 3
