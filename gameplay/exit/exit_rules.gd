@@ -1,7 +1,7 @@
 class_name ExitRules
 extends RefCounted
-## State of the exit (GDD §7.3): it opens once, for some seconds, and then it closes for ever.
-## It is apart from the phase of the match (TECH_SPEC §5.3). Only the host has one.
+## State of a way out (GDD §7.3): it opens for some seconds and then it closes. The main one only
+## opens once. It is apart from the phase of the match (TECH_SPEC §5.3). Only the host has one.
 
 enum Status { UNOPENED, OPEN, CLOSED }
 
@@ -11,18 +11,31 @@ enum Status { UNOPENED, OPEN, CLOSED }
 const LATE: float = Gate.LATE
 
 var status: Status = Status.UNOPENED
-## Seconds left while it is open.
+## Seconds left while it is open. INF while nobody knows it.
 var remaining: float = 0.0
 
+var _can_reopen: bool
 var _late_left: float = 0.0
 
 
-## False if it has already been opened.
+func _init(can_reopen: bool = false) -> void:
+	_can_reopen = can_reopen
+
+
+## False if it is open, or if it cannot open again.
 func open(duration: float) -> bool:
-	if status != Status.UNOPENED:
+	if status == Status.OPEN or (status == Status.CLOSED and not _can_reopen):
 		return false
 	status = Status.OPEN
 	remaining = duration
+	return true
+
+
+## It was open without a limit, and now it has one. False if it was not so.
+func close_in(seconds: float) -> bool:
+	if status != Status.OPEN or not is_inf(remaining):
+		return false
+	remaining = seconds
 	return true
 
 

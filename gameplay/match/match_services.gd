@@ -75,6 +75,7 @@ func _init() -> void:
 	uses.hints[ItemData.ATTACK] = stuns.hint
 	exit.capture = capture
 	finale.capture = capture
+	exit.fire = fire
 	finale.exit = exit
 	finale.fire = fire
 	abilities.capture = capture

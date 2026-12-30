@@ -10,6 +10,7 @@ const ASCENDING: Array[Array] = [
 	[&"max_standing_height", &"grab_max_height"],
 	[&"throw_max_distance", &"throw_max_distance_band"],
 	[&"fire_smoke_start", &"fire_alarm_start"],
+	[&"fire_alarm_start", &"fire_exit_unlock"],
 	[&"smoke_view_distance", &"smoke_view_distance_ingredients"],
 	[&"voice_clear_radius", &"voice_max_radius"],
 	[&"voice_wall_clear_radius", &"voice_wall_max_radius"],
@@ -99,6 +100,8 @@ const ASCENDING: Array[Array] = [
 @export_group("Fire")
 @export var fire_smoke_start: float
 @export var fire_alarm_start: float
+@export var fire_exit_unlock: float
+@export var fire_exit_relock_delay: float
 @export var fire_cooldown: float
 @export var smoke_view_distance: float
 @export var smoke_view_distance_ingredients: float

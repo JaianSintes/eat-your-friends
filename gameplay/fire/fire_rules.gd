@@ -36,6 +36,11 @@ func is_burning() -> bool:
 	return stage != OUT
 
 
+## Enough for the emergency exit to be open.
+func has_burnt_long() -> bool:
+	return is_burning() and _elapsed >= _balance.fire_exit_unlock
+
+
 ## False if there is oil already, or that one is burning.
 func pour(index: int) -> bool:
 	if has_oil(index) or index == stove:
