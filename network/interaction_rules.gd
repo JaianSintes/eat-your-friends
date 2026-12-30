@@ -39,11 +39,18 @@ static func find_rejection(player: PlayerBase, object: Interactable, point: Vect
 		return problem
 	if object == null:
 		return UNKNOWN_OBJECT
-	if not object.is_for(player is Chef):
+	if not is_for(object, player):
 		return WRONG_ROLE
 	if not object.is_available_to(player.player_id):
 		return NOT_AVAILABLE
 	return find_reach_problem(player, object, point)
+
+
+## The chef in disguise only uses what everybody can: the tasks are not for it, and to eat or to
+## cook would give it away.
+static func is_for(object: Interactable, player: PlayerBase) -> bool:
+	var is_masked: bool = player is Chef and (player as Chef).is_masked()
+	return object.is_for(player is Chef) and (not is_masked or object.is_for(false))
 
 
 ## The part that can change while the key is held.

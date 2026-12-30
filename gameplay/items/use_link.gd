@@ -31,7 +31,7 @@ func use(item: Item, look: Vector3) -> void:
 func find_hint(player: PlayerBase) -> StringName:
 	var item: Item = items.board.find(player.item_keys.pockets.in_hand())
 	var can_use: bool = player.can_use_objects() and not player.captivity.is_active()
-	if item == null or not can_use:
+	if item == null or not can_use or item.would_unmask(player):
 		return &""
 	var first: StringName = cook_hint.call(player, item.id)
 	if not first.is_empty() or not hints.has(item.data.use):
@@ -46,6 +46,8 @@ func request_use(look: Vector3) -> void:
 	if number == Pockets.NOTHING:
 		return
 	var item: Item = items.board.find(number)
+	if item.would_unmask(player):
+		return
 	if look.is_finite() and cook.call(player, item.id, look):
 		spend(number)
 		return

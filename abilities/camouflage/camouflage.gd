@@ -23,6 +23,11 @@ func _ready() -> void:
 	body.add_child.call_deferred(_disguises)
 
 
+## The chef has it only while its Disguise lasts.
+func _exit_tree() -> void:
+	_disguises.queue_free()
+
+
 func lasts() -> bool:
 	return true
 

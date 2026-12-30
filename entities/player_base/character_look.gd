@@ -29,9 +29,10 @@ var squat: Squat
 ## frame. The others are seen to move.
 var own_velocity: Vector3 = Vector3.ZERO
 var is_own: bool = false
+## The model that it has now: it can be cooked.
+var worn: PackedScene
 
 var _data: CharacterData
-var _scene: PackedScene
 var _model: Node3D
 var _animations: AnimationPlayer
 var _shadow: RoundShadow
@@ -54,15 +55,18 @@ var _rise: float = 0.0
 var _last_place: Vector3 = Vector3.ZERO
 
 
-func start(data: CharacterData) -> void:
+## Again, and it is another character from now on. `model` can be the one of who is cooked.
+func start(data: CharacterData, model: PackedScene = data.model) -> void:
 	_data = data
-	moves = LookMoves.new(data)
-	arm = HoldingArm.new()
-	arm.look = self
-	_shadow = ROUND_SHADOW.instantiate()
+	if moves == null:
+		moves = LookMoves.new()
+		arm = HoldingArm.new()
+		arm.look = self
+		_shadow = ROUND_SHADOW.instantiate()
+		add_child(_shadow)
+	moves.data = data
 	_shadow.fit(data.body_radius)
-	add_child(_shadow)
-	_put_on(data.model)
+	_put_on(model)
 
 
 func set_crouched(value: bool) -> void:
@@ -113,7 +117,7 @@ func set_seen_from_inside(value: bool) -> void:
 	if value == _is_seen_from_inside:
 		return
 	_is_seen_from_inside = value
-	_put_on(_scene)
+	_put_on(worn)
 
 
 ## What it carries is there, in the axes of its player.
@@ -129,16 +133,9 @@ func let_go() -> void:
 ## Where its eyes are, as high as the camera of the rules when it stands, and how its head is
 ## turned. In the axes of its player, and only right in `drawn`.
 func head_pose() -> Transform3D:
-	var bone: int = SeenFromInside.find_head(_skeleton)
-	var eyes: Vector3 = Vector3.UP * _data.camera_height / _data.model_scale
-	eyes -= _skeleton.get_bone_global_rest(bone).origin
-	var pose: Transform3D = (
-		transform
-		* global_transform.affine_inverse()
-		* _skeleton.global_transform
-		* _skeleton.get_bone_global_pose(bone)
-	)
-	return Transform3D(pose.basis.orthonormalized(), pose * eyes)
+	var body: Transform3D = transform * global_transform.affine_inverse()
+	var eyes: Transform3D = SeenFromInside.find_eyes(_skeleton, _data)
+	return (body * _skeleton.global_transform * eyes).orthonormalized()
 
 
 ## How the whole body is turned: only who is lying is.
@@ -256,7 +253,7 @@ func _change_from_here() -> void:
 
 
 func _put_on(scene: PackedScene) -> void:
-	_scene = scene
+	worn = scene
 	var was_shown: bool = _model == null or _model.visible
 	var was_limp: bool = _limbs != null and _limbs.is_limp()
 	if _model != null:

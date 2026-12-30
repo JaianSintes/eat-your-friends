@@ -98,13 +98,13 @@ func _find_target(eye: Vector3, camera: Transform3D) -> Interactable:
 	var body: Node3D = get_parent()
 	var space: PhysicsDirectSpaceState3D = body.get_world_3d().direct_space_state
 	var hit: Dictionary = space.intersect_ray(query)
-	if hit.is_empty():
-		return null
-	var collider: Object = hit["collider"]
-	var object: Interactable = collider as Interactable
-	if object == null or not object.is_for(is_of_the_chef):
-		return null
-	if not object.is_available_to(player_id):
+	# What it cannot use now is not in the way: with its slots full, an object on the floor.
+	var object: Interactable = _object_of(hit)
+	while object != null and not _can_use(object):
+		query.exclude += [object.get_rid()]
+		hit = space.intersect_ray(query)
+		object = _object_of(hit)
+	if object == null:
 		return null
 	_point = hit["position"]
 	if _point.distance_to(eye) > reach:
@@ -113,3 +113,14 @@ func _find_target(eye: Vector3, camera: Transform3D) -> Interactable:
 		eye, _point, CollisionLayers.WORLD_WALLS
 	)
 	return object if space.intersect_ray(line).is_empty() else null
+
+
+func _can_use(object: Interactable) -> bool:
+	var is_for: bool = InteractionRules.is_for(object, get_parent() as PlayerBase)
+	return is_for and object.is_available_to(player_id)
+
+
+## Or null.
+func _object_of(hit: Dictionary) -> Interactable:
+	var collider: Object = hit.get("collider")
+	return collider as Interactable

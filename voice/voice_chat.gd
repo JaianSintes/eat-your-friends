@@ -37,6 +37,8 @@ func start(link: VoiceLink, device: VoiceDevice) -> void:
 	_capture = VoiceCapture.new(device, GameConfig.settings.voice_threshold_db)
 	_link.received.connect(_on_received)
 	EventBus.player_left.connect(remove)
+	EventBus.chef_disguised.connect(imitate)
+	EventBus.chef_unmasked.connect(stop_imitating)
 
 
 func _exit_tree() -> void:
@@ -56,7 +58,7 @@ func _process(delta: float) -> void:
 		_link.send(packet)
 		var own: VoiceProfile = _link.profile_of(multiplayer.get_unique_id())
 		if own.is_learning():
-			own.listen(_device.decode(packet))
+			_learn(multiplayer.get_unique_id(), _device.decode(packet))
 	_set_speaking(multiplayer.get_unique_id(), _capture.is_speaking)
 	for player_id: int in _speakers:
 		_speakers[player_id].gain_db = _link.volumes.gain_db(player_id)
@@ -122,6 +124,7 @@ func follow(player_id: int) -> void:
 func stop_placing() -> void:
 	for player_id: int in _places.keys():
 		remove(player_id)
+	_imitated.clear()
 	_link.forget_places()
 
 
@@ -149,8 +152,20 @@ func _on_received(player_id: int, packet: PackedByteArray) -> void:
 		return
 	var sound: PackedByteArray = _device.decode(packet)
 	if not sound.is_empty():
-		_link.profile_of(player_id).listen(sound)
+		_learn(player_id, sound)
 		_find_speaker(player_id).play(sound)
+
+
+## Who was already imitating it, or itself, can do it better from now on.
+func _learn(player_id: int, sound: PackedByteArray) -> void:
+	var profile: VoiceProfile = _link.profile_of(player_id)
+	var was_known: bool = profile.is_known()
+	profile.listen(sound)
+	if was_known or not profile.is_known():
+		return
+	for imitator: int in _imitated:
+		if player_id in [imitator, _imitated[imitator]]:
+			imitate(imitator, _imitated[imitator])
 
 
 func _find_speaker(player_id: int) -> VoiceSpeaker:

@@ -48,7 +48,7 @@ func _describe() -> String:
 	if _traps.own_escape != null:
 		return tr("UI_HUD_TRAPPED") % KeyBindings.name_of(_traps.own_escape.next())
 	var item: Item = _board.find(_player.item_keys.pockets.in_hand())
-	if not _player is Chef or item == null or item.data.use != ItemData.TRAP:
+	if not Chef.is_seen_as(_player) or item == null or item.data.use != ItemData.TRAP:
 		return ""
 	if not _player.can_use_objects():
 		return ""

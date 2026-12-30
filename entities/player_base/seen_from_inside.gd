@@ -18,6 +18,16 @@ static func find_head(skeleton: Skeleton3D) -> int:
 	return maxi(skeleton.find_bone(HEAD), skeleton.find_bone(BODY))
 
 
+## Where the eyes are in that skeleton, as high as the camera of the rules when it stands, and how
+## its head is turned. In its own axes.
+static func find_eyes(skeleton: Skeleton3D, data: CharacterData) -> Transform3D:
+	var bone: int = find_head(skeleton)
+	var eyes: Vector3 = Vector3.UP * data.camera_height / data.model_scale
+	eyes -= skeleton.get_bone_global_rest(bone).origin
+	var pose: Transform3D = skeleton.get_bone_global_pose(bone)
+	return Transform3D(pose.basis, pose * eyes)
+
+
 static func create(instance: MeshInstance3D, skeleton: Skeleton3D) -> ArrayMesh:
 	if _made.has(instance.mesh):
 		return _made[instance.mesh]

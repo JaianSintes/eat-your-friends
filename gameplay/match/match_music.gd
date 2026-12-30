@@ -39,7 +39,7 @@ func calm_down() -> void:
 
 
 static func tension_for(ears: PlayerBase, chef: Chef) -> float:
-	if ears == null or chef == null or ears is Chef:
+	if ears == null or ears is Chef or not Chef.is_seen_as(chef):
 		return 0.0
 	return tension_at(ears.global_position.distance_to(chef.global_position), chef.is_crouched)
 

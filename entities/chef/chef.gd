@@ -8,6 +8,8 @@ extends PlayerBase
 signal grab_pressed
 ## The local player wants to smell.
 signal smell_pressed
+## The local player wants to choose its Disguise.
+signal disguise_pressed
 
 const NOBODY: int = 0
 ## Metres past the edge of a step where its top is looked for.
@@ -24,6 +26,9 @@ var perks: ChefPerks = ChefPerks.new()
 ## Gives who it would grab or eat now, or NOBODY.
 var find_prey: Callable = func() -> int: return NOBODY
 
+## The ingredient that it pretends to be with its Disguise, or null (GDD §5.6).
+var _mask: CharacterData
+var _own_data: CharacterData
 ## The press of the key that it is holding is to grab or to eat.
 var _is_grabbing: bool = false
 
@@ -36,8 +41,8 @@ var _is_grabbing: bool = false
 func _ready() -> void:
 	super()
 	interactor.is_of_the_chef = true
-	collision_layer = CollisionLayers.CHEF
-	solid_characters = CollisionLayers.INGREDIENTS
+	_own_data = data
+	_show_mask()
 
 
 func _physics_process(delta: float) -> void:
@@ -47,18 +52,48 @@ func _physics_process(delta: float) -> void:
 		return
 	if intent.wants_grab and (_is_grabbing or interactor.target == null):
 		grab_pressed.emit()
-	if intent.wants_smell:
+	if intent.wants_smell and not is_masked():
 		smell_pressed.emit()
+	if intent.wants_disguise:
+		disguise_pressed.emit()
+
+
+## Whether that player looks like the chef: not while its Disguise lasts.
+static func is_seen_as(player: PlayerBase) -> bool:
+	return player is Chef and not (player as Chef).is_masked()
+
+
+## It looks like an ingredient, and moves like it.
+func is_masked() -> bool:
+	return _mask != null
+
+
+## In every machine. It looks like that player does now.
+func put_mask_on(imitated: PlayerBase) -> void:
+	_mask = imitated.data
+	_become(_mask, imitated.visual.worn)
+
+
+## In every machine. It is the chef again, standing there.
+func take_mask_off(place: Vector3) -> void:
+	_mask = null
+	knockdown.stop()
+	set_lit(false)
+	_become(_own_data, _own_data.model)
+	teleport(place)
+	sync.restart(place)
 
 
 func walk_speed() -> float:
+	if is_masked():
+		return super()
 	var balance: BalanceConfig = GameConfig.balance
 	var factor: float = balance.rush_chili_speed_factor if perks.has(ChefPerks.FASTER) else 1.0
 	return balance.chef_speed_by_phase[hunger_phase] * factor
 
 
 func top_speed() -> float:
-	return walk_speed()
+	return super() if is_masked() else walk_speed()
 
 
 ## Metres that its hands reach, to catch somebody.
@@ -70,7 +105,7 @@ func grab_range() -> float:
 
 ## Not with somebody in its arms.
 func can_use_objects() -> bool:
-	return not visual.moves.is_loaded and not is_busy()
+	return super() and not visual.moves.is_loaded and not is_busy()
 
 
 ## It eats, or it is stunned: it can only look around and speak.
@@ -96,6 +131,22 @@ func be_stunned(duration: float) -> void:
 	visual.moves.forget_once()
 	dizziness.start(self, duration)
 	enter_state(&"Stunned")
+
+
+func _become(character: CharacterData, model: PackedScene) -> void:
+	set_crouched(false)
+	data = character
+	visual.start(data, model)
+	_fit_to_data()
+	_show_mask()
+	_leaps.start(self)
+	enter_state(&"Idle")
+
+
+## The others go through it as through any ingredient.
+func _show_mask() -> void:
+	collision_layer = CollisionLayers.INGREDIENTS if is_masked() else CollisionLayers.CHEF
+	solid_characters = CollisionLayers.CHEF if is_masked() else CollisionLayers.INGREDIENTS
 
 
 func _start_eating() -> void:

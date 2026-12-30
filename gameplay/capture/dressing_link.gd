@@ -67,7 +67,7 @@ func notify_dish_ready(player_id: int) -> void:
 
 ## Why it cannot, or empty.
 func _dress(player: PlayerBase, condiment: StringName, yaw: float) -> StringName:
-	if capture.rules == null or not player is Chef:
+	if capture.rules == null or not Chef.is_seen_as(player):
 		return NOT_THE_CHEF
 	var margin: float = GameConfig.balance.grab_latency_margin
 	var place: Vector3 = player.sync.latest_place()

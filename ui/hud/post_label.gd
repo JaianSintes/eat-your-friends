@@ -35,7 +35,7 @@ func _process(_delta: float) -> void:
 			text = tr("UI_HUD_POST_MARINATING")
 		_:
 			text = tr("UI_HUD_POST_READY")
-			if _player is Chef:
+			if Chef.is_seen_as(_player):
 				var use: Array[String] = [KeyBindings.name_of(EAT), tr("UI_HUD_POST_EAT")]
 				text += "\n" + tr("UI_HUD_USE") % use
 
@@ -60,7 +60,7 @@ func stop() -> void:
 func _find_post() -> StationPost:
 	if not is_instance_valid(_player) or not _player.can_use_objects():
 		return null
-	if _player is Chef:
+	if Chef.is_seen_as(_player):
 		return StationPost.find_in_front_of(_player, _player.global_position, _player.input.yaw)
 	var target: Interactable = _player.interactor.target
 	return null if target == null else target.get_parent() as StationPost
@@ -90,7 +90,7 @@ func _describe_appliance() -> String:
 		Cooking.Status.READY:
 			var dish: String = tr(RecipeData.name_key_of(cooking.recipe))
 			return tr("UI_HUD_APPLIANCE_READY") % [its_name, dish]
-	return its_name if _player is Chef else ""
+	return its_name if Chef.is_seen_as(_player) else ""
 
 
 ## With the key, if the chef has one of them in its hand.
@@ -100,7 +100,7 @@ func _describe_missing(missing: Array[StringName]) -> String:
 		names.append(tr(ItemData.name_key_of(condiment)))
 	var line: String = tr("UI_HUD_POST_MISSING") % ", ".join(names)
 	var item: Item = _board.find(_player.item_keys.pockets.in_hand())
-	if not _player is Chef or item == null or not item.id in missing:
+	if not Chef.is_seen_as(_player) or item == null or not item.id in missing:
 		return line
 	var use: String = tr("UI_HUD_POST_DRESS") % tr(ItemData.name_key_of(item.id))
 	return line + "\n" + tr("UI_HUD_USE") % [KeyBindings.name_of(USE), use]

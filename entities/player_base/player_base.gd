@@ -53,8 +53,6 @@ var _shape: CapsuleShape3D = CapsuleShape3D.new()
 
 func _ready() -> void:
 	set_physics_process(false)
-	stamina = Stamina.new(data)
-	_jump = JumpWindow.new(data)
 	probe = BodyProbe.new(self)
 	captivity.start(self)
 	knockdown.start(self)
@@ -62,15 +60,10 @@ func _ready() -> void:
 	_collision.shape = _shape
 	visual.start(data)
 	view.start(self, _camera)
-	_camera.fov = GameConfig.field_of_view(data)
-	_flashlight.spot_range = data.flashlight_range
 	_flashlight.shadow_enabled = GameConfig.graphics.has_flashlight_shadow
-	# The engine measures from the centre to the edge.
-	_flashlight.spot_angle = data.flashlight_angle * 0.5
 	collision_layer = CollisionLayers.INGREDIENTS
 	collision_mask = CollisionLayers.WORLD
-	_set_height(data.body_height)
-	_head.position.y = data.camera_height
+	_fit_to_data()
 
 
 ## Call it after adding the player to the scene, already in its place.
@@ -122,6 +115,17 @@ func _physics_process(delta: float) -> void:
 	var eye: Transform3D = Transform3D(look, _head.global_position)
 	var seen: Transform3D = Transform3D(look * _camera.basis, global_transform * eyes().origin)
 	interactor.update(delta, _holds_use_key(), eye, seen)
+
+
+## Its numbers and its size are the ones of its character.
+func _fit_to_data() -> void:
+	stamina = Stamina.new(data)
+	_jump = JumpWindow.new(data)
+	_flashlight.spot_range = data.flashlight_range
+	# The engine measures from the centre to the edge.
+	_flashlight.spot_angle = data.flashlight_angle * 0.5
+	_set_height(data.body_height)
+	_head.position.y = data.camera_height
 
 
 ## Moves with the horizontal speed of a state. The jump and the fall are the same in all.

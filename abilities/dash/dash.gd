@@ -82,12 +82,7 @@ func _physics_process(delta: float) -> void:
 func _look_for_pushes() -> void:
 	# The match can be over, or the chef has it, or it hides in some furniture: the jump to its
 	# new place is as fast as a dash.
-	var is_free: bool = (
-		link.capture.rules != null
-		and link.capture.rules.is_free(body.player_id)
-		and not body.captivity.is_active()
-	)
-	if not is_free:
+	if not link.disguise.is_free(body.player_id) or body.captivity.is_active():
 		_watch_left = 0.0
 		return
 	var from: Vector3 = _place
@@ -107,13 +102,13 @@ func _look_for_pushes() -> void:
 	var left: float = maxf(data.distance - _seen, 0.0)
 	var to: Vector3 = from.lerp(_place, minf(left / way.length(), 1.0)) if is_end else _place
 	_seen += way.length()
-	for player_id: int in link.capture.rules.free_players():
+	for player_id: int in link.disguise.free_players():
 		var other: PlayerBase = link.find_player.call(player_id)
 		if other == null or other == body or _pushed.has(player_id):
 			continue
 		if _goes_through(other, from, to):
 			_pushed.append(player_id)
-			link.push(player_id, way.normalized() * data.push_distance, speed())
+			link.push(player_id, way.normalized())
 
 
 ## The one of the host moves in each step, and several steps can run at the same time.

@@ -18,15 +18,15 @@ const LOCKS: StringName = &"lock_tart"
 ## It hears the tasks from anywhere.
 const SNITCH: StringName = &"snitch_popcorn"
 const MORE_SLOTS: StringName = &"sous_croissant"
-## It does nothing yet.
+## Spent when it chooses who it looks like.
 const DISGUISE: StringName = &"chameleon_cake"
 
 var _owned: Array[StringName] = []
 
 
-## False if it already had it, or if it gives nothing.
+## False if it already had it.
 func add(recipe: StringName) -> bool:
-	if has(recipe) or recipe == DISGUISE:
+	if has(recipe):
 		return false
 	_owned.append(recipe)
 	return true

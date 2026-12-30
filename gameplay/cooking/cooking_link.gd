@@ -111,8 +111,9 @@ func _is_food(item: StringName) -> bool:
 	)
 
 
+## In disguise it is not a chef.
 func _find_index(player: PlayerBase, from: Vector3, yaw: float, margin: float = 0.0) -> int:
-	if not player is Chef:
+	if not Chef.is_seen_as(player):
 		return NOWHERE
 	var places: Array[Vector3] = []
 	for appliance: Appliance in appliances:

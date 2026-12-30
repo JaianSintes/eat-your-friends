@@ -97,6 +97,7 @@ fireproof_put_out_hold = 4.0
 express_cook_duration = 10.0
 lock_tart_duration = 30.0
 sous_croissant_item_slots = 5
+chef_disguise_duration = 60.0
 smoke_view_distance_ingredients = 25.0
 voice_clear_radius = 5.0
 voice_max_radius = 15.0
