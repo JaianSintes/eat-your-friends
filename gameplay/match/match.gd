@@ -27,6 +27,7 @@ var _is_click_outside: bool = false
 @onready var _stain: ScreenStain = %ScreenStain
 @onready var _smell_label: SmellLabel = %SmellLabel
 @onready var _use_label: UseLabel = %UseLabel
+@onready var _mission_label: MissionLabel = %MissionLabel
 @onready var _smoke: SmokeView = $Smoke
 @onready var _wheel: ChoiceWheel = %ChoiceWheel
 @onready var _voice: VoiceChat = $VoiceChat
@@ -61,6 +62,7 @@ func _ready() -> void:
 	NetSession.services.traps.begin(_find_player, characters)
 	NetSession.services.extinguisher.begin(_find_player)
 	NetSession.services.power.begin()
+	NetSession.services.missions.begin(self, characters)
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	NetSession.capture.begin(_find_player, characters)
@@ -159,6 +161,8 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 			player.ability_keys.tapped.connect(_open_wheel.bind(player))
 			_ability_label.watch(player, NetSession.services.abilities)
 			_stamina.watch(player)
+			var services: MatchServices = NetSession.services
+			_mission_label.watch(player_id, services.missions, services.skewers)
 	_voice.place(player_id, player.head())
 
 
@@ -224,6 +228,7 @@ func _on_out_of_match(player_id: int) -> void:
 	_spectator.remove(player_id)
 	if player_id == multiplayer.get_unique_id():
 		_spectator.start()
+		_mission_label.stop()
 		_role.stop()
 	_show_followed()
 
@@ -257,6 +262,7 @@ func _on_match_over() -> void:
 	_stain.stop()
 	_smell_label.stop()
 	_use_label.stop()
+	_mission_label.stop()
 	_smoke.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false

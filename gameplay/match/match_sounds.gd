@@ -38,6 +38,7 @@ func _ready() -> void:
 	EventBus.fire_stage_changed.connect(_on_fire_stage_changed)
 	EventBus.extinguisher_used.connect(_on_extinguisher_used)
 	EventBus.power_changed.connect(_on_power_changed)
+	EventBus.mission_delivered.connect(_on_mission_delivered.unbind(2))
 	EventBus.hunger_phase_changed.connect(_on_hunger_phase_changed)
 	EventBus.exit_closed.connect(_play_everywhere.bind(SoundLibrary.EXIT_CLOSED))
 	EventBus.match_finished.connect(_on_match_finished)
@@ -127,6 +128,10 @@ func _on_extinguisher_used(place: Vector3) -> void:
 func _on_power_changed(_is_on: bool, _player_id: int, place: Vector3) -> void:
 	var metres: float = GameConfig.balance.item_noise_radius_loud
 	PlacedSound.play_at(self, place, SOUNDS.find(SoundLibrary.MAIN_PANEL), metres)
+
+
+func _on_mission_delivered(player_id: int) -> void:
+	_play_from(player_id, SoundLibrary.MISSION_DELIVERED, true)
 
 
 ## In the whole map (B3-D36). The first phase is how the match starts.

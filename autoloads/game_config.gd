@@ -18,6 +18,7 @@ const ABILITIES: Dictionary[StringName, StringName] = {
 const SIZES: Array[int] = [75, 65, 50]
 
 const ITEMS_FOLDER: String = "items"
+const MISSIONS_FOLDER: String = "missions"
 
 ## The theme of the interface names no font, for the same reason as the texts.
 const FONT: String = "res://assets/fonts/ui_font_grandstander.ttf"
@@ -53,6 +54,8 @@ var sizes: Dictionary[int, IngredientSize] = {}
 var ingredient_size: IngredientSize
 ## The objects that the players can carry, by the name of their file.
 var items: Dictionary[StringName, ItemData] = {}
+## The ones that the veteran gives, by the name of their file.
+var missions: Dictionary[StringName, MissionData] = {}
 ## By their own identifier.
 var abilities: Dictionary[StringName, AbilityData] = {}
 ## How the voice of who imitates another one changes.
@@ -127,19 +130,19 @@ func field_of_view(data: CharacterData) -> float:
 func load_data(folder: String) -> PackedStringArray:
 	var problems: PackedStringArray = []
 	var path: String = folder.path_join("balance/balance_config.tres")
-	balance = _load_resource(path) as BalanceConfig
+	balance = DataFiles.load_one(path) as BalanceConfig
 	if balance == null:
 		problems.append("%s is missing or is not a BalanceConfig" % path)
 	else:
-		problems.append_array(_with_path(path, balance.find_problems()))
+		problems.append_array(DataFiles.with_path(path, balance.find_problems()))
 	path = folder.path_join("voice/voice_filter.tres")
-	voice_filter = _load_resource(path) as VoiceFilterData
+	voice_filter = DataFiles.load_one(path) as VoiceFilterData
 	if voice_filter == null:
 		problems.append("%s is missing or is not a VoiceFilterData" % path)
 	characters.clear()
 	for id: StringName in CHARACTERS:
 		path = folder.path_join("characters/%s.tres" % id)
-		var character: CharacterData = _load_resource(path) as CharacterData
+		var character: CharacterData = DataFiles.load_one(path) as CharacterData
 		if character == null:
 			problems.append("%s is missing or is not a CharacterData" % path)
 			continue
@@ -149,8 +152,10 @@ func load_data(folder: String) -> PackedStringArray:
 		problems.append("ingredient_size is not one of the sizes of the ingredients")
 	for id: StringName in characters:
 		path = folder.path_join("characters/%s.tres" % id)
-		problems.append_array(_with_path(path, characters[id].find_problems(id == CHEF)))
-	return problems + _load_abilities(folder) + _load_items(folder.path_join(ITEMS_FOLDER))
+		problems.append_array(DataFiles.with_path(path, characters[id].find_problems(id == CHEF)))
+	problems.append_array(_load_abilities(folder))
+	problems.append_array(_load_items(folder.path_join(ITEMS_FOLDER)))
+	return problems + _load_missions(folder.path_join(MISSIONS_FOLDER))
 
 
 ## All the machines of a match have to use the same one. Returns false if there is no such size.
@@ -182,7 +187,7 @@ func load_texts(folder: String) -> PackedStringArray:
 	var problems: PackedStringArray = []
 	for language: String in LANGUAGES:
 		var path: String = folder.path_join(TEXTS % language)
-		var texts: Translation = _load_resource(path) as Translation
+		var texts: Translation = DataFiles.load_one(path) as Translation
 		if texts == null:
 			problems.append("%s is missing" % path)
 		else:
@@ -207,7 +212,7 @@ func use_language_of_steam(language: String) -> void:
 
 
 func _load_font() -> void:
-	var font: Font = _load_resource(FONT) as Font
+	var font: Font = DataFiles.load_one(FONT) as Font
 	if font == null:
 		push_error("[config] %s is missing" % FONT)
 		return
@@ -237,12 +242,12 @@ func _load_sizes(folder: String) -> PackedStringArray:
 	sizes.clear()
 	for percent: int in SIZES:
 		var path: String = folder.path_join("characters/sizes/size_%d.tres" % percent)
-		var size: IngredientSize = _load_resource(path) as IngredientSize
+		var size: IngredientSize = DataFiles.load_one(path) as IngredientSize
 		if size == null:
 			problems.append("%s is missing or is not an IngredientSize" % path)
 			continue
 		sizes[percent] = size
-		problems.append_array(_with_path(path, size.find_problems()))
+		problems.append_array(DataFiles.with_path(path, size.find_problems()))
 	return problems
 
 
@@ -251,39 +256,36 @@ func _load_abilities(folder: String) -> PackedStringArray:
 	abilities.clear()
 	for id: StringName in ABILITIES.values():
 		var path: String = folder.path_join("abilities/%s.tres" % id)
-		var ability: AbilityData = _load_resource(path) as AbilityData
+		var ability: AbilityData = DataFiles.load_one(path) as AbilityData
 		if ability == null:
 			problems.append("%s is missing or is not an AbilityData" % path)
 			continue
 		abilities[id] = ability
-		problems.append_array(_with_path(path, ability.find_problems(id)))
+		problems.append_array(DataFiles.with_path(path, ability.find_problems(id)))
 	return problems
 
 
 func _load_items(folder: String) -> PackedStringArray:
 	var problems: PackedStringArray = []
 	items.clear()
-	for file: String in ResourceLoader.list_directory(folder):
-		if file.get_extension() != "tres":
-			continue
-		var path: String = folder.path_join(file)
-		var item: ItemData = _load_resource(path) as ItemData
-		if item == null:
-			problems.append("%s is not an ItemData" % path)
-			continue
-		items[StringName(file.get_basename())] = item
-		problems.append_array(_with_path(path, item.find_problems()))
+	var found: Dictionary[StringName, Resource] = DataFiles.load_all(folder)
+	for id: StringName in found:
+		items[id] = found[id] as ItemData
+		if items[id] == null:
+			items.erase(id)
+			problems.append("%s of %s is not an ItemData" % [id, folder])
+		else:
+			problems.append_array(
+				DataFiles.with_path(folder.path_join(id), items[id].find_problems())
+			)
 	if items.is_empty():
 		problems.append("there are no objects in %s" % folder)
 	return problems
 
 
-func _load_resource(path: String) -> Resource:
-	return ResourceLoader.load(path) if ResourceLoader.exists(path) else null
-
-
-func _with_path(path: String, problems: PackedStringArray) -> PackedStringArray:
-	var result: PackedStringArray = []
-	for problem: String in problems:
-		result.append("%s: %s" % [path, problem])
-	return result
+func _load_missions(folder: String) -> PackedStringArray:
+	missions.clear()
+	var found: Dictionary[StringName, Resource] = DataFiles.load_all(folder)
+	for id: StringName in found:
+		missions[id] = found[id] as MissionData
+	return ["there are no missions in %s" % folder] if missions.is_empty() else []

@@ -6,6 +6,9 @@ extends Node
 ## It lives with the session, like the other links: a message that arrives out of the match is
 ## ignored without errors.
 
+## Only on the host: that player has started a fire.
+signal lit(player_id: int)
+
 const POUR: StringName = &"UI_HUD_OIL_POUR"
 const LIGHT: StringName = &"UI_HUD_FIRE_LIGHT"
 const NO_OIL: StringName = &"UI_HUD_CANNOT_LIGHT_DRY"
@@ -86,6 +89,7 @@ func light(player: PlayerBase, _item: StringName, look: Vector3) -> bool:
 	print("[fire] %d lights the stove %d" % [player.player_id, index])
 	for id: int in _everybody():
 		notify_fire_started.rpc_id(id, index)
+	lit.emit(player.player_id)
 	return true
 
 

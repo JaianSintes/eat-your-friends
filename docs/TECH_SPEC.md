@@ -85,7 +85,8 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── cooking_station/
 │   ├── items/             Huecos, lanzamientos y dónde se queda cada objeto
 │   ├── exit/
-│   ├── fire/
+│   ├── traps/  furniture/  fire/  power/
+│   ├── missions/          El veterano, sus misiones y el pincho
 │   └── hunger/
 ├── levels/
 │   ├── kitchen/           kitchen.tscn y una subescena por zona
@@ -101,7 +102,8 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── sounds/            sounds.tres, con el sonido de cada cosa
 │   ├── items/             un archivo por objeto del catálogo
 │   ├── voice/             voice_filter.tres, el filtro del chef disfrazado
-│   ├── recipes/  missions/     [C]
+│   ├── missions/          una por archivo, con lo que puede pedir
+│   ├── recipes/           [C]
 │   └── localization/      translations.csv
 ├── assets/
 │   ├── art/  audio/  fonts/  shaders/
@@ -357,6 +359,17 @@ En `gameplay/power/`:
 - **`MainPanel`** es el cuadro. Con luz es de los ingredientes, y sin ella, del chef: cambian su texto, su papel y lo que hay que mantener la tecla.
 - **`Blackout`** (`levels/kitchen/`) quita la luz precalculada (§11.2), esconde todas las lámparas y pone otro `Environment`, `dark`, con la luz roja. Se retoca en `kitchen.tscn`. Tarda menos de 2 ms. `SmokeView` copia el `Environment` de cada momento.
 
+### 5.17 El veterano y sus misiones
+
+En `gameplay/missions/`:
+
+- **`MissionRules`** (clase pura, solo en el anfitrión) sabe qué misión tiene cada uno, cuántas ha entregado y si puede tener otra. Reparte con la semilla de la partida, y no repite una a nadie mientras le quede otra posible. **`MissionData`** es el recurso de cada misión (`data/missions/`): una nueva de traer algo solo necesita su archivo y su texto, `MISSION_<ID>`.
+- **`MissionLink`** es el servicio. Hablar con el veterano es usar un `Interactable` (§5.5), así que no hay `request_*`. El anfitrión contesta con `notify_mission_given` (vacía si no hay más), `notify_mission_done`, `notify_mission_delivered` y `notify_veteran_hidden`. Cada 0,5 s mira si las misiones siguen siendo posibles. Las hazañas le llegan con `achieve()`, desde `FireLink.lit`, `TrapLink.disabled`, `player_hit` y `power_changed`.
+- **`Veteran`** es una escena con el personaje y su armario. Se pone al empezar en uno de los `Marker3D` del grupo `veteran_place`, sorteado con la misma semilla en cada máquina. `sees()` es su vista: la única «detección» del juego, y decorativa (`B2-D02`).
+- **`Skewer`** es el aspecto del pincho, con lo que lleva, y **`SkewerLink`**, quien pincha: pide con `request_use`, como los demás usos (§5.12), y avisa con `notify_pierced`.
+
+`UseLink.spend()` gasta un objeto desde cualquier regla del anfitrión.
+
 ## 6. EventBus
 
 Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabla en el mismo PR. Los emite cada máquina **localmente** cuando conoce el hecho: el bus no viaja por la red.
@@ -382,13 +395,14 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `item_picked_up` / `item_dropped` | objeto, jugador, posición |
 | `item_landed` | objeto, posición |
 | `item_broken` | objeto, quién lo ha lanzado, posición |
-| `player_stained` | jugador, objeto |
+| `player_hit` | jugador, objeto que se rompe o mancha al darle, quién lo ha lanzado |
 | `hideout_moved` | si queda abierto, posición |
 | `trap_sprung` | quién ha caído, o 0 si ha saltado sola, y posición |
 | `trap_released` | quién ha salido, solo o con ayuda |
 | `fire_stage_changed` | `out`, `burning`, `smoke` o `alarm` |
 | `extinguisher_used` | posición |
 | `power_changed` | si hay luz, quién la ha cambiado, posición del cuadro |
+| `mission_delivered` | jugador, cuántas lleva, cuántas lleva el equipo |
 | `exit_opened` / `exit_closed` | duración / —. Solo la puerta principal |
 | `emergency_exit_opened` / `emergency_exit_closed` | lo que le queda, o 0 mientras arde el fuego / — |
 | `hunger_phase_changed` | fase |

@@ -11,7 +11,7 @@ var _stains: Dictionary[int, Splashes] = {}
 func _ready() -> void:
 	hide()
 	set_process(false)
-	EventBus.player_stained.connect(_on_player_stained)
+	EventBus.player_hit.connect(_on_player_hit.unbind(1))
 
 
 func _process(delta: float) -> void:
@@ -44,6 +44,6 @@ func stop() -> void:
 	_stains.clear()
 
 
-func _on_player_stained(player_id: int, item: StringName) -> void:
+func _on_player_hit(player_id: int, item: StringName) -> void:
 	_stains[player_id] = Splashes.new(GameConfig.items[item])
 	set_process(true)

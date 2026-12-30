@@ -46,6 +46,23 @@ UI_HUD_OIL_POUR,Pour the oil on the stove,Echar el aceite en el fogón
 UI_HUD_FIRE_LIGHT,Set the stove on fire,Prender fuego al fogón
 UI_HUD_CANNOT_LIGHT_DRY,This stove needs oil first,Este fogón necesita aceite primero
 UI_HUD_CANNOT_LIGHT_YET,Too soon for another fire,Es pronto para otro fuego
+MISSION_BRING_SKEWER,Put these pieces on a skewer: %s,Pon estas piezas en un pincho: %s
+MISSION_BRING_CONDIMENT,Bring the veteran: %s,Llévale al veterano: %s
+MISSION_BRING_INGREDIENTS,"Bring the veteran, both at once: %s","Llévale al veterano, a la vez: %s"
+MISSION_HIT_CHEF_PLATE,Throw a plate at the chef and hit it,Acierta al chef con un plato
+MISSION_STAIN_CHEF,Throw a tomato or an egg at the chef and hit it,Mancha al chef con un tomate o un huevo
+MISSION_TRASH_DISH,Throw away a dish that the chef is cooking,Tira un plato que el chef esté cocinando
+MISSION_EGG_FRIEND,Throw an egg at a companion and hit them,Acierta a un compañero con un huevo
+MISSION_START_FIRE,Start a fire,Prende un fuego
+MISSION_CUT_POWER,Cut the light,Corta la luz
+MISSION_DISABLE_TRAP,Throw something at a trap and make it go off,Haz saltar una trampa lanzándole algo
+UI_HUD_MISSION,Mission %d: %s,Misión %d: %s
+UI_HUD_MISSION_DONE,Mission done! Go back to the veteran,¡Misión cumplida! Vuelve con el veterano
+UI_HUD_MISSION_SKEWER,Take the skewer to the veteran,Llévale el pincho al veterano
+UI_HUD_MISSION_CHANGED,The other mission was not possible any more: the veteran has given you a new one,La otra misión ya no se podía hacer: el veterano te ha dado una nueva
+UI_HUD_MISSION_OVER,The veteran has nothing else for you,El veterano no tiene nada más para ti
+UI_HUD_PIERCE,Put the piece on the skewer,Pinchar la pieza
+UI_HUD_CANNOT_PIERCE,Carry one of its pieces in the other slot,Lleva una de sus piezas en el otro hueco
 UI_HUD_POWER,No light: the dishes and the stoves have stopped,Sin luz: los platos y los fogones están parados
 UI_HUD_POWER_CHEF,No light! Turn it on at the panel in the storage,¡Sin luz! Devuélvela en el cuadro del almacén
 UI_HUD_CANNOT_LIGHT_POWER,Without light the stoves do not work,Sin luz los fogones no funcionan
@@ -82,6 +99,7 @@ INTERACT_HIDEOUT_OPEN,Open,Abrir
 INTERACT_HIDEOUT_CLOSE,Close,Cerrar
 INTERACT_HIDEOUT_ENTER,Hide inside,Esconderte dentro
 INTERACT_HIDEOUT_LEAVE,Come out,Salir
+INTERACT_VETERAN,Talk to the veteran,Hablar con el veterano
 INTERACT_PANEL_CUT,Cut the light,Cortar la luz
 INTERACT_PANEL_RESTORE,Turn the light on,Devolver la luz
 INTERACT_EXTINGUISHER_FILL,Fill the extinguisher,Recargar el extintor

@@ -44,7 +44,12 @@ func request_use(look: Vector3) -> void:
 		return
 	if not users[item.data.use].call(player, item.id, look):
 		return
-	if item.data.comes_back():
+	spend(number)
+
+
+## Only on the host: that object is used up, and later it appears somewhere else.
+func spend(number: int) -> void:
+	if items.board.find(number).data.comes_back():
 		items.returns.wait(number, GameConfig.balance.item_respawn_consumed_delay)
 	var players: PackedInt32Array = get_players.call()
 	for id: int in players:
