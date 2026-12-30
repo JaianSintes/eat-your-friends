@@ -209,7 +209,7 @@ func _take(player_id: int, mission: Mission) -> bool:
 
 func _look_for_the_chef() -> void:
 	var chef: PlayerBase = capture.find_chef()
-	var place: Vector3 = chef.centre() if chef != null else Vector3.INF
+	var place: Vector3 = chef.centre() if Chef.is_seen_as(chef) else Vector3.INF
 	# Once inside, it does not come out until the chef has gone.
 	var has_to_hide: bool = _veteran.is_near(place) if _veteran.is_hidden else _veteran.sees(place)
 	if has_to_hide != _veteran.is_hidden:

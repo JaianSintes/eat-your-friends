@@ -170,14 +170,19 @@ func _fall(delta: float) -> void:
 
 
 func _find_hand(is_own: bool) -> Vector3:
-	if carrier is Chef:
+	if Chef.is_seen_as(carrier):
 		return IN_HAND_AS_THE_CHEF if is_own else IN_HAND_OF_THE_CHEF
 	return IN_HAND if is_own else IN_HAND_OF_OTHERS
 
 
+## An ingredient cannot carry it, and the chef looks like one: it is neither seen nor used.
+func would_unmask(body: PlayerBase) -> bool:
+	return body is Chef and (body as Chef).is_masked() and not data.is_for_ingredients
+
+
 ## Not with its hands full of something else, inside some closed furniture or if it is invisible.
 func _is_seen_with(body: PlayerBase) -> bool:
-	var is_hidden: bool = body.captivity.is_sheltered or body.is_invisible
+	var is_hidden: bool = body.captivity.is_sheltered or body.is_invisible or would_unmask(body)
 	return body.can_use_objects() and not is_hidden
 
 

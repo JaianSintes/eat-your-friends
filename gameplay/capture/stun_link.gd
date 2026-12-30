@@ -16,6 +16,7 @@ const SIDES: int = 8
 ## Gives the players of the session: who is connected but not accepted hears nothing.
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
 var capture: CaptureLink
+var disguise: DisguiseLink
 
 ## Gives the PlayerBase of a player, or null.
 var _find_player: Callable = func(_player_id: int) -> PlayerBase: return null
@@ -42,12 +43,15 @@ func attack(player: PlayerBase, look: Vector3, duration: float) -> bool:
 	if not problem.is_empty():
 		print("[capture] %d cannot stab: %s" % [player.player_id, problem])
 		return false
-	_stun(duration)
+	_hit(duration)
 	return true
 
 
 ## What the key of the local player does now with a knife, or empty.
 func hint(player: PlayerBase) -> StringName:
+	if not Chef.is_seen_as(capture.find_chef()):
+		# It would say who it is.
+		return &""
 	var problem: StringName = _find_problem(player, player.global_position, player.input.yaw)
 	if problem == TOO_TOUGH:
 		return TOO_TOUGH_HINT
@@ -80,21 +84,27 @@ func _find_problem(
 	var problem: StringName = GrabRules.find_reach_problem(
 		world, from, yaw, chef.centre(), margin, reach
 	)
-	return TOO_TOUGH if problem.is_empty() and _is_tough(chef) else problem
+	var is_useless: bool = _is_tough(chef) and Chef.is_seen_as(chef)
+	return TOO_TOUGH if problem.is_empty() and is_useless else problem
 
 
-## Its dish: nothing of what they use against it does anything.
+## Its dish: nothing of what they use against it stuns it.
 func _is_tough(chef: PlayerBase) -> bool:
 	return (chef as Chef).perks.has(ChefPerks.TOUGH)
+
+
+## Only on the host: something has reached the chef. Its Disguise ends in any case.
+func _hit(duration: float) -> void:
+	disguise.take_off()
+	if not _is_tough(capture.find_chef()):
+		_stun(duration)
 
 
 ## Every machine sees it, but only the host tells it.
 func _on_struck(_place: Vector3, _normal: Vector3, victim_id: int) -> void:
 	var chef: PlayerBase = capture.find_chef()
-	if not multiplayer.is_server() or chef == null or _is_tough(chef):
-		return
-	if chef.player_id == victim_id:
-		_stun(GameConfig.balance.chef_stun_duration)
+	if multiplayer.is_server() and chef != null and chef.player_id == victim_id:
+		_hit(GameConfig.balance.chef_stun_duration)
 
 
 ## Only on the host.

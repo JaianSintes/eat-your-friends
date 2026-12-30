@@ -93,10 +93,13 @@ func has_room_for(data: CharacterData) -> bool:
 	return data.body_height_crouched <= size.y and width <= minf(size.x, size.z)
 
 
-## The open doors do not stop that ingredient.
-func let_through(body: PlayerBase) -> void:
+## The open doors do not stop that ingredient, or they do again: it was the chef.
+func let_through(body: PlayerBase, value: bool = true) -> void:
 	for leaf: HideoutLeaf in _leaves:
-		body.add_collision_exception_with(leaf)
+		if value:
+			body.add_collision_exception_with(leaf)
+		else:
+			body.remove_collision_exception_with(leaf)
 
 
 func show_state(is_it_open: bool, its_occupant: int) -> void:

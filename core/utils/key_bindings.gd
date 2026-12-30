@@ -36,6 +36,7 @@ const ROLES: Dictionary[StringName, int] = {
 	&"flashlight": Role.INGREDIENT,
 	&"grab": Role.CHEF,
 	&"smell": Role.CHEF,
+	&"chef_disguise": Role.CHEF,
 	&"spectate_next": Role.SPECTATOR,
 	&"spectate_previous": Role.SPECTATOR,
 }

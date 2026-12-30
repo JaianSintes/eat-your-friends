@@ -53,6 +53,12 @@ func begin(level: Node, find_player: Callable, player_ids: Array[int]) -> void:
 		rules = HideoutRules.new(_hideouts.size())
 
 
+## In every machine: the open doors do not stop the chef while it looks like an ingredient.
+func let_through(chef: Chef, value: bool) -> void:
+	for hideout: Hideout in _hideouts:
+		hideout.let_through(chef, value)
+
+
 ## The furniture stays as it is, behind the results.
 func finish() -> void:
 	for hideout: Hideout in _hideouts:
@@ -123,7 +129,7 @@ func _on_used(player_id: int, index: int) -> void:
 	var body: PlayerBase = _find_player.call(player_id)
 	var hideout: Hideout = _hideouts[index]
 	var is_stuck: bool = (
-		body is Chef and hideout.is_open and (body as Chef).perks.has(ChefPerks.LOCKS)
+		Chef.is_seen_as(body) and hideout.is_open and (body as Chef).perks.has(ChefPerks.LOCKS)
 	)
 	hideout.jam(GameConfig.balance.lock_tart_duration if is_stuck else 0.0)
 	if rules != null and body != null:

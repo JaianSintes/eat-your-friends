@@ -154,7 +154,7 @@ func _spray_at(chef: PlayerBase, player_id: int) -> void:
 	print("[fire] the extinguisher knocks %d down" % player_id)
 	for id: int in _everybody():
 		notify_extinguisher_emptied.rpc_id(id)
-	abilities.knock_down(player_id, way.normalized())
+	abilities.push(player_id, way.normalized())
 
 
 func _tell_spraying(is_spraying: bool) -> void:

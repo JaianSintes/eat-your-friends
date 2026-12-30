@@ -130,6 +130,7 @@ const ASCENDING: Array[Array] = [
 @export var express_cook_duration: float
 @export var lock_tart_duration: float
 @export var sous_croissant_item_slots: int
+@export var chef_disguise_duration: float
 @export var smoke_view_distance_ingredients: float
 
 @export_group("Voice, noise and music")

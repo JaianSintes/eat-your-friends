@@ -84,6 +84,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── capture/           Agarre, transporte, macerado y rescate
 │   ├── cooking_station/   Los puestos y el libro de recetas
 │   ├── cooking/           Los aparatos y los platos del chef
+│   ├── disguise/          El Disfraz del chef
 │   ├── items/             Huecos, lanzamientos y dónde se queda cada objeto
 │   ├── exit/
 │   ├── traps/  furniture/  fire/  power/
@@ -196,7 +197,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
 ### 5.5 Interacción
 
 - Todo lo interactuable lleva un nodo `Interactable` con: tipo, tiempo de mantener, número de usuarios y condiciones de uso.
-- El jugador lo apunta con un rayo desde la cámara, que va en la cabeza de su cuerpo. El punto tiene que estar a menos de `interact_ray_length` (2 m) de los ojos de las reglas, los de `camera_height`, y sin pared entre los dos: es lo que comprobará el anfitrión. **Mientras se mantiene la tecla**, la vista cuenta como estaba al pulsar: la animación de usar la mueve, y eso no suelta el objeto. Solo lo sueltan el ratón, los pies y la tecla.
+- El jugador lo apunta con un rayo desde la cámara, que va en la cabeza de su cuerpo. El punto tiene que estar a menos de `interact_ray_length` (2 m) de los ojos de las reglas, los de `camera_height`, y sin pared entre los dos: es lo que comprobará el anfitrión. Lo que solo puede usar el otro bando no estorba: el rayo lo atraviesa. **Mientras se mantiene la tecla**, la vista cuenta como estaba al pulsar: la animación de usar la mueve, y eso no suelta el objeto. Solo lo sueltan el ratón, los pies y la tecla.
 - `Interactable` **no declara RPC**. Lo usa el servicio de interacción de `network/` (`InteractionLink`), que envía la petición al anfitrión (§7.3).
 - `Interactor`, en la escena del jugador, lanza el rayo y emite `pressed` y `released`. La barra de progreso empieza cuando el anfitrión confirma, no al pulsar.
 - Cada pulsación lleva un número, y el anfitrión lo devuelve al decir quién usa el objeto. Así, con retraso, la respuesta a una pulsación vieja no se toma por la de la nueva.
@@ -260,7 +261,7 @@ En `gameplay/exit/` (`B3-D54`):
 
 En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
 
-- **`AbilityLink`** es el único con RPC. El cliente pide con `request_ability`. El anfitrión comprueba que juega, que está libre y que no espera, y avisa a todos con `notify_ability_activated` o, si no hay nada sobre lo que usarla, solo a quien la pidió con `notify_ability_failed`.
+- **`AbilityLink`** es el único con RPC. El cliente pide con `request_ability`. El anfitrión comprueba que juega, que está libre o que es el chef disfrazado (§5.19), y que no espera, y avisa a todos con `notify_ability_activated` o, si no hay nada sobre lo que usarla, solo a quien la pidió con `notify_ability_failed`.
 - **`Ability`** es la base de cada una: un nodo hijo del jugador, en todas las máquinas. `choose` decide en el anfitrión y `start` lo aplica en todas. El número que viaja entre ambos solo lo entiende cada habilidad.
 - **`Cooldowns`** cuenta la espera de cada jugador en todas las máquinas. La del anfitrión decide; las demás solo se enseñan.
 - **La Visión** (`Vision`) manda el índice de su objetivo en una lista que tiene el mismo orden en todas las máquinas. Solo la Zanahoria pinta el contorno, con `Highlight`: una pasada marca en el *stencil* dónde está el objeto entero y otra pinta el borde fuera de esa marca. El bit 1 del *stencil* queda reservado para ella. La trampilla abierta la enseña ella misma (`Hatch.is_spotted`), porque a los demás no se les dibuja.
@@ -271,7 +272,7 @@ En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
 - **Hasta dónde llega** lo dice `SmellReach`, igual para lo que revela y para lo que se oye: de la cabeza del chef a cada sitio del rastro, a 0,8 m del suelo, o a la cámara de quien escucha, con el filtro de §8.2.
 - **Quedarse quieto** (`Stillness`) es común al Olfato y al Camuflaje. La máquina de cada uno lo sabe por sus teclas. El anfitrión lo comprueba por su posición, pero solo desde 1 s después de empezar: antes pueden estar llegando sus últimos pasos.
 
-Los servicios de una partida (interacción, capturas, aliño, objetos, tareas, salida, hambre, último superviviente, habilidades, olfato y final) cuelgan de `MatchServices`, que vive con la sesión.
+Los servicios de una partida (interacción, capturas, aliño, objetos, tareas, salida, hambre, último superviviente, habilidades, Disfraz, olfato y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ### 5.11 Aspecto de los personajes
 
@@ -348,7 +349,7 @@ En `gameplay/fire/`:
 - **`FireRules`** es la regla pura: qué fogones tienen aceite, por dónde va el fuego (`out`, `burning`, `smoke`, `alarm`) y cuánto falta para poder prender otro.
 - **`Stove`** es el marcador de cada fogón, en el grupo `stove`. Su número es su puesto en el nivel. Se alcanza como un puesto. El aceite y las llamas (`Flames`) se crean al jugar, con formas del motor y una luz sin sombra, así que no cuentan para la luz calculada (§11).
 - **`FireLink`** es el servicio del fuego, con `notify_oil_poured`, `notify_fire_started` y `notify_fire_put_out`. Echar el aceite y prender van por `UseLink` (§5.12). **Cada máquina cuenta el tiempo** desde esos mensajes, así que el humo y la alarma no viajan. `put_out()` lo apaga, en el anfitrión.
-- **`ExtinguisherLink`** es el servicio del extintor. El uso llega por `UseLink`, y el anfitrión mira qué hay delante: el fuego o un ingrediente. Apagar se cuenta con `notify_spraying`, y el anfitrión comprueba en cada paso que el chef sigue delante y con él en la mano. `ItemKeys.use_ended` dice que se ha soltado la tecla, y va con `request_stop_spraying`. Contra un ingrediente, `notify_extinguisher_emptied` lo vacía y `AbilityLink.knock_down` derriba, con los números de la Embestida.
+- **`ExtinguisherLink`** es el servicio del extintor. El uso llega por `UseLink`, y el anfitrión mira qué hay delante: el fuego o un ingrediente. Apagar se cuenta con `notify_spraying`, y el anfitrión comprueba en cada paso que el chef sigue delante y con él en la mano. `ItemKeys.use_ended` dice que se ha soltado la tecla, y va con `request_stop_spraying`. Contra un ingrediente, `notify_extinguisher_emptied` lo vacía y `AbilityLink.push` derriba, con los números de la Embestida.
 - **`ExtinguisherStation`** es la estación del nivel: dice dónde empieza el extintor y es un `Interactable` (§5.5) que solo existe mientras el chef lo lleva vacío. Cada máquina lo llena al oír `notify_used`. **`Extinguisher`** es el aspecto del objeto, su `model`, con el piloto y la espuma.
 - **`SmokeView`** pone el humo: una niebla por distancia en la cámara de ahora (`Camera3D.environment`), más cerrada si quien mira es el chef. Depende de la zona (`LevelZone`) donde está la cámara. Las llamas, las siluetas del chef, el rastro del Olfato y lo que marca la Visión se ven a través.
 - **La sordera está en un solo sitio**, `AudioManager.is_deaf`, que pone `SmokeView`. Lo miran `PlacedSound` y `VoiceSpeaker` (§8.2), así que un sonido nuevo con sitio la cumple sin hacer nada.
@@ -392,6 +393,14 @@ En `gameplay/cooking/`:
 - **`ChefPerks`** (clase pura) son las ventajas que tiene el chef, en `Chef.perks`. Todas las máquinas oyen qué se come, así que todas lo saben sin mensajes. Lo que cambia lo que alguien puede hacer se pregunta donde se decide: la velocidad y el alcance, en `Chef`; los ataques, en `StunLink`; el humo, en `SmokeView`; los muebles, en `HideoutLink`; las siluetas, en `SmellLink` (`notify_smell_places`, solo para el chef), y el caldo, en `CookingLink`.
 - **`PerkLink`** es el servicio de las que cambian algo una vez, al oír `recipe_eaten`: el macerado, los huecos, el sonido de las tareas, el fogón que se apaga con las manos y la tercera trampa. Esa existe desde el principio, gastada, como los premios (§5.17), y sale con `notify_trap_given`.
 
+### 5.19 El Disfraz del chef
+
+- **El nodo sigue siendo `Chef`**, así que lo que es de su bando no cambia: no hace tareas, no sale y las trampas no lo cogen. `put_mask_on` y `take_mask_off` cambian en todas las máquinas su `CharacterData`, y con él el cuerpo, la cámara, la linterna, la resistencia y el modelo (`CharacterLook.start`, con el que lleva puesto el imitado). También su capa de colisión, para que los demás lo atraviesen como a uno de ellos.
+- **`Chef.is_seen_as(jugador)`** dice si alguien parece el chef. Lo pregunta todo lo que podría delatarlo o que solo hace el chef a la vista: la música, los pasos, el veterano, las puertas de los muebles, el HUD, la cocina y el aliño. `InteractionRules.is_for` solo le deja usar lo que es de los dos bandos, e `Item.would_unmask` esconde lo que un ingrediente no puede llevar.
+- **`DisguiseLink`** es el servicio, en `gameplay/disguise/`. El chef pide con `request_disguise`, y el anfitrión lo cuenta con `notify_disguised`. Le pide a `AbilityLink` la habilidad del imitado (`give`), que se va con `forget`. Cada máquina cuenta los 60 s, pero solo el anfitrión lo termina, con `notify_disguise_ended` y el sitio: al acabar el tiempo, al oír `ingredient_grabbed`, o cuando `StunLink` dice que le han dado.
+- **`ChefPlace`** busca ese sitio, en círculos cada vez más grandes: un suelo de `world_walls`, donde quepa de pie y al que se llegue sin hacer una tarea.
+- Al ponérselo y al quitárselo, `MovementSync.restart` empieza de nuevo con las medidas del otro cuerpo (§7.4).
+
 ## 6. EventBus
 
 Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabla en el mismo PR. Los emite cada máquina **localmente** cuando conoce el hecho: el bus no viaja por la red.
@@ -412,6 +421,8 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `ingredient_escaped` | ingrediente |
 | `ingredient_knocked_down` | ingrediente |
 | `chef_stunned` | chef, y a quién suelta, o 0 |
+| `chef_disguised` | chef, imitado |
+| `chef_unmasked` | chef |
 | `task_progressed` | tarea, progreso de 0 a 1 |
 | `task_completed` | tarea, jugador o jugadores |
 | `item_picked_up` / `item_dropped` | objeto, jugador, posición |
@@ -575,7 +586,7 @@ Detalles (`B5-D32`, INICIAL):
 - Quien escucha espera 0,1 s antes de empezar a reproducir, para absorber retrasos, y descarta lo que acumule más de 0,5 s.
 - El modo se elige en los ajustes o con un botón de la sala, que dice cuál está activo. **El micrófono se elige en Steam**, que es quien graba: los ajustes abren los suyos (`B7-D23`). `MicrophoneMeter` enseña el nivel sin enviar nada. Solo uno a la vez puede leer lo que graba Steam: si hay un `VoiceChat`, le pregunta a él. La sala marca en verde a quien habla.
 
-**Filtro para imitar una voz** (`B3-D123`). Es para el chef disfrazado. **[C]** Todavía no lo usa nadie: lo conectará el Disfraz (`CONTENIDO.md` §11), con `VoiceChat.imitate` y `stop_imitating`.
+**Filtro para imitar una voz** (`B3-D123`). Es para el chef disfrazado (§5.19): `VoiceChat` empieza con `chef_disguised` y acaba con `chef_unmasked`. Si aún no conocía una de las dos voces, ajusta el filtro en cuanto la aprende.
 
 - `VoiceProfile` aprende cómo es una voz mientras la oye: su tono, y cuánto pesan sus graves, medios y agudos. Le bastan 4 s de voz. Cada máquina aprende las que oye y la suya, sin mensajes, y las guarda en `VoiceLink` toda la sesión, así que la charla de la sala ya sirve.
 - `VoiceFilter` pone dos efectos en el bus de esa voz: uno mueve el tono y otro ajusta las tres partes. Se aplica **al oírla**, en cada máquina, y lo que viaja no cambia. Con `strength` a 0 no hace nada.
@@ -643,18 +654,13 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `slot_next` / `slot_prev` | Rueda | Ambos |
 | `ability` | Q | Ingrediente. La Seta la mantiene para disfrazarse, y un toque abre su rueda (`GDD.md` §4.3) |
 | `smell` | Q | Chef |
+| `chef_disguise` | R | Chef. Abre la rueda del Disfraz (`GDD.md` §5.6). Disfrazado usa además las teclas del ingrediente: saltar, correr, linterna y habilidad |
 | `flashlight` | F | Ingrediente |
 | `push_to_talk` | V | Ambos |
 | `toggle_mute` | M | Ambos |
 | `close_card` | Intro | Ambos |
 | `menu` | Esc | Ambos |
 | `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |
-
-**[C]** Tecla nueva del hito «Contenido» (`CONTENIDO.md` §11):
-
-| Acción | Tecla | Quién |
-|---|---|---|
-| `chef_disguise` | R | Chef |
 
 Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` comparten la E sin chocar**. El detector de conflictos solo avisa si dos acciones **del mismo rol** comparten tecla. Todas son remapeables salvo `menu`.
 
@@ -698,6 +704,7 @@ Registro de errores de Godot activado en `user://logs/`. Los avisos del juego ll
 | 5 | `interactables` | Volúmenes de interacción | Nada. La consulta el rayo de interacción |
 | 6 | `triggers` | Salida, zonas y montacargas | Nada. Detectan 3 y 4 |
 
+- El chef disfrazado está en la capa 3 y pasa por las puertas abiertas, como los ingredientes (§5.19).
 - Los ingredientes no chocan entre sí. Un ingrediente cargado, macerando o escondido en un mueble no choca con nada.
 - Las puertas y los cajones abiertos (§5.13) están en la capa 2, y los ingredientes los tienen como excepción: solo paran al chef.
 - **Muro frente a mueble es una distinción de juego**, no estética: los muros bloquean el agarre, el olfato y la voz; los muebles, no. Cada pieza del nivel va en su capa correcta.

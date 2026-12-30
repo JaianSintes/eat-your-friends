@@ -10,7 +10,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var is_playing: bool = is_instance_valid(_player) and not _player.captivity.is_active()
+	var is_playing: bool = (
+		is_instance_valid(_player)
+		and _player.data.stamina_duration > 0.0
+		and not _player.captivity.is_active()
+	)
 	value = _player.stamina.fraction() if is_playing else 1.0
 	visible = value < 1.0
 

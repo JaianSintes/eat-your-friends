@@ -30,6 +30,7 @@ var _is_click_outside: bool = false
 @onready var _mission_label: MissionLabel = %MissionLabel
 @onready var _prize_label: PrizeLabel = %PrizeLabel
 @onready var _perk_label: PerkLabel = %PerkLabel
+@onready var _disguise_label: DisguiseLabel = %DisguiseLabel
 @onready var _smoke: SmokeView = $Smoke
 @onready var _wheel: ChoiceWheel = %ChoiceWheel
 @onready var _voice: VoiceChat = $VoiceChat
@@ -82,6 +83,7 @@ func _ready() -> void:
 		_add_player(player_id, characters[player_id], places.next_for(characters[player_id]))
 	NetSession.services.hideouts.begin(self, _find_player, characters.keys())
 	NetSession.services.abilities.begin(_find_player, characters)
+	NetSession.services.disguise.begin(_find_player)
 	NetSession.services.smell.begin(_find_player, characters)
 	_music.begin(_find_ears, _find_chef)
 	_stain.watch(_find_ears)
@@ -142,34 +144,34 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 	player.can_move = false
 	player.start(player_id, NetSession.movement, source)
 	if player.is_local:
+		var services: MatchServices = NetSession.services
 		player.interactor.pressed.connect(NetSession.interaction.press)
 		player.interactor.released.connect(NetSession.interaction.release)
 		_prompt.watch(player.interactor)
 		_watch_items(player)
-		_post_label.watch(player, NetSession.services)
-		_trap_label.watch(player, NetSession.services)
-		player.captivity.struggled.connect(NetSession.services.traps.struggle)
-		_use_label.watch(player, NetSession.services.uses, NetSession.services.extinguisher)
+		_post_label.watch(player, services)
+		_trap_label.watch(player, services)
+		player.captivity.struggled.connect(services.traps.struggle)
+		_use_label.watch(player, services.uses, services.extinguisher)
 		var book: RecipeBook = RecipeBook.find(get_tree())
 		if book != null:
-			_recipes.watch(player, book, NetSession.services.dressing)
+			_recipes.watch(player, book, services.dressing)
 		_countdowns.is_of_the_chef = is_chef
-		_prize_label.watch(player_id, is_chef, NetSession.services.prizes)
+		player.ability_keys.pressed.connect(services.abilities.press)
+		player.ability_keys.holding.connect(services.abilities.hold.bind(true))
+		player.ability_keys.tapped.connect(_open_wheel.bind(player))
+		_ability_label.watch(player, services.abilities)
+		_stamina.watch(player)
+		_prize_label.watch(player_id, is_chef, services.prizes)
 		if is_chef:
-			player.item_keys.use_ended.connect(NetSession.services.extinguisher.let_go)
-			var eating: EatingLink = NetSession.services.eating
-			(player as Chef).find_prey = eating.find_target.bind(player)
-			(player as Chef).grab_pressed.connect(eating.press.bind(player))
-			(player as Chef).smell_pressed.connect(NetSession.services.smell.press)
-			_smell_label.watch(NetSession.services.smell, NetSession.capture)
+			player.item_keys.use_ended.connect(services.extinguisher.let_go)
+			(player as Chef).find_prey = services.eating.find_target.bind(player)
+			(player as Chef).grab_pressed.connect(services.eating.press.bind(player))
+			(player as Chef).smell_pressed.connect(services.smell.press)
+			_smell_label.watch(services.smell, NetSession.capture)
 			_perk_label.watch(player as Chef)
+			_disguise_label.watch(player as Chef, services.disguise, _wheel)
 		else:
-			player.ability_keys.pressed.connect(NetSession.services.abilities.press)
-			player.ability_keys.holding.connect(NetSession.services.abilities.hold.bind(true))
-			player.ability_keys.tapped.connect(_open_wheel.bind(player))
-			_ability_label.watch(player, NetSession.services.abilities)
-			_stamina.watch(player)
-			var services: MatchServices = NetSession.services
 			_mission_label.watch(player_id, services.missions, services.skewers)
 	_voice.place(player_id, player.head())
 
@@ -274,6 +276,7 @@ func _on_match_over() -> void:
 	_mission_label.stop()
 	_prize_label.stop()
 	_perk_label.stop()
+	_disguise_label.stop()
 	_smoke.stop()
 	for player: PlayerBase in _players.values():
 		player.can_move = false

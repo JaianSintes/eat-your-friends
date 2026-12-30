@@ -22,6 +22,7 @@ var wants_ability: bool = false
 var holds_ability: bool = false
 ## Of the chef. Only in the step in which the key is pressed.
 var wants_smell: bool = false
+var wants_disguise: bool = false
 ## Drop what it has in its hand. Only in the step in which the key is pressed.
 var wants_drop: bool = false
 ## Use what it has in its hand. Only in the step in which the key is pressed.
@@ -43,6 +44,7 @@ var slot_step: int = 0
 ## What the hands do, and the ability: the player is choosing something with them.
 func forget_hands() -> void:
 	wants_ability = false
+	wants_disguise = false
 	holds_ability = false
 	wants_drop = false
 	wants_use = false

@@ -92,6 +92,7 @@ RECIPE_LOCK_TART,Lock tart,Tarta cerrojo
 RECIPE_SNITCH_POPCORN,Snitch popcorn,Palomitas chivatas
 RECIPE_SOUS_CROISSANT,Sous-chef croissant,Cruasán de pinche
 RECIPE_RUSH_CHILI_EFFECT,Faster legs,Piernas más rápidas
+RECIPE_CHAMELEON_CAKE_EFFECT,A disguise: pass yourself off as an ingredient,Un disfraz: hazte pasar por un ingrediente
 RECIPE_QUICK_MARINADE_EFFECT,Shorter marinating,Macerado más corto
 RECIPE_TOUGH_STEW_EFFECT,Thick skin: knives and thrown objects do nothing,Piel dura: ni cuchillos ni objetos lanzados
 RECIPE_KEEN_NOSE_SOUP_EFFECT,The smell also shows who is near,El olfato también enseña a quien está cerca
@@ -131,6 +132,8 @@ UI_HUD_SMELL_BURNING,Smells like burning,Huele a quemado
 UI_HUD_ATTACK,Attack the chef,Atacar al chef
 UI_HUD_SMELLING,Smelling…,Oliendo…
 UI_HUD_SMELL_NOTHING,No trail around here,No hay ningún rastro cerca
+UI_HUD_DISGUISE,Pass yourself off as an ingredient,Hacerte pasar por un ingrediente
+UI_HUD_DISGUISED,You look like: %s · %d s,Pareces: %s · %d s
 UI_HUD_ABILITY_WAIT,%s: %d s,%s: %d s
 UI_HUD_EXIT_OPEN,The exit closes in %d s,La salida se cierra en %d s
 UI_HUD_EMERGENCY_OPEN,The emergency exit is open,La salida de emergencia está abierta
@@ -278,6 +281,7 @@ UI_ACTION_ABILITY,Ability,Habilidad
 UI_ACTION_FLASHLIGHT,Flashlight,Linterna
 UI_ACTION_GRAB,Grab and place,Agarrar y colocar
 UI_ACTION_SMELL,Smell,Olfato
+UI_ACTION_CHEF_DISGUISE,Disguise,Disfraz
 UI_ACTION_SPECTATE_NEXT,Watch the next player,Ver al siguiente jugador
 UI_ACTION_SPECTATE_PREVIOUS,Watch the previous player,Ver al jugador anterior
 UI_KEY_MOUSE_1,Left click,Clic izquierdo

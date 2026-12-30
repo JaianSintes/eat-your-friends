@@ -26,6 +26,7 @@ const SCRIPTS: Dictionary[StringName, GDScript] = {
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
 ## What the abilities can look at.
 var capture: CaptureLink
+var disguise: DisguiseLink
 var tasks: TaskLink
 var items: ItemLink
 var exit: ExitLink
@@ -55,20 +56,25 @@ func begin(player_finder: Callable, characters: Dictionary[int, StringName]) -> 
 	finish()
 	find_player = player_finder
 	for player_id: int in characters:
-		var id: StringName = GameConfig.ABILITIES.get(characters[player_id], &"")
-		var body: PlayerBase = find_player.call(player_id)
-		if body == null or not SCRIPTS.has(id):
-			continue
-		var ability: Ability = SCRIPTS[id].new()
-		ability.name = "Ability"
-		ability.body = body
-		ability.data = GameConfig.abilities[id]
-		ability.link = self
-		ability.ended.connect(_on_ended.bind(player_id))
-		body.add_child(ability)
-		body.ability = ability
-		_abilities[player_id] = ability
+		give(player_id, characters[player_id])
 	set_physics_process(true)
+
+
+## In every machine: that player has the ability of that character, if there is one.
+func give(player_id: int, character: StringName) -> void:
+	var id: StringName = GameConfig.ABILITIES.get(character, &"")
+	var body: PlayerBase = find_player.call(player_id)
+	if body == null or not SCRIPTS.has(id):
+		return
+	var ability: Ability = SCRIPTS[id].new()
+	ability.name = "Ability"
+	ability.body = body
+	ability.data = GameConfig.abilities[id]
+	ability.link = self
+	ability.ended.connect(_on_ended.bind(player_id))
+	body.add_child(ability)
+	body.ability = ability
+	_abilities[player_id] = ability
 
 
 ## The abilities go away with their players. The ones in use end without telling anybody: the
@@ -83,7 +89,14 @@ func finish() -> void:
 	set_physics_process(false)
 
 
+## In every machine: that player has none any more. It has left, or it was the chef in disguise.
 func forget(player_id: int) -> void:
+	if is_instance_valid(_abilities.get(player_id)):
+		var ability: Ability = _abilities[player_id]
+		ability.finish()
+		ability.body.enter_state(&"Idle")
+		ability.body.ability = null
+		ability.queue_free()
 	_abilities.erase(player_id)
 
 
@@ -122,17 +135,13 @@ func stop() -> void:
 	request_ability_end.rpc_id(SessionLink.HOST_ID)
 
 
-## Only on the host: the same push as the one of a Dash, that way.
-func knock_down(player_id: int, way: Vector3) -> void:
-	var dash: AbilityData = GameConfig.abilities[&"dash"]
-	push(player_id, way * dash.push_distance, dash.distance / dash.duration)
-
-
-## Only on the host: a Dash knocks that player down, and everybody sees it.
-func push(player_id: int, way: Vector3, speed: float) -> void:
+## Only on the host: a Dash, or something as strong, knocks that player down that way.
+func push(player_id: int, direction: Vector3) -> void:
 	print("[ability] %d is pushed" % player_id)
 	var body: PlayerBase = find_player.call(player_id)
 	var dash: AbilityData = GameConfig.abilities[&"dash"]
+	var way: Vector3 = direction * dash.push_distance
+	var speed: float = dash.distance / dash.duration
 	body.sync.grant(way.length() + dash.tumble_distance, dash.knockdown_duration)
 	var players: PackedInt32Array = get_players.call()
 	for id: int in players:
@@ -235,7 +244,7 @@ func notify_pushed(player_id: int, way: Vector3, speed: float) -> void:
 
 ## Why that player cannot use it now, or empty.
 func _find_rejection(player_id: int) -> StringName:
-	if capture.rules == null or not capture.rules.is_free(player_id):
+	if not disguise.is_free(player_id):
 		return NOT_PLAYING
 	if not _abilities.has(player_id):
 		return NO_ABILITY

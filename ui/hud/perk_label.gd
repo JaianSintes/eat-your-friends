@@ -14,6 +14,9 @@ func _process(_delta: float) -> void:
 	var lines: PackedStringArray = []
 	if is_instance_valid(_chef):
 		for recipe: StringName in _chef.perks.all():
+			# DisguiseLabel says it, with its key.
+			if recipe == ChefPerks.DISGUISE:
+				continue
 			lines.append(tr(RecipeData.effect_key_of(recipe)))
 	text = "\n".join(lines)
 	visible = not lines.is_empty()
