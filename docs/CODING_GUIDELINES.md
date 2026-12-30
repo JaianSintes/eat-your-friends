@@ -200,33 +200,6 @@ En una issue no se lanzan partidas automáticas, mediciones ni capturas. La úni
 - Archivo `test_<clase>.gd`, en la misma estructura que el código. El nombre de la prueba dice qué comprueba.
 - Los sorteos usan una semilla fija y las reglas reciben el tiempo. Ninguna prueba espera segundos reales, salvo las que mueven un personaje o unen varias sesiones.
 
----|---|
-| Final de partida | Todas las filas de la tabla de finales de `GDD.md` §3.3 |
-| Capturas | Límites de 2 y 3, macerado de 90 s, rescate, último en juego, nadie libre |
-| Hambre | Umbrales y valores de cada fase |
-| Tareas y salida | Progreso, reinicio de los interruptores, objeto caído, apertura y cierre |
-| Último superviviente | Inicio, revelado cada 10 s, victoria, captura y escape |
-| Desconexiones | Ingrediente, chef y anfitrión, en cada fase |
-| Asignación | Chef según preferencias, ingredientes sin repetir |
-| Agarre y olfato | Distancia, ángulo, altura, muro y mueble |
-| Datos | Todos los campos del Anexo A existen y están en un rango válido |
-| Nivel | Mínimos por grupo y distancias de recorrido |
-| Red | El anfitrión rechaza peticiones no válidas. Partida corta con 2 instancias locales |
-
-### 7.2 A mano
-
-Sensación de movimiento, ambiente, gráficos, sonido, diversión y todo lo que use Steam real.
-
-### 7.3 Normas
-
-- Archivo `test_<clase>.gd`, en la misma estructura que el código.
-- Cada prueba comprueba una regla y su nombre la describe.
-- Los sorteos usan una semilla fija y las reglas reciben el tiempo: ninguna prueba espera segundos reales. Hay tres excepciones:
-  - Las que recorren el nivel con el motor aceleran el tiempo (`Engine.time_scale` y los pasos de física, en la misma proporción).
-  - Las que mueven un personaje en una sala de pruebas dan los pasos de física que necesite, a ritmo normal y sin pasar de 5 s.
-  - Las que unen varias sesiones esperan a que lleguen los mensajes. Un plazo fijo, para comprobar que algo no pasa, dura menos de 1 s.
-- Todo fallo corregido añade una prueba que lo reproduce.
-
 ---
 
 ## 8. Issues y pull requests

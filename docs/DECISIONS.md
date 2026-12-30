@@ -417,7 +417,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
 |---|---|---|---|---|---|---|
 | B9-D01 | Framework | gdUnit4 6.2.3, con gdtoolkit 4.8.0. Comprobados en M0 con Godot 4.7.2 | INICIAL | TECH_SPEC §2 | Autor | 2026-12-22 |
-| B9-D02 | Cobertura | Pocas pruebas automáticas: solo de lo frágil o de lo que es muy probable que falle e impida jugar. Tope de 100. Lo demás, jugando | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-30 |
+| B9-D02 | Cobertura | Pocas pruebas automáticas: solo de lo frágil o de lo que es muy probable que falle e impida jugar. Lo demás, jugando. El tope de 100 lo pone el asistente y es INICIAL | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-30 |
 | B9-D03 | Pruebas de red | Transporte local; Steam real en hitos | CERRADA | TECH_SPEC §7.1 | Autor | 2026-12-18 |
 | B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07.** La quinta ya no pide probar con instancias locales, sino no añadir pruebas ni protecciones de más. Quien escribe el PR comprueba todas; solo impide fusionar lo que B8-D16 considera grave | CERRADA | CODING_GUIDELINES §9.1 y §9.5 | Autor | 2026-12-30 |
 | B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22). **Excepciones del autor, solo para estos hitos:** una partida con la 0.4.0 vale para M2 y M3 (#111), y la del 2026-12-25, para M4 y M5 (#165) | CERRADA | GDD §12 | Autor | 2026-12-18 |
