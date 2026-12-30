@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 is_loud = true
+copies = 1
+zones = Array[StringName]([&"loading_bay"])
 form = 2
 size = Vector3(0.14, 0.28, 0.14)
 colour = Color(0.184, 0.498, 0.757, 1)

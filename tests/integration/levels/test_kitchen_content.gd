@@ -68,6 +68,20 @@ func test_everybody_can_reach_every_marker() -> void:
 			)
 
 
+func test_every_object_starts_where_somebody_can_take_it() -> void:
+	var total: int = 0
+	for item: ItemData in GameConfig.items.values():
+		total += item.copies
+	var places: ItemPlaces = ItemPlaces.new(_level)
+	var ground: ItemGround = ItemGround.new(_level.get_world_3d())
+	for random_seed: int in 20:
+		var spots: Array[ItemSpot] = places.draw(random_seed)
+		assert_int(spots.size()).is_equal(total)
+		for spot: ItemSpot in spots:
+			var place: Vector3 = spot.place.origin
+			assert_bool(ground.can_be_reached(place)).override_failure_message(str(place)).is_true()
+
+
 func test_only_the_ingredients_pass_through_the_gaps() -> void:
 	var gaps: Array[Node3D] = _nodes(LevelGaps.TOPS)
 	assert_array(gaps).is_not_empty()

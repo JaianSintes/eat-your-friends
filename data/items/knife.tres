@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 is_loud = true
+copies = 2
+zones = Array[StringName]([&"main_kitchen", &"dining_room"])
 form = 1
 size = Vector3(0.05, 0.04, 0.36)
 colour = Color(0.788, 0.824, 0.855, 1)

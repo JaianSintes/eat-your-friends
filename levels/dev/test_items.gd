@@ -1,7 +1,7 @@
 class_name TestItems
 extends RefCounted
-## Development: some objects around the test bell of the dining room, to carry and throw them until
-## the match spreads its own ones (#260). They are not in the releases.
+## Development: some objects around the test bell of the dining room, always in the same places.
+## Only the tour of tools/instances.py has them.
 
 const PLACES: Dictionary[StringName, Vector3] = {
 	&"tomato": Vector3(7.1, 0.0, 11.2),
@@ -12,9 +12,9 @@ const PLACES: Dictionary[StringName, Vector3] = {
 }
 
 
-static func spots_if_debug() -> Array[ItemSpot]:
+static func spots_if_touring() -> Array[ItemSpot]:
 	var spots: Array[ItemSpot] = []
-	if OS.is_debug_build():
+	if TourInput.is_requested():
 		for item: StringName in PLACES:
 			spots.append(ItemSpot.new(item, Transform3D(Basis.IDENTITY, PLACES[item])))
 	return spots

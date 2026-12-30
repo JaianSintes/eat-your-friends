@@ -10,11 +10,11 @@ const SAME_PLACE: float = 0.3
 ## Gives the PlayerBase of a player, or null.
 var find_player: Callable = func(_player_id: int) -> PlayerBase: return null
 
+## Where an object can appear, from its ItemData.
+var find_places: Callable = func(_data: ItemData) -> Array[Vector3]: return []
+
 var _items: Array[Item] = []
 var _pockets: Dictionary[int, Pockets] = {}
-## Where what is used up can appear again: where the objects of the match started, except the ones
-## of the tasks.
-var _origins: Array[Vector3] = []
 
 
 func add_player(player_id: int, slots: int) -> void:
@@ -24,8 +24,6 @@ func add_player(player_id: int, slots: int) -> void:
 ## Returns its number.
 func add(item: Item) -> int:
 	_items.append(item)
-	if item.id != TaskBoard.FUSE:
-		_origins.append(item.origin.origin)
 	return _items.size()
 
 
@@ -52,13 +50,14 @@ func find(number: int) -> Item:
 	return _items[number - 1]
 
 
-## Where that object goes back to: its origin or, if it is used up, another free place.
+## Where that object goes back to: its origin or, if it is used up, another free place of its zones.
 func find_way_back(number: int) -> Vector3:
 	var item: Item = _items[number - 1]
 	var its_own: Vector3 = item.origin.origin
 	if item.status != Item.Status.GONE:
 		return its_own
-	var others: Array[Vector3] = _origins.filter(
+	var others: Array[Vector3] = find_places.call(item.data)
+	others = others.filter(
 		func(place: Vector3) -> bool: return not place.is_equal_approx(its_own) and _is_free(place)
 	)
 	return its_own if others.is_empty() else others.pick_random()
@@ -88,8 +87,7 @@ func find_carried(player_id: int, id: StringName) -> int:
 
 
 func can_take(player_id: int, item: Item) -> bool:
-	var is_placed: bool = item.status == Item.Status.PLACED
-	return is_placed and _pockets.has(player_id) and _pockets[player_id].has_room()
+	return item.status == Item.Status.PLACED and has_room(player_id)
 
 
 ## False if it cannot carry it.
@@ -98,6 +96,20 @@ func give(number: int, player_id: int) -> bool:
 		return false
 	_show_hand(player_id)
 	return true
+
+
+## A new one of that kind, that only exists once: the one before disappears from wherever it was.
+## Returns its number, or Pockets.NOTHING if that player cannot carry it.
+func refill(id: StringName, player_id: int) -> int:
+	for index: int in _items.size():
+		if _items[index].id == id:
+			put_back(index + 1, _items[index].origin.origin)
+			return index + 1 if give(index + 1, player_id) else Pockets.NOTHING
+	return Pockets.NOTHING
+
+
+func has_room(player_id: int) -> bool:
+	return _pockets.has(player_id) and _pockets[player_id].has_room()
 
 
 func choose(player_id: int, slot: int) -> void:

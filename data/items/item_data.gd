@@ -20,6 +20,12 @@ const NAME_KEY: String = "ITEM_%s"
 @export var stain_core: Color = Color.WHITE
 @export var stain_cores: int = 1
 
+@export_group("Draw")
+## How many there are in each match. 0 if the match does not draw it.
+@export var copies: int = 0
+## Identifiers of the zones where it can appear.
+@export var zones: Array[StringName] = []
+
 @export_group("Look")
 ## Null while it only has a provisional look.
 @export var model: PackedScene
@@ -34,6 +40,8 @@ func find_problems() -> PackedStringArray:
 		problems.append("nobody can carry it")
 	if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
 		problems.append("size must be greater than 0")
+	if copies < 0 or (copies > 0 and zones.is_empty()):
+		problems.append("copies need zones")
 	return problems
 
 

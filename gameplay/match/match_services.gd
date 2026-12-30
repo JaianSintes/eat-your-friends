@@ -81,6 +81,7 @@ func prepare(
 ) -> void:
 	ending.prepare(characters, find_name)
 	tasks.prepare(random_seed)
+	items.prepare(random_seed)
 
 
 ## The results are on the screen: nobody plays. The kitchen stays as it is, behind them.
