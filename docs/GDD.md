@@ -639,10 +639,10 @@ El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú
 
 ### 8.3 Explicar el juego en 30 segundos (`B1-D12`)
 
-No hay tutorial. Mientras carga la partida, cada jugador ve la tarjeta de su rol, con tres frases como máximo y su habilidad:
+No hay tutorial. Mientras carga la partida, cada jugador ve la tarjeta de su rol, con tres frases como máximo (`B7-D28`) y su habilidad:
 
-- **Ingrediente:** «Completad las 4 tareas para abrir la salida. Si cogen a alguien, rescátalo en la cocina. Habla bajito: el chef también oye.»
-- **Chef:** «Atrapa a los ingredientes y llévalos a la cocina. Huele para encontrarlos. Cuanto más tardes, más hambre tendrás.»
+- **Ingrediente:** «Escapad por la puerta, por la emergencia o por la trampilla. Si atrapan a alguien, rescatadlo. Habla bajito: el chef también oye.»
+- **Chef:** «Atrapa, aliña y cómete a los ingredientes. Cocina platos para mejorar. Vigila fuegos, luces y trampas.»
 
 El menú principal tiene además una pantalla «Cómo se juega» con las dos tarjetas y las cuatro habilidades.
 

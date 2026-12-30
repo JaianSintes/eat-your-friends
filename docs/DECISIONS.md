@@ -400,7 +400,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B7-D25 | Aspecto de la interfaz | Los colores de `B4-D17`: paneles azul noche con borde crema, tomate para lo principal, azul claro para lo demás y amarillo para títulos y lo elegido. Fuente: `B7-D27`. Fondo de mantel a cuadros en los menús. La resistencia es una barra abajo en el centro | INICIAL | TECH_SPEC §9.4 | Asistente | 2026-12-26 |
 | B7-D26 | Créditos | Firma «el equipo de Eat your friends!», sin nombres de personas, hasta que el autor diga otra cosa. Debajo, todo lo de `CREDITS.md` y los textos de las licencias | INICIAL | GDD §8.4, CODING_GUIDELINES §10.3 | Asistente | 2026-12-26 |
 | B7-D27 | Fuente de la interfaz | Grandstander, de Tyler Finck (OFL), entre tres opciones | CERRADA | TECH_SPEC §9.4 | Autor | 2026-12-27 |
-| B7-D28 | Tarjetas de rol nuevas | [C] Los dos textos de ese apartado, también en «Cómo se juega» | INICIAL | CONTENIDO §13.4 | Asistente | 2026-12-29 |
+| B7-D28 | Tarjetas de rol nuevas | Los dos textos de ese apartado, también en «Cómo se juega» | INICIAL | GDD §8.3 | Asistente | 2026-12-29 |
 | B7-D29 | Huecos en el HUD | Una línea por hueco abajo a la derecha, con su número y el nombre del objeto. La del activo va en verde. Encima, la barra de la carga, solo mientras se carga | INICIAL | GDD §8.2 | Asistente | 2026-12-29 |
 
 ## Bloque 8 · Control de versiones
