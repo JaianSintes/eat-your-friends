@@ -65,7 +65,7 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 
 **Descartado, no aplazado:** bots, IA y dificultad seleccionable. Todos los jugadores son humanos. En consecuencia, ningún sistema del juego «detecta» a nadie: el chef ve y oye con los ojos y oídos de una persona.
 
-**Única excepción** (`B2-D02`): el veterano, un ingrediente viejo que da misiones, se esconde cuando ve al chef a 8 m o menos. Es decorativo: no decide nada, no persigue y no se le puede atrapar. **[C]** (§9)
+**Única excepción** (`B2-D02`): el veterano, un ingrediente viejo que da misiones, se esconde cuando ve al chef a 8 m o menos. Es decorativo: no decide nada, no persigue y no se le puede atrapar (§7.9).
 
 ### 2.2 Salas
 
@@ -489,6 +489,34 @@ Los ingredientes pueden dejar todo el mapa sin luz desde el **cuadro general**, 
 
 Todos leen que no hay luz: los ingredientes, qué se ha parado, y el chef, dónde se devuelve. **[C]** También se pararán las recetas del chef, sin perder lo cocinado (§10).
 
+### 7.9 El veterano y sus misiones (`Veteran`)
+
+Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a los demás delante de su armario. Es una ruta **opcional** (`B3-D95`).
+
+- **Su sitio** se sortea al empezar entre cuatro, en el comedor, el almacén, la cámara fría y la oficina y vestuario, y no cambia.
+- **Se esconde** en su armario cuando **ve al chef** a **8 m** o menos: hasta 60° a cada lado de donde mira y sin un muro en medio. Por la espalda no se entera. Sale cuando el chef se aleja a más de 8 m. Escondido no atiende, y no se le puede atrapar.
+- **Una misión activa por ingrediente**, distinta de las que tengan los demás y que no se puede cambiar. Se pide con E, y se entrega volviendo a hablar con él. Al entregarla, da la siguiente.
+- **Tres como máximo.** Si por las eliminaciones ya no se puede llegar a 7 entre todos, los que quedan pueden hacer más. Los escapes no lo cambian. Las entregadas por quien ya no está cuentan para el equipo.
+- **Si se vuelve imposible**, la cambia al momento por otra, y el HUD lo dice.
+- Cada uno ve en su HUD la suya (§8.2). El chef no ve ninguna.
+
+| Misión (`id`) | Se cumple cuando el ingrediente… |
+|---|---|
+| `bring_skewer` | entrega un **pincho** con las 3 piezas pedidas |
+| `bring_condiment` | entrega el condimento pedido |
+| `bring_ingredients` | entrega a la vez los 2 ingredientes de receta pedidos |
+| `hit_chef_plate` | acierta al chef con un plato |
+| `stain_chef` | acierta al chef con un tomate o un huevo |
+| `trash_dish` | tira un plato que el chef está cocinando. **[C]** No se da hasta que haya recetas |
+| `egg_friend` | acierta a un compañero con un huevo |
+| `start_fire` | prende un fuego (§7.7) |
+| `cut_power` | corta la luz (§7.8) |
+| `disable_trap` | hace saltar una trampa lanzándole algo (§7.6) |
+
+**El pincho:** con él en la mano y una de sus piezas en el otro hueco, el clic izquierdo la pincha. La pieza se gasta y se ve en el pincho, que se gasta al entregarlo. Lo que se gasta reaparece a los 60 s, menos los condimentos (§7.4), y el pincho vuelve vacío.
+
+`disable_trap` solo se da con una trampa puesta, y `egg_friend`, con otro ingrediente libre. **[C]** Al entregar la tercera, un premio, y con la séptima del equipo, el mapa de la trampilla (§9.3 y §9.4).
+
 ---
 
 ## 8. Mapa, información e interfaz
@@ -549,6 +577,7 @@ Minimalista. Muestra solo:
 - Delante de un fogón, con el aceite o con algo que arda en la mano: qué haría la tecla o qué falta. Y a todos, que suena la alarma de incendios (§7.7).
 - Con el extintor en la mano: si apagaría o derribaría, cuánto lleva apagado, o que está vacío. No delata a la Seta camuflada (§7.7).
 - Que no hay luz, mientras dura el corte (§7.8).
+- La misión del ingrediente, o que ya puede volver con el veterano. Con el pincho en la mano, si se puede pinchar la pieza (§7.9).
 - **[C]** Ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -800,7 +829,11 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Fuego | `extinguisher_fire_range` | 2. A cuánto alcanza al fuego | m |
 | Fuego | `extinguisher_hold` | 2. Lo que tarda en apagarlo | s |
 | Fuego | `extinguisher_recharge_hold` | 5 | s |
-| Corte de luz | `power_cut_hold` / `power_restore_hold` | 3 / 8 (CERRADA) | s |
+| Corte de luz | `power_cut_hold` / `power_restore_hold` | 3 / 8. Los 8 s, CERRADA | s |
+| Veterano | `missions_per_ingredient` | 3 (CERRADA) | — |
+| Veterano | `missions_for_map` | 7 (CERRADA). Las del equipo | — |
+| Veterano | `veteran_hide_distance` | 8 (CERRADA) | m |
+| Veterano | `veteran_view_angle` | 120. 60 a cada lado de donde mira | ° |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -925,3 +958,13 @@ Cuánto cambia la voz del chef disfrazado (`B3-D123`). El Disfraz aún no está 
 | `max_semitones` | 9 | semitonos |
 | `max_gain_db` | 9 | dB |
 | `unknown_semitones` | 4 | semitonos; si aún no se ha oído al imitado |
+
+### A.8 `MissionData` (`data/missions/*.tres`)
+
+Las misiones del veterano (§7.9), por su identificador. Solo las de traer algo tienen valores: qué puede pedir (`objects`) y cuántas cosas a la vez (`asked_count`).
+
+| Misión | Puede pedir | A la vez |
+|---|---|---|
+| `bring_skewer` | `tomato`, `meat`, `bell_pepper`, `cheese`, `garlic`, `onion`, `bread` | 3 |
+| `bring_condiment` | Los 8 condimentos | 1 |
+| `bring_ingredients` | Los 16 ingredientes de receta: `tomato`, `egg`, `meat`, `chickpeas`, `coffee`, `flour`, `bell_pepper`, `cheese`, `garlic`, `onion`, `pasta`, `bread`, `milk`, `chocolate`, `corn`, `butter` | 2 |

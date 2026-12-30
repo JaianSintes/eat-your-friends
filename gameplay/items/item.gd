@@ -29,6 +29,8 @@ var data: ItemData
 var origin: Transform3D
 ## Who carries it, or who has thrown it. Null if nobody.
 var carrier: PlayerBase
+## Who has thrown it the last time, or nobody.
+var thrower_id: int = NOBODY
 
 var _place: Vector3
 var _is_falling: bool = false
@@ -83,6 +85,7 @@ func _physics_process(delta: float) -> void:
 	if _flight.advance(get_world_3d().direct_space_state, delta, but):
 		# It stays there until the host says where it falls.
 		_has_struck = true
+		thrower_id = carrier.player_id if is_instance_valid(carrier) else NOBODY
 		var victim_id: int = NOBODY if _flight.victim == null else _flight.victim.player_id
 		struck.emit(_flight.stop, _flight.normal, victim_id)
 

@@ -212,8 +212,8 @@ func notify_item_broken(number: int, player_id: int, place: Vector3, victim_id: 
 		return
 	board.use_up(number)
 	EventBus.item_broken.emit(item.id, player_id, place)
-	if victim_id != NOBODY and item.data.does_stain():
-		EventBus.player_stained.emit(victim_id, item.id)
+	if victim_id != NOBODY:
+		EventBus.player_hit.emit(victim_id, item.id, player_id)
 
 
 ## Every machine hears it, in the same order.
@@ -238,7 +238,7 @@ func _on_struck(place: Vector3, normal: Vector3, victim_id: int, number: int) ->
 	if not multiplayer.is_server():
 		return
 	var item: Item = board.find(number)
-	var thrower: int = item.carrier.player_id if is_instance_valid(item.carrier) else NOBODY
+	var thrower: int = item.thrower_id
 	# What stains is only spent on somebody.
 	if item.data.does_break or (item.data.does_stain() and victim_id != NOBODY):
 		print("[items] %s of %d breaks against %d" % [item.id, thrower, victim_id])

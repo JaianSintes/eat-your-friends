@@ -17,6 +17,8 @@ const OIL: StringName = &"oil"
 const BURN: StringName = &"burn"
 ## Used by the chef, it puts out a fire or knocks somebody down.
 const EXTINGUISH: StringName = &"extinguish"
+## Used with one of its pieces in another slot, it puts the piece on it.
+const PIERCE: StringName = &"pierce"
 ## Used near the chef, it stuns it.
 const ATTACK: StringName = &"attack"
 

@@ -6,6 +6,9 @@ extends Node
 ## It lives with the session, like the other links: a message that arrives out of the match is
 ## ignored without errors.
 
+## Only on the host: what that player has thrown has made one go off.
+signal disabled(player_id: int)
+
 const NOBODY: int = 0
 const NOT_THE_CHEF: StringName = &"not_the_chef"
 
@@ -54,7 +57,7 @@ func begin(find_player: Callable, characters: Dictionary[int, StringName]) -> vo
 	_find_player = find_player
 	_is_chef = characters.get(multiplayer.get_unique_id()) == GameConfig.CHEF
 	for item: Item in items.board.items():
-		item.struck.connect(_on_struck.unbind(2))
+		item.struck.connect(_on_struck.bind(item).unbind(2))
 		var trap: Trap = Trap.of(item)
 		if trap == null:
 			continue
@@ -86,6 +89,11 @@ func forget(player_id: int) -> void:
 			trap.close()
 	if player_id == multiplayer.get_unique_id():
 		own_escape = null
+
+
+## Whether the chef has put one that has not gone off.
+func is_any_ready() -> bool:
+	return not _armed().is_empty()
 
 
 ## Only on the host: that player uses the trap that it has in its hand. It is never spent.
@@ -191,12 +199,13 @@ func _on_helped(_helper_id: int, trap: Trap) -> void:
 
 
 ## A thrown object has touched something there. Every machine sees it, but only the host tells it.
-func _on_struck(where: Vector3) -> void:
+func _on_struck(where: Vector3, item: Item) -> void:
 	if not multiplayer.is_server():
 		return
 	for number: int in _armed():
 		if TrapPlace.is_near(items.board.find(number).resting_place(), where):
 			_tell_sprung(number, NOBODY)
+			disabled.emit(item.thrower_id)
 
 
 func _everybody() -> PackedInt32Array:

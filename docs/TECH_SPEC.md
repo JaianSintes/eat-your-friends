@@ -85,7 +85,8 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── cooking_station/
 │   ├── items/             Huecos, lanzamientos y dónde se queda cada objeto
 │   ├── exit/
-│   ├── fire/
+│   ├── traps/  furniture/  fire/  power/
+│   ├── missions/          El veterano, sus misiones y el pincho
 │   └── hunger/
 ├── levels/
 │   ├── kitchen/           kitchen.tscn y una subescena por zona
@@ -101,7 +102,8 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── sounds/            sounds.tres, con el sonido de cada cosa
 │   ├── items/             un archivo por objeto del catálogo
 │   ├── voice/             voice_filter.tres, el filtro del chef disfrazado
-│   ├── recipes/  missions/     [C]
+│   ├── missions/          una por archivo, con lo que puede pedir
+│   ├── recipes/           [C]
 │   └── localization/      translations.csv
 ├── assets/
 │   ├── art/  audio/  fonts/  shaders/
@@ -304,7 +306,7 @@ En `gameplay/items/` (`B6-D28`):
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
 - **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
 - **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
-- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink`, `StunLink`, `FireLink` y `ExtinguisherLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`). Un texto `UI_HUD_CANNOT_…` dice por qué no se puede, y se enseña sin la tecla.
+- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink`, `StunLink`, `FireLink`, `ExtinguisherLink` y `SkewerLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`). Un texto `UI_HUD_CANNOT_…` dice por qué no se puede, y se enseña sin la tecla.
 - **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
@@ -357,6 +359,17 @@ En `gameplay/power/`:
 - **`MainPanel`** es el cuadro. Con luz es de los ingredientes, y sin ella, del chef: cambian su texto, su papel y lo que hay que mantener la tecla.
 - **`Blackout`** (`levels/kitchen/`) quita la luz precalculada (§11.2), esconde todas las lámparas y pone otro `Environment`, `dark`, con la luz roja. Se retoca en `kitchen.tscn`. Tarda menos de 2 ms. `SmokeView` copia el `Environment` de cada momento.
 
+### 5.17 El veterano y sus misiones
+
+En `gameplay/missions/`:
+
+- **`MissionRules`** (clase pura, solo en el anfitrión) sabe qué misión tiene cada uno, cuántas ha entregado y si puede tener otra. Reparte con la semilla de la partida, y no repite una a nadie mientras le quede otra posible. **`MissionData`** es el recurso de cada misión (`data/missions/`): una nueva de traer algo solo necesita su archivo y su texto, `MISSION_<ID>`.
+- **`MissionLink`** es el servicio. Hablar con el veterano es usar un `Interactable` (§5.5), así que no hay `request_*`. El anfitrión contesta con `notify_mission_given` (vacía si no hay más), `notify_mission_done`, `notify_mission_delivered` y `notify_veteran_hidden`. Cada 0,5 s mira si las misiones siguen siendo posibles. Las hazañas le llegan con `achieve()`, desde `FireLink.lit`, `TrapLink.disabled`, `player_hit` y `power_changed`.
+- **`Veteran`** es una escena con el personaje y su armario. Se pone al empezar en uno de los `Marker3D` del grupo `veteran_place`, sorteado con la misma semilla en cada máquina. `sees()` es su vista: la única «detección» del juego, y decorativa (`B2-D02`).
+- **`Skewer`** es el aspecto del pincho, con lo que lleva, y **`SkewerLink`**, quien pincha: pide con `request_use`, como los demás usos (§5.12), y avisa con `notify_pierced`.
+
+`UseLink.spend()` gasta un objeto desde cualquier regla del anfitrión.
+
 ## 6. EventBus
 
 Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabla en el mismo PR. Los emite cada máquina **localmente** cuando conoce el hecho: el bus no viaja por la red.
@@ -382,13 +395,14 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `item_picked_up` / `item_dropped` | objeto, jugador, posición |
 | `item_landed` | objeto, posición |
 | `item_broken` | objeto, quién lo ha lanzado, posición |
-| `player_stained` | jugador, objeto |
+| `player_hit` | jugador, objeto que se rompe o mancha al darle, quién lo ha lanzado |
 | `hideout_moved` | si queda abierto, posición |
 | `trap_sprung` | quién ha caído, o 0 si ha saltado sola, y posición |
 | `trap_released` | quién ha salido, solo o con ayuda |
 | `fire_stage_changed` | `out`, `burning`, `smoke` o `alarm` |
 | `extinguisher_used` | posición |
 | `power_changed` | si hay luz, quién la ha cambiado, posición del cuadro |
+| `mission_delivered` | jugador, cuántas lleva, cuántas lleva el equipo |
 | `exit_opened` / `exit_closed` | duración / —. Solo la puerta principal |
 | `emergency_exit_opened` / `emergency_exit_closed` | lo que le queda, o 0 mientras arde el fuego / — |
 | `hunger_phase_changed` | fase |

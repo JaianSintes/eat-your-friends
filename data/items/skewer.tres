@@ -1,12 +1,15 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://data/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://gameplay/missions/skewer.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
+use = &"pierce"
 is_loud = true
 copies = 2
 zones = Array[StringName]([&"main_kitchen", &"dining_room"])
+model = ExtResource("2")
 form = 1
 size = Vector3(0.03, 0.03, 0.42)
 colour = Color(0.725, 0.635, 0.486, 1)

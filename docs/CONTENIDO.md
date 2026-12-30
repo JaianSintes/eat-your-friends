@@ -269,7 +269,7 @@ Si falla, no hay espera ni animación ni sonido. Solo se anima el agarre que atr
 - **[A]** Un ingrediente viejo. Su sitio se sortea al empezar y no cambia.
 - **[A]** Cuando **ve al chef** a 8 m o menos, **se esconde**. Es ambientación. No se le puede atrapar.
 - **[A]** Si el chef no está en su campo de visión, no se esconde: por la espalda no se entera. Un muro en medio también se lo tapa.
-- **[P]** Su campo de visión es de 120°, 60° a cada lado de donde mira.
+- **[S]** Su campo de visión es de 120°, 60° a cada lado de donde mira.
 - **[S]** Se mete en su armario, y sale cuando el chef se aleja a más de 8 m. Escondido no atiende. El chef disfrazado no lo asusta.
 
 ### 9.2 Misiones
