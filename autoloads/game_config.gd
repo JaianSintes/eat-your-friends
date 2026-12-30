@@ -285,7 +285,10 @@ func _load_items(folder: String) -> PackedStringArray:
 
 func _load_missions(folder: String) -> PackedStringArray:
 	missions.clear()
+	var problems: PackedStringArray = []
 	var found: Dictionary[StringName, Resource] = DataFiles.load_all(folder)
 	for id: StringName in found:
 		missions[id] = found[id] as MissionData
-	return ["there are no missions in %s" % folder] if missions.is_empty() else []
+		var its_problems: PackedStringArray = missions[id].find_problems()
+		problems.append_array(DataFiles.with_path(folder.path_join(id), its_problems))
+	return problems

@@ -832,8 +832,8 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Corte de luz | `power_cut_hold` / `power_restore_hold` | 3 / 8. Los 8 s, CERRADA | s |
 | Veterano | `missions_per_ingredient` | 3 (CERRADA) | — |
 | Veterano | `missions_for_map` | 7 (CERRADA). Las del equipo | — |
-| Veterano | `veteran_sight_distance` | 8 (CERRADA) | m |
-| Veterano | `veteran_sight_half_angle` | 60. A cada lado de donde mira | ° |
+| Veterano | `veteran_hide_distance` | 8 (CERRADA) | m |
+| Veterano | `veteran_view_angle` | 120. 60 a cada lado de donde mira | ° |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |

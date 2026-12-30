@@ -51,7 +51,7 @@ static func put_in(level: Node, random_seed: int) -> Veteran:
 func sees(place: Vector3) -> bool:
 	var balance: BalanceConfig = GameConfig.balance
 	var angle: float = GrabRules.angle_to(global_position, global_rotation.y, place)
-	if not is_near(place) or angle > deg_to_rad(balance.veteran_sight_half_angle):
+	if not is_near(place) or angle > deg_to_rad(balance.veteran_view_angle) * 0.5:
 		return false
 	var line: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		_eyes.global_position, place, CollisionLayers.WORLD_WALLS
@@ -63,7 +63,7 @@ func sees(place: Vector3) -> bool:
 func is_near(place: Vector3) -> bool:
 	var way: Vector3 = place - global_position
 	way.y = 0.0
-	return way.length() <= GameConfig.balance.veteran_sight_distance
+	return way.length() <= GameConfig.balance.veteran_hide_distance
 
 
 ## Into its cupboard, or out of it.

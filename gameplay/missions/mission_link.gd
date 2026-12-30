@@ -135,6 +135,9 @@ func notify_mission_done(player_id: int) -> void:
 func notify_mission_delivered(player_id: int, count: int, team_count: int) -> void:
 	if _veteran == null:
 		return
+	var mission: Mission = mission_of(player_id)
+	if mission != null and mission.id == MissionRules.BRING_SKEWER:
+		Skewer.clear_all(items.board)
 	_missions.erase(player_id)
 	_delivered[player_id] = count
 	EventBus.mission_delivered.emit(player_id, count, team_count)
