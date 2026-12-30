@@ -3,7 +3,7 @@ extends Node3D
 ## The ingredient that the chef eats, in its hands (GDD §6.4). It gets smaller with each bite, and
 ## at the end there is nothing left. Its place is the one of the feet of the chef.
 
-## Seconds of a bite, as long as the animation of the chef.
+## Seconds of a bite.
 const BITE: float = 1.0
 ## Where the middle of the ingredient is, in the axes of the chef: in its hands and at its mouth.
 const HANDS: Vector3 = Vector3(0.0, 1.3, -0.58)
@@ -12,6 +12,8 @@ const MOUTH: Vector3 = Vector3(0.0, 1.5, -0.42)
 const ARRIVAL: float = 0.35
 const BITTEN: float = 0.5
 const RETURN: float = 0.6
+## Times that the chef chews in a second, once it has bitten.
+const CHEWS: float = 3.0
 ## Compared with how it is in the kitchen: whole, it would hide the face of the chef.
 const SIZE: float = 0.7
 
@@ -19,6 +21,7 @@ const SIZE: float = 0.7
 var is_active: bool = false
 
 var _model: Node3D
+var _arms: EatingArms
 var _duration: float = 0.0
 var _elapsed: float = 0.0
 
@@ -32,9 +35,8 @@ func _process(delta: float) -> void:
 	if _elapsed >= _duration:
 		stop()
 		return
-	var part: float = fmod(_elapsed, BITE) / BITE
-	var near: float = smoothstep(0.0, ARRIVAL, part) - smoothstep(RETURN, 1.0, part)
-	position = HANDS.lerp(MOUTH, near)
+	var part: float = _part()
+	position = HANDS.lerp(MOUTH, nearness())
 	var bites: int = floori(_elapsed / BITE) + (1 if part >= BITTEN else 0)
 	scale = Vector3.ONE * SIZE * maxf(1.0 - bites * BITE / _duration, 0.01)
 
@@ -52,6 +54,9 @@ func start(prey: CharacterData, duration: float) -> void:
 		mesh.material_override = CharacterLook.MATERIAL
 		mesh.layers = RoundShadow.CHARACTERS
 	add_child(_model)
+	_arms = EatingArms.new()
+	_arms.meal = self
+	(get_parent() as CharacterLook).arm.get_skeleton().add_child(_arms)
 	var animations: AnimationPlayer = _model.find_children("*", "AnimationPlayer", true, false)[0]
 	animations.play(LookMoves.MARINATE)
 	set_process(true)
@@ -64,3 +69,19 @@ func stop() -> void:
 	if _model != null:
 		_model.queue_free()
 		_model = null
+		_arms.queue_free()
+
+
+## From 0, in its hands, to 1, at its mouth.
+func nearness() -> float:
+	return smoothstep(0.0, ARRIVAL, _part()) - smoothstep(RETURN, 1.0, _part())
+
+
+## From 0 to 1, up and down while it has something in its mouth.
+func chewing() -> float:
+	return absf(sin(_elapsed * PI * CHEWS)) if _part() >= BITTEN else 0.0
+
+
+## Of the bite that it is giving.
+func _part() -> float:
+	return fmod(_elapsed, BITE) / BITE

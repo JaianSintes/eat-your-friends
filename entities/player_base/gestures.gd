@@ -22,7 +22,7 @@ static func _find_deed(body: PlayerBase) -> StringName:
 	if body.ability is Dash and body.ability.is_active:
 		return LookMoves.DASH
 	if body is Chef and (body as Chef).meal.is_active:
-		return LookMoves.EAT
+		return LookMoves.CARRY
 	if body is Chef and _is_smelling(body as Chef):
 		return LookMoves.SMELL
 	return LookMoves.USE if body.interactor.is_using else &""

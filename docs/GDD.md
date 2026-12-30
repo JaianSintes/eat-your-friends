@@ -554,7 +554,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 | Esqueleto | Lista |
 |---|---|
 | Ingredientes | Reposo, caminar, esprintar, agachado (reposo y movimiento), salto (inicio, aire, caída), interactuar, agarrado, cargado, macerando, rescatado, plantarse, rodar, mirar lejos, embestir, 2 reacciones cómicas |
-| Chef | Reposo, caminar, agachado (reposo y movimiento), agarrar, caminar cargando, colocar en el puesto, oler, comer |
+| Chef | Reposo, caminar, agachado (reposo y movimiento), agarrar, caminar cargando, colocar en el puesto, oler. Comer es provisional, con código (`B3-D124`) |
 
 ### 10.3 De dónde sale el arte (`B4-D18`)
 
