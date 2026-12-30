@@ -108,6 +108,8 @@ const ASCENDING: Array[Array] = [
 @export var extinguisher_fire_range: float
 @export var extinguisher_hold: float
 @export var extinguisher_recharge_hold: float
+@export var power_cut_hold: float
+@export var power_restore_hold: float
 @export var smoke_view_distance_ingredients: float
 
 @export_group("Voice, noise and music")

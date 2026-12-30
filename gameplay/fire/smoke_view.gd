@@ -48,12 +48,19 @@ func watch(fire: FireLink, find_viewer: Callable) -> void:
 	_fire = fire
 	_find_viewer = find_viewer
 	_zones.assign(get_tree().get_nodes_in_group(LevelZone.GROUP))
+	_renew()
+	EventBus.power_changed.connect(_renew.unbind(3))
+	set_process(true)
+
+
+## The light of the level can have changed.
+func _renew() -> void:
+	_clear()
 	_environment = get_viewport().find_world_3d().environment.duplicate()
 	_environment.fog_enabled = true
 	_environment.fog_mode = Environment.FOG_MODE_DEPTH
 	_environment.fog_light_color = COLOUR
 	_environment.fog_sun_scatter = 0.0
-	set_process(true)
 
 
 ## The match is over.

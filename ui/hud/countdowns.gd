@@ -1,7 +1,8 @@
 class_name Countdowns
 extends VBoxContainer
 ## Seconds left of the exits and of the last survivor, only while they count, and whether the alarm
-## of a fire is on (GDD §8.2). The host decides when they end: this only shows it.
+## of a fire is on or there is no light (GDD §8.2). The host decides when they end: this only shows
+## it.
 
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
 
@@ -18,6 +19,7 @@ var _survivor_text: String = ""
 @onready var _emergency: Label = $Emergency
 @onready var _survivor: Label = $Survivor
 @onready var _alarm: Label = $Alarm
+@onready var _power: Label = $Power
 
 
 func _ready() -> void:
@@ -26,8 +28,10 @@ func _ready() -> void:
 	EventBus.emergency_exit_opened.connect(_on_emergency_opened)
 	EventBus.emergency_exit_closed.connect(func() -> void: _emergency.hide())
 	EventBus.fire_stage_changed.connect(_on_fire_stage_changed)
+	EventBus.power_changed.connect(_on_power_changed.unbind(2))
 	_emergency.hide()
 	_alarm.hide()
+	_power.hide()
 	_process(0.0)
 
 
@@ -73,3 +77,8 @@ func _on_emergency_opened(seconds: float) -> void:
 func _on_fire_stage_changed(stage: StringName) -> void:
 	_alarm.visible = stage == FireRules.ALARM
 	_alarm.text = tr("UI_HUD_ALARM_CHEF" if is_of_the_chef else "UI_HUD_ALARM")
+
+
+func _on_power_changed(is_on: bool) -> void:
+	_power.visible = not is_on
+	_power.text = tr("UI_HUD_POWER_CHEF" if is_of_the_chef else "UI_HUD_POWER")

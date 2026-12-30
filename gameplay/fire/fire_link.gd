@@ -10,9 +10,12 @@ const POUR: StringName = &"UI_HUD_OIL_POUR"
 const LIGHT: StringName = &"UI_HUD_FIRE_LIGHT"
 const NO_OIL: StringName = &"UI_HUD_CANNOT_LIGHT_DRY"
 const TOO_SOON: StringName = &"UI_HUD_CANNOT_LIGHT_YET"
+const NO_POWER: StringName = &"UI_HUD_CANNOT_LIGHT_POWER"
 
 ## Gives the players of the session: who is connected but not accepted hears nothing.
 var get_players: Callable = func() -> PackedInt32Array: return PackedInt32Array()
+## Without light the stoves do not burn. PowerLink says it.
+var has_power: bool = true
 
 ## Null out of a match.
 var _rules: FireRules
@@ -107,6 +110,8 @@ func hint_of_spark(player: PlayerBase) -> StringName:
 	var index: int = _find_stove(player, player.global_position, player.input.yaw)
 	if index == FireRules.NOWHERE or _rules.is_burning():
 		return &""
+	if not has_power:
+		return NO_POWER
 	if _rules.wait_left > 0.0:
 		return TOO_SOON
 	return LIGHT if _rules.has_oil(index) else NO_OIL
@@ -137,7 +142,7 @@ func _is_stove(index: int) -> bool:
 
 
 func _can_start() -> bool:
-	return not _rules.is_burning() and is_zero_approx(_rules.wait_left)
+	return has_power and not _rules.is_burning() and is_zero_approx(_rules.wait_left)
 
 
 func _find_stove_of(player: PlayerBase, look: Vector3) -> int:

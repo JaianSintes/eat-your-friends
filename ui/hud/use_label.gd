@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 		text = tr(hint)
 	elif visible:
 		text = tr("UI_HUD_USE") % [KeyBindings.name_of(ACTION), tr(hint)]
-	_progress.value = _extinguisher.progress()
+	_progress.value = _extinguisher.progress_of(_player)
 	_progress.visible = _progress.value > 0.0
 
 

@@ -342,12 +342,20 @@ En `gameplay/fire/`:
 
 - **`FireRules`** es la regla pura: qué fogones tienen aceite, por dónde va el fuego (`out`, `burning`, `smoke`, `alarm`) y cuánto falta para poder prender otro.
 - **`Stove`** es el marcador de cada fogón, en el grupo `stove`. Su número es su puesto en el nivel. Se alcanza como un puesto. El aceite y las llamas (`Flames`) se crean al jugar, con formas del motor y una luz sin sombra, así que no cuentan para la luz calculada (§11).
-- **`FireLink`** es el único con RPC: `notify_oil_poured`, `notify_fire_started` y `notify_fire_put_out`. Echar el aceite y prender van por `UseLink` (§5.12). **Cada máquina cuenta el tiempo** desde esos mensajes, así que el humo y la alarma no viajan. `put_out()` lo apaga, en el anfitrión.
+- **`FireLink`** es el servicio del fuego, con `notify_oil_poured`, `notify_fire_started` y `notify_fire_put_out`. Echar el aceite y prender van por `UseLink` (§5.12). **Cada máquina cuenta el tiempo** desde esos mensajes, así que el humo y la alarma no viajan. `put_out()` lo apaga, en el anfitrión.
 - **`ExtinguisherLink`** es el servicio del extintor. El uso llega por `UseLink`, y el anfitrión mira qué hay delante: el fuego o un ingrediente. Apagar se cuenta con `notify_spraying`, y el anfitrión comprueba en cada paso que el chef sigue delante y con él en la mano. `ItemKeys.use_ended` dice que se ha soltado la tecla, y va con `request_stop_spraying`. Contra un ingrediente, `notify_extinguisher_emptied` lo vacía y `AbilityLink.knock_down` derriba, con los números de la Embestida.
 - **`ExtinguisherStation`** es la estación del nivel: dice dónde empieza el extintor y es un `Interactable` (§5.5) que solo existe mientras el chef lo lleva vacío. Cada máquina lo llena al oír `notify_used`. **`Extinguisher`** es el aspecto del objeto, su `model`, con el piloto y la espuma.
 - **`SmokeView`** pone el humo: una niebla por distancia en la cámara de ahora (`Camera3D.environment`), más cerrada si quien mira es el chef. Depende de la zona (`LevelZone`) donde está la cámara. Las llamas, las siluetas del chef, el rastro del Olfato y lo que marca la Visión se ven a través.
 - **La sordera está en un solo sitio**, `AudioManager.is_deaf`, que pone `SmokeView`. Lo miran `PlacedSound` y `VoiceSpeaker` (§8.2), así que un sonido nuevo con sitio la cumple sin hacer nada.
 - **`SmellLink`** y **`FinaleLink`** preguntan a `is_alarm_on()` en el anfitrión: el primero avisa solo al chef con `notify_smell_burning`, y el segundo no manda posiciones.
+
+### 5.16 Corte de luz
+
+En `gameplay/power/`:
+
+- **`PowerLink`** es el servicio, y no tiene RPC: el cuadro es un `Interactable` (§5.5), y **cada máquina hace lo mismo** al oír `notify_used`. Gasta la llave y el cuchillo, cambia la luz y avisa con `power_changed`. El anfitrión, además, apaga el fuego con `FireLink.put_out()` y para el macerado con `CaptureRules.is_frozen`. `FireLink.has_power` impide prender otro.
+- **`MainPanel`** es el cuadro. Con luz es de los ingredientes, y sin ella, del chef: cambian su texto, su papel y lo que hay que mantener la tecla.
+- **`Blackout`** (`levels/kitchen/`) quita la luz precalculada (§11.2), esconde todas las lámparas y pone otro `Environment`, `dark`, con la luz roja. Se retoca en `kitchen.tscn`. Tarda menos de 2 ms. `SmokeView` copia el `Environment` de cada momento.
 
 ## 6. EventBus
 
@@ -380,6 +388,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `trap_released` | quién ha salido, solo o con ayuda |
 | `fire_stage_changed` | `out`, `burning`, `smoke` o `alarm` |
 | `extinguisher_used` | posición |
+| `power_changed` | si hay luz, quién la ha cambiado, posición del cuadro |
 | `exit_opened` / `exit_closed` | duración / —. Solo la puerta principal |
 | `emergency_exit_opened` / `emergency_exit_closed` | lo que le queda, o 0 mientras arde el fuego / — |
 | `hunger_phase_changed` | fase |
@@ -679,7 +688,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
 - **Luz** (`B4-D41`): precalculada con `LightmapGI` en toda la cocina. **Después de cambiar el nivel o sus lámparas hay que ejecutar `python tools/bake_light.py`**: abre el editor, la calcula en menos de un minuto y lo cierra. `LevelLight` guarda una huella del nivel, y una prueba falla si ya no coincide. Si el editor no llega a calcularla, la herramienta falla y no guarda nada.
 - **Quién no la lleva precalculada:** los personajes, los fusibles y los objetos que la Seta puede imitar. Los iluminan las lámparas en tiempo real y las sondas de luz. Un objeto y su disfraz son la misma escena de `levels/kitchen/objects/`: si uno llevara la luz calculada y el otro no, se distinguirían.
-- **El almacén** es la única zona oscura. Lo que queda sin linterna son sus cinco luces `Glow`, muy débiles, para que se adivinen las siluetas cercanas (#108). Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra.
+- **El almacén** es la única zona oscura, salvo en un corte de luz (§5.16). Lo que queda sin linterna son sus cinco luces `Glow`, muy débiles, para que se adivinen las siluetas cercanas (#108). Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra.
 - **Sombras:** dinámicas solo para la linterna, para las lámparas que alcanzan el almacén y para la luna, que alumbra el callejón. Los personajes llevan una sombra redonda, `RoundShadow`, que cae sobre lo que tienen bajo los pies.
 - **Calidades:**
 

@@ -46,6 +46,9 @@ UI_HUD_OIL_POUR,Pour the oil on the stove,Echar el aceite en el fogón
 UI_HUD_FIRE_LIGHT,Set the stove on fire,Prender fuego al fogón
 UI_HUD_CANNOT_LIGHT_DRY,This stove needs oil first,Este fogón necesita aceite primero
 UI_HUD_CANNOT_LIGHT_YET,Too soon for another fire,Es pronto para otro fuego
+UI_HUD_POWER,No light: the dishes and the stoves have stopped,Sin luz: los platos y los fogones están parados
+UI_HUD_POWER_CHEF,No light! Turn it on at the panel in the storage,¡Sin luz! Devuélvela en el cuadro del almacén
+UI_HUD_CANNOT_LIGHT_POWER,Without light the stoves do not work,Sin luz los fogones no funcionan
 UI_HUD_PUT_OUT,Hold to put the fire out,Mantén para apagar el fuego
 UI_HUD_SPRAY,Knock them down (empties the extinguisher),Derribar (vacía el extintor)
 UI_HUD_CANNOT_SPRAY,Empty: fill it again in the alley,Vacío: recárgalo en el callejón
@@ -79,6 +82,8 @@ INTERACT_HIDEOUT_OPEN,Open,Abrir
 INTERACT_HIDEOUT_CLOSE,Close,Cerrar
 INTERACT_HIDEOUT_ENTER,Hide inside,Esconderte dentro
 INTERACT_HIDEOUT_LEAVE,Come out,Salir
+INTERACT_PANEL_CUT,Cut the light,Cortar la luz
+INTERACT_PANEL_RESTORE,Turn the light on,Devolver la luz
 INTERACT_EXTINGUISHER_FILL,Fill the extinguisher,Recargar el extintor
 INTERACT_TRAP_HELP,Set free,Soltar
 UI_MATCH_LEAVE,Leave the match,Abandonar la partida

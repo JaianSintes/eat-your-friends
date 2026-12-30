@@ -25,6 +25,8 @@ const DISCONNECTED: StringName = &"disconnected"
 
 ## What has to be done to who is placed before its time begins.
 var dressings: Dressings = Dressings.new()
+## Without light, no dish goes on marinating.
+var is_frozen: bool = false
 
 var _marinate_duration: float
 var _eat_duration: float
@@ -140,9 +142,10 @@ func forget(player_id: int) -> void:
 func advance(delta: float) -> void:
 	_eating = maxf(_eating - delta, 0.0)
 	_stunned = maxf(_stunned - delta, 0.0)
+	var cooked: float = 0.0 if is_frozen else delta
 	var finished: Array[int] = []
 	for player_id: int in _remaining:
-		_remaining[player_id] -= delta
+		_remaining[player_id] -= cooked
 		if _remaining[player_id] <= 0.0:
 			finished.append(player_id)
 	for player_id: int in finished:

@@ -194,9 +194,8 @@ Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velo
 ### 4.2 Linterna
 
 - Solo la llevan los ingredientes. Batería infinita, se enciende y apaga con una tecla y empieza apagada.
-- Solo hace falta en el **almacén**, único lugar oscuro del mapa.
+- Solo hace falta en el **almacén**, único lugar oscuro del mapa, y en todas partes durante un corte de luz (§7.8).
 - La luz es real: **el chef la ve** (`B3-D35`). El chef no tiene linterna. El almacén conserva una luz ambiental mínima para que las siluetas se distingan sin ella.
-- **[C]** Un corte de luz lo oscurece todo, y entonces hace falta en cualquier zona (§8).
 
 ### 4.3 Habilidades
 
@@ -286,7 +285,7 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 2. **Transporte.** El chef lo lleva en brazos sin perder velocidad. Solo puede cargar a uno.
 3. **Colocación.** En la estación, el chef pulsa la tecla de agarre en el puesto de ese ingrediente. Es instantáneo. Tiene que alcanzarlo como a un ingrediente (§5.2) y, si llega a varios puestos, cuenta el más cercano al centro de su mirada (`B3-D47`).
 4. **Aliño** (`B3-D82`). Cada ingrediente tiene en cada partida una preparación de **2 condimentos** distintos, sorteados entre los ocho (`B3-D83`). El chef echa cada uno con clic izquierdo delante del puesto, con el bote en la mano, y el bote se gasta (`B3-D84`). Uno que no le toca, o que ya tiene, no se gasta. Hasta que está completa, el capturado espera **sin límite**.
-5. **Macerado (`Marinating`).** **90 s** desde que la preparación está completa. Al acabar, el **plato está listo**, su campana se levanta (§6.4) y espera sin límite.
+5. **Macerado (`Marinating`).** **90 s** desde que la preparación está completa. Al acabar, el **plato está listo**, su campana se levanta (§6.4) y espera sin límite. Sin luz, el tiempo se para (§7.8).
 6. **Comer** (`B3-D85`). El chef pulsa la tecla de agarre delante del plato listo, sin nadie en brazos. El ingrediente queda eliminado **desde el primer bocado**, y el chef está **3 s** quieto comiendo: puede mirar y hablar, pero no andar, agarrar, oler ni usar objetos (`B3-D86`). Si tiene a un ingrediente libre a su alcance, la tecla lo agarra a él.
 7. **Rescate.** En cualquier momento desde la colocación, también con el plato listo, otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero. El rescatado aparece en el suelo, delante del puesto (`B3-D48`).
 8. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Cada ingrediente tiene el suyo (§6.3).
@@ -410,7 +409,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 **Dónde están** (`B3-D80`, `B3-D81`)
 
 - Al empezar se **sortea** en qué sitio aparece cada uno, siempre dentro de sus zonas y con las copias del Anexo A.6. Están encima de los muebles o en el suelo, a la vista.
-- En la cocina principal hay ingredientes de receta, cubiertos y el trapo. En el comedor, solo cubiertos y condimentos, con el aceite. En el almacén y la cámara, más ingredientes; en la oficina y vestuario, las gomas y el trapo, y en el callejón, el soplete y el extintor, en su estación (§7.7).
+- En la cocina principal hay ingredientes de receta, cubiertos y el trapo. En el comedor, solo cubiertos y condimentos, con el aceite. En el almacén y la cámara, más ingredientes; en la oficina y vestuario, las gomas, el trapo y la llave del cuadro general, y en el callejón, el soplete y el extintor, en su estación (§7.7).
 - Hay **un bote de cada condimento** (`B3-D76`). En el almacén hay ocho **cajas**, una por condimento, con una etiqueta de su color: con E, el chef saca otro bote y el anterior desaparece de donde esté, también de las manos de un ingrediente. Los ingredientes no las usan (`B3-D77`).
 - Un condimento gastado no reaparece solo: hay que sacarlo de su caja.
 
@@ -476,7 +475,19 @@ Todos leen que suena la alarma y qué le hace al chef. En la zona de carga, que 
 - **Derriba a un ingrediente** a **3 m** o menos, como una Embestida (§5.4): lo empuja y lo deja **1,5 s** en el suelo. Eso lo **vacía**.
 - **Vacío** no hace nada, y se ve en su piloto, que pasa de verde a amarillo. El chef lo recarga en la estación con E, **5 s**, llevándolo encima.
 
-**[C]** También lo apagará el corte de luz (§8).
+También lo apaga el corte de luz (§7.8).
+
+### 7.8 Corte de luz (`Power`)
+
+Los ingredientes pueden dejar todo el mapa sin luz desde el **cuadro general**, en el almacén (`B3-D93`).
+
+- **Cortarla:** un ingrediente que lleve la **llave del cuadro** y un **cuchillo** mantiene E **3 s** en el cuadro. Las dos cosas se gastan, y reaparecen a los 60 s. El cuadro lleva dibujado lo que hace falta. Sin límite de veces ni espera.
+- **Sin luz** solo queda un resplandor rojo y tenue en todo el mapa, también en el callejón. Las linternas alumbran igual.
+- **Lo que macera se congela** donde iba, y sigue cuando vuelve la luz. Se puede seguir aliñando y comiendo.
+- **Los fogones se apagan** (`B3-D115`): si hay un fuego, se extingue igual que con el extintor, así que se cierra la salida de emergencia y pasan los 2 min de espera. Sin luz no se puede prender otro, pero sí echar aceite.
+- **Devolverla:** el chef mantiene E **8 s** en el cuadro.
+
+Todos leen que no hay luz: los ingredientes, qué se ha parado, y el chef, dónde se devuelve. **[C]** También se pararán las recetas del chef, sin perder lo cocinado (§10).
 
 ---
 
@@ -499,7 +510,7 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 | Zona (`identificador`) | Carácter | Contiene |
 |---|---|---|
 | Cocina principal (`main_kitchen`) | Fogones, planchas, hornos. La más viva | Estación de cocinado, cuadro eléctrico |
-| Almacén (`storage`) | **Único lugar oscuro** | Fusible |
+| Almacén (`storage`) | **Único lugar oscuro**, mientras hay luz | Fusible, cuadro general |
 | Cámara frigorífica (`cold_room`) | Fría, cerrada, con eco | Escondites |
 | Comedor (`dining_room`) | Abierto, con mesas y sillas | Punto de inicio de los ingredientes, salida de emergencia |
 | Oficina y vestuario (`staff_room`) | Taquillas | Un punto de interruptor, escondites |
@@ -519,7 +530,7 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 | Objetos parecidos a los disfraces repartidos por todas las zonas | El camuflaje debe ser creíble |
 | Chef y ingredientes aparecen a 35 m o más de recorrido | Sustituye al periodo de gracia |
 
-> **[C]** Un corte de luz deja a oscuras todo el mapa, con una luz roja tenue (§8).
+> Un corte de luz deja a oscuras todo el mapa, con una luz roja tenue (§7.8).
 
 ### 8.2 HUD en partida
 
@@ -537,6 +548,7 @@ Minimalista. Muestra solo:
 - Con un cuchillo en la mano, si alcanza al chef. Y para el chef, que está aturdido (§6.5).
 - Delante de un fogón, con el aceite o con algo que arda en la mano: qué haría la tecla o qué falta. Y a todos, que suena la alarma de incendios (§7.7).
 - Con el extintor en la mano: si apagaría o derribaría, cuánto lleva apagado, o que está vacío. No delata a la Seta camuflada (§7.7).
+- Que no hay luz, mientras dura el corte (§7.8).
 - **[C]** Ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -595,6 +607,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Chef aturdido (`B3-D126`) | — | 12 m |
 | Trampa que salta (`B3-D87`) | — | 12 m. El chef la oye desde cualquier sitio |
 | Extintor (`B3-D129`) | — | 12 m |
+| Cuadro general, al cortar o devolver la luz (`B3-D130`) | — | 12 m |
 | Alarma de incendios (`B3-D89`) | — | En todo el mapa. Con ella, el chef no oye nada más (§7.7) |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
@@ -609,7 +622,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 
 - Cartoon estilizado en 3D, con Pixar y Overcooked como referencias de estilo: colores vivos, formas redondeadas y proporciones exageradas.
 - Cel-shading con contorno negro **solo en los personajes** (`B4-D14`). El entorno no lleva contorno, para que los personajes destaquen. El objeto interactuable apuntado se resalta con un borde claro.
-- Iluminación vibrante en todo el mapa, con el almacén como excepción.
+- Iluminación vibrante en todo el mapa, con el almacén como excepción, y todo a oscuras durante un corte de luz (§7.8).
 - 16:9 a 1080p, 1440p y 4K.
 
 **Paleta base** (`B4-D17`, INICIAL): fondos crema `#F7EBD8` y azul noche `#2B3A55`, acento tomate `#D9442F`, tareas y objetivos en amarillo `#F5B82E`, seguridad y salida en verde `#4FA65A`. Cada ingrediente tiene un color dominante: Seta rojo, Patata ocre, Zanahoria naranja, Filete rosa. El chef, blanco.
@@ -677,11 +690,11 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Habilidades | Activación de cada una; fin de camuflaje; Visión sin resultados |
 | Muebles | Abrir y cerrar |
 | Tareas | Coger y colocar el fusible, serrar, palanca y trampilla, interruptor, reinicio, tarea completada |
-| Partida | Alarma de salida, alarma de incendios, extintor, cierre, último superviviente, pulso de revelado, victoria, derrota |
+| Partida | Alarma de salida, alarma de incendios, extintor, cuadro general, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer o al quedar aturdido, las trampas, la alarma de incendios ni el extintor, hasta que el autor elija en la #279 (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer o al quedar aturdido, las trampas, la alarma de incendios, el extintor ni el cuadro general, hasta que el autor elija en la #279 (`B4-D43`).
 
 ### 11.3 Selección de audio
 
@@ -787,6 +800,7 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Fuego | `extinguisher_fire_range` | 2. A cuánto alcanza al fuego | m |
 | Fuego | `extinguisher_hold` | 2. Lo que tarda en apagarlo | s |
 | Fuego | `extinguisher_recharge_hold` | 5 | s |
+| Corte de luz | `power_cut_hold` / `power_restore_hold` | 3 / 8 (CERRADA) | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -897,6 +911,7 @@ Cuántos hay (`copies`) y en qué zonas se sortean (`zones`). Los que no salen a
 | `flour`, `pasta`, `chickpeas`, `coffee`, `bread`, `corn`, `chocolate` | 1 | `main_kitchen`, `storage` |
 | `rag` | 2 | `main_kitchen`, `staff_room` |
 | `rubber_band` | 2 | `staff_room` |
+| `panel_key` | 1 | `staff_room` |
 | `blowtorch` | 1 | `loading_bay` |
 | `trap` | 2 (CERRADA) | `storage` |
 

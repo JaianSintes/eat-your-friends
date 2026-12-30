@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://gameplay/items/condiment_box.tscn" id="condiment_box"]
 [ext_resource type="PackedScene" path="res://assets/art/kitchen/sm_door_frame.glb" id="sm_door_frame"]
 [ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_rack_boxes.glb" id="sm_rack_boxes"]
+[ext_resource type="PackedScene" path="res://gameplay/power/main_panel.tscn" id="main_panel"]
 
 [sub_resource type="BoxShape3D" id="zone1"]
 size = Vector3(16, 3.5, 15)
@@ -165,6 +166,9 @@ collision_mask = 0
 script = ExtResource("1")
 size = Vector3(0.3, 3.6, 8)
 material = ExtResource("mat_walls")
+
+[node name="MainPanel" parent="." instance=ExtResource("main_panel")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.85, 0, 4.6)
 
 [node name="Fuse1" type="Marker3D" parent="." groups=["task_fuse_item"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)

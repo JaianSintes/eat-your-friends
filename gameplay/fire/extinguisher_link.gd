@@ -107,9 +107,9 @@ func hint(player: PlayerBase) -> StringName:
 	return &"" if target == null or target.is_disguised else SPRAY
 
 
-## How much of the fire is out, from 0 to 1, or less than 0.
-func progress() -> float:
-	if _elapsed == NOT_SPRAYING:
+## How much of the fire that player has put out, from 0 to 1, or less than 0.
+func progress_of(player: PlayerBase) -> float:
+	if _elapsed == NOT_SPRAYING or _item.carrier != player:
 		return NOT_SPRAYING
 	return minf(_elapsed / GameConfig.balance.extinguisher_hold, 1.0)
 
