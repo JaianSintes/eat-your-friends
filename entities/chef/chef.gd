@@ -16,10 +16,7 @@ const LEDGE_DEPTH: float = 0.05
 const LOWEST_STEP: float = 0.02
 
 ## From 0, as in `chef_speed_by_phase`.
-var hunger_phase: int = 0:
-	set(value):
-		hunger_phase = value
-		steam.show_phase(value)
+var hunger_phase: int = 0
 ## Null out of a match.
 var smell: Smell
 ## Gives who it would grab now, or NOBODY.
@@ -28,7 +25,6 @@ var find_prey: Callable = func() -> int: return NOBODY
 ## The press of the key that it is holding is to grab.
 var _is_grabbing: bool = false
 
-@onready var steam: HungerSteam = $Visual/HungerSteam
 @onready var silhouettes: Silhouettes = $Silhouettes
 @onready var scents: ScentClouds = $ScentClouds
 
@@ -36,8 +32,6 @@ var _is_grabbing: bool = false
 func _ready() -> void:
 	super()
 	interactor.is_of_the_chef = true
-	visual.drawn.connect(_move_steam)
-	view.switched.connect(func(is_active: bool) -> void: steam.visible = not is_active)
 	collision_layer = CollisionLayers.CHEF
 	solid_characters = CollisionLayers.INGREDIENTS
 
@@ -67,14 +61,6 @@ func _holds_use_key() -> bool:
 	if intent.wants_grab:
 		_is_grabbing = find_prey.call() != NOBODY
 	return intent.holds_grab and not _is_grabbing
-
-
-## It comes out of its head, wherever it is.
-func _move_steam() -> void:
-	if not visual.is_drawn():
-		return
-	var its_head: Vector3 = visual.transform.affine_inverse() * visual.head_pose().origin
-	steam.position = its_head + Vector3.UP * HungerSteam.HEIGHT
 
 
 ## Against a step it goes up the height of that step, and then moves as always.

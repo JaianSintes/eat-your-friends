@@ -17,10 +17,6 @@ const NEAREST: float = 2.0
 const GAP: float = 1.0
 ## To the sides, so that they do not hide each other.
 const SPREAD: float = 0.6
-## Which character has the steam of the chef, and at how many metres from the floor: in the middle
-## of the picture. Over the head of the chef, the nearest one, it would be out of it.
-const STEAMING: int = 2
-const STEAM_HEIGHT: float = 0.9
 const BYTES_PER_MIB: float = 1048576.0
 
 var _duration: float = 0.0
@@ -44,7 +40,6 @@ func _ready() -> void:
 	var has_outline: bool = not arguments.has(NO_OUTLINE)
 	for id: StringName in GameConfig.CHARACTERS:
 		_add_character(GameConfig.characters[id], has_outline)
-	_add_steam(_characters[STEAMING])
 	# The same corners as the tour of the instances, as a closed route.
 	for corner: Vector2 in TourInput.CORNERS + PackedVector2Array([TourInput.CORNERS[0]]):
 		_route.add_point(Vector3(corner.x, 0.0, corner.y))
@@ -86,14 +81,6 @@ func _add_character(data: CharacterData, has_outline: bool) -> void:
 		for surface: int in instance.mesh.get_surface_count():
 			var indices: int = (instance.mesh as ArrayMesh).surface_get_array_index_len(surface)
 			_triangles += roundi(indices / 3.0)
-
-
-## Of the chef, as in the last minutes of a match, when there is the most.
-func _add_steam(character: Node3D) -> void:
-	var steam: HungerSteam = HungerSteam.new()
-	character.add_child(steam)
-	steam.position.y = STEAM_HEIGHT
-	steam.show_phase(HungerRules.PHASES.size() - 1)
 
 
 ## The same route every time.
