@@ -34,6 +34,7 @@
 
 [ext_resource type="PackedScene" path="res://ui/hud/post_label.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://ui/hud/recipe_pages.tscn" id="23"]
+[ext_resource type="PackedScene" path="res://ui/hud/choice_wheel.tscn" id="21"]
 
 [node name="Match" type="Node3D"]
 script = ExtResource("1")
@@ -116,6 +117,9 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 
 [node name="RecipePages" parent="Interface" instance=ExtResource("23")]
+unique_name_in_owner = true
+
+[node name="ChoiceWheel" parent="Interface" instance=ExtResource("21")]
 unique_name_in_owner = true
 
 [node name="MicrophoneIcon" type="Control" parent="Interface"]

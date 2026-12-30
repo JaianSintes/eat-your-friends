@@ -105,6 +105,15 @@ func press() -> void:
 	request_ability.rpc_id(SessionLink.HOST_ID, 0 if own == null else own.option)
 
 
+## The local player begins to hold the key of an ability that needs it, or stops. It does not wait
+## for the host: nothing has been used yet.
+func hold(is_held: bool) -> void:
+	var own: Ability = find_ability(multiplayer.get_unique_id())
+	if own != null:
+		own.prepare(is_held)
+		request_ability_hold.rpc_id(SessionLink.HOST_ID, is_held)
+
+
 ## The ability of the local player has ended before its time.
 func stop() -> void:
 	request_ability_end.rpc_id(SessionLink.HOST_ID)
@@ -138,6 +147,26 @@ func request_ability(option: int) -> void:
 	var players: PackedInt32Array = get_players.call()
 	for id: int in players:
 		notify_ability_activated.rpc_id(id, player_id, choice)
+
+
+## Only for the others to see that it is getting ready.
+@rpc("any_peer", "call_local", "reliable")
+func request_ability_hold(is_held: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var player_id: int = multiplayer.get_remote_sender_id()
+	if is_held and not _find_rejection(player_id).is_empty():
+		return
+	var players: PackedInt32Array = get_players.call()
+	for id: int in players:
+		if id != player_id:
+			notify_ability_hold.rpc_id(id, player_id, is_held)
+
+
+@rpc("authority", "call_local", "reliable")
+func notify_ability_hold(player_id: int, is_held: bool) -> void:
+	if _abilities.has(player_id):
+		_abilities[player_id].prepare(is_held)
 
 
 @rpc("any_peer", "call_local", "reliable")

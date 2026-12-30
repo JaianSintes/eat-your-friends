@@ -177,7 +177,7 @@ func _eliminate(player_ids: Array[int], reason: StringName) -> void:
 		reasons[player_id] = reason
 		_leave_match(player_id)
 	if _players_in([Status.FREE]).is_empty():
-		for player_id: int in _players_in([Status.CARRIED, Status.PLACED, Status.MARINATING, Status.READY]):
+		for player_id: int in _statuses.keys().filter(is_in_play):
 			reasons[player_id] = NOBODY_FREE
 			_leave_match(player_id)
 	_reasons.merge(reasons)

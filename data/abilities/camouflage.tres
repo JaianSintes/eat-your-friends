@@ -5,3 +5,4 @@
 [resource]
 script = ExtResource("1")
 cooldown = 8.0
+disguise_hold_time = 1.5

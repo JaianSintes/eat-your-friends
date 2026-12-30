@@ -217,8 +217,7 @@ func mark(player_id: int, status: CaptureRules.Status) -> bool:
 ## Only a free ingredient, and only while somebody is in that post.
 func _can_rescue(player_id: int, ingredient: StringName) -> bool:
 	return (
-		_statuses.get(player_id) == CaptureRules.Status.FREE
-		and find_in_post(ingredient) != NOBODY
+		_statuses.get(player_id) == CaptureRules.Status.FREE and find_in_post(ingredient) != NOBODY
 	)
 
 

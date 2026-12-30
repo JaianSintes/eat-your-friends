@@ -12,6 +12,7 @@ var _eliminations: Array[Array] = []
 var _marinades: Array[Array] = []
 var _bodies: Dictionary[int, PlayerBase] = {}
 var _posts: Array[StationPost] = []
+var _cast: Dictionary[int, StringName] = {}
 
 
 func before_test() -> void:
@@ -56,6 +57,7 @@ func _create_match(chef_index: int) -> Array[Node]:
 		else:
 			body.position = places.pop_front()
 		_bodies[id] = body
+	_cast = cast
 	_add_station()
 	for session: Node in sessions:
 		var find_player: Callable = func(id: int) -> PlayerBase: return _bodies.get(id)

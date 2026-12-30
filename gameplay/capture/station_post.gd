@@ -35,9 +35,7 @@ static func find_in_front_of(
 	var seats: Array[Vector3] = []
 	for post: StationPost in posts:
 		seats.append(post.seat_place())
-	var index: int = GrabRules.find_most_centred(
-		chef.get_world_3d(), from, yaw, seats, margin
-	)
+	var index: int = GrabRules.find_most_centred(chef.get_world_3d(), from, yaw, seats, margin)
 	return null if index < 0 else posts[index]
 
 
