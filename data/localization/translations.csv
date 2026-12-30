@@ -176,7 +176,7 @@ UI_MENU_HOW_TO_PLAY,How to play,Cómo se juega
 UI_MENU_GO_BACK,Back,Volver
 UI_CARD_INGREDIENTS,The ingredients,Los ingredientes
 UI_CARD_INGREDIENT,"Escape through the exit, the emergency exit or the trapdoor. If somebody is caught, rescue them. Speak softly: the chef can hear you too.","Escapad por la puerta, por la emergencia o por la trampilla. Si atrapan a alguien, rescatadlo. Habla bajito: el chef también oye."
-UI_CARD_CHEF,"Catch the ingredients, season them and eat them. Cook dishes to get better. Watch out for fires, lights and traps.","Atrapa, aliña y cómete a los ingredientes. Cocina platos para mejorar. Vigila fuegos, luces y trampas."
+UI_CARD_CHEF,"Catch the ingredients, season them and eat them. Cook dishes to get better. Keep an eye on fires, lights and traps.","Atrapa, aliña y cómete a los ingredientes. Cocina platos para mejorar. Vigila fuegos, luces y trampas."
 UI_CARD_START,Press %s to start,Pulsa %s para empezar
 UI_MATCH_WAITING,Waiting for everybody to load…,Esperando a que carguen todos…
 UI_RESULTS_TITLE,The match is over,Fin de la partida
