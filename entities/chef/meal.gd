@@ -42,21 +42,27 @@ func _process(delta: float) -> void:
 	scale = Vector3.ONE * SIZE * maxf(1.0 - bites * BITE / _duration, 0.01)
 
 
-## If it was eating somebody else, it leaves it.
+## An ingredient of the match.
 func start(prey: CharacterData, duration: float) -> void:
+	var model: Node3D = prey.cooked_model.instantiate()
+	model.scale = Vector3.ONE * prey.model_scale
+	model.position.y = -prey.body_height * 0.5
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = CharacterLook.MATERIAL
+		mesh.layers = RoundShadow.CHARACTERS
+	start_with(model, duration)
+	var animations: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
+	animations.play(LookMoves.MARINATE)
+
+
+## If it was eating something else, it leaves it.
+func start_with(model: Node3D, duration: float) -> void:
 	stop()
 	is_active = true
 	_duration = duration
 	_elapsed = 0.0
-	_model = prey.cooked_model.instantiate()
-	_model.scale = Vector3.ONE * prey.model_scale
-	_model.position.y = -prey.body_height * 0.5
-	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = CharacterLook.MATERIAL
-		mesh.layers = RoundShadow.CHARACTERS
+	_model = model
 	add_child(_model)
-	var animations: AnimationPlayer = _model.find_children("*", "AnimationPlayer", true, false)[0]
-	animations.play(LookMoves.MARINATE)
 	set_process(true)
 	_process(0.0)
 

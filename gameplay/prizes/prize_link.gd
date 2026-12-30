@@ -93,6 +93,8 @@ func finish() -> void:
 	extra_captures.clear()
 	ham_left = 0.0
 	_waiting.clear()
+	# The players go away with their match, and this keeps hearing the events.
+	_find_player = func(_player_id: int) -> PlayerBase: return null
 	set_process(false)
 
 

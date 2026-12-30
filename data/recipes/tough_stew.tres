@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://data/recipes/recipe_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ingredients = Array[StringName]([&"meat", &"chickpeas", &"pepper", &"onion", &"rubber_band"])
+appliance = &"pot"
+difficulty = 2

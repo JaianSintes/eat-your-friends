@@ -29,14 +29,13 @@ var dressings: Dressings = Dressings.new()
 var butter: Butter
 ## Captures that eliminate each ingredient. A preservative gives one more.
 var limits: Dictionary[int, int]
+## What the chef is doing.
+var chef: ChefBusy = ChefBusy.new()
 ## Without light, no dish goes on marinating.
 var is_frozen: bool = false
 
 var _marinate_duration: float
 var _eat_duration: float
-## Seconds left of the meal of the chef, and of being stunned.
-var _eating: float = 0.0
-var _stunned: float = 0.0
 var _statuses: Dictionary[int, Status] = {}
 var _captures: Dictionary[int, int] = {}
 ## Why each of the eliminated ones is out.
@@ -63,7 +62,7 @@ func _init(
 ## The chef catches a free ingredient. False if it cannot: it carries only one, and none while it
 ## eats or is stunned. Nor somebody with butter.
 func grab(player_id: int) -> bool:
-	if not is_free(player_id) or carried() != 0 or _is_chef_busy():
+	if not is_free(player_id) or carried() != 0 or chef.is_active():
 		return false
 	if butter.stops_grab(player_id):
 		return false
@@ -97,7 +96,7 @@ func dress(player_id: int, condiment: StringName) -> bool:
 
 ## The chef eats a dish that is ready: it is out from the first bite. False if it cannot.
 func eat(player_id: int) -> bool:
-	if status_of(player_id) != Status.READY or carried() != 0 or _is_chef_busy():
+	if status_of(player_id) != Status.READY or carried() != 0 or chef.is_active():
 		return false
 	_eliminate([player_id], MARINATED)
 	return true
@@ -109,8 +108,7 @@ func stun_chef(duration: float) -> int:
 	var freed: int = carried()
 	if freed != 0:
 		_statuses[freed] = Status.FREE
-	_eating = 0.0
-	_stunned = maxf(_stunned, duration)
+	chef.stun(duration)
 	return freed
 
 
@@ -148,8 +146,7 @@ func forget(player_id: int) -> void:
 
 ## Lets the time of the marinating ones pass, and the one of what holds the chef.
 func advance(delta: float) -> void:
-	_eating = maxf(_eating - delta, 0.0)
-	_stunned = maxf(_stunned - delta, 0.0)
+	chef.advance(delta)
 	butter.advance(delta)
 	var cooked: float = 0.0 if is_frozen else delta
 	var finished: Array[int] = []
@@ -186,7 +183,7 @@ func carried() -> int:
 
 ## It stands still, and catches nobody.
 func is_chef_eating() -> bool:
-	return _eating > 0.0
+	return chef.is_eating()
 
 
 func is_free(player_id: int) -> bool:
@@ -215,10 +212,6 @@ func chef_wins() -> bool:
 	)
 
 
-func _is_chef_busy() -> bool:
-	return is_chef_eating() or _stunned > 0.0
-
-
 ## Also the captured ones if nobody is free: nobody could rescue them (B3-D24).
 func _eliminate(player_ids: Array[int], reason: StringName) -> void:
 	var reasons: Dictionary[int, StringName] = {}
@@ -242,7 +235,7 @@ func _start_meal(reasons: Dictionary[int, StringName], in_arms: int) -> void:
 		func(id: int) -> bool: return reasons[id] != DISCONNECTED
 	)
 	if not dishes.is_empty():
-		_eating = _eat_duration
+		chef.eat(_eat_duration)
 		eaten.emit(in_arms if in_arms in dishes else dishes[0])
 
 

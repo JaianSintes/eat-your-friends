@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/cooking/appliance.gd" id="1"]
+[ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.72, 0.74, 0.78, 1)
+roughness = 0.6
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.78, 0.2, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.93, 0.94, 0.92, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.3, 0.55, 0.68, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.5, 0.32, 0.18, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="_case"]
+material = SubResource("white")
+size = Vector3(0.62, 0.36, 0.42)
+
+[sub_resource type="BoxMesh" id="_window"]
+material = SubResource("dark")
+size = Vector3(0.4, 0.26, 0.02)
+
+[sub_resource type="BoxMesh" id="_panel"]
+material = SubResource("blue")
+size = Vector3(0.12, 0.26, 0.02)
+
+[sub_resource type="BoxMesh" id="_handle"]
+material = SubResource("steel")
+size = Vector3(0.025, 0.24, 0.03)
+
+[sub_resource type="SphereMesh" id="_light"]
+material = SubResource("dark")
+radius = 0.028
+height = 0.056
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="pieces_piece1"]
+material = SubResource("dark")
+radius = 0.045
+height = 0.0765
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="pieces_piece2"]
+material = SubResource("dark")
+radius = 0.045
+height = 0.0765
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="pieces_piece3"]
+material = SubResource("dark")
+radius = 0.045
+height = 0.0765
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxShape3D" id="volume"]
+size = Vector3(0.68, 0.42, 0.52)
+
+[node name="Microwave" type="Node3D"]
+script = ExtResource("1")
+kind = &"microwave"
+
+[node name="Case" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+gi_mode = 2
+mesh = SubResource("_case")
+
+[node name="Window" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.18, 0.212)
+gi_mode = 2
+mesh = SubResource("_window")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.18, 0.212)
+gi_mode = 2
+mesh = SubResource("_panel")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.135, 0.18, 0.235)
+gi_mode = 2
+mesh = SubResource("_handle")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.26, 0.23)
+gi_mode = 2
+mesh = SubResource("_light")
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Piece1" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.09, 0.24)
+gi_mode = 2
+mesh = SubResource("pieces_piece1")
+
+[node name="Piece2" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08000000000000002, 0.09, 0.24)
+gi_mode = 2
+mesh = SubResource("pieces_piece2")
+
+[node name="Piece3" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03999999999999998, 0.09, 0.24)
+gi_mode = 2
+mesh = SubResource("pieces_piece3")
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.05)
+script = ExtResource("2")
+kind = &"appliance"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("volume")

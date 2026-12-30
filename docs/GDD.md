@@ -234,7 +234,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1), pone trampas (§7.6) y usa el extintor (§7.7). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5). **[C]** Cocinará (§10).
+- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1), pone trampas (§7.6), usa el extintor (§7.7) y cocina (§6.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -299,7 +299,7 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 - El tiempo de macerado es completo en cada captura.
 - Dos macerados a la vez son independientes.
 
-**El libro de recetas** está en un atril junto a la estación, y lo puede leer cualquiera con E (`B3-D82`). Tiene una pestaña por cada jugador ingrediente, con su nombre, su personaje y sus dos condimentos, y marca los que ya lleva. E pasa la página; se cierra con Esc o al alejarse. Leerlo no para la partida ni impide moverse.
+**El libro de recetas** está en un atril junto a la estación, y lo puede leer cualquiera con E (`B3-D82`). Tiene una pestaña por cada jugador ingrediente, con su nombre, su personaje y sus dos condimentos, y marca los que ya lleva. Después vienen los platos del chef: los fáciles, los medios y los difíciles, con su aparato y sus ingredientes (§6.6). E pasa la página; se cierra con Esc o al alejarse. Leerlo no para la partida ni impide moverse.
 
 ### 6.2 Capturas hasta la eliminación
 
@@ -340,6 +340,18 @@ El chef queda **aturdido 2 s**:
 - Puede mirar y hablar, pero no moverse, agarrar, oler ni usar objetos. Si estaba oliendo o comiendo, lo deja; a quien se comía sigue eliminado (`B3-D126`).
 - No hay inmunidad después: otro ataque empieza otra vez los 2 s. Nunca acorta lo que le quedaba del jamonero.
 - Le dan vueltas unas estrellas alrededor de la cabeza y se tambalea. Lo ven todos, él también.
+
+### 6.6 Los platos del chef (`Cooking`)
+
+El chef puede cocinar **doce platos** en los cinco aparatos de la cocina principal: sartén, olla, microondas, horno y nevera (`B3-D101`). Las sartenes de los puestos de maceración no cuentan. Las recetas están en el libro (§6.1), que puede leer cualquiera.
+
+- **Cocinar:** con un ingrediente del plato en la mano y el aparato delante, a la distancia de un agarre, el clic izquierdo lo mete. Van uno a uno y en cualquier orden, y se gastan. Solo entra lo que siga siendo de algún plato de ese aparato. Hay un plato por aparato.
+- Empieza solo en cuanto está completo, y tarda **60 s**. Sin luz se para, y sigue donde iba cuando vuelve (§7.8). Acabado, espera sin estropearse.
+- **Comérselo:** el chef lo coge con E y se lo come en **3 s**, quieto, como a un ingrediente (§6.1). **[C]** Cada plato le dará una ventaja (`CONTENIDO.md` §10.2).
+- **Tirarlo:** mientras se cocina, un ingrediente mantiene E **3 s** en el aparato, y se pierde todo. Llega a los cinco desde el suelo; a los tres de la encimera, mirando hacia arriba.
+- **Vaciarlo:** antes de que empiece, el chef puede tirar lo que ha metido, también con E durante 3 s.
+
+Lo de dentro se ve, con el color de cada cosa, y un piloto dice si cocina (naranja) o si está a punto (verde). La Tarta cerrojo (huevo y harina) está dentro del Pastel camaleón: para hacer el pastel, primero va el pimiento o el queso.
 
 ---
 
@@ -394,7 +406,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 | Acción | Tecla | Regla |
 |---|---|---|
 | Coger | E | El objeto apuntado. El chef primero agarra: solo coge si no tiene a ningún ingrediente a tiro |
-| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1); las trampas, para ponerlas (§7.6); el cuchillo, para atacar al chef (§6.5); el aceite, el trapo y el soplete, para prender fuego, y el extintor, para apagarlo o derribar (§7.7). **[C]** Los demás no se usan todavía (§5.4 y §7) |
+| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1); las trampas, para ponerlas (§7.6); el cuchillo, para atacar al chef (§6.5); el aceite, el trapo y el soplete, para prender fuego, y el extintor, para apagarlo o derribar (§7.7); el pincho, para pinchar una pieza (§7.9), y los premios (§7.10). El chef, delante de un aparato, mete en él lo que lleva si es de algún plato (§6.6) |
 | Soltar | G | El activo cae medio metro por delante |
 | Lanzar | Clic der. | Se mantiene para cargar y se suelta para lanzar. La distancia crece en línea con el tiempo, hasta el máximo a los 3 s |
 | Cambiar | 1 a 5 y rueda | Elige el objeto activo |
@@ -494,7 +506,7 @@ Los ingredientes pueden dejar todo el mapa sin luz desde el **cuadro general**, 
 - **Los fogones se apagan** (`B3-D115`): si hay un fuego, se extingue igual que con el extintor, así que se cierra la salida de emergencia y pasan los 2 min de espera. Sin luz no se puede prender otro, pero sí echar aceite.
 - **Devolverla:** el chef mantiene E **8 s** en el cuadro.
 
-Todos leen que no hay luz: los ingredientes, qué se ha parado, y el chef, dónde se devuelve. **[C]** También se pararán las recetas del chef, sin perder lo cocinado (§10).
+Todos leen que no hay luz: los ingredientes, qué se ha parado, y el chef, dónde se devuelve. También se paran los platos del chef, sin perder lo cocinado (§6.6).
 
 ### 7.9 El veterano y sus misiones (`Veteran`)
 
@@ -514,7 +526,7 @@ Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a l
 | `bring_ingredients` | entrega a la vez los 2 ingredientes de receta pedidos |
 | `hit_chef_plate` | acierta al chef con un plato |
 | `stain_chef` | acierta al chef con un tomate o un huevo |
-| `trash_dish` | tira un plato que el chef está cocinando. **[C]** No se da hasta que haya recetas |
+| `trash_dish` | tira un plato que el chef está cocinando (§6.6) |
 | `egg_friend` | acierta a un compañero con un huevo |
 | `start_fire` | prende un fuego (§7.7) |
 | `cut_power` | corta la luz (§7.8) |
@@ -522,7 +534,7 @@ Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a l
 
 **El pincho:** con él en la mano y una de sus piezas en el otro hueco, el clic izquierdo la pincha. La pieza se gasta y se ve en el pincho, que se gasta al entregarlo. Lo que se gasta reaparece a los 60 s, menos los condimentos (§7.4), y el pincho vuelve vacío.
 
-`disable_trap` solo se da con una trampa puesta, y `egg_friend`, con otro ingrediente libre. Quien entrega la tercera recibe un premio (§7.10). Con la séptima del equipo, el mapa de la trampilla (§7.3).
+`disable_trap` solo se da con una trampa puesta; `trash_dish`, con un plato cocinándose, y `egg_friend`, con otro ingrediente libre. Quien entrega la tercera recibe un premio (§7.10). Con la séptima del equipo, el mapa de la trampilla (§7.3).
 
 ### 7.10 Los premios del veterano (`Prizes`)
 
@@ -592,6 +604,7 @@ Minimalista. Muestra solo:
 - Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
 - La mancha de un tomate o de un huevo, durante 2 s.
 - Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo y, para el chef, con qué tecla se lo come. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
+- Delante de un aparato: qué lleva dentro, qué plato se cocina y cuánto le falta, o si está a punto. Con algo en la mano, si el chef lo puede meter (§6.6).
 - En una trampa: la tecla que toca y lo que falta para salir. Con una en la mano, si el chef la puede poner ahí (§7.6).
 - Con un cuchillo en la mano, si alcanza al chef. Y para el chef, que está aturdido (§6.5).
 - Delante de un fogón, con el aceite o con algo que arda en la mano: qué haría la tecla o qué falta. Y a todos, que suena la alarma de incendios (§7.7).
@@ -860,6 +873,8 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Premios | `ham_knife_stun` | 4 (CERRADA) | s |
 | Premios | `ham_knife_cooldown` | 20 (CERRADA) | s |
 | Trampilla | `hatch_open_duration` | 30 (CERRADA) | s |
+| Platos | `cook_duration` | 60 (CERRADA) | s |
+| Platos | `dish_trash_hold` | 3 (CERRADA). También para vaciar un aparato | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -995,3 +1010,22 @@ Las misiones del veterano (§7.9), por su identificador. Solo las de traer algo 
 | `bring_skewer` | `tomato`, `meat`, `bell_pepper`, `cheese`, `garlic`, `onion`, `bread` | 3 |
 | `bring_condiment` | Los 8 condimentos | 1 |
 | `bring_ingredients` | Los 16 ingredientes de receta: `tomato`, `egg`, `meat`, `chickpeas`, `coffee`, `flour`, `bell_pepper`, `cheese`, `garlic`, `onion`, `pasta`, `bread`, `milk`, `chocolate`, `corn`, `butter` | 2 |
+
+### A.9 `RecipeData` (`data/recipes/*.tres`)
+
+Los platos del chef (§6.6), por su identificador: qué llevan (`ingredients`), en qué aparato (`appliance`) y en qué página del libro van (`difficulty`). Son CERRADOS (`B3-D101`).
+
+| Plato | Ingredientes | Aparato | Dificultad |
+|---|---|---|---|
+| Pastel camaleón (`chameleon_cake`) | `bell_pepper`, `cheese`, `egg`, `flour` | `oven` | Difícil |
+| Adobo relámpago (`quick_marinade`) | `vinegar`, `garlic`, `chili`, `salt` | `pot` | Difícil |
+| Chili de las prisas (`rush_chili`) | `chili`, `tomato`, `coffee`, `meat` | `pan` | Difícil |
+| Estofado de piel dura (`tough_stew`) | `meat`, `chickpeas`, `pepper`, `onion`, `rubber_band` | `pot` | Difícil |
+| Helado ignífugo (`fireproof_ice_cream`) | `milk`, `chocolate`, `egg` | `fridge` | Media |
+| Sopa de nariz fina (`keen_nose_soup`) | `garlic`, `onion`, `vinegar` | `pot` | Media |
+| Espaguetis larguiruchos (`long_spaghetti`) | `pasta`, `tomato`, `cheese` | `pot` | Media |
+| Caldo exprés (`express_broth`) | `onion`, `salt` | `pot` | Fácil |
+| Tarta cerrojo (`lock_tart`) | `flour`, `egg` | `oven` | Fácil |
+| Palomitas chivatas (`snitch_popcorn`) | `corn`, `butter` | `microwave` | Fácil |
+| Cruasán de pinche (`sous_croissant`) | `flour`, `butter` | `oven` | Fácil |
+| Fondue pegajosa (`sticky_fondue`) | `cheese`, `bread` | `microwave` | Fácil |
