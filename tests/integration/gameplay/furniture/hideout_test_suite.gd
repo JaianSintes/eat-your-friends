@@ -6,7 +6,6 @@ const HIDEOUT: PackedScene = preload("res://gameplay/furniture/hideout.tscn")
 const SIZE: Vector3 = Vector3(1.0, 0.7, 0.8)
 ## In front of the chef, that looks to -Z, with the ingredients in between.
 const PLACE: Vector3 = Vector3(0.0, 0.1, -1.6)
-const HIGH_PLACE: Vector3 = Vector3(0.6, 2.45, -1.6)
 const CHEF_INDEX: int = 1
 
 var _levels: Dictionary[Node, Node3D] = {}
@@ -46,19 +45,6 @@ func _create_furniture(place: Vector3 = PLACE, size: Vector3 = SIZE, doors: int 
 	return sessions
 
 
-func _leave(sessions: Array[Node]) -> void:
-	for session: Node in sessions:
-		_services_of(session).finish()
-		_levels[session].free()
-		session.call("leave")
-	for body: PlayerBase in _bodies.values():
-		body.free()
-	_bodies.clear()
-	for post: StationPost in _posts:
-		post.free()
-	_posts.clear()
-
-
 func _hide(sessions: Array[Node], index: int) -> void:
 	await _use(sessions, index, true, 0)
 	await _use(sessions, index, false, _id(sessions[index]))
@@ -85,26 +71,8 @@ func _all_show(sessions: Array[Node], is_open: bool, occupant: int) -> bool:
 	)
 
 
-func _prompts(sessions: Array[Node]) -> Array[String]:
-	var prompts: Array[String] = []
-	for session: Node in sessions:
-		prompts.append(_hideout(session).interactable.prompt.trim_prefix("INTERACT_HIDEOUT_"))
-	return prompts
-
-
-func _insides(sessions: Array[Node]) -> int:
-	var count: int = 0
-	for session: Node in sessions:
-		count += _hideout(session).find_children("*", "HideoutInside", false, false).size()
-	return count
-
-
 func _hideout(session: Node) -> Hideout:
 	return _levels[session].get_child(0) as Hideout
-
-
-func _leaf(session: Node) -> HideoutLeaf:
-	return _hideout(session).find_children("*", "HideoutLeaf", false, false)[0] as HideoutLeaf
 
 
 func _hideouts(session: Node) -> HideoutLink:

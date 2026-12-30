@@ -83,18 +83,6 @@ func accesses(zone: LevelZone, height: float, mask: int) -> PackedFloat64Array:
 	return widths
 
 
-## Free length ahead of a point, up to a limit.
-func free_length(from: Vector3, direction: Vector3, limit: float, mask: int) -> float:
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-		from, from + direction * limit, mask
-	)
-	var hit: Dictionary = _space.intersect_ray(query)
-	if hit.is_empty():
-		return limit
-	var place: Vector3 = hit["position"]
-	return from.distance_to(place)
-
-
 func is_free(shape: Shape3D, centre: Vector3, mask: int) -> bool:
 	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	query.shape = shape

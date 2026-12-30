@@ -90,10 +90,6 @@ func _ask(session: Node, target_id: int) -> void:
 	_service(session).request_grab.rpc_id(SessionLink.HOST_ID, target_id, 0.0)
 
 
-func _ask_to_place(session: Node, yaw: float = 0.0) -> void:
-	_service(session).request_place.rpc_id(SessionLink.HOST_ID, yaw)
-
-
 ## Enough for a message to arrive and its answer to come back.
 func _wait_for_the_host() -> void:
 	for _step: int in 6:

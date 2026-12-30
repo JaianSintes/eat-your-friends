@@ -36,10 +36,14 @@ Si dos documentos se contradicen, manda `DECISIONS.md`, después `GDD.md` en dis
 1. Una issue, una rama, un PR, en su propia copia (`builds/worktrees/<issue>`). Como mucho, un PR en revisión y una issue en desarrollo que no dependa de él.
 2. Antes de empezar, lee la issue, los apartados que enlaza y el estado de sus decisiones.
 3. Sigue el orden de los hitos (`GDD.md` §2.3). Si al actual solo le faltan comprobaciones del autor, puedes empezar el siguiente, nunca ir dos por delante.
-4. Escribe las reglas como clases puras con sus pruebas y después conéctalas a escenas y red.
-5. Si toca red, pruébalo con 2 o más instancias locales.
+4. Escribe las reglas como clases puras y después conéctalas a escenas y red.
+5. **Casi nunca escribas pruebas**, y no lances partidas automáticas, mediciones ni capturas en una issue: van una vez, al cerrar el hito (`CODING_GUIDELINES.md` §7).
 6. Repasa la definición de terminado (`CODING_GUIDELINES.md` §9.1) antes de abrir el PR.
 7. Abre el PR y lanza al agente revisor con la skill `close-pr`, sin esperar a la CI. Si lo fusiona, anota lo que deba probar el autor en la issue `Pending author checks`.
+
+## Mentalidad
+
+**Es un juego casual para jugar con amigos.** Un fallo no es grave: se encuentra jugando y se arregla cuando moleste. Ante la duda, lo simple y seguir con el juego. No blindes nada contra tramposos ni clientes modificados: el anfitrión decide las reglas para que todos vean lo mismo, no por seguridad.
 
 ## Si algo no está especificado
 
@@ -81,6 +85,7 @@ Desde la raíz del repositorio. En Linux, `python3`.
 | Recalcular la luz de la cocina, después de cambiar el nivel o sus lámparas. Abre el editor un momento (1 min) | `python tools/bake_light.py` |
 | Exportar para Windows a `builds/windows/` y comprobar que arranca (`--debug` para depuración) | `python tools/export.py` |
 
+- **Solo al cerrar un hito:** `measure.py`, `capture.py` y las partidas de `instances.py` (`--tour`, `--match`, `--tasks`, `--abilities` y `--rounds 2`).
 - **Skills:** `work-session` para una sesión larga sin supervisión, `start-issue` para empezar una issue, `close-pr` para terminarla y `add-asset` para cualquier asset.
 - **`tools/merge_pr.py` solo lo ejecuta el subagente `pr-reviewer`.** Un hook bloquea a los demás.
 - Godot puede terminar con código 0 aunque haya errores. No des nada por bueno sin `verify.py` o sin leer el registro.

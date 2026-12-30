@@ -49,13 +49,5 @@ func _slots(session: Node, player_id: int) -> Array[StringName]:
 	return ids
 
 
-## It charges for those seconds, and the message says others. Everything lands in some frames.
-func _throw(session: Node, look: Vector3, seconds: float, said: float = seconds) -> void:
-	_items(session).charge()
-	await _wait_for_the_host()
-	_now += seconds
-	_items(session).throw(look, said)
-
-
 func _note_drop(item: StringName, player_id: int, place: Vector3) -> void:
 	_drops.append([item, player_id, place])

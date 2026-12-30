@@ -33,19 +33,6 @@ func _id(session: Node) -> int:
 	return session.multiplayer.get_unique_id()
 
 
-## Whether the host accepts that speed on the flat for almost a second, from the origin. It
-## moves the clock.
-func _can_go_at(speed: float, sync: MovementSync, now: Array[float]) -> bool:
-	const STEPS: int = 27
-	var corrected: int = sync.corrections
-	sync.start_checking(Vector3.ZERO)
-	for step: int in STEPS:
-		now[0] += 1.0 / MovementSync.SENDS_PER_SECOND
-		var way: float = speed * (step + 1) / MovementSync.SENDS_PER_SECOND
-		sync.check(_state(now[0], Vector3.RIGHT * way))
-	return sync.corrections == corrected
-
-
 ## The character of a client in the machine of the host, which is the one that checks it.
 func _add_copy(host: Node, player_id: int) -> PlayerBase:
 	var player: PlayerBase = PLAYER.instantiate()

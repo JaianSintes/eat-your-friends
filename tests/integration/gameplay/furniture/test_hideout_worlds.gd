@@ -22,15 +22,12 @@ func before_test() -> void:
 	_hideouts.clear()
 
 
-## A locker, a cupboard and a drawer, used from several places without stopping.
-func test_the_chef_gets_out_of_the_door_that_it_opens_on_its_way(
-	doors: int, metres: float, _test_parameters: Array = [[1, 1.0], [1, 0.7], [2, 0.9], [0, 1.2]]
-) -> void:
-	var sessions: Array[Node] = await _create_worlds(doors)
+func test_the_chef_gets_out_of_the_door_that_it_opens_on_its_way() -> void:
+	var sessions: Array[Node] = await _create_worlds(1)
 	var chef: Chef = _chefs[1]
 	var keys: PlayerIntent = (chef.input as FixedInput).keys
 	keys.direction = AHEAD
-	assert_bool(await _until(func() -> bool: return _way_of(chef) <= metres)).is_true()
+	assert_bool(await _until(func() -> bool: return _way_of(chef) <= 0.7)).is_true()
 	_open(sessions[1])
 	await _wait(SECOND * 2)
 	assert_bool(_hideouts[0].is_open and _hideouts[1].is_open).is_true()
@@ -39,27 +36,6 @@ func test_the_chef_gets_out_of_the_door_that_it_opens_on_its_way(
 	assert_float(_way_of(chef)).is_greater(FREE)
 	assert_float(_way_of(_chefs[0])).is_greater(FREE)
 	assert_int(chef.sync.corrections).is_equal(0)
-
-
-## With the door open for a while, a modified client does not go through it, not even after
-## leaning on it.
-func test_who_is_not_on_its_way_does_not_go_through_an_open_door() -> void:
-	var sessions: Array[Node] = await _create_worlds(0)
-	var chef: Chef = _chefs[1]
-	var keys: PlayerIntent = (chef.input as FixedInput).keys
-	keys.direction = AHEAD
-	assert_bool(await _until(func() -> bool: return _way_of(chef) <= FREE)).is_true()
-	keys.direction = Vector2.ZERO
-	await _wait(SECOND)
-	_open(sessions[1])
-	await _wait(SECOND)
-	assert_bool(_hideouts[0].is_open).is_true()
-	keys.direction = AHEAD
-	await _wait(SECOND * 3)
-	var inside: Vector3 = PLACE + Vector3(0.0, -0.1, 0.4)
-	assert_float(_way_of(chef)).is_greater(0.8)
-	assert_bool(_chefs[0].probe.fits_at(_chefs[0].global_position)).is_true()
-	assert_bool(_chefs[0].probe.fits_at(inside)).is_false()
 
 
 func _create_worlds(doors: int) -> Array[Node]:

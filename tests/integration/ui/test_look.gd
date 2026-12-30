@@ -62,47 +62,6 @@ func test_nothing_is_cut_in_any_language() -> void:
 			)
 
 
-func test_everything_is_written_with_the_font_of_the_game() -> void:
-	var font: Font = load(GameConfig.FONT)
-	for id: String in SCREENS:
-		for text: Node in _open(id).find_children("*", "", true, false):
-			if text is Label or text is Button or text is LineEdit:
-				var used: FontVariation = (text as Control).get_theme_font(&"font")
-				assert_object(used.base_font).is_same(font)
-
-
-## Colours, fonts and sizes are only in the theme: a scene can only separate things.
-func test_no_scene_has_a_look_of_its_own() -> void:
-	for folder: String in ["credits", "hud", "lobby", "menus", "results", "settings"]:
-		for file: String in DirAccess.get_files_at("res://ui/%s" % folder):
-			if file.ends_with(".tscn"):
-				var text: String = FileAccess.get_file_as_string("res://ui/%s/%s" % [folder, file])
-				for own: String in ["theme_override_colors", "theme_override_font"]:
-					assert_bool(text.contains(own)).override_failure_message(file).is_false()
-
-
-func test_the_sprint_is_seen_only_while_some_is_missing() -> void:
-	var data: CharacterData = GameConfig.characters[GameConfig.INGREDIENT]
-	var player: PlayerBase = auto_free(
-		(load("res://entities/player_base/player_base.tscn") as PackedScene).instantiate()
-	)
-	player.data = data
-	add_child(player)
-	var bar: StaminaBar = auto_free(
-		(load("res://ui/hud/stamina_bar.tscn") as PackedScene).instantiate()
-	)
-	add_child(bar)
-	bar.watch(player)
-	bar._process(0.0)
-	assert_bool(bar.visible).is_false()
-	player.stamina.advance(data.stamina_duration * 0.5, true, true)
-	bar._process(0.0)
-	assert_bool(bar.visible).is_true()
-	assert_float(bar.value).is_equal_approx(0.5, 0.01)
-	bar.stop()
-	assert_bool(bar.visible).is_false()
-
-
 func _open(id: String) -> Control:
 	var screen: Control = auto_free((load(FOLDER % id) as PackedScene).instantiate())
 	add_child(screen)

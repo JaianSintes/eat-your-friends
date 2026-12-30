@@ -16,7 +16,7 @@ Start issue $ARGUMENTS. If there is no number, take the next one: see `work-sess
    - CERRADA: follow it. To change it, it is a question for the author, with a `decision-change` issue.
    - If two documents contradict each other, follow the order in `CLAUDE.md` and record it in the issue.
 6. **Worktree.** `git worktree add builds/worktrees/<issue> -b <feat|fix|chore|docs>/<issue>-<slug> origin/main`, from the main checkout, and `python tools/setup.py` inside it. Work only there. The main checkout, the first one of `git worktree list`, stays clean and on `main`: the merge barrier runs from it.
-7. **Plan.** Write it as a comment in the issue and go on, without waiting: what you will build, which files, which tests and what only they can check. Rules go first, as pure classes with tests (`docs/CODING_GUIDELINES.md` §7), then scenes and network.
+7. **Plan.** Write it as a comment in the issue and go on, without waiting: what you will build, which files and what only they can check. Rules go first, as pure classes, then scenes and network. Most issues add no test: `docs/CODING_GUIDELINES.md` §7.1 says when one is worth it.
 
 **Questions for the author never stop the session.** Open an issue (`question` or `decision-change`) with the label `needs-author`, the options and your recommendation. Leave out only the part that depends on it, or go on with another issue. Never use a dialog to ask during unattended work.
 

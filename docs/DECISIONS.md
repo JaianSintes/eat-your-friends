@@ -90,7 +90,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B2-D27 | Contenido de la cocina en gris | Cinco huecos para ingredientes, todos entre dos zonas. Tres rampas: dos en el muelle del callejón y una en la tarima del comedor. Hay un interruptor cerca de cada esquina del mapa. Tarima, muelle y rampas son suelo, así que cuentan como muro | INICIAL | GDD §8.1 | Asistente | 2026-12-23 |
 | B2-D28 | Reparto | El anfitrión sortea al empezar el chef y los ingredientes de quien no ha elegido. Quien juega solo en depuración es un ingrediente | INICIAL | GDD §2.2, TECH_SPEC §7.5 | Asistente | 2026-12-23 |
 | B2-D29 | Detalles de la sala | El anfitrión siempre cuenta como listo, porque es quien empieza. Estar listo no impide cambiar de ingrediente ni de idea sobre ser chef. Tras una partida hay que volver a decir que se está listo, y lo demás se conserva. En depuración, con menos de 4 jugadores no hace falta que nadie esté listo | INICIAL | GDD §2.2, §8.4 | Asistente | 2026-12-24 |
-| B2-D30 | Hito «Contenido» | Va entre M7 y M8 sin renumerar los demás, se etiqueta `v0.8.5` y sigue el orden de `CONTENIDO.md` §0.3. Se cierra cuando se cumplen los criterios de su §15, cada uno con su prueba automática, y el autor lo ha jugado | A CONFIRMAR | CONTENIDO §0.3 | Asistente | 2026-12-29 |
+| B2-D30 | Hito «Contenido» | Va entre M7 y M8 sin renumerar los demás, se etiqueta `v0.8.5` y sigue el orden de `CONTENIDO.md` §0.3. Se cierra cuando se cumplen los criterios de su §15 y el autor lo ha jugado | A CONFIRMAR | CONTENIDO §0.3 | Asistente | 2026-12-30 |
 
 ## Bloque 3 · Mecánicas
 
@@ -407,7 +407,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B8-D13 | Fusión | La hace un agente revisor distinto de quien escribe, con CI en verde. **Excepciones modificadas por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D14 | Quién fusiona las excepciones | El autor, a mano, en la web de GitHub. **Sustituida por B8-D16** | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D15 | Protección de main | Solo barreras locales, sin plan de pago de GitHub | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-22 |
-| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR. Solo la barrera de fusión, los hooks y la CI exigen dos revisiones independientes. Solo impiden fusionar los problemas graves; los menores se anotan. El revisor no repite `verify.py`, y en `main` no se repiten las pruebas. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §6 y §9.5 | Autor | 2026-12-27 |
+| B8-D16 | Trabajo sin supervisión | El revisor fusiona todos los PR. Solo la barrera de fusión, los hooks y la CI exigen dos revisiones independientes. Solo impiden fusionar los problemas graves: lo que impide jugar o estropearía casi todas las partidas. Los menores se anotan si se notan jugando. El revisor no repite `verify.py`, y en `main` no se repiten las pruebas. Un PR se aparta tras cinco rondas rechazadas. Lo que solo decide el autor se pregunta en una issue, sin detener la sesión | CERRADA | CODING_GUIDELINES §6 y §9.5 | Autor | 2026-12-30 |
 | B8-D17 | Permisos | Modo automático de Claude Code, sin reglas que pregunten. La autorización para fusionar está en los ajustes personales del autor | CERRADA | CODING_GUIDELINES §9.5 | Autor | 2026-12-22 |
 | B8-D18 | Qué se deniega siempre | El push a `main`, el push forzado, saltarse los hooks, `gh pr merge` y borrar el repositorio. Del resto decide el modo automático | INICIAL | CODING_GUIDELINES §9.5 | Asistente | 2026-12-22 |
 | B8-D19 | Límites del hook de comandos | Se aceptan como límite conocido: hay formas de escribir un comando que no reconoce | CERRADA | CODING_GUIDELINES §5 | Autor | 2026-12-23 |
@@ -417,9 +417,9 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | ID | Decisión | Valor | Estado | Documento | Decide | Fecha |
 |---|---|---|---|---|---|---|
 | B9-D01 | Framework | gdUnit4 6.2.3, con gdtoolkit 4.8.0. Comprobados en M0 con Godot 4.7.2 | INICIAL | TECH_SPEC §2 | Autor | 2026-12-22 |
-| B9-D02 | Cobertura | Reglas y datos, automáticas; lo sensorial, a mano | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-18 |
+| B9-D02 | Cobertura | Pocas pruebas automáticas: solo de lo frágil o de lo que es muy probable que falle e impida jugar. Lo demás, jugando. El tope de 100 lo pone el asistente y es INICIAL | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-30 |
 | B9-D03 | Pruebas de red | Transporte local; Steam real en hitos | CERRADA | TECH_SPEC §7.1 | Autor | 2026-12-18 |
-| B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07.** Quien escribe el PR comprueba todas; solo impide fusionar lo que B8-D16 considera grave | CERRADA | CODING_GUIDELINES §9.1 y §9.5 | Autor | 2026-12-27 |
+| B9-D04 | Definición de terminado | Seis comprobaciones. **Ampliada a siete por B9-D07.** La quinta ya no pide probar con instancias locales, sino no añadir pruebas ni protecciones de más. Quien escribe el PR comprueba todas; solo impide fusionar lo que B8-D16 considera grave | CERRADA | CODING_GUIDELINES §9.1 y §9.5 | Autor | 2026-12-30 |
 | B9-D05 | Playtests | Con amigos al cierre de cada hito, desde M2 (ver B2-D22). **Excepciones del autor, solo para estos hitos:** una partida con la 0.4.0 vale para M2 y M3 (#111), y la del 2026-12-25, para M4 y M5 (#165) | CERRADA | GDD §12 | Autor | 2026-12-18 |
 | B9-D06 | Rendimiento | Escena de referencia en cada hito | CERRADA | TECH_SPEC §11.3 | Autor | 2026-12-18 |
 | B9-D07 | Séptima comprobación | Todo asset nuevo, con ficha y en CREDITS.md | CERRADA | CODING_GUIDELINES §9.1 | Autor | 2026-12-22 |
@@ -427,6 +427,8 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | B9-D09 | Plantilla de playtest | Tabla por partida y preguntas del hito | INICIAL | CODING_GUIDELINES §9.4 | Asistente | 2026-12-22 |
 | B9-D10 | Avisos de GDScript | Los activos por defecto y los de tipado cuentan como errores, salvo `inferred_declaration` | INICIAL | CODING_GUIDELINES §6 | Asistente | 2026-12-22 |
 | B9-D11 | Avisos inevitables del motor | Lista corta de ignorados, con versión y motivo; la comprobación no se relaja | CERRADA | CODING_GUIDELINES §6 | Autor | 2026-12-22 |
+| B9-D12 | Mentalidad | Es un juego casual: los fallos son normales, se encuentran jugando y se arreglan cuando molestan. En cada issue, solo `verify.py`. Las partidas con 5 instancias, el rendimiento y las capturas, una vez al cerrar el hito | CERRADA | CODING_GUIDELINES §7 | Autor | 2026-12-30 |
+| B9-D13 | Tramposos | No se prueba ni se blinda nada contra tramposos ni clientes modificados. El anfitrión sigue decidiendo las reglas, para que todos vean lo mismo | CERRADA | CODING_GUIDELINES §2 y §7, TECH_SPEC §7.3 | Autor | 2026-12-30 |
 
 ## Bloque 10 · Documentación
 
@@ -527,5 +529,9 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-29 | B6-D28 | Solo se llevaba el fusible | El fusible es un objeto más, y todos se llevan, se sueltan y se lanzan igual | Hito «Contenido» (#257) |
 | 2026-12-29 | B7-D10 | Los disfraces usaban del 1 al 4 | Del 6 al 9, de forma provisional: el 1 al 5 son los huecos de objetos | Hito «Contenido» (#257) |
 | 2026-12-29 | B4-D30, B4-D36, B4-D43 | Al fallar, el chef abrazaba el aire a la vista de todos, y se reservaba un sonido | Un agarre que falla no se ve ni se oye | Consecuencia de `B3-D13` (#261) |
+| 2026-12-30 | B9-D02 | Reglas y datos, automáticas; una prueba por cada fallo corregido | Solo lo frágil o muy probable, con un tope de 100. Quedan unas 70 de 1153 | Es un juego casual entre amigos y las pruebas se llevaban casi la mitad del tiempo (#287) |
+| 2026-12-30 | B9-D04 | La quinta comprobación pedía probar la red con 2 o más instancias locales | Pide no añadir pruebas ni protecciones de más | Es un juego casual entre amigos y las pruebas se llevaban casi la mitad del tiempo (#287) |
+| 2026-12-30 | B8-D16 | Impedía fusionar todo fallo que notaría un jugador normal | Solo lo que impide jugar o estropearía casi todas las partidas | Es un juego casual entre amigos y las pruebas se llevaban casi la mitad del tiempo (#287) |
+| 2026-12-30 | B2-D30 | Cada criterio de `CONTENIDO.md` §15, con su prueba automática | Sin prueba obligatoria | Es un juego casual entre amigos y las pruebas se llevaban casi la mitad del tiempo (#287) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.

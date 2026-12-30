@@ -44,8 +44,8 @@ Se sigue la guía de estilo oficial de GDScript.
 5. **Los eventos globales** solo se declaran en `EventBus`, con datos tipados, y la lista de `TECH_SPEC.md` §6 se actualiza en el mismo PR.
 6. **Un script no pasa de unas 300 líneas.** Si pasa, se divide en componentes.
 7. **Ningún número de balance ni texto visible en el código.** Sí se admiten constantes técnicas sin efecto en el juego.
-8. **Las reglas de juego no dependen de nodos.** Reciben el tiempo como parámetro, para poder probarlas.
-9. **Los errores no se callan.** Todo lo que venga de la red, de un archivo o de Steam se valida, y un fallo se registra.
+8. **Las reglas de juego no dependen de nodos.** Reciben el tiempo como parámetro.
+9. **Los errores no se callan.** Un fallo de la red, de un archivo o de Steam se registra y no cierra el juego. No hace falta más: **no se blinda nada contra tramposos ni clientes modificados** (`B9-D13`).
 10. **Los comentarios explican el porqué**, no el qué. Un `TODO` lleva siempre un número de issue.
 
 **Orden dentro de un script:** `class_name` y `extends`, comentario de documentación, señales, enums, constantes, variables exportadas, públicas, privadas, `@onready`, métodos del motor, métodos públicos, métodos privados.
@@ -165,35 +165,40 @@ La CI no tiene Steam ni GPU. El proyecto debe abrirse y pasar las pruebas sin el
 
 ## 7. Pruebas
 
-### 7.1 Obligatorias y automáticas
+**Esto es un juego casual para jugar con amigos, no una aplicación en producción.** Un fallo no hace daño a nadie: es normal que aparezcan, se encuentran jugando y se arreglan cuando molestan. El tiempo va al juego (`B9-D12`).
 
-| Área | Qué se prueba |
+### 7.1 Cuándo se escribe una prueba automática
+
+Solo si se cumple una de las dos:
+
+- **Es frágil:** otro cambio la romperá con facilidad y sin que se note enseguida.
+- **Es muy probable que falle en el futuro**, y si falla no se puede jugar o terminar una partida.
+
+Si hay dudas, no se escribe. Lo normal es que una issue **no añada ninguna**, y que una mecánica nueva e importante tenga una o dos.
+
+**No se escribe una prueba:**
+
+- por cada fallo corregido, por cada regla ni por cada criterio de aceptación;
+- de animaciones, cámara, sonidos, interfaz o detalles de una habilidad;
+- de trampas, clientes modificados o mensajes inventados;
+- de casos raros, o de algo que otra prueba ya recorre.
+
+**Tope: 100 pruebas del juego.** Una prueba que estorba, tarda más de 5 s o repite lo que ya prueba otra, se borra en el mismo PR, sin pedir permiso. Si una regla cambia, su prueba se cambia o se borra.
+
+### 7.2 Cuándo se comprueba cada cosa
+
+| Cuándo | Qué |
 |---|---|
-| Final de partida | Todas las filas de la tabla de finales de `GDD.md` §3.3 |
-| Capturas | Límites de 2 y 3, macerado de 90 s, rescate, último en juego, nadie libre |
-| Hambre | Umbrales y valores de cada fase |
-| Tareas y salida | Progreso, reinicio de los interruptores, objeto caído, apertura y cierre |
-| Último superviviente | Inicio, revelado cada 10 s, victoria, captura y escape |
-| Desconexiones | Ingrediente, chef y anfitrión, en cada fase |
-| Asignación | Chef según preferencias, ingredientes sin repetir |
-| Agarre y olfato | Distancia, ángulo, altura, muro y mueble |
-| Datos | Todos los campos del Anexo A existen y están en un rango válido |
-| Nivel | Mínimos por grupo y distancias de recorrido |
-| Red | El anfitrión rechaza peticiones no válidas. Partida corta con 2 instancias locales |
+| **En cada issue** | `python tools/verify.py`, una vez, antes de abrir el PR. Tarda alrededor de un minuto y ya abre 5 instancias en una sala. Mientras se trabaja, solo las pruebas de lo que se toca, si las hay |
+| **Una vez, al cerrar el hito** | Las cinco partidas con 5 instancias (`--tour`, `--match`, `--tasks`, `--abilities` y `--rounds 2`), la medición de rendimiento y las capturas de animaciones y escenas |
+| **El autor, jugando** | Movimiento, ambiente, gráficos, sonido, diversión y todo lo que use Steam real |
 
-### 7.2 A mano
-
-Sensación de movimiento, ambiente, gráficos, sonido, diversión y todo lo que use Steam real.
+En una issue no se lanzan partidas automáticas, mediciones ni capturas. La única excepción son las imágenes que el autor necesita para aprobar un modelo (§10.5). Lo que falle al cerrar el hito se arregla entonces.
 
 ### 7.3 Normas
 
-- Archivo `test_<clase>.gd`, en la misma estructura que el código.
-- Cada prueba comprueba una regla y su nombre la describe.
-- Los sorteos usan una semilla fija y las reglas reciben el tiempo: ninguna prueba espera segundos reales. Hay tres excepciones:
-  - Las que recorren el nivel con el motor aceleran el tiempo (`Engine.time_scale` y los pasos de física, en la misma proporción).
-  - Las que mueven un personaje en una sala de pruebas dan los pasos de física que necesite, a ritmo normal y sin pasar de 5 s.
-  - Las que unen varias sesiones esperan a que lleguen los mensajes. Un plazo fijo, para comprobar que algo no pasa, dura menos de 1 s.
-- Todo fallo corregido añade una prueba que lo reproduce.
+- Archivo `test_<clase>.gd`, en la misma estructura que el código. El nombre de la prueba dice qué comprueba.
+- Los sorteos usan una semilla fija y las reglas reciben el tiempo. Ninguna prueba espera segundos reales, salvo las que mueven un personaje o unen varias sesiones.
 
 ---
 
@@ -262,13 +267,13 @@ Quien escribe un PR comprueba las siete antes de abrirlo. Qué impide fusionarlo
 2. La CI pasa.
 3. No hay errores ni avisos nuevos en la consola de Godot.
 4. No hay números de balance en el código ni textos sin traducir.
-5. Si toca red, se ha probado con 2 o más instancias locales.
+5. No añade pruebas, comprobaciones ni protecciones que no pida §7.1.
 6. Si añade o cambia una decisión, está en `DECISIONS.md`.
 7. **Si añade un asset, tiene ficha. Si es de terceros, además, está en `CREDITS.md`.**
 
 ### 9.2 Cierre de un hito
 
-Se cumple su criterio de `GDD.md` §2.3, está resuelta la issue `Minor review findings`, `verify.py` pasa sobre `main`, pasa la medición de rendimiento (`TECH_SPEC.md` §11.3), se ha hecho el playtest (desde M2) y se crea la etiqueta de versión.
+Se cumple su criterio de `GDD.md` §2.3, se ha repasado la issue `Minor review findings` y se ha arreglado lo que moleste al jugar, `verify.py` pasa sobre `main`, pasan las cinco partidas con 5 instancias (§7.2) y la medición de rendimiento (`TECH_SPEC.md` §11.3), se han mirado las capturas de lo nuevo, se ha hecho el playtest (desde M2) y se crea la etiqueta de versión.
 
 ### 9.3 Cambios de decisiones
 
@@ -303,14 +308,14 @@ El agente trabaja en sesiones largas **sin esperar al autor** (`B8-D16`). Quien 
 
 | Grave: impide fusionar | Menor: se anota y se fusiona |
 |---|---|
-| Un fallo que notaría un jugador normal | Papeleo: la descripción del PR, evidencias que faltan, la redacción de un documento |
-| Falta algo que pide la issue | Casos muy raros, que necesitan varias casualidades a la vez |
-| Se rompe una regla inviolable de `CLAUDE.md` | Trampas que exigen un cliente modificado |
-| CI en rojo, errores nuevos en la consola, o pruebas y comprobaciones debilitadas sin un buen motivo | Estilo y otras mejoras |
+| Un fallo que impide jugar o terminar una partida, o que estropearía casi todas | Papeleo: la descripción del PR, evidencias que faltan, la redacción de un documento |
+| Falta algo que pide la issue | Los demás fallos: se encuentran jugando y se arreglan cuando molestan |
+| Se rompe una regla inviolable de `CLAUDE.md` | Pruebas que faltan. Las trampas y los clientes modificados ni se anotan |
+| CI en rojo o errores nuevos en la consola | Estilo y otras mejoras |
 | Una herramienta o una regla deja de funcionar, o deja pasar por accidente un cambio sin revisión o sin CI | |
 | Un documento dice algo falso sobre cómo funciona el juego | |
 
-Los menores que valga la pena arreglar van a la issue fija `Minor review findings`, y se resuelven juntos antes de cerrar el hito.
+Los menores que se notarían jugando van a la issue fija `Minor review findings`, y se repasan juntos antes de cerrar el hito. El revisor nunca pide pruebas nuevas: solo dice si alguna sobra.
 
 **El revisor no repite `verify.py`:** la CI en verde ya lo demuestra. Solo ejecuta código para confirmar una sospecha concreta. Empieza a la vez que la CI, y espera a que termine antes de decidir.
 

@@ -46,10 +46,6 @@ func _scene() -> PackedScene:
 	return PLAYER
 
 
-func _is_held_at(place: Vector3) -> bool:
-	return _player.probe.is_held_at(place)
-
-
 func _start(place: Vector3) -> void:
 	_player.teleport(place)
 	if not _player.is_local:

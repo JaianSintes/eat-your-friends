@@ -181,9 +181,9 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 | `disguise_lookalike` | Objetos parecidos a los disfraces | 1 en cada zona |
 | `zone` | Volúmenes que dan nombre a cada zona | 6 |
 
-Una prueba automática comprueba estos mínimos y las distancias de recorrido del Anexo A.
+Una prueba automática comprueba estos mínimos.
 
-Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de 0,75 m de un muro, que queda a su espalda (−Z). El objeto se coloca con esa orientación, y el jugador lo usa desde +Z. `test_task_places.gd` lo comprueba en todos los puntos posibles.
+Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de 0,75 m de un muro, que queda a su espalda (−Z). El objeto se coloca con esa orientación, y el jugador lo usa desde +Z.
 
 ### 5.5 Interacción
 
@@ -274,7 +274,7 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
   - `SeenFromInside` quita de la malla la parte que va con la cabeza. En los ingredientes, que no tienen cuello, es todo el cuerpo menos brazos y piernas. Tampoco da sombra: taparía la linterna propia.
   - El espectador usa lo mismo en el cuerpo de quien sigue. En el disfraz no hay cabeza, y la cámara se queda en `Head`.
 - **Lo que se lleva en la mano** (`HoldingArm`). Otro modificador lleva el brazo derecho hasta el objeto y, si no llega, lo estira. Su dueño lo ve más lejos de los ojos que los demás, y delante de las paredes.
-- **Agachado** (`Squat`, `B4-D44`). Un modificador del esqueleto baja e inclina el cuerpo entero, sin escalarlo, y coloca pies y manos en el suelo después de la animación, que sigue dando los pasos. Cada personaje tiene su `SquatPose` en `entities/player_base/squats/`: es solo para la vista, y no son valores de balance. Si el modelo o la altura de los huecos cambian, `test_squat.gd` mide con los vértices si algo asoma por el dintel.
+- **Agachado** (`Squat`, `B4-D44`). Un modificador del esqueleto baja e inclina el cuerpo entero, sin escalarlo, y coloca pies y manos en el suelo después de la animación, que sigue dando los pasos. Cada personaje tiene su `SquatPose` en `entities/player_base/squats/`: es solo para la vista, y no son valores de balance. Si el modelo o la altura de los huecos cambian, hay que mirar que nada asome por el dintel.
 - **Tumbado.** Quien rueda o ha sido derribado va atravesado en su camino y gira lo mismo que avanza, mire donde mire su jugador. Cada máquina lo calcula con lo que ve avanzar. Tarda 0,2 s en caer y en levantarse, sin saltos.
 - **Cuerpo inerte** (`LimpLimbs`, `B3-D67`). Brazos y piernas de un derribado son palos que cuelgan del cuerpo, caen y chocan con el nivel. Lo calcula cada máquina sobre el esqueleto, después de la animación, y es solo para la vista: no ocupa sitio ni viaja por la red. No son huesos físicos de Godot, que serían diez cuerpos más por derribado.
 - **Material.** Uno para todos, `character_material.tres`: `character_toon` con el contorno en su siguiente pasada (§11.2). El color va en los vértices, y su alfa es la parte del contorno que lleva cada pieza: los ojos, menos que el cuerpo.
@@ -392,7 +392,7 @@ Nombres de los RPC (`B6-D17`):
 | `sync_` | Continuo | No | `sync_movement` |
 
 - **Los RPC solo se declaran en `network/` y `gameplay/`** (`B6-D16`). Los componentes de `core/`, `entities/`, `abilities/`, `voice/` y `ui/` se comunican por señales con los nodos de red. El sincronizador de movimiento es un componente de `network/` que se añade a la escena del jugador. El nodo de red de las habilidades cuelga de la sesión, como los demás servicios de la partida (§5.10).
-- El anfitrión comprueba siempre quién envía, su rol, su estado, la distancia y el enfriamiento. Una petición no válida se ignora y se registra.
+- El anfitrión comprueba siempre quién envía, su rol, su estado, la distancia y el enfriamiento. Una petición no válida se ignora y se registra. **Es para que todos vean la misma partida, no contra tramposos** (`B9-D13`): no se añaden más comprobaciones contra clientes modificados, y las que hay se pueden simplificar si molestan a quien juega bien.
 - El anfitrión también juega: sus peticiones siguen el mismo camino que las de un cliente.
 - **Un cliente solo habla con el anfitrión** (`B5-D27`). La retransmisión de Godot entre clientes está desactivada: lo que otro deba saber lo reenvía el anfitrión.
 
@@ -437,10 +437,10 @@ Lo autorizado son metros, no velocidad (`B6-D30`): solo los gasta quien pasa del
   - El cliente cuenta ese sitio como su último apoyo: así, quien salta nada más volver no se corrige otra vez.
   - Los demás ven al jugador en ese sitio, obedezca o no.
 - **Medirlo:** `python tools/instances.py 5 --latency 150 --jitter 20 --measure 10`. Todos recorren una ruta fija, y falla si alguien ve a otro parado más del 1 % de los fotogramas o si se corrige un movimiento válido.
-- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina, usan el timbre de prueba y cogen y lanzan uno de los objetos que lo rodean, unas en un sentido y otras en el contrario. Es una partida sin chef (`--local-no-chef`, solo en depuración): la ruta empieza en el comedor. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona, el timbre o el lanzamiento. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, `test_tour.gd` avisa de que está cortada.
-- **Jugar una partida entera:** `python tools/instances.py 5 --latency 150 --jitter 20 --match`. El chef captura a la patata, la zanahoria la rescata, y después caen los cuatro. Falla si falta una captura, un rescate o una eliminación, si no gana el chef, si las cinco instancias no ven lo mismo y en el mismo orden, o por lo mismo que `--measure`. Tarda menos de un minuto. El reparto se sortea, así que el chef unas veces es el anfitrión y otras un cliente. Es otra ruta fija (`levels/dev/match_route.gd`): cada personaje tiene sus pasos y solo espera a lo que avisa el anfitrión, nunca busca a nadie. `test_match_route.gd` avisa si está cortada.
+- **Recorrer el nivel:** con `--tour` en lugar de `--measure`, las cinco instancias pasan por las seis zonas de la cocina, usan el timbre de prueba y cogen y lanzan uno de los objetos que lo rodean, unas en un sentido y otras en el contrario. Es una partida sin chef (`--local-no-chef`, solo en depuración): la ruta empieza en el comedor. Tarda un minuto, comprueba lo mismo y falla si a alguna le falta una zona, el timbre o el lanzamiento. Es una ruta fija de teclas (`levels/dev/tour_input.gd`): si cambia el nivel, puede quedar cortada, y se ve al lanzarla.
+- **Jugar una partida entera:** `python tools/instances.py 5 --latency 150 --jitter 20 --match`. El chef captura a la patata, la zanahoria la rescata, y después caen los cuatro. Falla si falta una captura, un rescate o una eliminación, si no gana el chef, si las cinco instancias no ven lo mismo y en el mismo orden, o por lo mismo que `--measure`. Tarda menos de un minuto. El reparto se sortea, así que el chef unas veces es el anfitrión y otras un cliente. Es otra ruta fija (`levels/dev/match_route.gd`): cada personaje tiene sus pasos y solo espera a lo que avisa el anfitrión, nunca busca a nadie.
 - **Hacer las tareas y escapar:** `python tools/instances.py 5 --latency 150 --jitter 20 --tasks`. Los ingredientes completan las cuatro tareas, la salida se abre y escapan los cuatro; el chef no se mueve. Falla si falta una tarea, si nadie escapa, si las cinco instancias no ven lo mismo y en el mismo orden, o por lo mismo que `--measure`. Tarda un minuto. Es otra ruta fija (`levels/dev/task_route.gd`), así que el anfitrión usa siempre el mismo sorteo de tareas (`--local-seed=N`, solo en depuración). `test_task_route.gd` avisa si está cortada o si el sorteo ya no da los mismos sitios.
-- **Usar las habilidades:** `python tools/instances.py 5 --latency 150 --jitter 20 --abilities`. Es la partida de `--match`, y además el Filete embiste a la Patata, la Seta se camufla, el chef huele a los cuatro, la Patata rueda y la Zanahoria busca a quien macera. Falla por lo mismo que `--match`, si falta un uso, si la embestida no empuja a nadie o si las posiciones no llegan solo al chef. Tarda menos de un minuto. Es otra ruta fija (`levels/dev/ability_route.gd`), y `test_match_route.gd` avisa también si está cortada.
+- **Usar las habilidades:** `python tools/instances.py 5 --latency 150 --jitter 20 --abilities`. Es la partida de `--match`, y además el Filete embiste a la Patata, la Seta se camufla, el chef huele a los cuatro, la Patata rueda y la Zanahoria busca a quien macera. Falla por lo mismo que `--match`, si falta un uso, si la embestida no empuja a nadie o si las posiciones no llegan solo al chef. Tarda menos de un minuto. Es otra ruta fija (`levels/dev/ability_route.gd`).
 - **Jugar varias partidas seguidas:** `python tools/instances.py 5 --latency 150 --jitter 20 --rounds 2`. Las cinco eligen en la sala, juegan la partida de `--match`, vuelven y juegan otra con un personaje distinto cada una. Falla por lo mismo que `--match`, en cada partida, o si alguien no recibe lo que había elegido. Tarda un minuto. En la sala decide `levels/dev/lobby_route.gd`, siempre igual.
 
 ### 7.5 Desconexiones
@@ -455,7 +455,7 @@ Se aplican las reglas de `GDD.md` §3.4. Un jugador sin respuesta durante `disco
 
 Los resultados son `escaped`, `survived`, `cooked` y `disconnected` para los ingredientes, y `banquet` o `hungry` para el chef.
 
-**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. La partida se carga por piezas, unas pocas en cada fotograma (`GradualScene`, `B5-D43`): entre una y otra se envían las señales de vida, así que un PC lento dispone de todo ese plazo. Solo una pieza que tarde ella sola más de `disconnect_timeout` lo cortaría. Godot no dice qué escenas precarga un script, así que `SceneRouter` da la lista (`HIDDEN_IN_THE_MATCH`), con los dos scripts que más tardan, y una prueba avisa si falta una escena o uno de esos dos. La pieza mayor es la quinta parte de la carga; sin la lista, casi la mitad. Los modelos de los personajes no están en ella: se cargan al abrir el juego, con sus datos.
+**Inicio de la partida** (`B5-D33`). Cada jugador avisa al anfitrión con `request_loaded` cuando su partida está lista. Hasta que el anfitrión responde `notify_everybody_loaded`, puede mirar pero no moverse, y ve un aviso. Quien no avisa en `load_timeout` se desconecta y los demás empiezan. El anfitrión no tiene límite: sin él no hay partida. La partida se carga por piezas, unas pocas en cada fotograma (`GradualScene`, `B5-D43`): entre una y otra se envían las señales de vida, así que un PC lento dispone de todo ese plazo. Solo una pieza que tarde ella sola más de `disconnect_timeout` lo cortaría. Godot no dice qué escenas precarga un script, así que `SceneRouter` da la lista (`HIDDEN_IN_THE_MATCH`), con los dos scripts que más tardan. Si falta una, la partida carga igual, pero con un tirón. La pieza mayor es la quinta parte de la carga; sin la lista, casi la mitad. Los modelos de los personajes no están en ella: se cargan al abrir el juego, con sus datos.
 
 ---
 
@@ -524,7 +524,7 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 - Se cambian con `GameConfig.change_setting`, que los aplica al momento (`SettingsEffects`) y los guarda un segundo después, o al cerrar. Los que no necesitan aplicarse, como la sensibilidad, los lee quien los usa.
 - Las pruebas, las capturas y las instancias locales (`--no-steam` o sin ventana) usan siempre los valores por defecto, no escriben el archivo y dejan la ventana como la pidió la herramienta. Sin un límite de FPS elegido, queda el de la línea de comandos: `tools/instances.py` pone uno.
 - Se empieza a pantalla completa. La resolución solo cuenta en modo ventana: en los otros es la de la pantalla (`B7-D22`).
-- `SettingsScreen` (`ui/settings/`) crea sus filas (`SettingRow`) a partir de esos mismos datos: una casilla, un control deslizante o una lista. Se abre desde el menú principal y desde el de la partida. Una prueba comprueba que no falta ninguno.
+- `SettingsScreen` (`ui/settings/`) crea sus filas (`SettingRow`) a partir de esos mismos datos: una casilla, un control deslizante o una lista. Se abre desde el menú principal y desde el de la partida.
 - Se guardan solo ajustes. No hay partidas guardadas, estadísticas ni Steam Cloud en el MVP.
 
 ### 9.2 Acciones y teclas por defecto (`B7-D10`)
@@ -577,10 +577,10 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 ### 9.4 Interfaz
 
 - Nodos Control con **un único Theme** (`ui/theme/`). Diseño sobre 1920 × 1080, escalado a otras resoluciones. En otros formatos la interfaz no debe romperse, aunque no se optimiza.
-- **Las escenas no llevan colores, fuentes ni tamaños propios**, solo separaciones: eligen un estilo del Theme con `theme_type_variation` (`GameTitle`, `ScreenTitle`, `SectionTitle`, `SmallText`, `NoteText`; `GoodText`, `WarningText`; `HudText`, `HudGood`, `HudWarning`; `QuietButton`, `ChoiceButton`). Una prueba lo comprueba.
+- **Las escenas no llevan colores, fuentes ni tamaños propios**, solo separaciones: eligen un estilo del Theme con `theme_type_variation` (`GameTitle`, `ScreenTitle`, `SectionTitle`, `SmallText`, `NoteText`; `GoodText`, `WarningText`; `HudText`, `HudGood`, `HudWarning`; `QuietButton`, `ChoiceButton`).
 - El Theme no nombra la fuente: se genera al importar, como los textos, y un clon limpio empezaría con errores. La pone `GameConfig` al arrancar; en el editor se ve la del motor.
 - `MenuBackground` es el fondo de los menús y de la sala.
-- `CreditsScreen` lee `CREDITS.md`, así que siempre dicen lo mismo. Ese archivo y los textos de las licencias no son recursos: se exportan porque están en el `include_filter` de `export_presets.cfg`, y una prueba lo comprueba.
+- `CreditsScreen` lee `CREDITS.md`, así que siempre dicen lo mismo. Ese archivo y los textos de las licencias no son recursos: se exportan porque están en el `include_filter` de `export_presets.cfg`.
 - La interfaz lee el estado y escucha el EventBus. **No contiene reglas ni emite RPC**: llama a `NetSession` y emite señales.
 
 ### 9.5 Registro
@@ -628,7 +628,7 @@ El autor no tiene por qué disponer de un PC de clase GTX 1650. El suelo es orie
 - **Contorno:** malla invertida en el material del personaje, sin postproceso. Es la primera opción de M0; si no cumple aspecto o rendimiento, se prueba con postproceso (`B4-D14`). El grosor es constante en pantalla cerca de la cámara y tiene un máximo en metros lejos, para que un personaje distante no sea una mancha negra (`B4-D24`). Los shaders están en `assets/shaders/`: `character_toon` y, en su siguiente pasada, `character_outline`.
 - **Luz** (`B4-D41`): precalculada con `LightmapGI` en toda la cocina. **Después de cambiar el nivel o sus lámparas hay que ejecutar `python tools/bake_light.py`**: abre el editor, la calcula en menos de un minuto y lo cierra. `LevelLight` guarda una huella del nivel, y una prueba falla si ya no coincide. Si el editor no llega a calcularla, la herramienta falla y no guarda nada.
 - **Quién no la lleva precalculada:** los personajes, los fusibles y los objetos que la Seta puede imitar. Los iluminan las lámparas en tiempo real y las sondas de luz. Un objeto y su disfraz son la misma escena de `levels/kitchen/objects/`: si uno llevara la luz calculada y el otro no, se distinguirían.
-- **El almacén** es la única zona oscura. Lo que queda sin linterna son sus cinco luces `Glow`, muy débiles, para que se adivinen las siluetas cercanas (#108). Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra, y una prueba lo comprueba.
+- **El almacén** es la única zona oscura. Lo que queda sin linterna son sus cinco luces `Glow`, muy débiles, para que se adivinen las siluetas cercanas (#108). Una lámpara sin sombras atraviesa los muros, así que las que alcanzan el almacén llevan sombra.
 - **Sombras:** dinámicas solo para la linterna, para las lámparas que alcanzan el almacén y para la luna, que alumbra el callejón. Los personajes llevan una sombra redonda, `RoundShadow`, que cae sobre lo que tienen bajo los pies.
 - **Calidades:**
 
