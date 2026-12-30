@@ -42,6 +42,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	interactor.is_key_taken = is_local and _is_key_taken()
 	if is_busy():
 		return
 	if intent.wants_grab and (_is_grabbing or interactor.target == null):
@@ -101,6 +102,13 @@ func _start_eating() -> void:
 	# If it has just grabbed it, its hands do not wait: they go with the bites.
 	visual.moves.forget_once()
 	enter_state(&"Eating")
+
+
+## To grab or to eat, and not to use what it points at.
+func _is_key_taken() -> bool:
+	if intent.holds_grab:
+		return _is_grabbing
+	return find_prey.call() != NOBODY
 
 
 func _holds_use_key() -> bool:

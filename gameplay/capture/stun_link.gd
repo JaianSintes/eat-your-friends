@@ -77,8 +77,10 @@ func _find_problem(
 		return NOT_AN_INGREDIENT
 	var reach: float = GameConfig.balance.knife_range
 	var world: World3D = player.get_world_3d()
+	# Also from the top of the furniture.
+	var lowest: float = -GameConfig.balance.grab_max_height
 	var problem: StringName = GrabRules.find_reach_problem(
-		world, from, yaw, chef.centre(), margin, reach
+		world, from, yaw, chef.centre(), margin, reach, lowest
 	)
 	return TOO_TOUGH if problem.is_empty() and _is_tough(chef) else problem
 

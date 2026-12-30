@@ -4,7 +4,7 @@ extends PlacedSound
 ## they are heard is a rule of the game (GDD §9).
 
 const SOUNDS: SoundLibrary = preload(SoundLibrary.PATH)
-## Metres between two steps.
+## Metres between two steps, of a body as big as its model.
 const STRIDE: float = 1.6
 const CROUCHED_STRIDE: float = 0.9
 ## Metres in one frame: who sprints, in a machine with ten frames per second. More than this is
@@ -59,7 +59,8 @@ func _physics_process(delta: float) -> void:
 			_forget_step()
 		return
 	_standing_for = 0.0
-	var share: float = metres / (CROUCHED_STRIDE if _body.is_crouched else STRIDE)
+	var stride: float = CROUCHED_STRIDE if _body.is_crouched else STRIDE
+	var share: float = metres / (stride * _body.data.model_scale)
 	_done += share
 	if _body.is_crouched:
 		_done_crouched += share

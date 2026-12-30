@@ -17,7 +17,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var target: Interactable = _interactor.target if is_instance_valid(_interactor) else null
+	var can_use: bool = is_instance_valid(_interactor) and not _interactor.is_key_taken
+	var target: Interactable = _interactor.target if can_use else null
 	var note: String = _interactor.note if is_instance_valid(_interactor) else ""
 	visible = target != null or not note.is_empty()
 	if not visible:

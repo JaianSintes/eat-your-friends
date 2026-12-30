@@ -231,7 +231,7 @@ UI_SETTING_LANGUAGE,Language,Idioma
 UI_SETTING_MOUSE_SENSITIVITY,Mouse sensitivity,Sensibilidad del ratón
 UI_SETTING_IS_VERTICAL_INVERTED,Invert the vertical axis,Invertir el eje vertical
 UI_SETTING_FIELD_OF_VIEW,Field of view (ingredients),Campo de visión (ingredientes)
-UI_SETTING_DOES_VIEW_ROLL,The camera spins when rolling,La cámara gira al rodar
+UI_SETTING_DOES_VIEW_ROLL,The camera spins when rolling or falling,La cámara gira al rodar o caer
 UI_SETTING_QUALITY,Quality,Calidad
 UI_SETTING_WINDOW_MODE,Window mode,Modo de ventana
 UI_SETTING_RESOLUTION,Window size,Tamaño de la ventana

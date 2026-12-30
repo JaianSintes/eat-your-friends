@@ -24,6 +24,7 @@ var drop: float = 0.0
 var _body: PlayerBase
 var _camera: Camera3D
 var _used_to: Quaternion = Quaternion.IDENTITY
+var _lean: Quaternion = Quaternion.IDENTITY
 var _is_active: bool = false
 
 
@@ -46,6 +47,7 @@ func set_active(value: bool) -> void:
 	_is_active = value
 	_body.visual.set_seen_from_inside(value)
 	_used_to = Quaternion.IDENTITY
+	_lean = Quaternion.IDENTITY
 	_camera.transform = Transform3D.IDENTITY
 	if value:
 		_camera.make_current()
@@ -71,6 +73,10 @@ func _follow() -> void:
 	var straight: Basis = Basis(Vector3.UP, look.rotation.y)
 	var posture: Basis = look.posture()
 	var sway: Quaternion = ((straight * posture).inverse() * seen.basis).get_rotation_quaternion()
+	# To crouch does not take the view away from what it looks at, not even for a moment.
+	var lean: Quaternion = look.squat.turned()
+	_used_to = lean * _lean.inverse() * _used_to
+	_lean = lean
 	# With the computer busy, the engine says that some frames last less than nothing.
 	var delta: float = maxf(get_process_delta_time(), 0.0)
 	_used_to = _used_to.slerp(sway, 1.0 - exp(-delta / GET_USED))

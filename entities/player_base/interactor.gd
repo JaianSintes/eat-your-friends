@@ -13,6 +13,8 @@ var is_of_the_chef: bool = false
 var is_active: bool = true
 ## It holds the key on an object, as the host says. The others are seen like that too.
 var is_using: bool = false
+## The key does something else now: the chef has somebody within reach.
+var is_key_taken: bool = false
 ## What can be used now, or null.
 var target: Interactable
 ## Key of the text of what the key does without pointing at anything, or empty.

@@ -2,7 +2,7 @@
 
 Especificación del hito **«Contenido»**, que va entre M7 y M8. Recoge la sesión de preproducción del 28 y 29 de diciembre de 2026.
 
-No sustituye a `builds/PENDIENTES.md`: lo anotado allí (entre otros, la cámara en primera persona real, A1) sigue en pie. La eliminación de este documento (§5.3) resuelve su punto B1.
+No sustituye a `builds/PENDIENTES.md`: lo anotado allí sigue en pie, menos la cámara en primera persona real (A1), que ya está hecha. La eliminación de este documento (§5.3) resuelve su punto B1.
 
 ---
 
