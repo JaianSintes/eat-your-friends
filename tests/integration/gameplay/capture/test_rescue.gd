@@ -1,7 +1,7 @@
 class_name TestRescue
 extends CaptureTestSuite
-## Who marinates is rescued or runs out of time, over a real connection. The chef is the first
-## client, who marinates is the second one, and the host is free.
+## Who is in a post is dressed, marinates and is rescued, over a real connection. The chef is the
+## first client, who marinates is the second one, and the host is free.
 
 const HOLD: float = 0.2
 
@@ -41,24 +41,26 @@ func test_everybody_sees_the_rescued_one_free_in_front_of_its_post() -> void:
 	assert_array(_grabs[0]).is_equal([target_id, 2])
 
 
-func test_who_is_not_rescued_in_time_is_eliminated() -> void:
-	var sessions: Array[Node] = await _create_marinade()
+func test_everybody_sees_the_dressing_and_the_dish_that_can_still_be_rescued() -> void:
+	var sessions: Array[Node] = await _create_match(1)
+	for session: Node in sessions:
+		_dressing(session).begin(_cast)
+	await _place(sessions)
 	var target_id: int = _id(sessions[2])
-	var rules: CaptureRules = _service(sessions[0]).rules
-	var left: float = rules.remaining_of(target_id)
-	assert_float(left).is_between(
-		GameConfig.balance.marinate_duration - 1.0, GameConfig.balance.marinate_duration
-	)
-	rules.advance(left - 0.1)
+	assert_bool(await _until(_all_show.bind(sessions, CaptureRules.Status.PLACED))).is_true()
+	var chef: PlayerBase = _bodies[_id(sessions[1])]
+	var host: DressingLink = _dressing(sessions[0])
+	assert_bool(host.dress(chef, &"tomato", Vector3.FORWARD)).is_false()
+	for condiment: StringName in host.dressings.recipe_of(target_id):
+		assert_array(_marinades).is_empty()
+		assert_bool(host.dress(chef, condiment, Vector3.FORWARD)).is_true()
+	assert_bool(await _until(func() -> bool: return _marinades.size() == 3)).is_true()
+	assert_array(_dressing(sessions[2]).dressings.missing_of(target_id)).is_empty()
+	_service(sessions[0]).rules.advance(GameConfig.balance.marinate_duration)
+	assert_bool(await _until(_all_show.bind(sessions, CaptureRules.Status.READY))).is_true()
 	assert_array(_eliminations).is_empty()
-	assert_bool(await _until(func() -> bool: return _eliminations.size() == 3)).is_true()
-	assert_array(_eliminations).contains_exactly_in_any_order(
-		_three_times([target_id, CaptureRules.MARINATED])
-	)
-	# It is too late.
 	_hold(sessions[0], &"potato")
-	await get_tree().create_timer(HOLD * 2.0).timeout
-	assert_array(_rescues).is_empty()
+	assert_bool(await _until(func() -> bool: return _rescues.size() == 3)).is_true()
 
 
 func _create_marinade() -> Array[Node]:
@@ -67,8 +69,13 @@ func _create_marinade() -> Array[Node]:
 	return sessions
 
 
-## Everybody has the same station, and the host goes to rescue.
 func _marinate(sessions: Array[Node]) -> void:
+	await _place(sessions)
+	assert_bool(await _until(func() -> bool: return _marinades.size() == 3)).is_true()
+
+
+## Everybody has the same station, and the host goes to rescue.
+func _place(sessions: Array[Node]) -> void:
 	for session: Node in sessions:
 		_interaction(session).begin(self, func(id: int) -> PlayerBase: return _bodies.get(id))
 	_press(sessions[1])
@@ -76,10 +83,21 @@ func _marinate(sessions: Array[Node]) -> void:
 	var chef: PlayerBase = _bodies[_id(sessions[1])]
 	chef.position = _in_front_of(&"potato")
 	_press(sessions[1])
-	assert_bool(await _until(func() -> bool: return _marinades.size() == 3)).is_true()
 	_bodies[SessionLink.HOST_ID].position = _in_front_of(&"potato")
 	for post: StationPost in _posts:
 		post.rescue.hold_time = minf(post.rescue.hold_time, HOLD)
+
+
+func _all_show(sessions: Array[Node], status: CaptureRules.Status) -> bool:
+	var target_id: int = _id(sessions[2])
+	return sessions.all(
+		func(session: Node) -> bool: return _service(session).status_of(target_id) == status
+	)
+
+
+func _dressing(session: Node) -> DressingLink:
+	var services: MatchServices = session.get("services")
+	return services.dressing
 
 
 func _hold(session: Node, ingredient: StringName) -> void:

@@ -44,14 +44,25 @@ func test_the_last_capture_of_each_one_eliminates_it_without_marinating() -> voi
 		_eliminated.clear()
 
 
-func test_without_a_rescue_it_is_eliminated_when_the_time_ends() -> void:
+func test_it_marinates_when_its_dressing_is_complete_and_a_rescue_does_not_undo_it() -> void:
+	var condiments: Array[StringName] = [&"salt", &"chili", &"honey"]
+	_rules.dressings = Dressings.draw(7, [MUSHROOM, POTATO], condiments, 2)
+	var recipe: Array[StringName] = _rules.dressings.recipe_of(MUSHROOM)
+	assert_array(recipe).has_size(2)
 	_marinate(MUSHROOM)
-	_wait(DURATION - STEP)
-	assert_dict(_eliminated).is_empty()
-	_wait(STEP)
-	assert_dict(_eliminated).is_equal({MUSHROOM: CaptureRules.MARINATED})
+	_wait(DURATION * 2.0)
+	assert_bool(_rules.dress(MUSHROOM, recipe[0])).is_true()
+	assert_bool(_rules.dress(MUSHROOM, recipe[0])).is_false()
+	assert_int(_rules.status_of(MUSHROOM)).is_equal(CaptureRules.Status.PLACED)
+	assert_bool(_rules.dress(MUSHROOM, recipe[1])).is_true()
+	assert_float(_rules.remaining_of(MUSHROOM)).is_equal(DURATION)
+	assert_bool(_rules.rescue(MUSHROOM, POTATO)).is_true()
+	_start({MUSHROOM: 3, POTATO: 2}, _rules.dressings)
+	_marinate(MUSHROOM)
 	_wait(DURATION)
-	assert_dict(_eliminated).has_size(1)
+	assert_int(_rules.status_of(MUSHROOM)).is_equal(CaptureRules.Status.READY)
+	assert_dict(_eliminated).is_empty()
+	assert_bool(_rules.rescue(MUSHROOM, POTATO)).is_true()
 
 
 func test_the_last_one_in_play_is_eliminated_with_any_number_of_captures() -> void:
@@ -103,21 +114,29 @@ func test_the_chef_wins_if_it_eliminates_everybody_who_does_not_escape() -> void
 			_rules.escape(player_id)
 		for player_id: int in player_ids.slice(escaped):
 			assert_bool(_rules.chef_wins()).is_false()
-			_marinate(player_id)
-			_wait(DURATION)
+			_capture_until_it_is_out(player_id)
 		assert_bool(_rules.is_anybody_in_play()).is_false()
 		assert_bool(_rules.chef_wins()).is_equal(escaped < LIMITS.size())
 
 
-func _start(limits: Dictionary[int, int]) -> void:
+func _start(limits: Dictionary[int, int], dressings: Dressings = Dressings.new()) -> void:
 	_eliminated = {}
 	_rules = CaptureRules.new(DURATION, limits)
+	_rules.dressings = dressings
 	_rules.eliminated.connect(func(id: int, reason: StringName) -> void: _eliminated[id] = reason)
 
 
 func _marinate(player_id: int) -> void:
 	_rules.grab(player_id)
 	_rules.place()
+
+
+## Somebody who is free rescues it each time.
+func _capture_until_it_is_out(player_id: int) -> void:
+	while _rules.is_in_play(player_id):
+		_marinate(player_id)
+		if not _rules.free_players().is_empty():
+			_rules.rescue(player_id, _rules.free_players()[0])
 
 
 func _wait(seconds: float) -> void:

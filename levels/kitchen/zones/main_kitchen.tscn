@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://levels/kitchen/level_block.gd" id="1"]
 [ext_resource type="Script" path="res://levels/kitchen/level_zone.gd" id="2"]
 [ext_resource type="PackedScene" path="res://gameplay/capture/station_post.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://gameplay/capture/recipe_book.tscn" id="recipe_book"]
 [ext_resource type="Material" path="res://levels/kitchen/materials/mat_floor_kitchen.tres" id="mat_floor_kitchen"]
 [ext_resource type="Material" path="res://levels/kitchen/materials/mat_ceiling.tres" id="mat_ceiling"]
 [ext_resource type="PackedScene" path="res://assets/art/restaurant_bits/sm_stove_plate.glb" id="sm_stove_plate"]
@@ -517,6 +518,9 @@ ingredient = &"carrot"
 [node name="Post4" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 1.8)
 ingredient = &"steak"
+
+[node name="RecipeBook" parent="." instance=ExtResource("recipe_book")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, 0.45)
 
 [node name="FusePanel1" type="Marker3D" parent="." groups=["task_fuse_panel"]]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.3, 0, 2.8)

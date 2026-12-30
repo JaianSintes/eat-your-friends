@@ -16,6 +16,7 @@ var _find_chef: Callable = func() -> Chef: return null
 
 func _ready() -> void:
 	EventBus.ingredient_grabbed.connect(_on_grabbed.unbind(1))
+	EventBus.ingredient_placed.connect(_play_from_chef.bind(SoundLibrary.CHEF_LAUGH).unbind(2))
 	EventBus.marinating_started.connect(_on_marinating_started.unbind(2))
 	EventBus.ingredient_rescued.connect(_on_rescued.unbind(1))
 	EventBus.ingredient_knocked_down.connect(_on_knocked_down)
@@ -42,7 +43,6 @@ func _on_grabbed(player_id: int) -> void:
 
 func _on_marinating_started(player_id: int) -> void:
 	_play_from(player_id, SoundLibrary.MARINATE)
-	_play_from_chef(SoundLibrary.CHEF_LAUGH)
 
 
 func _on_rescued(player_id: int) -> void:

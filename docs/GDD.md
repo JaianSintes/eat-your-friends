@@ -139,7 +139,7 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 ### 3.3 Victoria y final
 
-**En juego** significa: ni escapado ni eliminado. Incluye a quien va cargado por el chef y a quien está macerando. **Libre** significa: en juego y sin capturar.
+**En juego** significa: ni escapado ni eliminado. Incluye a quien va cargado por el chef y a quien está en un puesto, aunque su plato esté listo. **Libre** significa: en juego y sin capturar.
 
 | Quién | Gana si… |
 |---|---|
@@ -152,9 +152,9 @@ La fase de último superviviente puede empezar con la salida sin abrir, abierta 
 
 **Reglas de eliminación:**
 
-1. Un ingrediente queda eliminado al llegar a su número de capturas (2, o 3 en el caso del Filete) o si nadie lo rescata en 90 s.
+1. Un ingrediente queda eliminado al llegar a su número de capturas (2, o 3 en el caso del Filete). **[C]** También cuando el chef se come su plato listo (§5.3): hoy, un plato listo espera sin límite.
 2. Si capturan al **último ingrediente en juego**, queda eliminado al instante, sea cual sea su número de capturas. También el Filete.
-3. **Si no queda ningún ingrediente libre, todos los capturados quedan eliminados al instante** (`B3-D24`). Generaliza la regla anterior: nadie podría rescatarlos, y esperar 90 s sería tiempo muerto.
+3. **Si no queda ningún ingrediente libre, todos los capturados quedan eliminados al instante** (`B3-D24`). Generaliza la regla anterior: nadie podría rescatarlos, y esperar sería tiempo muerto.
 
 **Tras cerrarse la salida** (`B3-D25`, **INICIAL**: el autor prevé revisarla en los playtests). Si quedan dos o más ingredientes, el chef recibe la posición de todos cada 10 s. La cuenta de 90 s sigue empezando solo cuando queda uno. Sin esta regla, dos ingredientes escondidos podrían alargar la partida sin límite, porque ya no tendrían ningún objetivo.
 
@@ -215,7 +215,7 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
-2. Ingrediente macerando.
+2. Ingrediente en un puesto: esperando el aliño, macerando o listo.
 3. La salida, si está abierta.
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
@@ -234,7 +234,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele y lleva objetos (§7.4). Nada más. **[C]** También aliñará, comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
+- Se mueve, agarra, huele, lleva objetos (§7.4) y aliña (§6.1). Nada más. **[C]** Comerá, pondrá trampas, apagará fuegos y cocinará (§3 a §10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -283,21 +283,24 @@ Conoce el mapa y las tareas que hay, pero **nadie tiene una lista de las tareas 
 1. **Agarre.** El chef coge al ingrediente, que suelta lo que lleve. Si con esa captura llega a su límite, queda eliminado al instante y no hay transporte.
 2. **Transporte.** El chef lo lleva en brazos sin perder velocidad. Solo puede cargar a uno.
 3. **Colocación.** En la estación, el chef pulsa la tecla de agarre en el puesto de ese ingrediente. Es instantáneo. Tiene que alcanzarlo como a un ingrediente (§5.2) y, si llega a varios puestos, cuenta el más cercano al centro de su mirada (`B3-D47`).
-4. **Macerado (`Marinating`).** 90 s. Si nadie lo rescata, queda eliminado.
-5. **Rescate.** Otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero. El rescatado aparece en el suelo, delante del puesto (`B3-D48`).
-6. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Cada ingrediente tiene el suyo (§6.3).
+4. **Aliño** (`B3-D82`). Cada ingrediente tiene en cada partida una preparación de **2 condimentos** distintos, sorteados entre los ocho (`B3-D83`). El chef echa cada uno con clic izquierdo delante del puesto, con el bote en la mano, y el bote se gasta (`B3-D84`). Uno que no le toca, o que ya tiene, no se gasta. Hasta que está completa, el capturado espera **sin límite**.
+5. **Macerado (`Marinating`).** **90 s** desde que la preparación está completa. Al acabar, el **plato está listo**, y espera: nadie lo elimina por ahora.
+6. **Rescate.** En cualquier momento desde la colocación, también con el plato listo, otro ingrediente mantiene pulsada la tecla de interactuar **2,5 s** en el puesto. Si suelta, empieza de cero. El rescatado aparece en el suelo, delante del puesto (`B3-D48`).
+7. **Tras el rescate,** queda libre con su aspecto cocinado, que conserva hasta el final. Cada ingrediente tiene el suyo (§6.3).
 
 **Reglas complementarias** (`B3-D33`):
 
 - El capturado puede mirar y hablar en todo momento, pero no moverse, usar habilidades ni soltarse solo. Su linterna se apaga (`B3-D47`).
 - El chef no puede soltar a su presa fuera de la estación, ni agarrar u oler mientras la carga.
 - No se puede liberar a nadie durante el transporte.
+- Lo aliñado **se conserva** tras un rescate: si lo vuelven a colocar con la preparación completa, macera en el acto.
 - El tiempo de macerado es completo en cada captura.
 - Dos macerados a la vez son independientes.
 
+**El libro de recetas** está en un atril junto a la estación, y lo puede leer cualquiera con E (`B3-D82`). Tiene una pestaña por cada jugador ingrediente, con su nombre, su personaje y sus dos condimentos, y marca los que ya lleva. E pasa la página; se cierra con Esc o al alejarse. Leerlo no para la partida ni impide moverse.
+
 > **[C]** Cambios de la captura (§5, §9.3 y §12):
-> - El macerado de 90 s empieza cuando el chef termina de aliñar, no al colocar.
-> - Al acabar, el plato queda listo, pero no eliminado: lo está cuando el chef se lo come.
+> - Un plato listo queda eliminado cuando el chef se lo come.
 > - Un ataque al chef durante el transporte libera a quien lleva.
 
 ### 6.2 Capturas hasta la eliminación
@@ -365,7 +368,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 | Acción | Tecla | Regla |
 |---|---|---|
 | Coger | E | El objeto apuntado. El chef primero agarra: solo coge si no tiene a ningún ingrediente a tiro |
-| Usar | Clic izq. | Usa el objeto activo. **[C]** Ningún objeto se usa todavía (§6 y §7) |
+| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1). **[C]** Los demás no se usan todavía (§6 y §7) |
 | Soltar | G | El activo cae medio metro por delante |
 | Lanzar | Clic der. | Se mantiene para cargar y se suelta para lanzar. La distancia crece en línea con el tiempo, hasta el máximo a los 3 s |
 | Cambiar | 1 a 5 y rueda | Elige el objeto activo |
@@ -463,6 +466,7 @@ Minimalista. Muestra solo:
 - Cuentas atrás de la salida (30 s) y del último superviviente (90 s), cuando toca.
 - Huecos de objetos, con el activo marcado, y la carga del lanzamiento.
 - La mancha de un tomate o de un huevo, durante 2 s.
+- Delante de un puesto ocupado: qué condimentos le faltan, si está macerando o si el plato está listo. Lo ven el chef que lo alcanza y el ingrediente que lo apunta (`B3-D122`).
 - **[C]** Progreso al liberarse de una trampa y ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -654,6 +658,7 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Último | `last_survivor_duration` | 90 | s |
 | Último | `last_survivor_reveal_interval` | 10 | s |
 | Último | `reveal_silhouette_duration` | 2 | s |
+| Captura | `dressing_condiment_count` | 2 | condimentos |
 | Captura | `marinate_duration` | 90 | s |
 | Captura | `rescue_hold_time` | 2,5 | s |
 | Agarre | `grab_range` | 1,8 | m |

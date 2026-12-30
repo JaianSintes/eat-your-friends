@@ -203,7 +203,9 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El PC del chef elige** a quién agarra con lo que ve y con el alcance exacto del GDD. La petición lleva a quién y hacia dónde mira. Si no llega a nadie, no envía nada.
   - **El anfitrión comprueba** ese objetivo con sus propios datos y `grab_latency_margin` más de alcance. Del chef usa el último sitio aceptado, no el que muestra, que es 0,1 s más antiguo, o casi 0,2 s justo después de un corte corto (§7.4).
   - Con alguien en brazos, la misma tecla envía `request_place`. El PC del chef solo la envía si el puesto que mira es el de su presa, y el anfitrión lo comprueba igual que un agarre.
-  - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras macera su ingrediente. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
+  - **El rescate no tiene petición propia**: cada `StationPost` lleva un `Interactable`, que solo se puede usar mientras su ingrediente está en él. Al acabar de mantenerlo, el anfitrión libera al ingrediente y avisa a todos.
+  - **El aliño** (`DressingLink`). `Dressings` es la regla pura: sortea la preparación de cada ingrediente con el número de la partida (§5.6), así que no viaja, y recuerda lo que ya lleva cada uno. Cada máquina tiene la suya, y la del anfitrión es la de `CaptureRules`, que lleva los estados: `PLACED` (le falta algo), `MARINATING` y `READY`. El bote se usa con `UseLink` (§5.12); se cuenta con `notify_ingredient_dressed` y `notify_dish_ready`.
+  - **El libro** (`RecipeBook`) es un `Interactable` de los dos papeles. Solo la máquina de quien lo usa enseña sus páginas (`RecipePages`), con lo que ya sabe.
   - **Fallar no cuesta nada** (`B3-D13`): si el anfitrión no admite un agarre, solo lo anota en el registro, y el chef puede volver a intentarlo en el acto. Igual con la petición de quien no es el chef o ya carga a alguien.
 
 ### 5.6 Tareas
@@ -260,7 +262,7 @@ En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
 - **Hasta dónde llega** lo dice `SmellReach`, igual para lo que revela y para lo que se oye: de la cabeza del chef a cada sitio del rastro, a 0,8 m del suelo, o a la cámara de quien escucha, con el filtro de §8.2.
 - **Quedarse quieto** (`Stillness`) es común al Olfato y al Camuflaje. La máquina de cada uno lo sabe por sus teclas. El anfitrión lo comprueba por su posición, pero solo desde 1 s después de empezar: antes pueden estar llegando sus últimos pasos.
 
-Los servicios de una partida (interacción, capturas, tareas, salida, hambre, último superviviente, habilidades, olfato y final) cuelgan de `MatchServices`, que vive con la sesión.
+Los servicios de una partida (interacción, capturas, aliño, objetos, tareas, salida, hambre, último superviviente, habilidades, olfato y final) cuelgan de `MatchServices`, que vive con la sesión.
 
 ### 5.11 Aspecto de los personajes
 
@@ -268,7 +270,7 @@ Los servicios de una partida (interacción, capturas, tareas, salida, hambre, ú
 
 - **Modelo.** `CharacterData.model` y, para quien ha sido rescatado, `cooked_model`. Con `half_cooked_model`, que solo tiene el Filete, el primer rescate pone ese y el segundo, el otro. Si a un personaje le falta alguno, `CharacterData.find_problems` lo dice al arrancar. El origen está en los pies y mira hacia -Z.
 - **Tamaño de los ingredientes** (`B3-D69`). `GameConfig` pone en los cuatro `CharacterData` el cuerpo y la cámara de un `IngredientSize`: al arrancar, el de `ingredient_size`. En depuración, `debug_ingredient_size` dice cuál quiere quien crea la partida, y se cambia en la sala o con `--local-size=N` (`python tools/instances.py 5 --start --size 50`). Las demás máquinas lo reciben con `notify_match_started`, junto a los personajes. `LevelGaps` pone los huecos a la altura de ese tamaño al empezar: el nivel está guardado, y su luz calculada, con el de por defecto. El modelo se escala con `CharacterData.model_scale`, y anda más deprisa cuanto más pequeño es, para que los pies no resbalen.
-- **Animaciones.** `LookMoves` elige cuál se ve, como regla pura, con la velocidad, la postura y lo que hace el jugador. Esto último lo pone `Gestures` en cada fotograma, para todos los cuerpos que se ven, con lo que esa máquina ya sabe: no hay ningún mensaje para las animaciones. Lo que pasa una vez (agarrado, rescatado, mirar lejos) se pide con `CharacterLook.do_once`. El cambio de una a otra dura siempre lo mismo (`CharacterLook.BLEND`): mientras tanto, la nueva va a su velocidad normal, porque el motor también acelera o frena el cambio. Un modelo que no tiene la que toca sigue con lo que hace en el suelo: es el caso del chef, que no salta ni aterriza. Con alguien en brazos no lo suelta ni agachado ni al caer. El chef no esprinta: camina más deprisa cuanta más hambre tiene.
+- **Animaciones.** `LookMoves` elige cuál se ve, como regla pura, con la velocidad, la postura y lo que hace el jugador. Esto último lo pone `Gestures` en cada fotograma, para todos los cuerpos que se ven, con lo que esa máquina ya sabe. El único mensaje para una animación es `notify_ability_hold`, que enseña a la Seta preparándose (§5.10). Lo que pasa una vez (agarrado, rescatado, mirar lejos) se pide con `CharacterLook.do_once`. El cambio de una a otra dura siempre lo mismo (`CharacterLook.BLEND`): mientras tanto, la nueva va a su velocidad normal, porque el motor también acelera o frena el cambio. Un modelo que no tiene la que toca sigue con lo que hace en el suelo: es el caso del chef, que no salta ni aterriza. Con alguien en brazos no lo suelta ni agachado ni al caer. El chef no esprinta: camina más deprisa cuanta más hambre tiene.
 - **La vista de cada jugador** (`OwnView`, `B4-D12`). Es solo para los ojos. Las reglas siguen midiendo desde `Head`, que no se mueve con las animaciones: desde ahí mira, habla, alumbra y agarra. Lo que oye sí gira, porque Godot escucha desde la cámara.
   - Cuando el esqueleto ya está en su sitio (`CharacterLook.drawn`), la cámara va a donde esté el hueso de la cabeza (`head_pose`), a `camera_height` del suelo cuando el cuerpo está recto.
   - De pie gira con el vaivén de los pasos y de los golpes, pero no con las posturas que duran: quien corre inclinado sigue mirando recto. Tumbado gira tanto como el cuerpo, salvo con `does_view_roll` apagado.
@@ -292,12 +294,13 @@ En `gameplay/items/` (`B6-D28`):
 - **`ItemData`** (`data/items/`) es cada objeto del catálogo. `GameConfig.items` los tiene por el nombre de su archivo, y su texto es `ITEM_` más ese nombre.
 - **`Item`** es uno de los de la partida: en su sitio, llevado, en el aire o gastado. Como el cuerpo de un capturado, lo coloca cada máquina en la mano de quien lo lleva (§5.11), sin mensajes de posición. En la mano no se puede apuntar, para que no tape nada.
 - **`Pockets`** es la regla pura de los huecos, y **`ThrowRules`**, la de la distancia y la velocidad de salida. **`ItemBoard`** sabe qué lleva cada jugador en cada máquina. El número de un objeto es su puesto en la lista de la partida, el mismo en todas.
-- **`ItemLink`** es el único con RPC. Coger va por la interacción de siempre (§7.3): cada máquina lo aplica al oír `notify_used`. Lo demás se pide con `request_slot`, `request_drop`, `request_charge` y `request_throw`, y se cuenta con `notify_slot`, `notify_item_dropped`, `notify_item_thrown`, `notify_item_broken` y `notify_item_returned`.
+- **`ItemLink`** y `UseLink` son los únicos con RPC. Coger va por la interacción de siempre (§7.3): cada máquina lo aplica al oír `notify_used`. Lo demás se pide con `request_slot`, `request_drop`, `request_charge` y `request_throw`, y se cuenta con `notify_slot`, `notify_item_dropped`, `notify_item_thrown`, `notify_item_broken` y `notify_item_returned`.
 - **La carga la mide el cliente**, pero el anfitrión no acepta más tiempo del que ha pasado desde `request_charge`, con 0,25 s de margen.
 - **El vuelo** (`Flight`) lo calcula cada máquina con la misma salida. Solo el anfitrión decide dónde termina: lo manda con `notify_item_dropped`, o con `notify_item_broken` si se rompe o mancha a alguien, y mientras tanto el objeto espera donde ha chocado.
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
 - **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
 - **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
+- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`.
 - **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
@@ -329,9 +332,10 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `match_aborted` | motivo |
 | `role_assigned` | jugador, rol, ingrediente |
 | `ingredient_grabbed` | ingrediente, número de capturas |
-| `marinating_started` | ingrediente, puesto, duración |
+| `ingredient_placed` | ingrediente, puesto |
+| `marinating_started` | ingrediente, puesto, duración. Con la preparación completa |
 | `ingredient_rescued` | ingrediente, rescatador |
-| `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (nadie lo rescató), `nobody_free` (no queda nadie libre) o `disconnected` |
+| `ingredient_eliminated` | ingrediente, motivo: `captures` (llegó a su límite), `marinated` (**[C]** el chef se comió su plato: hoy no lo emite nadie), `nobody_free` (no queda nadie libre) o `disconnected` |
 | `ingredient_escaped` | ingrediente |
 | `ingredient_knocked_down` | ingrediente |
 | `task_progressed` | tarea, progreso de 0 a 1 |

@@ -37,6 +37,7 @@ const ASCENDING: Array[Array] = [
 @export var reveal_silhouette_duration: float
 
 @export_group("Capture and grab")
+@export var dressing_condiment_count: int
 @export var marinate_duration: float
 @export var rescue_hold_time: float
 @export var grab_range: float
