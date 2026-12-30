@@ -42,6 +42,7 @@ You can start in the worktree of a task. The main checkout, which this file call
   - something that the issue asks for and the pull request does not do;
   - an inviolable rule of `CLAUDE.md` broken;
   - a red CI, or new errors in the console of Godot;
+  - the warnings, `gdlintrc` or `tools/import_allowlist.txt` relaxed without a good reason (removing tests is not this: it is welcome);
   - in the tools and the rules, something that stops working or lets a change skip the review or the CI by accident.
 - **Minor.** Write it in the report, and approve:
   - paperwork: the description of the pull request, missing evidence of something that works, the wording of a document;

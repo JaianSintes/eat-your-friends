@@ -181,7 +181,7 @@ El código encuentra los puntos del nivel por **grupo**, nunca por ruta:
 | `disguise_lookalike` | Objetos parecidos a los disfraces | 1 en cada zona |
 | `zone` | Volúmenes que dan nombre a cada zona | 6 |
 
-Una prueba automática comprueba estos mínimos.
+Una prueba automática cuenta los mínimos de los puestos de la estación, las tareas y la salida. Los demás se miran al cambiar el nivel.
 
 Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de 0,75 m de un muro, que queda a su espalda (−Z). El objeto se coloca con esa orientación, y el jugador lo usa desde +Z.
 
