@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://gameplay/capture/station_post.gd" id="1"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+[ext_resource type="PackedScene" path="res://gameplay/capture/serving_dome.tscn" id="3"]
 
 [sub_resource type="BoxShape3D" id="volume"]
 size = Vector3(1.4, 2.1, 1.2)
@@ -18,3 +19,5 @@ prompt = "INTERACT_RESCUE"
 [node name="Shape" type="CollisionShape3D" parent="Rescue"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.075)
 shape = SubResource("volume")
+
+[node name="Dome" parent="Rescue" instance=ExtResource("3")]

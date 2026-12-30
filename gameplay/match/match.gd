@@ -59,6 +59,7 @@ func _ready() -> void:
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	NetSession.capture.begin(_find_player, characters)
 	NetSession.services.dressing.begin(characters)
+	NetSession.services.eating.begin(_find_player)
 	if characters.has(multiplayer.get_unique_id()):
 		_role.show_character(characters[multiplayer.get_unique_id()])
 	_spectator.prepare(characters.keys(), _find_player)
@@ -136,8 +137,9 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		if book != null:
 			_recipes.watch(player, book, NetSession.services.dressing)
 		if is_chef:
-			(player as Chef).find_prey = NetSession.capture.find_prey.bind(player)
-			(player as Chef).grab_pressed.connect(NetSession.capture.press.bind(player))
+			var eating: EatingLink = NetSession.services.eating
+			(player as Chef).find_prey = eating.find_target.bind(player)
+			(player as Chef).grab_pressed.connect(eating.press.bind(player))
 			(player as Chef).smell_pressed.connect(NetSession.services.smell.press)
 			_smell_label.watch(NetSession.services.smell, NetSession.capture)
 		else:

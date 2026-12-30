@@ -287,6 +287,7 @@ UI_HUD_POST_MISSING,Still needs: %s,Le falta: %s
 UI_HUD_POST_DRESS,Add: %s,Echar: %s
 UI_HUD_POST_MARINATING,Marinating…,Macerando…
 UI_HUD_POST_READY,The dish is ready!,¡El plato está listo!
+UI_HUD_POST_EAT,Eat it,Comértelo
 UI_HUD_TRAPPED,Trapped! Press [%s],¡Atrapado! Pulsa [%s]
 UI_HUD_TRAP_PLACE,Put the trap here,Poner la trampa aquí
 UI_HUD_TRAP_NEAR,Too near a post or an exit,Demasiado cerca de un puesto o de una salida

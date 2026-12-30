@@ -9,6 +9,9 @@ signal grabbed(player_id: int, captures: int)
 signal eliminated(player_id: int, reason: StringName)
 ## Its time to marinate has ended. It can still be rescued.
 signal dish_ready(player_id: int)
+## The chef eats it: one for each time that somebody is eliminated, whoever else is out then too.
+## `eliminated` comes after.
+signal eaten(player_id: int)
 
 enum Status { FREE, CARRIED, PLACED, MARINATING, READY, ELIMINATED, ESCAPED, SURVIVED }
 
@@ -24,6 +27,9 @@ const DISCONNECTED: StringName = &"disconnected"
 var dressings: Dressings = Dressings.new()
 
 var _marinate_duration: float
+var _eat_duration: float
+## Seconds left of the meal of the chef.
+var _eating: float = 0.0
 ## Captures that eliminate each ingredient.
 var _limits: Dictionary[int, int]
 var _statuses: Dictionary[int, Status] = {}
@@ -34,17 +40,21 @@ var _reasons: Dictionary[int, StringName] = {}
 var _remaining: Dictionary[int, float] = {}
 
 
-func _init(marinate_duration: float, limits: Dictionary[int, int]) -> void:
+func _init(
+	marinate_duration: float, limits: Dictionary[int, int], eat_duration: float = 0.0
+) -> void:
 	_marinate_duration = marinate_duration
+	_eat_duration = eat_duration
 	_limits = limits.duplicate()
 	for player_id: int in _limits:
 		_statuses[player_id] = Status.FREE
 		_captures[player_id] = 0
 
 
-## The chef catches a free ingredient. False if it cannot: it carries only one.
+## The chef catches a free ingredient. False if it cannot: it carries only one, and none while it
+## eats.
 func grab(player_id: int) -> bool:
-	if not is_free(player_id) or carried() != 0:
+	if not is_free(player_id) or carried() != 0 or is_chef_eating():
 		return false
 	_captures[player_id] += 1
 	_statuses[player_id] = Status.CARRIED
@@ -71,6 +81,14 @@ func dress(player_id: int, condiment: StringName) -> bool:
 	if status_of(player_id) != Status.PLACED or not dressings.apply(player_id, condiment):
 		return false
 	_marinate_if_dressed(player_id)
+	return true
+
+
+## The chef eats a dish that is ready: it is out from the first bite. False if it cannot.
+func eat(player_id: int) -> bool:
+	if status_of(player_id) != Status.READY or carried() != 0 or is_chef_eating():
+		return false
+	_eliminate([player_id], MARINATED)
 	return true
 
 
@@ -106,8 +124,9 @@ func forget(player_id: int) -> void:
 		_eliminate([player_id], DISCONNECTED)
 
 
-## Lets the time of the marinating ones pass.
+## Lets the time of the marinating ones pass, and the one of the meal.
 func advance(delta: float) -> void:
+	_eating = maxf(_eating - delta, 0.0)
 	var finished: Array[int] = []
 	for player_id: int in _remaining:
 		_remaining[player_id] -= delta
@@ -144,6 +163,11 @@ func carried() -> int:
 	return 0 if found.is_empty() else found[0]
 
 
+## It stands still, and catches nobody.
+func is_chef_eating() -> bool:
+	return _eating > 0.0
+
+
 func is_free(player_id: int) -> bool:
 	return status_of(player_id) == Status.FREE
 
@@ -173,6 +197,7 @@ func chef_wins() -> bool:
 ## Also the captured ones if nobody is free: nobody could rescue them (B3-D24).
 func _eliminate(player_ids: Array[int], reason: StringName) -> void:
 	var reasons: Dictionary[int, StringName] = {}
+	var in_arms: int = carried()
 	for player_id: int in player_ids:
 		reasons[player_id] = reason
 		_leave_match(player_id)
@@ -181,8 +206,19 @@ func _eliminate(player_ids: Array[int], reason: StringName) -> void:
 			reasons[player_id] = NOBODY_FREE
 			_leave_match(player_id)
 	_reasons.merge(reasons)
+	_start_meal(reasons, in_arms)
 	for player_id: int in reasons:
 		eliminated.emit(player_id, reasons[player_id])
+
+
+## The one in its arms, or else the first one. Nobody eats who has left the session.
+func _start_meal(reasons: Dictionary[int, StringName], in_arms: int) -> void:
+	var dishes: Array[int] = reasons.keys().filter(
+		func(id: int) -> bool: return reasons[id] != DISCONNECTED
+	)
+	if not dishes.is_empty():
+		_eating = _eat_duration
+		eaten.emit(in_arms if in_arms in dishes else dishes[0])
 
 
 func _marinate_if_dressed(player_id: int) -> void:

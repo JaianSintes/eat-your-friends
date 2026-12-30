@@ -12,6 +12,7 @@ const GROUP: StringName = &"station_post"
 ## Its origin is where the feet of the ingredient go: on top of the counter. Its volume also
 ## has the counter inside, so pointing at either of them is enough.
 @onready var rescue: Interactable = $Rescue
+@onready var dome: ServingDome = $Rescue/Dome
 
 
 func _ready() -> void:

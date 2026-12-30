@@ -61,7 +61,8 @@ func notify_ingredient_dressed(player_id: int, condiment: StringName, duration: 
 
 @rpc("authority", "call_local", "reliable")
 func notify_dish_ready(player_id: int) -> void:
-	capture.mark(player_id, CaptureRules.Status.READY)
+	if capture.mark(player_id, CaptureRules.Status.READY):
+		EventBus.dish_ready.emit(player_id)
 
 
 ## Why it cannot, or empty.
