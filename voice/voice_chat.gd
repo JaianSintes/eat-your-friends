@@ -17,6 +17,8 @@ var _speakers: Dictionary[int, VoiceSpeaker] = {}
 ## Heads of the players. Empty in the lobby.
 var _places: Dictionary[int, Node3D] = {}
 var _speaking: Dictionary[int, bool] = {}
+## Who sounds like another one, and like whom.
+var _imitated: Dictionary[int, int] = {}
 ## Somebody has asked in this frame.
 var _is_tested: bool = false
 
@@ -52,6 +54,7 @@ func _process(delta: float) -> void:
 	)
 	if not packet.is_empty():
 		_link.send(packet)
+		_learn(multiplayer.get_unique_id(), _device.decode(packet))
 	_set_speaking(multiplayer.get_unique_id(), _capture.is_speaking)
 	for player_id: int in _speakers:
 		_speakers[player_id].gain_db = _link.volumes.gain_db(player_id)
@@ -85,6 +88,19 @@ func place(player_id: int, head: Node3D) -> void:
 	# The speaker is its child: it goes away with it.
 	head.tree_exiting.connect(remove.bind(player_id), CONNECT_ONE_SHOT)
 	_link.places = find_places
+
+
+## From now on the voice of that player resembles the one of the other, for who hears it here.
+func imitate(player_id: int, other_id: int) -> void:
+	_imitated[player_id] = other_id
+	if _speakers.has(player_id):
+		_speakers[player_id].imitate(_link.profile_of(player_id), _link.profile_of(other_id))
+
+
+func stop_imitating(player_id: int) -> void:
+	_imitated.erase(player_id)
+	if _speakers.has(player_id):
+		_speakers[player_id].be_itself()
 
 
 ## That player is out of the match. Only the others that are out hear it, without a place.
@@ -129,6 +145,7 @@ func _on_received(player_id: int, packet: PackedByteArray) -> void:
 		return
 	var sound: PackedByteArray = _device.decode(packet)
 	if not sound.is_empty():
+		_learn(player_id, sound)
 		_find_speaker(player_id).play(sound)
 
 
@@ -144,7 +161,14 @@ func _find_speaker(player_id: int) -> VoiceSpeaker:
 		add_child(speaker)
 	speaker.gain_db = _link.volumes.gain_db(player_id)
 	_speakers[player_id] = speaker
+	if _imitated.has(player_id):
+		imitate(player_id, _imitated[player_id])
 	return speaker
+
+
+## What it would take to imitate it. It costs nothing once it knows enough.
+func _learn(player_id: int, sound: PackedByteArray) -> void:
+	_link.profile_of(player_id).listen(sound)
 
 
 func _set_speaking(player_id: int, value: bool) -> void:

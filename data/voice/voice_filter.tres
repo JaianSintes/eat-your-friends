@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VoiceFilterData" format=3]
+
+[ext_resource type="Script" path="res://data/voice/voice_filter_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strength = 1.0
+max_semitones = 9.0
+max_gain_db = 9.0
+unknown_semitones = 4.0
