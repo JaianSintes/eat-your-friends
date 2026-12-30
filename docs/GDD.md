@@ -756,7 +756,7 @@ La velocidad de pie viene de `chef_speed_by_phase`. La gravedad y el control en 
 
 ### A.5 `IngredientSize` (`data/characters/sizes/*.tres`)
 
-En metros. Todos son A CONFIRMAR (`B3-D70`): cuando el autor elija uno, los otros dos desaparecen.
+En metros (`B3-D70`). El autor aún tiene que elegir un tamaño (`B3-D69`): entonces, los otros dos desaparecen.
 
 | Campo | 75 % | 65 % | 50 % |
 |---|---|---|---|
