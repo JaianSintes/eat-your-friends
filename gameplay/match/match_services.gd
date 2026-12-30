@@ -142,6 +142,8 @@ func _init() -> void:
 	tasks.carries = func(id: int, item: StringName) -> bool:
 		return items.board.find_carried(id, item) != Pockets.NOTHING
 	abilities.exit = exit
+	abilities.hatch = hatch
+	abilities.missions = missions
 	# Before the exit opens.
 	tasks.completed.connect(_on_task_completed.unbind(1))
 	tasks.completed.connect(exit.show_task)

@@ -9,6 +9,8 @@ const SCENE: String = "res://gameplay/exit/hatch.tscn"
 const OPEN: float = 1.9
 
 var is_open: bool = false
+## The Vision of the player of this machine shows it now.
+var is_spotted: bool = false
 
 var _highlight: Highlight = Highlight.new()
 var _is_marked: bool = false
@@ -33,7 +35,7 @@ func close() -> void:
 	_lid.rotation.x = 0.0
 
 
-## Who has the map also sees it through the walls.
+## Who has the map, or the Vision on it, also sees it through the walls.
 func show_to_eyes(is_seen: bool, is_marked: bool) -> void:
 	_look.visible = is_seen
 	if is_marked == _is_marked:

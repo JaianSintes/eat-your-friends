@@ -216,11 +216,11 @@ Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfit
 **Zanahoria — Visión (`Vision`).** Marca con un contorno blanco, visible a través de paredes, el objetivo de interés más cercano en 15 m. Solo lo ve ella. Orden de búsqueda (`B3-D34`):
 1. Tarea pendiente u objeto de tarea que nadie lleva.
 2. Ingrediente en un puesto: esperando el aliño, macerando o listo.
-3. La salida, si está abierta.
+3. Una salida abierta: la persiana, la de emergencia o la trampilla. Esa solo la ve, además del chef y de quien lleva el mapa, mientras dura la marca (§7.3).
+4. La llave de la trampilla, la del cuadro o el mapa, si nadie los lleva.
+5. El veterano, si no está escondido.
 
 Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es más útil cuantos más objetivos haya en el mapa (`B3-D64`).
-
-**[C]** Marcará también llaves, mapa, veterano y cualquier salida abierta (§13.2).
 
 **Filete — Embestida (`Dash`).** Impulso de 4 m hacia delante en 0,3 s. **Derriba a los ingredientes que atraviesa** (`B3-D61`): salen volando 3,5 m, caen y siguen rodando 1,5 m más en la misma dirección, cada vez más despacio, hasta que se levantan, con los ojos cerrados y los brazos y las piernas sueltos (`B3-D67`). Durante esos 1,5 s no pueden hacer nada, sueltan lo que llevan en la mano y el chef puede agarrarlos. El chef es sólido: la embestida se detiene contra él y no le afecta. A cambio de una habilidad más floja, hay que capturarlo una vez más.
 
@@ -382,7 +382,7 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 
 **La trampilla** (`Hatch`, `B3-D99`) está en el suelo, en un sitio que se sortea entre cinco: uno en cada zona menos la de carga.
 
-- **Es invisible para los ingredientes**, también abierta. La ve quien lleva el **mapa** en la mano, que además ve su contorno a través de las paredes, y el chef, siempre.
+- **Es invisible para los ingredientes**, también abierta. La ve quien lleva el **mapa** en la mano, que además ve su contorno a través de las paredes, y el chef, siempre. La Visión marca la que está abierta (§4.3).
 - **El mapa** (`hatch_map`) lo recibe quien entrega la **séptima misión** del equipo (§7.9). Es un objeto: se lleva, se suelta y otro ingrediente puede cogerlo. Sin hueco libre, aparece a los pies.
 - **Se abre** con E y su **llave** en la mano, aunque no se tenga el mapa: basta con saber dónde está. La llave se sortea en la oficina y vestuario, se gasta y reaparece a los 60 s.
 - Queda abierta **30 s** para cualquier ingrediente, y no se oye ni se anuncia. Se puede volver a abrir. El ingrediente libre que la pisa escapa y gana. El chef puede ponerse encima, pero no abrirla ni cerrarla.
