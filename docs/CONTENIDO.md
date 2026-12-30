@@ -171,7 +171,7 @@ Que el chef coja utensilios y cosas para el fuego es **[S]**.
 | Oficina y vestuario | Gomas, trapo, llaves |
 | Callejón | Soplete, extintor con su estación de recarga |
 
-- **[P]** Cubiertos: cuchillo, pincho y plato. Herramientas de cocina: trapo.
+- **[A]** Cubiertos: cuchillo, pincho y plato (#260). **[S]** Herramientas de cocina: trapo.
 - **[A]** Si no está claro dónde va un objeto, se pregunta al autor en una issue `question` y se sigue trabajando. Mientras tanto, va en la zona que más se le parezca.
 
 Copias mínimas: platos 8; tomate y huevo 3; cuchillo, trapo, pincho y goma 2; el resto, 1.
