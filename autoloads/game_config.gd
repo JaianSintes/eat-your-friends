@@ -55,6 +55,8 @@ var ingredient_size: IngredientSize
 var items: Dictionary[StringName, ItemData] = {}
 ## By their own identifier.
 var abilities: Dictionary[StringName, AbilityData] = {}
+## How the voice of who imitates another one changes.
+var voice_filter: VoiceFilterData
 
 ## Where the settings are kept. Empty in tests, captures and local instances: they always have the
 ## default ones, and leave the window as it is.
@@ -130,6 +132,10 @@ func load_data(folder: String) -> PackedStringArray:
 		problems.append("%s is missing or is not a BalanceConfig" % path)
 	else:
 		problems.append_array(_with_path(path, balance.find_problems()))
+	path = folder.path_join("voice/voice_filter.tres")
+	voice_filter = _load_resource(path) as VoiceFilterData
+	if voice_filter == null:
+		problems.append("%s is missing or is not a VoiceFilterData" % path)
 	characters.clear()
 	for id: StringName in CHARACTERS:
 		path = folder.path_join("characters/%s.tres" % id)

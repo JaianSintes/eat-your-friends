@@ -18,6 +18,8 @@ var places: Callable
 
 ## What the local player has chosen for each voice. It lasts as long as the session.
 var volumes: PlayerVolumes = PlayerVolumes.new()
+## What this machine has learnt of each voice, as long as the session too.
+var profiles: Dictionary[int, VoiceProfile] = {}
 
 var _max_radius: float = 0.0
 ## Who is out of the match, and the player that each one follows. What the host has here
@@ -38,7 +40,14 @@ func reset() -> void:
 	_sent = 0
 	_latest.clear()
 	volumes = PlayerVolumes.new()
+	profiles.clear()
 	forget_places()
+
+
+func profile_of(player_id: int) -> VoiceProfile:
+	if not profiles.has(player_id):
+		profiles[player_id] = VoiceProfile.new()
+	return profiles[player_id]
 
 
 ## From now on everybody hears everybody.

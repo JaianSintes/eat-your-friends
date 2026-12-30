@@ -50,6 +50,9 @@ UI_HUD_LAST_SURVIVOR_ME,You are the last one! Survive for %d s,¡Solo quedas tú
 UI_HUD_WATCHING,Watching %s (%s),Viendo a %s (%s)
 UI_HUD_INGREDIENTS_LEFT,Ingredients left: %d,Ingredientes en juego: %d
 UI_HUD_SPECTATOR_KEYS,%s: next · %s: previous,%s: siguiente · %s: anterior
+UI_BOOTH_LISTEN,Listen,Escuchar
+UI_BOOTH_IMITATE,The chef imitates it,El chef lo imita
+UI_BOOTH_EMPTY,There must be a chef.wav and others in %s,Tiene que haber un chef.wav y otras en %s
 INTERACT_TEST_BELL,Ring the test bell,Tocar el timbre de prueba
 INTERACT_RESCUE,Rescue,Rescatar
 INTERACT_FUSE_PANEL,Put the fuse in,Colocar el fusible

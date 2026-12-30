@@ -805,3 +805,14 @@ Cuántos hay (`copies`) y en qué zonas se sortean (`zones`). Los que no salen a
 | `rag` | 2 | `main_kitchen`, `staff_room` |
 | `rubber_band` | 2 | `staff_room` |
 | `blowtorch` | 1 | `loading_bay` |
+
+### A.7 `VoiceFilterData` (`data/voice/voice_filter.tres`)
+
+Cuánto cambia la voz del chef disfrazado (`B3-D123`). El Disfraz aún no está en el juego: es el [C] de `CONTENIDO.md` §11.
+
+| Campo | Valor | Unidad |
+|---|---|---|
+| `strength` | 1 | de 0 a 1; con 0 no hay filtro |
+| `max_semitones` | 9 | semitonos |
+| `max_gain_db` | 9 | dB |
+| `unknown_semitones` | 4 | semitonos; si aún no se ha oído al imitado |
