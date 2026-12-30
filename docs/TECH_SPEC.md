@@ -304,7 +304,7 @@ En `gameplay/items/` (`B6-D28`):
 - **El ruido** no viaja: cada máquina lo hace cuando ve llegar el objeto al suelo (`item_landed`), en `MatchSounds`.
 - **Lo que se rompe o se gasta** queda en `GONE` con su número de siempre. `ItemReturns` cuenta en el anfitrión lo que falta para que vuelva, igual que lo que ha quedado donde nadie llega. El sitio nuevo lo elige `ItemBoard` entre los libres de las zonas de ese objeto.
 - **`ItemDraw`** es la regla pura del sorteo: reparte primero los objetos con menos zonas. Sale del mismo número que el de las tareas (§5.6), así que no viaja nada. **`ItemPlaces`** le da los sitios del nivel, los del grupo `item_place`. Al cambiar el nivel, hay que mirar que sigan al alcance de todos: una prueba lo comprueba para los ingredientes.
-- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink`, `StunLink` y `FireLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`). Un texto `UI_HUD_CANNOT_…` dice por qué no se puede, y se enseña sin la tecla.
+- **`UseLink`** es el clic izquierdo. Pide con `request_use`, y el anfitrión llama a quien sepa de ese uso (`ItemData.use`, `users`): por ahora, `DressingLink`, `TrapLink`, `StunLink`, `FireLink` y `ExtinguisherLink`. Si el objeto se gasta, lo cuenta con `notify_item_used_up`, y a los 60 s reaparece, salvo los condimentos. `hints` dice qué haría ahora la tecla, para el HUD (`UseLabel`). Un texto `UI_HUD_CANNOT_…` dice por qué no se puede, y se enseña sin la tecla.
 - **`CondimentBox`** no crea objetos: como solo hay un bote de cada condimento, saca el de siempre, con su número, de donde esté o de `GONE`. Cada máquina lo aplica al oír `notify_used`.
 - **`ItemLosses`** es lo que un jugador pierde sin querer: escucha al bus en el anfitrión y dice dónde cae cada cosa.
 - **La mancha** (`ScreenStain`) es del HUD: la ve quien mira por los ojos del golpeado, también un espectador. Cada máquina guarda la de cada jugador (`Splashes`), para que un golpe a otro no quite la que se ve.
@@ -343,6 +343,8 @@ En `gameplay/fire/`:
 - **`FireRules`** es la regla pura: qué fogones tienen aceite, por dónde va el fuego (`out`, `burning`, `smoke`, `alarm`) y cuánto falta para poder prender otro.
 - **`Stove`** es el marcador de cada fogón, en el grupo `stove`. Su número es su puesto en el nivel. Se alcanza como un puesto. El aceite y las llamas (`Flames`) se crean al jugar, con formas del motor y una luz sin sombra, así que no cuentan para la luz calculada (§11).
 - **`FireLink`** es el único con RPC: `notify_oil_poured`, `notify_fire_started` y `notify_fire_put_out`. Echar el aceite y prender van por `UseLink` (§5.12). **Cada máquina cuenta el tiempo** desde esos mensajes, así que el humo y la alarma no viajan. `put_out()` lo apaga, en el anfitrión.
+- **`ExtinguisherLink`** es el servicio del extintor. El uso llega por `UseLink`, y el anfitrión mira qué hay delante: el fuego o un ingrediente. Apagar se cuenta con `notify_spraying`, y el anfitrión comprueba en cada paso que el chef sigue delante y con él en la mano. `ItemKeys.use_ended` dice que se ha soltado la tecla, y va con `request_stop_spraying`. Contra un ingrediente, `notify_extinguisher_emptied` lo vacía y `AbilityLink.knock_down` derriba, con los números de la Embestida.
+- **`ExtinguisherStation`** es la estación del nivel: dice dónde empieza el extintor y es un `Interactable` (§5.5) que solo existe mientras el chef lo lleva vacío. Cada máquina lo llena al oír `notify_used`. **`Extinguisher`** es el aspecto del objeto, su `model`, con el piloto y la espuma.
 - **`SmokeView`** pone el humo: una niebla por distancia en la cámara de ahora (`Camera3D.environment`), más cerrada si quien mira es el chef. Depende de la zona (`LevelZone`) donde está la cámara. Las llamas, las siluetas del chef, el rastro del Olfato y lo que marca la Visión se ven a través.
 - **La sordera está en un solo sitio**, `AudioManager.is_deaf`, que pone `SmokeView`. Lo miran `PlacedSound` y `VoiceSpeaker` (§8.2), así que un sonido nuevo con sitio la cumple sin hacer nada.
 - **`SmellLink`** y **`FinaleLink`** preguntan a `is_alarm_on()` en el anfitrión: el primero avisa solo al chef con `notify_smell_burning`, y el segundo no manda posiciones.
@@ -377,6 +379,7 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `trap_sprung` | quién ha caído, o 0 si ha saltado sola, y posición |
 | `trap_released` | quién ha salido, solo o con ayuda |
 | `fire_stage_changed` | `out`, `burning`, `smoke` o `alarm` |
+| `extinguisher_used` | posición |
 | `exit_opened` / `exit_closed` | duración / —. Solo la puerta principal |
 | `emergency_exit_opened` / `emergency_exit_closed` | lo que le queda, o 0 mientras arde el fuego / — |
 | `hunger_phase_changed` | fase |

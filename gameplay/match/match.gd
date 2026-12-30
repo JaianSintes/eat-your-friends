@@ -56,8 +56,10 @@ func _ready() -> void:
 	NetSession.services.fire.begin()
 	var characters: Dictionary[int, StringName] = NetSession.cast()
 	var spots: Array[ItemSpot] = NetSession.tasks.spots + TestItems.spots_if_touring()
+	spots += ExtinguisherStation.spots(get_tree())
 	NetSession.services.items.begin(self, _find_player, characters, spots)
 	NetSession.services.traps.begin(_find_player, characters)
+	NetSession.services.extinguisher.begin(_find_player)
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	NetSession.capture.begin(_find_player, characters)
@@ -138,12 +140,13 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 		_post_label.watch(player, NetSession.services)
 		_trap_label.watch(player, NetSession.services)
 		player.captivity.struggled.connect(NetSession.services.traps.struggle)
-		_use_label.watch(player, NetSession.services.uses)
+		_use_label.watch(player, NetSession.services.uses, NetSession.services.extinguisher)
 		var book: RecipeBook = RecipeBook.find(get_tree())
 		if book != null:
 			_recipes.watch(player, book, NetSession.services.dressing)
 		_countdowns.is_of_the_chef = is_chef
 		if is_chef:
+			player.item_keys.use_ended.connect(NetSession.services.extinguisher.let_go)
 			var eating: EatingLink = NetSession.services.eating
 			(player as Chef).find_prey = eating.find_target.bind(player)
 			(player as Chef).grab_pressed.connect(eating.press.bind(player))

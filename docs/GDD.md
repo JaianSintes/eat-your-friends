@@ -235,7 +235,7 @@ Si no hay nada en el radio, suena un aviso y no se gasta el enfriamiento. Es má
 - **[C]** Con el plato Chili de las prisas corre un 15 % más (§10.2). Con el Disfraz tiene el tamaño del ingrediente que imita, y salta como él (§11).
 - Velocidad constante, sin esprint ni resistencia. Puede agacharse para moverse más lento y con menos ruido.
 - **No salta** (`B3-D27`). Sube solo escalones de hasta 0,4 m y alcanza con el agarre a quien esté sobre muebles. Las encimeras le sirven de obstáculo y a los ingredientes de ventaja.
-- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1) y pone trampas (§7.6). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5). **[C]** Apagará fuegos y cocinará (§7.3 y §10).
+- Se mueve, agarra, huele, lleva objetos (§7.4), aliña y come (§6.1), pone trampas (§7.6) y usa el extintor (§7.7). Nada más. Los ingredientes pueden aturdirlo un momento (§6.5). **[C]** Cocinará (§10).
 - **Campo de visión amplio:** 120° en horizontal, frente a 90° en los ingredientes (`B3-D28`). No existe ningún cono de detección: lo que el jugador ve es lo que hay. Los 20 m de alcance acordados se aplican al nivel: ninguna línea de visión interior supera los 20 m.
 
 ### 5.2 Agarre (`Grab`)
@@ -388,7 +388,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 | Acción | Tecla | Regla |
 |---|---|---|
 | Coger | E | El objeto apuntado. El chef primero agarra: solo coge si no tiene a ningún ingrediente a tiro |
-| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1); las trampas, para ponerlas (§7.6); el cuchillo, para atacar al chef (§6.5), y el aceite, el trapo y el soplete, para prender fuego (§7.7). **[C]** Los demás no se usan todavía (§5.4 y §7) |
+| Usar | Clic izq. | Usa el objeto activo. Los condimentos, para aliñar (§6.1); las trampas, para ponerlas (§7.6); el cuchillo, para atacar al chef (§6.5); el aceite, el trapo y el soplete, para prender fuego, y el extintor, para apagarlo o derribar (§7.7). **[C]** Los demás no se usan todavía (§5.4 y §7) |
 | Soltar | G | El activo cae medio metro por delante |
 | Lanzar | Clic der. | Se mantiene para cargar y se suelta para lanzar. La distancia crece en línea con el tiempo, hasta el máximo a los 3 s |
 | Cambiar | 1 a 5 y rueda | Elige el objeto activo |
@@ -410,7 +410,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
 **Dónde están** (`B3-D80`, `B3-D81`)
 
 - Al empezar se **sortea** en qué sitio aparece cada uno, siempre dentro de sus zonas y con las copias del Anexo A.6. Están encima de los muebles o en el suelo, a la vista.
-- En la cocina principal hay ingredientes de receta, cubiertos y el trapo. En el comedor, solo cubiertos y condimentos, con el aceite. En el almacén y la cámara, más ingredientes; en la oficina y vestuario, las gomas y el trapo, y en el callejón, el soplete.
+- En la cocina principal hay ingredientes de receta, cubiertos y el trapo. En el comedor, solo cubiertos y condimentos, con el aceite. En el almacén y la cámara, más ingredientes; en la oficina y vestuario, las gomas y el trapo, y en el callejón, el soplete y el extintor, en su estación (§7.7).
 - Hay **un bote de cada condimento** (`B3-D76`). En el almacén hay ocho **cajas**, una por condimento, con una etiqueta de su color: con E, el chef saca otro bote y el anterior desaparece de donde esté, también de las manos de un ingrediente. Los ingredientes no las usan (`B3-D77`).
 - Un condimento gastado no reaparece solo: hay que sacarlo de su caja.
 
@@ -470,7 +470,13 @@ Todos leen que suena la alarma y qué le hace al chef. En la zona de carga, que 
 
 **Al apagarlo**, el humo se va y la alarma acaba en el acto, y pasan **2 min** hasta poder prender otro.
 
-**[C]** Todavía no se puede apagar: faltan el extintor (§7.3) y el corte de luz (§8).
+**El extintor** (`B3-D90`) es solo del chef, y hay uno. Está en el callejón, en una **estación** con un cartel rojo. Con el clic izquierdo hace una cosa u otra, según lo que tenga más centrado:
+
+- **Apaga el fuego:** mantenido **2 s** a menos de **2 m**. Si suelta la tecla, se aparta o lo aturden, empieza de cero. No lo vacía.
+- **Derriba a un ingrediente** a **3 m** o menos, como una Embestida (§5.4): lo empuja y lo deja **1,5 s** en el suelo. Eso lo **vacía**.
+- **Vacío** no hace nada, y se ve en su piloto, que pasa de verde a amarillo. El chef lo recarga en la estación con E, **5 s**, llevándolo encima.
+
+**[C]** También lo apagará el corte de luz (§8).
 
 ---
 
@@ -497,7 +503,7 @@ Contenido inicial (`B2-D27`): cinco huecos para ingredientes, siempre entre dos 
 | Cámara frigorífica (`cold_room`) | Fría, cerrada, con eco | Escondites |
 | Comedor (`dining_room`) | Abierto, con mesas y sillas | Punto de inicio de los ingredientes, salida de emergencia |
 | Oficina y vestuario (`staff_room`) | Taquillas | Un punto de interruptor, escondites |
-| Callejón y zona de carga (`loading_bay`) | Exterior, contenedores | Salida, montacargas |
+| Callejón y zona de carga (`loading_bay`) | Exterior, contenedores | Salida, montacargas, estación del extintor |
 
 **Requisitos del nivel.** El agente los comprueba al cerrar M1:
 
@@ -530,6 +536,7 @@ Minimalista. Muestra solo:
 - En una trampa: la tecla que toca y lo que falta para salir. Con una en la mano, si el chef la puede poner ahí (§7.6).
 - Con un cuchillo en la mano, si alcanza al chef. Y para el chef, que está aturdido (§6.5).
 - Delante de un fogón, con el aceite o con algo que arda en la mano: qué haría la tecla o qué falta. Y a todos, que suena la alarma de incendios (§7.7).
+- Con el extintor en la mano: si apagaría o derribaría, cuánto lleva apagado, o que está vacío. No delata a la Seta camuflada (§7.7).
 - **[C]** Ventajas activas del chef.
 
 El hambre no aparece en el HUD. La partida **nunca se pausa**: Esc abre un menú superpuesto.
@@ -587,6 +594,7 @@ El menú principal tiene además una pantalla «Cómo se juega» con las dos tar
 | Plato que se rompe | — | 12 m |
 | Chef aturdido (`B3-D126`) | — | 12 m |
 | Trampa que salta (`B3-D87`) | — | 12 m. El chef la oye desde cualquier sitio |
+| Extintor (`B3-D129`) | — | 12 m |
 | Alarma de incendios (`B3-D89`) | — | En todo el mapa. Con ella, el chef no oye nada más (§7.7) |
 
 A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %. Excepción: en la fase 3 el Olfato se oye tras un muro hasta 6 m, igual que revela. **[C]** Con las Palomitas chivatas, el chef oye desde cualquier sitio cada tarea completada (§10.2).
@@ -669,11 +677,11 @@ El chef **no oye la capa de tensión**: le revelaría a la Seta camuflada. La re
 | Habilidades | Activación de cada una; fin de camuflaje; Visión sin resultados |
 | Muebles | Abrir y cerrar |
 | Tareas | Coger y colocar el fusible, serrar, palanca y trampilla, interruptor, reinicio, tarea completada |
-| Partida | Alarma de salida, alarma de incendios, cierre, último superviviente, pulso de revelado, victoria, derrota |
+| Partida | Alarma de salida, alarma de incendios, extintor, cierre, último superviviente, pulso de revelado, victoria, derrota |
 | Ambiente | Neveras, goteo, extractor, calle |
 | Interfaz | Pasar por encima, aceptar, cancelar, error |
 
-Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer o al quedar aturdido, las trampas ni la alarma de incendios, hasta que el autor elija en la #279 (`B4-D43`).
+Por decisión del autor (`B4-D37`), de momento no suenan: rescatado, el rugido de tripas, Rodar, la trampilla, el reinicio de los interruptores, la alarma de salida y el aviso del último superviviente. Tampoco el error de la interfaz, que aún no tiene opciones para elegir, ni los objetos al caer o romperse, los muebles al abrirse y cerrarse, el plato listo, el chef al comer o al quedar aturdido, las trampas, la alarma de incendios ni el extintor, hasta que el autor elija en la #279 (`B4-D43`).
 
 ### 11.3 Selección de audio
 
@@ -775,6 +783,10 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Fuego | `fire_cooldown` | 120 (CERRADA). Desde que se apaga | s |
 | Fuego | `smoke_view_distance` | 6. A lo que el humo lo tapa todo, para el chef | m |
 | Fuego | `smoke_view_distance_ingredients` | 25. Lo mismo, para los ingredientes | m |
+| Fuego | `extinguisher_range` | 3. A cuánto alcanza a un ingrediente | m |
+| Fuego | `extinguisher_fire_range` | 2. A cuánto alcanza al fuego | m |
+| Fuego | `extinguisher_hold` | 2. Lo que tarda en apagarlo | s |
+| Fuego | `extinguisher_recharge_hold` | 5 | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |

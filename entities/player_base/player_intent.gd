@@ -27,6 +27,8 @@ var wants_drop: bool = false
 ## Use what it has in its hand. Only in the step in which the key is pressed.
 var wants_use: bool = false
 ## While the key is pressed.
+var holds_use: bool = false
+## While the key is pressed.
 var holds_throw: bool = false
 ## The ones of EscapeSequence that are pressed in this step.
 var pressed_ways: Array[StringName] = []
@@ -44,6 +46,7 @@ func forget_hands() -> void:
 	holds_ability = false
 	wants_drop = false
 	wants_use = false
+	holds_use = false
 	holds_throw = false
 	is_interrupted = true
 	slot = 0

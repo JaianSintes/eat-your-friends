@@ -58,6 +58,12 @@ func has_burnt_long() -> bool:
 	return _rules != null and _rules.has_burnt_long()
 
 
+## Null without a fire.
+func burning_stove() -> Stove:
+	var is_burning: bool = _rules != null and _rules.is_burning()
+	return _stoves[_rules.stove] if is_burning else null
+
+
 ## Only on the host: that player uses its oil, looking there. False if it is not spent.
 func pour(player: PlayerBase, _item: StringName, look: Vector3) -> bool:
 	var index: int = _find_stove_of(player, look)
