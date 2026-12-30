@@ -79,7 +79,7 @@ func _on_used(player_id: int) -> void:
 	var action: StringName = (
 		InteractionPrompt.ACTION_OF_THE_CHEF if is_chef else InteractionPrompt.ACTION
 	)
-	_help.text = tr("UI_RECIPES_HELP") % [KeyBindings.name_of(action), KeyBindings.name_of(CLOSE)]
+	_help.text = tr("UI_RECIPES_HELP") % KeyBindings.name_of(action)
 	_write()
 	show()
 	set_process(true)

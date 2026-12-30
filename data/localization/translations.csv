@@ -285,6 +285,6 @@ UI_HUD_POST_MARINATING,Marinating…,Macerando…
 UI_HUD_POST_READY,The dish is ready!,¡El plato está listo!
 UI_RECIPES_TITLE,Recipe book,Libro de recetas
 UI_RECIPES_DONE,%s (already on),%s (ya puesto)
-UI_RECIPES_HELP,%s: next page · %s: close,%s: página siguiente · %s: cerrar
+UI_RECIPES_HELP,%s: next page · Esc: close,%s: página siguiente · Esc: cerrar
 UI_HUD_SLOT,%d · %s,%d · %s
 UI_HUD_SLOT_EMPTY,%d · —,%d · —
