@@ -27,6 +27,8 @@ var hideouts: HideoutLink = HideoutLink.new()
 var fire: FireLink = FireLink.new()
 ## What the chef has against it.
 var extinguisher: ExtinguisherLink = ExtinguisherLink.new()
+## The light of the level, which they can cut.
+var power: PowerLink = PowerLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
 ## How hungry the chef is.
@@ -56,6 +58,7 @@ func _init() -> void:
 		[hideouts, "Hideouts"],
 		[fire, "Fire"],
 		[extinguisher, "Extinguisher"],
+		[power, "Power"],
 		[exit, "Exit"],
 		[hunger, "Hunger"],
 		[finale, "Finale"],
@@ -94,6 +97,9 @@ func _init() -> void:
 	extinguisher.abilities = abilities
 	uses.users[ItemData.EXTINGUISH] = extinguisher.use
 	uses.hints[ItemData.EXTINGUISH] = extinguisher.hint
+	power.items = items
+	power.capture = capture
+	power.fire = fire
 	abilities.tasks = tasks
 	abilities.items = items
 	tasks.carries = func(id: int, item: StringName) -> bool:
@@ -143,6 +149,7 @@ func stop() -> void:
 	dressing.finish()
 	hideouts.finish()
 	traps.finish()
+	power.finish()
 	extinguisher.finish()
 	fire.finish()
 	exit.finish()

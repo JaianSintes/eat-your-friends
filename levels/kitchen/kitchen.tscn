@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/storage.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://levels/kitchen/zones/loading_bay.tscn" id="6"]
 [ext_resource type="Script" uid="uid://ygw0f7qxj0fp" path="res://levels/kitchen/level_light.gd" id="light"]
+[ext_resource type="Script" path="res://levels/kitchen/blackout.gd" id="blackout"]
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 1
@@ -15,6 +16,13 @@ background_color = Color(0.16, 0.22, 0.36, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.82, 1, 1)
 ambient_light_energy = 0.015
+
+[sub_resource type="Environment" id="dark"]
+background_mode = 1
+background_color = Color(0.04, 0.03, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.22, 0.16, 1)
+ambient_light_energy = 0.15
 
 [node name="Kitchen" type="Node3D" unique_id=729355602]
 
@@ -36,6 +44,12 @@ environment_mode = 0
 light_data = ExtResource("1_5v0ol")
 script = ExtResource("light")
 baked_from = "dca21bf25bba00aafd64de379db874fb"
+
+[node name="Blackout" type="Node" parent="." node_paths=PackedStringArray("lightmap", "world") groups=["blackout"]]
+script = ExtResource("blackout")
+lightmap = NodePath("../Lightmap")
+world = NodePath("../Environment")
+dark = SubResource("dark")
 
 [node name="DiningRoom" parent="." unique_id=66796809 instance=ExtResource("1")]
 

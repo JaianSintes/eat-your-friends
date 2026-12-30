@@ -56,7 +56,7 @@ func stop_foam() -> void:
 	_foam.emitting = false
 
 
-## Green or red, as in the real ones.
+## Green or yellow.
 func _show_marks() -> void:
 	_full_mark.visible = not is_empty
 	_empty_mark.visible = is_empty
