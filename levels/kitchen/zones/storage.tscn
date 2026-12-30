@@ -230,6 +230,9 @@ omni_attenuation = 0.6
 [node name="VeteranPlace" type="Marker3D" parent="." groups=["veteran_place"]]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.5, 0, 8.5)
 
+[node name="HatchPlace" type="Marker3D" parent="." groups=["hatch_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 4)
+
 [node name="ItemPlace1" type="Marker3D" parent="." groups=["item_place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.95, 1.1)
 

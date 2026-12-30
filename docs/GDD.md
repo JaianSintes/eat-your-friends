@@ -57,7 +57,7 @@ El juego no se define contra ningún competidor. El objetivo es hacer el mejor j
 | Salas privadas de 4 o 5 jugadores por Steam | Emparejamiento público |
 | 1 mapa: cocina de restaurante, interior y exterior conectados | Más mapas |
 | 4 ingredientes: Seta, Patata, Zanahoria y Filete | Más ingredientes, otros tipos de criatura |
-| 1 ruta de escape con 4 tareas (2 individuales y 2 cooperativas). Y la salida de emergencia, que abre un fuego. **[C]** Una más: la trampilla (§13.3) | Más rutas de escape que esas |
+| 1 ruta de escape con 4 tareas (2 individuales y 2 cooperativas). Y dos salidas más: la de emergencia, que abre un fuego, y la trampilla, que abre una llave (§7.3) | Más rutas de escape que esas |
 | Captura, macerado y rescate | Cosméticos (confirmados para después del MVP) |
 | Hambre del chef en 3 fases | Progresión, rangos y eventos |
 | Voz de proximidad integrada | Mando, Linux y Mac |
@@ -135,7 +135,7 @@ Reglas del roadmap:
 
 La fase de último superviviente puede empezar con la salida sin abrir, abierta o cerrada. Si está abierta, el último puede escapar por ella. Si aún no se ha abierto y logra completar la última tarea, se abre con normalidad.
 
-Las fases hablan solo de la **puerta principal**. La salida de emergencia (§7.3) no las cambia, y el último superviviente también puede escapar por ella.
+Las fases hablan solo de la **puerta principal**. La salida de emergencia y la trampilla (§7.3) no las cambian, y el último superviviente también puede escapar por ellas.
 
 ### 3.3 Victoria y final
 
@@ -380,7 +380,12 @@ Los dos interruptores elegidos están siempre a **25 m o más de recorrido**. Un
 - Todos leen que está abierta y, al apagarse el fuego, la cuenta atrás.
 - Quien la cruza escapa y gana igual que por la principal. No hace falta ninguna tarea.
 
-**[C]** Habrá otra salida, la trampilla, en un sitio sorteado (§9.4 y §13.3).
+**La trampilla** (`Hatch`, `B3-D99`) está en el suelo, en un sitio que se sortea entre cinco: uno en cada zona menos la de carga.
+
+- **Es invisible para los ingredientes**, también abierta. La ve quien lleva el **mapa** en la mano, que además ve su contorno a través de las paredes, y el chef, siempre.
+- **El mapa** (`hatch_map`) lo recibe quien entrega la **séptima misión** del equipo (§7.9). Es un objeto: se lleva, se suelta y otro ingrediente puede cogerlo. Sin hueco libre, aparece a los pies.
+- **Se abre** con E y su **llave** en la mano, aunque no se tenga el mapa: basta con saber dónde está. La llave se sortea en la oficina y vestuario, se gasta y reaparece a los 60 s.
+- Queda abierta **30 s** para cualquier ingrediente, y no se oye ni se anuncia. Se puede volver a abrir. El ingrediente libre que la pisa escapa y gana. El chef puede ponerse encima, pero no abrirla ni cerrarla.
 
 ### 7.4 Objetos (`Items`)
 
@@ -403,7 +408,7 @@ Por la cocina hay cosas sueltas que se cogen, se llevan y se lanzan (`B3-D72`). 
   - Un **plato** lanzado se rompe contra lo primero que toca. Si es el chef, lo aturde (§6.5).
   - Un **tomate** o un **huevo** lanzados que dan a alguien, chef incluido, le manchan la pantalla **2 s**, y se gastan. Contra el suelo o una pared caen enteros.
   - Los demás no le hacen nada a quien golpean.
-- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos.
+- Lo que se rompe o se gasta reaparece a los **60 s** en otro sitio libre de sus zonas, salvo los condimentos. Los premios del veterano no tienen zonas (§7.10).
 - Un **derribo** suelta solo el objeto activo (`B3-D61`): el fusible guardado en el otro hueco no se cae. Una **captura**, la eliminación, la desconexión, la fuga y un ataque al chef lo sueltan todo, donde estaba el jugador.
 - Si un objeto queda en un sitio inaccesible, vuelve a su origen a los 5 s (`B3-D51`).
 - El chef con alguien en brazos conserva sus objetos, pero no los usa ni se ven. La Seta disfrazada, igual.
@@ -437,7 +442,7 @@ Los armarios bajos de la cocina, los colgados, las taquillas y los cajones del e
 
 Hay **dos**, iguales, y son del chef: solo él las coge y las pone (`B3-D87`). Al empezar están en el almacén.
 
-- **Ponerla:** clic izquierdo con la trampa en la mano. Queda lista en el suelo, 1 m por delante. Tiene que estar a **3 m o más** de los puestos y de las salidas, y nunca dentro de un hueco. El HUD dice si ahí se puede. Soltada con G, o perdida, queda cerrada y no atrapa a nadie.
+- **Ponerla:** clic izquierdo con la trampa en la mano. Queda lista en el suelo, 1 m por delante. Tiene que estar a **3 m o más** de los puestos y de las tres salidas, y nunca dentro de un hueco. El HUD dice si ahí se puede. Soltada con G, o perdida, queda cerrada y no atrapa a nadie.
 - **Lista, los ingredientes casi no la ven.** El chef la ve con normalidad, y no cae en ella (`B3-D88`).
 - **Atrapa al primer ingrediente que la pisa**, también rodando, embistiendo o derribado. Saltando se pasa por encima.
 - **El atrapado** solo puede mirar, hablar y liberarse. Cuenta como libre, y el chef lo puede agarrar.
@@ -517,7 +522,7 @@ Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a l
 
 **El pincho:** con él en la mano y una de sus piezas en el otro hueco, el clic izquierdo la pincha. La pieza se gasta y se ve en el pincho, que se gasta al entregarlo. Lo que se gasta reaparece a los 60 s, menos los condimentos (§7.4), y el pincho vuelve vacío.
 
-`disable_trap` solo se da con una trampa puesta, y `egg_friend`, con otro ingrediente libre. Quien entrega la tercera recibe un premio (§7.10). **[C]** Con la séptima del equipo, el mapa de la trampilla (§9.4).
+`disable_trap` solo se da con una trampa puesta, y `egg_friend`, con otro ingrediente libre. Quien entrega la tercera recibe un premio (§7.10). Con la séptima del equipo, el mapa de la trampilla (§7.3).
 
 ### 7.10 Los premios del veterano (`Prizes`)
 
@@ -854,6 +859,7 @@ Al cerrar cada hito desde M2, el autor juega una sesión por Steam con amigos. S
 | Premios | `butter_grace_time` | 3 (CERRADA) | s |
 | Premios | `ham_knife_stun` | 4 (CERRADA) | s |
 | Premios | `ham_knife_cooldown` | 20 (CERRADA) | s |
+| Trampilla | `hatch_open_duration` | 30 (CERRADA) | s |
 | Voz | `voice_clear_radius` / `voice_max_radius` | 5 / 15 | m |
 | Voz | `voice_wall_clear_radius` / `voice_wall_max_radius` | 2 / 6 | m |
 | Ruido | `footstep_radius_crouch` / `footstep_radius_walk` / `footstep_radius_sprint` | 2 / 6 / 12 | m |
@@ -965,7 +971,7 @@ Cuántos hay (`copies`) y en qué zonas se sortean (`zones`). Los que no salen a
 | `flour`, `pasta`, `chickpeas`, `coffee`, `bread`, `corn`, `chocolate` | 1 | `main_kitchen`, `storage` |
 | `rag` | 2 | `main_kitchen`, `staff_room` |
 | `rubber_band` | 2 | `staff_room` |
-| `panel_key` | 1 | `staff_room` |
+| `panel_key`, `hatch_key` | 1 | `staff_room` |
 | `blowtorch` | 1 | `loading_bay` |
 | `trap` | 2 (CERRADA) | `storage` |
 

@@ -57,7 +57,7 @@ func prepare(random_seed: int) -> void:
 ## The objects are in the level, and InteractionLink has not begun.
 func begin(level: Node, characters: Dictionary[int, StringName]) -> void:
 	finish()
-	_veteran = Veteran.put_in(level, _seed)
+	_veteran = DrawnPlace.put(Veteran.SCENE, Veteran.PLACES, level, _seed) as Veteran
 	if _veteran == null:
 		return
 	_veteran.interactable.can_use = func(_player_id: int) -> bool: return not _veteran.is_hidden

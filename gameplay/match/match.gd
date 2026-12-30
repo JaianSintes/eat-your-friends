@@ -64,6 +64,7 @@ func _ready() -> void:
 	NetSession.services.extinguisher.begin(_find_player)
 	NetSession.services.power.begin()
 	NetSession.services.missions.begin(self, characters)
+	NetSession.services.hatch.begin(self, _find_ears)
 	NetSession.interaction.begin(self, _find_player)
 	var places: SpawnPoints = SpawnPoints.new(get_tree())
 	NetSession.capture.begin(_find_player, characters)

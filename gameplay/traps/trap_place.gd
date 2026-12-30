@@ -4,8 +4,9 @@ extends RefCounted
 
 const TOO_NEAR: StringName = &"near"
 const NO_ROOM: StringName = &"no_room"
-## Group of the doors that the ingredients escape through.
+## Groups of the doors that the ingredients escape through, and of the trapdoor.
 const EXITS: StringName = &"exit_door"
+const HATCHES: StringName = &"hatch"
 
 
 ## On the floor in front of a chef with its feet there.
@@ -26,6 +27,9 @@ static func find_problem(chef: PlayerBase, place: Vector3) -> StringName:
 			return TOO_NEAR
 	for exit: LevelBlock in tree.get_nodes_in_group(EXITS):
 		if _distance_to(exit, place) < least:
+			return TOO_NEAR
+	for hatch: Node3D in tree.get_nodes_in_group(HATCHES):
+		if _flat(hatch.global_position - place).length() < least:
 			return TOO_NEAR
 	for gap: LevelBlock in tree.get_nodes_in_group(LevelGaps.TOPS):
 		if _distance_to(gap, place) < GameConfig.balance.trap_radius:

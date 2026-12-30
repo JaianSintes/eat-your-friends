@@ -235,8 +235,9 @@ En `gameplay/tasks/` (`B6-D27`):
 
 En `gameplay/exit/` (`B3-D54`):
 
-- **`ExitRules`** es la regla pura de una salida: sin abrir, abierta o cerrada, y el tiempo que queda. Solo la tiene el anfitrión, una por salida. La principal se abre una vez; la de emergencia, las que haga falta, sin límite de tiempo hasta que `close_in` se lo pone.
+- **`ExitRules`** es la regla pura de una salida: sin abrir, abierta o cerrada, y el tiempo que queda. La de cada puerta solo la tiene el anfitrión; la de la trampilla, todas las máquinas. La principal se abre una vez; la de emergencia, las que haga falta, sin límite de tiempo hasta que `close_in` se lo pone.
 - **`ExitLink`** enciende las luces, abre la puerta principal con la última tarea y la cierra. Mira cuánto lleva ardiendo el fuego (`FireLink.has_burnt_long`) para abrir y cerrar la de emergencia. Es el único con RPC: `notify_exit_opened`, `notify_exit_closed`, `notify_emergency_opened`, `notify_emergency_closed` y `notify_ingredient_escaped`.
+- **`HatchLink`** es la trampilla, y no tiene RPC. `DrawnPlace` la pone en uno de los `Marker3D` del grupo `hatch_place` con la semilla de la partida, como al veterano. Abrirla es usar un `Interactable` (§5.5), así que cada máquina la abre y cuenta sus 30 s al oír `notify_used`. El anfitrión mira quién la pisa y usa `ExitLink.let_out()`. En cada máquina, `HatchLink` mira si quien se ve en pantalla es el chef o lleva el mapa en la mano, y la enseña o la esconde.
 - **`ExitDoor`** es cada puerta del nivel, y su `id` dice cuál: `main` o `emergency`. Se abre como una persiana, hasta 1,3 m: los ingredientes pasan de pie, y el chef no cabe ni agachado. Es solo geometría, sin capas ni reglas propias. El cartel de la de emergencia sale de `translations.csv`, como cualquier texto.
 - El anfitrión da por fugado a quien está libre y tiene el cuerpo bajo la persiana o al otro lado. Detrás hay 4 m de suelo, porque quien cruza sigue corriendo hasta que llega la respuesta.
 - Cada máquina cierra su puerta cuando le llega el aviso. Por eso el anfitrión acepta durante 1 s más a quien ya había cruzado para sus propios ojos. No es un número de balance: nadie puede entrar con la puerta ya cerrada.
@@ -366,12 +367,12 @@ En `gameplay/missions/`:
 
 - **`MissionRules`** (clase pura, solo en el anfitrión) sabe qué misión tiene cada uno, cuántas ha entregado y si puede tener otra. Reparte con la semilla de la partida, y no repite una a nadie mientras le quede otra posible. **`MissionData`** es el recurso de cada misión (`data/missions/`): una nueva de traer algo solo necesita su archivo y su texto, `MISSION_<ID>`.
 - **`MissionLink`** es el servicio. Hablar con el veterano es usar un `Interactable` (§5.5), así que no hay `request_*`. El anfitrión contesta con `notify_mission_given` (vacía si no hay más), `notify_mission_done`, `notify_mission_delivered` y `notify_veteran_hidden`. Cada 0,5 s mira si las misiones siguen siendo posibles. Las hazañas le llegan con `achieve()`, desde `FireLink.lit`, `TrapLink.disabled`, `player_hit` y `power_changed`.
-- **`Veteran`** es una escena con el personaje y su armario. Se pone al empezar en uno de los `Marker3D` del grupo `veteran_place`, sorteado con la misma semilla en cada máquina. `sees()` es su vista: la única «detección» del juego, y decorativa (`B2-D02`).
+- **`Veteran`** es una escena con el personaje y su armario. `DrawnPlace` lo pone al empezar en uno de los `Marker3D` del grupo `veteran_place`, sorteado con la misma semilla en cada máquina. `sees()` es su vista: la única «detección» del juego, y decorativa (`B2-D02`).
 - **`Skewer`** es el aspecto del pincho, con lo que lleva, y **`SkewerLink`**, quien pincha: pide con `request_use`, como los demás usos (§5.12), y avisa con `notify_pierced`.
 
 `UseLink.spend()` gasta un objeto desde cualquier regla del anfitrión.
 
-**Los premios** (`gameplay/prizes/`). Son objetos de `ItemBoard` desde el principio, pero gastados: no están en ningún sitio hasta que `PrizeLink`, al oír la tercera `mission_delivered` de alguien, saca uno con `notify_prize_given`. El orden sale de la semilla, y solo lo tiene el anfitrión. Usarlos va por `UseLink`, y se cuentan con `notify_wrapped`, `notify_preserved`, `notify_buttered`, `notify_slipped` y `notify_slashed`. Cada máquina cuenta sus segundos.
+**Los premios** (`gameplay/prizes/`). Son objetos de `ItemBoard` desde el principio, pero gastados: no están en ningún sitio hasta que `PrizeLink`, al oír la tercera `mission_delivered` de alguien, saca uno con `notify_prize_given`. El mapa de la trampilla sale igual, con la séptima del equipo. El orden sale de la semilla, y solo lo tiene el anfitrión. Usarlos va por `UseLink`, y se cuentan con `notify_wrapped`, `notify_preserved`, `notify_buttered`, `notify_slipped` y `notify_slashed`. Cada máquina cuenta sus segundos.
 
 - **El film** apaga el cuerpo y lo que lleva en las otras máquinas (`PlayerBase.is_invisible`). La colisión y las posiciones no cambian, así que el agarre y el Olfato funcionan igual.
 - **El conservante** sube el límite de esa persona en `CaptureRules.limits`.

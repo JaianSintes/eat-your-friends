@@ -325,6 +325,9 @@ models = Array[PackedScene]([ExtResource("sm_lamp")])
 [node name="VeteranPlace" type="Marker3D" parent="." groups=["veteran_place"]]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.9, 0, 0.5)
 
+[node name="HatchPlace" type="Marker3D" parent="." groups=["hatch_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 10.5)
+
 [node name="ItemPlace1" type="Marker3D" parent="." groups=["item_place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0.9, 8.75)
 

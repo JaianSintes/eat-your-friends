@@ -711,6 +711,9 @@ script = ExtResource("1")
 size = Vector3(0.68, 0.45, 0.68)
 models = Array[PackedScene]([ExtResource("sm_lamp")])
 
+[node name="HatchPlace" type="Marker3D" parent="." groups=["hatch_place"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 14)
+
 [node name="ItemPlace1" type="Marker3D" parent="." groups=["item_place"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 1, 0.5)
 

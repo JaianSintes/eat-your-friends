@@ -40,8 +40,8 @@ var _seed: int = 0
 
 func _ready() -> void:
 	set_process(false)
-	EventBus.mission_delivered.connect(_on_mission_delivered.unbind(1))
-	EventBus.ingredient_grabbed.connect(_unwrap.unbind(1))
+	EventBus.mission_delivered.connect(_on_mission_delivered)
+	EventBus.ingredient_grabbed.connect(_on_grabbed)
 
 
 func _process(delta: float) -> void:
@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
 ## For ItemLink: they are objects like the others, but they are nowhere until somebody gets them.
 static func spots() -> Array[ItemSpot]:
 	var found: Array[ItemSpot] = []
-	for prize: StringName in PRIZES:
+	for prize: StringName in PRIZES + [HatchLink.MAP]:
 		found.append(ItemSpot.new(prize, Transform3D.IDENTITY))
 	return found
 
@@ -73,7 +73,7 @@ func prepare(random_seed: int) -> void:
 func begin(find_player: Callable) -> void:
 	finish()
 	_find_player = find_player
-	for prize: StringName in PRIZES:
+	for prize: StringName in PRIZES + [HatchLink.MAP]:
 		items.board.use_up_all(prize)
 	set_process(true)
 	if not multiplayer.is_server():
@@ -190,6 +190,14 @@ func notify_slashed(_player_id: int) -> void:
 	ham_left = GameConfig.balance.ham_knife_cooldown
 
 
+## The last captures that it stands are the ones of the preservative.
+func _on_grabbed(player_id: int, captures: int) -> void:
+	_unwrap(player_id)
+	var body: PlayerBase = _find_player.call(player_id)
+	if body != null and captures >= body.data.captures_to_eliminate:
+		extra_captures.erase(player_id)
+
+
 ## Its time is over, or the chef has it.
 func _unwrap(player_id: int) -> void:
 	if not film_left.erase(player_id):
@@ -219,11 +227,19 @@ func _find_target(player: PlayerBase, from: Vector3, yaw: float, margin: float =
 
 
 ## Every machine hears it, but only the host has prizes.
-func _on_mission_delivered(player_id: int, count: int) -> void:
-	if count != GameConfig.balance.missions_per_ingredient or _waiting.is_empty():
+func _on_mission_delivered(player_id: int, count: int, team_count: int) -> void:
+	if not multiplayer.is_server() or not is_processing():
 		return
+	var balance: BalanceConfig = GameConfig.balance
+	if count == balance.missions_per_ingredient and not _waiting.is_empty():
+		var prize: StringName = _waiting.pop_front()
+		_give(player_id, prize)
+	if team_count == balance.missions_for_map:
+		_give(player_id, HatchLink.MAP)
+
+
+func _give(player_id: int, prize: StringName) -> void:
 	var body: PlayerBase = _find_player.call(player_id)
-	var prize: StringName = _waiting.pop_front()
 	print("[prizes] %d gets %s" % [player_id, prize])
 	for id: int in _everybody():
 		notify_prize_given.rpc_id(id, player_id, prize, body.sync.latest_place())

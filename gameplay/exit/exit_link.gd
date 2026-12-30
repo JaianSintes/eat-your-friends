@@ -31,9 +31,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_follow_fire()
 	if _rules.lets_out():
-		_let_out(door)
+		let_out(door.find_crossing())
 	if _emergency_rules.lets_out():
-		_let_out(emergency)
+		let_out(emergency.find_crossing())
 	if _rules.advance(delta):
 		print("[exit] closed")
 		for player_id: int in _everybody():
@@ -84,6 +84,13 @@ func show_task(task: StringName, count: int) -> void:
 		print("[exit] open")
 		for player_id: int in _everybody():
 			notify_exit_opened.rpc_id(player_id, duration)
+
+
+## Only on the host: the free ones among them escape.
+func let_out(crossing: Array[PlayerBase]) -> void:
+	for player: PlayerBase in crossing:
+		if capture.rules != null and capture.rules.is_free(player.player_id):
+			_tell_escaped(player.player_id)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -148,12 +155,6 @@ func _tell_emergency_opened(seconds: float) -> void:
 	print("[exit] the emergency one is open, for %.0f s" % seconds)
 	for player_id: int in _everybody():
 		notify_emergency_opened.rpc_id(player_id, seconds)
-
-
-func _let_out(way: ExitDoor) -> void:
-	for player: PlayerBase in way.find_crossing():
-		if capture.rules != null and capture.rules.is_free(player.player_id):
-			_tell_escaped(player.player_id)
 
 
 ## Before the rules know it: without anybody free, they eliminate the captured ones at once.

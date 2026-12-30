@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/exit/hatch.gd" id="1"]
+[ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.45, 0.28, 0.15, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.3, 0.18, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.55, 0.57, 0.6, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="hole"]
+shading_mode = 0
+albedo_color = Color(0.015, 0.012, 0.02, 1)
+roughness = 0.8
+
+[sub_resource type="BoxShape3D" id="volume"]
+size = Vector3(1, 0.4, 1)
+
+[sub_resource type="BoxShape3D" id="crossing"]
+size = Vector3(0.8, 0.6, 0.8)
+
+[sub_resource type="BoxMesh" id="look_hole"]
+material = SubResource("hole")
+size = Vector3(0.96, 0.012, 0.96)
+
+[sub_resource type="BoxMesh" id="look_framenorth"]
+material = SubResource("dark")
+size = Vector3(1.12, 0.05, 0.08)
+
+[sub_resource type="BoxMesh" id="look_framesouth"]
+material = SubResource("dark")
+size = Vector3(1.12, 0.05, 0.08)
+
+[sub_resource type="BoxMesh" id="look_framewest"]
+material = SubResource("dark")
+size = Vector3(0.08, 0.05, 0.96)
+
+[sub_resource type="BoxMesh" id="look_frameeast"]
+material = SubResource("dark")
+size = Vector3(0.08, 0.05, 0.96)
+
+[sub_resource type="BoxMesh" id="look_lid_board1"]
+material = SubResource("wood")
+size = Vector3(0.228, 0.03, 0.95)
+
+[sub_resource type="BoxMesh" id="look_lid_board2"]
+material = SubResource("wood")
+size = Vector3(0.228, 0.03, 0.95)
+
+[sub_resource type="BoxMesh" id="look_lid_board3"]
+material = SubResource("wood")
+size = Vector3(0.228, 0.03, 0.95)
+
+[sub_resource type="BoxMesh" id="look_lid_board4"]
+material = SubResource("wood")
+size = Vector3(0.228, 0.03, 0.95)
+
+[sub_resource type="BoxMesh" id="look_lid_batten1"]
+material = SubResource("dark")
+size = Vector3(0.95, 0.02, 0.08)
+
+[sub_resource type="BoxMesh" id="look_lid_batten2"]
+material = SubResource("dark")
+size = Vector3(0.95, 0.02, 0.08)
+
+[sub_resource type="TorusMesh" id="look_lid_ring"]
+material = SubResource("steel")
+inner_radius = 0.05
+outer_radius = 0.07
+rings = 16
+ring_segments = 6
+
+[node name="Hatch" type="Node3D" groups=["hatch"]]
+script = ExtResource("1")
+
+[node name="Look" type="Node3D" parent="."]
+
+[node name="Hole" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+gi_mode = 2
+mesh = SubResource("look_hole")
+
+[node name="FrameNorth" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.52)
+gi_mode = 2
+mesh = SubResource("look_framenorth")
+
+[node name="FrameSouth" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.52)
+gi_mode = 2
+mesh = SubResource("look_framesouth")
+
+[node name="FrameWest" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.025, 0)
+gi_mode = 2
+mesh = SubResource("look_framewest")
+
+[node name="FrameEast" type="MeshInstance3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.025, 0)
+gi_mode = 2
+mesh = SubResource("look_frameeast")
+
+[node name="Lid" type="Node3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.48)
+
+[node name="Board1" type="MeshInstance3D" parent="Look/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3585, 0, -0.48)
+gi_mode = 2
+mesh = SubResource("look_lid_board1")
+
+[node name="Board2" type="MeshInstance3D" parent="Look/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1195, 0, -0.48)
+gi_mode = 2
+mesh = SubResource("look_lid_board2")
+
+[node name="Board3" type="MeshInstance3D" parent="Look/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1195, 0, -0.48)
+gi_mode = 2
+mesh = SubResource("look_lid_board3")
+
+[node name="Board4" type="MeshInstance3D" parent="Look/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3585, 0, -0.48)
+gi_mode = 2
+mesh = SubResource("look_lid_board4")
+
+[node name="Batten1" type="MeshInstance3D" parent="Look/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.2)
+gi_mode = 2
+mesh = SubResource("look_lid_batten1")
+
+[node name="Batten2" type="MeshInstance3D" parent="Look/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.76)
+gi_mode = 2
+mesh = SubResource("look_lid_batten2")
+
+[node name="Ring" type="MeshInstance3D" parent="Look/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.9)
+gi_mode = 2
+mesh = SubResource("look_lid_ring")
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+script = ExtResource("2")
+id = &"hatch"
+kind = &"hatch"
+prompt = "INTERACT_HATCH"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("volume")
+
+[node name="Crossing" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Crossing"]
+shape = SubResource("crossing")
