@@ -78,6 +78,35 @@ UI_HUD_CANNOT_SPREAD,There is already butter there,Ahí ya hay mantequilla
 UI_HUD_BUTTERED,Buttered: the next grab slips,Con mantequilla: el próximo agarre resbala
 UI_HUD_SLIPPERY,You slip! Nobody can grab you: %d s,¡Resbalas! No te pueden agarrar: %d s
 UI_HUD_SLIPPED,It has slipped out of your hands!,¡Se te ha resbalado de las manos!
+RECIPE_RUSH_CHILI,Rush chili,Chili de las prisas
+RECIPE_CHAMELEON_CAKE,Chameleon cake,Pastel camaleón
+RECIPE_QUICK_MARINADE,Lightning marinade,Adobo relámpago
+RECIPE_TOUGH_STEW,Thick-skin stew,Estofado de piel dura
+RECIPE_KEEN_NOSE_SOUP,Keen nose soup,Sopa de nariz fina
+RECIPE_LONG_SPAGHETTI,Lanky spaghetti,Espaguetis larguiruchos
+RECIPE_FIREPROOF_ICE_CREAM,Fireproof ice cream,Helado ignífugo
+RECIPE_STICKY_FONDUE,Sticky fondue,Fondue pegajosa
+RECIPE_EXPRESS_BROTH,Express broth,Caldo exprés
+RECIPE_LOCK_TART,Lock tart,Tarta cerrojo
+RECIPE_SNITCH_POPCORN,Snitch popcorn,Palomitas chivatas
+RECIPE_SOUS_CROISSANT,Sous-chef croissant,Cruasán de pinche
+APPLIANCE_PAN,Pan,Sartén
+APPLIANCE_OVEN,Oven,Horno
+APPLIANCE_POT,Pot,Olla
+APPLIANCE_MICROWAVE,Microwave,Microondas
+APPLIANCE_FRIDGE,Fridge,Nevera
+INTERACT_TAKE_OUT,Take everything out,Vaciarlo
+INTERACT_TRASH_DISH,Throw the dish away,Tirar el plato
+INTERACT_EAT_DISH,Eat it,Comértelo
+UI_RECIPES_EASY,Easy dishes,Platos fáciles
+UI_RECIPES_MEDIUM,Medium dishes,Platos medios
+UI_RECIPES_HARD,Hard dishes,Platos difíciles
+UI_RECIPES_DISH,%s (%s): %s,%s (%s): %s
+UI_HUD_COOK,Put it in,Echarlo dentro
+UI_HUD_CANNOT_COOK,No dish has that here,Ningún plato lleva eso aquí
+UI_HUD_APPLIANCE,%s: %s,%s: %s
+UI_HUD_APPLIANCE_COOKING,"%s: %s, %d s","%s: %s, %d s"
+UI_HUD_APPLIANCE_READY,"%s: %s, ready","%s: %s, a punto"
 UI_HUD_POWER,No light: the dishes and the stoves have stopped,Sin luz: los platos y los fogones están parados
 UI_HUD_POWER_CHEF,No light! Turn it on at the panel in the storage,¡Sin luz! Devuélvela en el cuadro del almacén
 UI_HUD_CANNOT_LIGHT_POWER,Without light the stoves do not work,Sin luz los fogones no funcionan
@@ -324,7 +353,7 @@ ITEM_TRAP,Trap,Trampa
 ITEM_EXTINGUISHER,Fire extinguisher,Extintor
 ITEM_FUSE,Fuse,Fusible
 ITEM_PANEL_KEY,Key of the main panel,Llave del cuadro general
-ITEM_HATCH_KEY,Key of the hatch,Llave de la trampilla
+ITEM_HATCH_KEY,Trapdoor key,Llave de la trampilla
 ITEM_HATCH_MAP,Map,Mapa
 UI_ACTION_USE_ITEM,Use what you carry,Usar lo que llevas
 UI_ACTION_THROW_ITEM,Throw (hold),Lanzar (mantener)

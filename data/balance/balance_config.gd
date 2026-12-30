@@ -119,6 +119,8 @@ const ASCENDING: Array[Array] = [
 @export var ham_knife_stun: float
 @export var ham_knife_cooldown: float
 @export var hatch_open_duration: float
+@export var cook_duration: float
+@export var dish_trash_hold: float
 @export var smoke_view_distance_ingredients: float
 
 @export_group("Voice, noise and music")

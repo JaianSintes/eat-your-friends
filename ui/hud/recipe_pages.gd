@@ -1,9 +1,12 @@
 class_name RecipePages
 extends PanelContainer
-## The recipe book, open: a tab for each ingredient of the match, with its condiments (GDD §6.1).
+## The recipe book, open: a tab for each ingredient of the match, with its condiments (GDD §6.1),
+## and the dishes that the chef can cook (GDD §6.6).
 ## The match goes on behind it, and going away closes it.
 
 const CLOSE: StringName = &"menu"
+## One for each difficulty.
+const DISHES: Array[String] = ["UI_RECIPES_EASY", "UI_RECIPES_MEDIUM", "UI_RECIPES_HARD"]
 ## Metres from the book, over the ones that it can be used from.
 const MARGIN: float = 0.8
 
@@ -48,12 +51,9 @@ func watch(player: PlayerBase, book: RecipeBook, dressing: DressingLink) -> void
 	_book = book
 	_dressing = dressing
 	for player_id: int in dressing.dressings.player_ids():
-		var page: Label = Label.new()
-		page.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		page.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_tabs.add_child(page)
-		_tabs.set_tab_title(page.get_index(), PlayerLabel.describe(player_id))
-		_pages[player_id] = page
+		_pages[player_id] = _add_page(PlayerLabel.describe(player_id))
+	for difficulty: int in DISHES.size():
+		_add_page(tr(DISHES[difficulty])).text = _describe_dishes(difficulty)
 	book.interactable.used.connect(_on_used)
 
 
@@ -83,6 +83,31 @@ func _on_used(player_id: int) -> void:
 	_write()
 	show()
 	set_process(true)
+
+
+func _add_page(title: String) -> Label:
+	var page: Label = Label.new()
+	page.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	page.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tabs.add_child(page)
+	_tabs.set_tab_title(page.get_index(), title)
+	return page
+
+
+func _describe_dishes(difficulty: int) -> String:
+	var lines: PackedStringArray = []
+	for id: StringName in GameConfig.recipes:
+		var recipe: RecipeData = GameConfig.recipes[id]
+		if recipe.difficulty != difficulty:
+			continue
+		var names: PackedStringArray = []
+		for item: StringName in recipe.ingredients:
+			names.append(tr(ItemData.name_key_of(item)))
+		var appliance: String = tr(Appliance.NAME_KEY % String(recipe.appliance).to_upper())
+		var values: Array[String] = [tr(RecipeData.name_key_of(id)), appliance, ", ".join(names)]
+		lines.append(tr("UI_RECIPES_DISH") % values)
+	return "\n\n".join(lines)
 
 
 func _write() -> void:

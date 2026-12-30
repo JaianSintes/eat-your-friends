@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/cooking/appliance.gd" id="1"]
+[ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.72, 0.74, 0.78, 1)
+roughness = 0.6
+metallic = 0.3
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.78, 0.2, 0.16, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="white"]
+albedo_color = Color(0.93, 0.94, 0.92, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.3, 0.55, 0.68, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.5, 0.32, 0.18, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="_pot"]
+material = SubResource("red")
+top_radius = 0.25
+bottom_radius = 0.24
+height = 0.3
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="_inside"]
+material = SubResource("dark")
+top_radius = 0.225
+bottom_radius = 0.225
+height = 0.01
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="_rim"]
+material = SubResource("steel")
+top_radius = 0.265
+bottom_radius = 0.265
+height = 0.02
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="_handleleft"]
+material = SubResource("dark")
+size = Vector3(0.08, 0.03, 0.1)
+
+[sub_resource type="BoxMesh" id="_handleright"]
+material = SubResource("dark")
+size = Vector3(0.08, 0.03, 0.1)
+
+[sub_resource type="SphereMesh" id="_light"]
+material = SubResource("dark")
+radius = 0.028
+height = 0.056
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="pieces_piece1"]
+material = SubResource("dark")
+radius = 0.055
+height = 0.0935
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="pieces_piece2"]
+material = SubResource("dark")
+radius = 0.055
+height = 0.0935
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="pieces_piece3"]
+material = SubResource("dark")
+radius = 0.055
+height = 0.0935
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="pieces_piece4"]
+material = SubResource("dark")
+radius = 0.055
+height = 0.0935
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="pieces_piece5"]
+material = SubResource("dark")
+radius = 0.055
+height = 0.0935
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxShape3D" id="volume"]
+size = Vector3(0.7, 0.45, 0.7)
+
+[node name="Pot" type="Node3D"]
+script = ExtResource("1")
+kind = &"pot"
+
+[node name="Pot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+gi_mode = 2
+mesh = SubResource("_pot")
+
+[node name="Inside" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.318, 0)
+gi_mode = 2
+mesh = SubResource("_inside")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.315, 0)
+gi_mode = 2
+mesh = SubResource("_rim")
+
+[node name="HandleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 0.25, 0)
+gi_mode = 2
+mesh = SubResource("_handleleft")
+
+[node name="HandleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.25, 0)
+gi_mode = 2
+mesh = SubResource("_handleright")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.05, 0.3)
+gi_mode = 2
+mesh = SubResource("_light")
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Piece1" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.34, 0.12)
+gi_mode = 2
+mesh = SubResource("pieces_piece1")
+
+[node name="Piece2" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.114, 0.34, 0.037)
+gi_mode = 2
+mesh = SubResource("pieces_piece2")
+
+[node name="Piece3" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.071, 0.34, -0.097)
+gi_mode = 2
+mesh = SubResource("pieces_piece3")
+
+[node name="Piece4" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.071, 0.34, -0.097)
+gi_mode = 2
+mesh = SubResource("pieces_piece4")
+
+[node name="Piece5" type="MeshInstance3D" parent="Pieces"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.114, 0.34, 0.037)
+gi_mode = 2
+mesh = SubResource("pieces_piece5")
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.02)
+script = ExtResource("2")
+kind = &"appliance"
+
+[node name="Shape" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("volume")

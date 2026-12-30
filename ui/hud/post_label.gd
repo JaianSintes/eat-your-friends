@@ -1,6 +1,7 @@
 class_name PostLabel
 extends Label
-## What is left to do with who is in the post that the local player has in front (GDD §6.1).
+## What is left to do with who is in the post that the local player has in front (GDD §6.1), or what
+## there is in an appliance (GDD §6.6).
 
 const USE: StringName = &"use_item"
 const EAT: StringName = &"grab"
@@ -9,6 +10,7 @@ var _player: PlayerBase
 var _capture: CaptureLink
 var _dressing: DressingLink
 var _board: ItemBoard
+var _cooking: CookingLink
 
 
 func _ready() -> void:
@@ -21,9 +23,11 @@ func _process(_delta: float) -> void:
 	var player_id: int = CaptureLink.NOBODY
 	if post != null:
 		player_id = _capture.find_in_post(post.ingredient)
-	visible = player_id != CaptureLink.NOBODY
-	if not visible:
+	if player_id == CaptureLink.NOBODY:
+		text = _describe_appliance()
+		visible = not text.is_empty()
 		return
+	visible = true
 	match _capture.status_of(player_id):
 		CaptureRules.Status.PLACED:
 			text = _describe_missing(_dressing.dressings.missing_of(player_id))
@@ -42,6 +46,7 @@ func watch(player: PlayerBase, services: MatchServices) -> void:
 	_capture = services.capture
 	_dressing = services.dressing
 	_board = services.items.board
+	_cooking = services.cooking
 	set_process(true)
 
 
@@ -59,6 +64,33 @@ func _find_post() -> StationPost:
 		return StationPost.find_in_front_of(_player, _player.global_position, _player.input.yaw)
 	var target: Interactable = _player.interactor.target
 	return null if target == null else target.get_parent() as StationPost
+
+
+## Empty if there is none in front, or nothing in it.
+func _describe_appliance() -> String:
+	if not is_instance_valid(_player) or not _player.can_use_objects():
+		return ""
+	var target: Interactable = _player.interactor.target
+	var appliance: Appliance = _cooking.find_in_front_of(_player)
+	if appliance == null and target != null:
+		appliance = target.get_parent() as Appliance
+	if appliance == null:
+		return ""
+	var its_name: String = tr(appliance.name_key())
+	var cooking: Cooking = appliance.cooking
+	match cooking.status:
+		Cooking.Status.FILLING:
+			var names: PackedStringArray = []
+			for item: StringName in cooking.contents:
+				names.append(tr(ItemData.name_key_of(item)))
+			return tr("UI_HUD_APPLIANCE") % [its_name, ", ".join(names)]
+		Cooking.Status.COOKING:
+			var dish: String = tr(RecipeData.name_key_of(cooking.recipe))
+			return tr("UI_HUD_APPLIANCE_COOKING") % [its_name, dish, ceili(cooking.remaining)]
+		Cooking.Status.READY:
+			var dish: String = tr(RecipeData.name_key_of(cooking.recipe))
+			return tr("UI_HUD_APPLIANCE_READY") % [its_name, dish]
+	return its_name if _player is Chef else ""
 
 
 ## With the key, if the chef has one of them in its hand.

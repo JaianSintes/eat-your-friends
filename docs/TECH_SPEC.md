@@ -82,7 +82,8 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── match/             Reglas, fases y condiciones de victoria
 │   ├── tasks/             fuse/  grate/  freight_lift/  twin_switches/
 │   ├── capture/           Agarre, transporte, macerado y rescate
-│   ├── cooking_station/
+│   ├── cooking_station/   Los puestos y el libro de recetas
+│   ├── cooking/           Los aparatos y los platos del chef
 │   ├── items/             Huecos, lanzamientos y dónde se queda cada objeto
 │   ├── exit/
 │   ├── traps/  furniture/  fire/  power/
@@ -104,7 +105,7 @@ gdUnit4 6.2.3 declara compatibilidad hasta Godot 4.7.1; se ha comprobado en M0 q
 │   ├── items/             un archivo por objeto del catálogo
 │   ├── voice/             voice_filter.tres, el filtro del chef disfrazado
 │   ├── missions/          una por archivo, con lo que puede pedir
-│   ├── recipes/           [C]
+│   ├── recipes/           una por plato del chef
 │   └── localization/      translations.csv
 ├── assets/
 │   ├── art/  audio/  fonts/  shaders/
@@ -212,7 +213,7 @@ Los marcadores de las tareas, salvo los del fusible, van en el suelo, a menos de
   - **El aliño** (`DressingLink`). `Dressings` es la regla pura: sortea la preparación de cada ingrediente con el número de la partida (§5.6), así que no viaja, y recuerda lo que ya lleva cada uno. Cada máquina tiene la suya, y la del anfitrión es la de `CaptureRules`, que lleva los estados: `PLACED` (le falta algo), `MARINATING` y `READY`. El bote se usa con `UseLink` (§5.12); se cuenta con `notify_ingredient_dressed` y `notify_dish_ready`.
   - **Comer** (`EatingLink`). La tecla de agarre envía `request_eat` si no hay nadie libre al alcance y el puesto de delante tiene un plato listo; si no, sigue el camino de `CaptureLink`. `CaptureRules` decide a quién se come (`eaten`) y cuenta los 3 s, en los que el chef no agarra a nadie. `notify_ingredient_eaten` llega justo antes de la eliminación. Cada máquina pone entonces un modelo del ingrediente en las manos del chef (`Meal`), porque el cuerpo eliminado desaparece en el acto, y lo deja quieto en el estado `Eating`. Los brazos del chef siguen al ingrediente con código (`EatingArms`) sobre la animación de cargar. La campana (`ServingDome`) es de cada `StationPost`.
   - **Atacar al chef** (`StunLink`). El cuchillo va por `UseLink` (§5.12), y el anfitrión comprueba su alcance como el de un agarre. El plato lo oye de `Item.struck`, que solo cuenta en el anfitrión. `CaptureRules.stun_chef` libera a quien lleva, corta la comida y no deja agarrar ni comer mientras dura. `notify_chef_stunned` lleva a quién suelta, cuánto dura y dónde aparece el liberado: el primer sitio alrededor del chef en el que cabe. Cada máquina cuenta el tiempo y enseña las estrellas (`Dizziness`), y la del chef lo deja quieto en el estado `Stunned`, que comparte script con `Eating`.
-  - **El libro** (`RecipeBook`) es un `Interactable` de los dos papeles. Solo la máquina de quien lo usa enseña sus páginas (`RecipePages`), con lo que ya sabe.
+  - **El libro** (`RecipeBook`) es un `Interactable` de los dos papeles. Solo la máquina de quien lo usa enseña sus páginas (`RecipePages`), con lo que ya sabe y los platos de `data/recipes/`.
   - **Fallar no cuesta nada** (`B3-D13`): si el anfitrión no admite un agarre, solo lo anota en el registro, y el chef puede volver a intentarlo en el acto. Igual con la petición de quien no es el chef o ya carga a alguien.
 
 ### 5.6 Tareas
@@ -366,7 +367,7 @@ En `gameplay/power/`:
 En `gameplay/missions/`:
 
 - **`MissionRules`** (clase pura, solo en el anfitrión) sabe qué misión tiene cada uno, cuántas ha entregado y si puede tener otra. Reparte con la semilla de la partida, y no repite una a nadie mientras le quede otra posible. **`MissionData`** es el recurso de cada misión (`data/missions/`): una nueva de traer algo solo necesita su archivo y su texto, `MISSION_<ID>`.
-- **`MissionLink`** es el servicio. Hablar con el veterano es usar un `Interactable` (§5.5), así que no hay `request_*`. El anfitrión contesta con `notify_mission_given` (vacía si no hay más), `notify_mission_done`, `notify_mission_delivered` y `notify_veteran_hidden`. Cada 0,5 s mira si las misiones siguen siendo posibles. Las hazañas le llegan con `achieve()`, desde `FireLink.lit`, `TrapLink.disabled`, `player_hit` y `power_changed`.
+- **`MissionLink`** es el servicio. Hablar con el veterano es usar un `Interactable` (§5.5), así que no hay `request_*`. El anfitrión contesta con `notify_mission_given` (vacía si no hay más), `notify_mission_done`, `notify_mission_delivered` y `notify_veteran_hidden`. Cada 0,5 s mira si las misiones siguen siendo posibles. Las hazañas le llegan con `achieve()`, desde `FireLink.lit`, `TrapLink.disabled`, `player_hit`, `recipe_trashed` y `power_changed`.
 - **`Veteran`** es una escena con el personaje y su armario. `DrawnPlace` lo pone al empezar en uno de los `Marker3D` del grupo `veteran_place`, sorteado con la misma semilla en cada máquina. `sees()` es su vista: la única «detección» del juego, y decorativa (`B2-D02`).
 - **`Skewer`** es el aspecto del pincho, con lo que lleva, y **`SkewerLink`**, quien pincha: pide con `request_use`, como los demás usos (§5.12), y avisa con `notify_pierced`.
 
@@ -378,6 +379,16 @@ En `gameplay/missions/`:
 - **El conservante** sube el límite de esa persona en `CaptureRules.limits`.
 - **`Butter`** (clase pura, dentro de `CaptureRules`) decide si un agarre resbala, antes de contar la captura.
 - **El jamonero** es `StunLink.attack()` con sus segundos.
+
+### 5.18 Los platos del chef
+
+En `gameplay/cooking/`:
+
+- **`Cooking`** (clase pura) es lo que tiene dentro un aparato: vacío, a medias, cocinando o a punto. Dice si acepta una cosa: tiene que haber un plato de ese aparato que la lleve junto con lo que ya hay. **`RecipeData`** es el recurso de cada plato (`data/recipes/`): uno nuevo solo necesita su archivo y su texto, `RECIPE_<ID>`.
+- **`Appliance`** es la escena de cada aparato, con un `Interactable` que cambia según lo que tenga: el chef lo vacía o se lo come, y un ingrediente lo tira. Todas las máquinas tienen los mismos, en el orden del nivel.
+- **`CookingLink`** es el servicio. Meter algo va por `UseLink`, que le pregunta antes que a nadie (`cook`), sea cual sea el uso del objeto: así un tomate se cocina, y la sal, delante de un aparato, también. Se cuenta con `notify_put_in`. Cada máquina cuenta los 60 s, y para cuando no hay luz, pero solo el anfitrión dice que está a punto, con `notify_dish_cooked`. Vaciar, tirar y comer son usos del `Interactable` (§5.5), sin mensajes propios.
+- **`ChefBusy`**, dentro de `CaptureRules`, lleva lo que ocupa al chef: una comida, de lo que sea, o estar aturdido.
+- **`Dish`** es lo que el chef se lleva a la boca (`Meal`).
 
 ## 6. EventBus
 
@@ -412,6 +423,8 @@ Lista inicial y cerrada (`B6-D19`). Añadir un evento exige actualizar esta tabl
 | `extinguisher_used` | posición |
 | `power_changed` | si hay luz, quién la ha cambiado, posición del cuadro |
 | `mission_delivered` | jugador, cuántas lleva, cuántas lleva el equipo |
+| `recipe_eaten` | plato |
+| `recipe_trashed` | jugador, plato |
 | `exit_opened` / `exit_closed` | duración / —. Solo la puerta principal |
 | `emergency_exit_opened` / `emergency_exit_closed` | lo que le queda, o 0 mientras arde el fuego / — |
 | `hunger_phase_changed` | fase |

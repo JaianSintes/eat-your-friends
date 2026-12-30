@@ -20,6 +20,7 @@ var items: ItemLink
 var uses: UseLink
 var capture: CaptureLink
 var traps: TrapLink
+var cooking: CookingLink
 
 ## What this machine knows of each ingredient. Empty out of a match.
 var _missions: Dictionary[int, Mission] = {}
@@ -37,6 +38,7 @@ func _ready() -> void:
 	EventBus.ingredient_eliminated.connect(forget.unbind(1))
 	EventBus.ingredient_escaped.connect(_on_escaped)
 	EventBus.player_hit.connect(_on_player_hit)
+	EventBus.recipe_trashed.connect(achieve.bind(MissionRules.TRASH_DISH).unbind(1))
 	EventBus.power_changed.connect(_on_power_changed.unbind(1))
 
 
@@ -223,8 +225,7 @@ func _replace_impossible() -> void:
 func _is_possible(id: StringName) -> bool:
 	match id:
 		MissionRules.TRASH_DISH:
-			# Nothing cooks yet.
-			return false
+			return cooking.is_any_cooking()
 		MissionRules.DISABLE_TRAP:
 			return traps.is_any_ready()
 		MissionRules.EGG_FRIEND:

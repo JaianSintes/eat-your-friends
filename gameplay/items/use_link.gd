@@ -12,6 +12,10 @@ var items: ItemLink
 ## Who does each use, only on the host: with the player, the identifier of the object and where it
 ## looks. True if the object is spent.
 var users: Dictionary[StringName, Callable] = {}
+## Goes first, with whatever object, like `users`: the chef cooks with it if it has where.
+var cook: Callable
+## And its hint: with the player and the identifier of the object.
+var cook_hint: Callable
 ## What the key of the local player does now with each use, for the HUD: with the player. Empty if
 ## it would do nothing.
 var hints: Dictionary[StringName, Callable] = {}
@@ -19,7 +23,7 @@ var hints: Dictionary[StringName, Callable] = {}
 
 ## The local player presses the key. `item` is what it has in its hand, or null.
 func use(item: Item, look: Vector3) -> void:
-	if item != null and not item.data.use.is_empty():
+	if item != null:
 		request_use.rpc_id(SessionLink.HOST_ID, look)
 
 
@@ -27,8 +31,11 @@ func use(item: Item, look: Vector3) -> void:
 func find_hint(player: PlayerBase) -> StringName:
 	var item: Item = items.board.find(player.item_keys.pockets.in_hand())
 	var can_use: bool = player.can_use_objects() and not player.captivity.is_active()
-	if item == null or not can_use or not hints.has(item.data.use):
+	if item == null or not can_use:
 		return &""
+	var first: StringName = cook_hint.call(player, item.id)
+	if not first.is_empty() or not hints.has(item.data.use):
+		return first
 	return hints[item.data.use].call(player)
 
 
@@ -39,6 +46,9 @@ func request_use(look: Vector3) -> void:
 	if number == Pockets.NOTHING:
 		return
 	var item: Item = items.board.find(number)
+	if look.is_finite() and cook.call(player, item.id, look):
+		spend(number)
+		return
 	if not users.has(item.data.use) or not look.is_finite():
 		print("[items] ignored the use of %s by %d" % [item.id, player.player_id])
 		return
