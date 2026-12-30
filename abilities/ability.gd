@@ -14,6 +14,8 @@ var data: AbilityData
 var link: AbilityLink
 ## From its start until its end, in this machine.
 var is_active: bool = false
+## Its player holds the key, and it is about to begin.
+var is_preparing: bool = false
 ## What its player has chosen to use, if there is something to choose. It travels with the key.
 var option: int = 0
 
@@ -28,9 +30,30 @@ func option_text() -> String:
 	return ""
 
 
-## Only for who uses it: one of the keys to choose, from 0.
-func pick(_option: int) -> void:
-	pass
+## Keys of the texts of what can be chosen in its wheel.
+func options() -> Array[String]:
+	return []
+
+
+## Only for who uses it: what it chooses in the wheel, from 0.
+func pick(new_option: int) -> void:
+	if new_option >= 0 and new_option < options().size():
+		option = new_option
+
+
+## Seconds with the key pressed until it is used. 0 to use it at once.
+func hold_time() -> float:
+	return 0.0
+
+
+## Only for who uses it: whether it can begin to hold it now.
+func can_prepare() -> bool:
+	return link.cooldowns.left_of(body.player_id) <= 0.0
+
+
+## In every machine: its player begins to hold the key, or stops before its time.
+func prepare(value: bool) -> void:
+	is_preparing = value
 
 
 ## Only on the host: what it would do now with that option, or NOTHING. Then it is not used and

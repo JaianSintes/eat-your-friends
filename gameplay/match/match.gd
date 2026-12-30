@@ -23,6 +23,7 @@ var _is_click_outside: bool = false
 @onready var _slots: ItemSlots = %ItemSlots
 @onready var _stain: ScreenStain = %ScreenStain
 @onready var _smell_label: SmellLabel = %SmellLabel
+@onready var _wheel: ChoiceWheel = %ChoiceWheel
 @onready var _voice: VoiceChat = $VoiceChat
 @onready var _music: MatchMusic = $Music
 @onready var _sounds: MatchSounds = $Sounds
@@ -129,7 +130,9 @@ func _add_player(player_id: int, character: StringName, place: Marker3D) -> void
 			(player as Chef).smell_pressed.connect(NetSession.services.smell.press)
 			_smell_label.watch(NetSession.services.smell, NetSession.capture)
 		else:
-			player.ability_pressed.connect(NetSession.services.abilities.press)
+			player.ability_keys.pressed.connect(NetSession.services.abilities.press)
+			player.ability_keys.holding.connect(NetSession.services.abilities.hold.bind(true))
+			player.ability_keys.tapped.connect(_open_wheel.bind(player))
 			_ability_label.watch(player, NetSession.services.abilities)
 			_stamina.watch(player)
 	_voice.place(player_id, player.head())
@@ -145,6 +148,12 @@ func _watch_items(player: PlayerBase) -> void:
 	keys.charge_started.connect(items.charge)
 	keys.thrown.connect(func(seconds: float) -> void: items.throw(-player.head().basis.z, seconds))
 	_slots.watch(player, items.board)
+
+
+## To choose what its ability uses.
+func _open_wheel(player: PlayerBase) -> void:
+	var ability: Ability = player.ability
+	_wheel.open(player, ability.options(), ability.option, &"ability", ability.pick)
 
 
 func _on_everybody_loaded() -> void:

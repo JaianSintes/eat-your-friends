@@ -4,13 +4,20 @@ extends Node
 ## character receives nothing.
 
 const MAX_PITCH: float = deg_to_rad(89.0)
-const DISGUISES: int = 4
 const SLOTS: int = 5
+## What a wheel uses to choose. After closing it, they do nothing else until they are let go.
+const KEYS_OF_WHEEL: Array[StringName] = [&"use_item", &"throw_item", &"ability"]
 
 var yaw: float = 0.0
 var pitch: float = 0.0
+## A wheel is open: the mouse and the keys of the hands are for it.
+var is_choosing: bool = false:
+	set(value):
+		is_choosing = value
+		_are_hands_busy = true
 
 var _is_crouched: bool = false
+var _are_hands_busy: bool = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -37,7 +44,11 @@ func turn(by: Vector2) -> void:
 
 func read(_delta: float) -> PlayerIntent:
 	if is_captured():
-		return read_keys()
+		var keys: PlayerIntent = read_keys()
+		if _are_hands_busy:
+			_are_hands_busy = is_choosing or KEYS_OF_WHEEL.any(Input.is_action_pressed)
+			keys.forget_hands()
+		return keys
 	var intent: PlayerIntent = PlayerIntent.new()
 	intent.is_interrupted = true
 	# Who has it toggled does not stand up in its hiding place for opening the menu.
@@ -62,6 +73,7 @@ func read_keys() -> PlayerIntent:
 	intent.holds_grab = Input.is_action_pressed("grab")
 	intent.wants_flashlight = Input.is_action_just_pressed("flashlight")
 	intent.wants_ability = Input.is_action_just_pressed("ability")
+	intent.holds_ability = Input.is_action_pressed("ability")
 	intent.wants_smell = Input.is_action_just_pressed("smell")
 	intent.wants_drop = Input.is_action_just_pressed("drop_item")
 	intent.wants_use = Input.is_action_just_pressed("use_item")
@@ -73,7 +85,4 @@ func read_keys() -> PlayerIntent:
 	for number: int in range(1, SLOTS + 1):
 		if Input.is_action_just_pressed("slot_%d" % number):
 			intent.slot = number
-	for number: int in range(1, DISGUISES + 1):
-		if Input.is_action_just_pressed("disguise_%d" % number):
-			intent.disguise = number
 	return intent

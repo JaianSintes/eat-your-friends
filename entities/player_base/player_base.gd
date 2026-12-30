@@ -3,9 +3,6 @@ extends CharacterBody3D
 ## Body of a player: movement, posture and camera. In the machine of its owner it obeys the
 ## keys; in the others it goes where the network says.
 
-## The local player wants to use its ability.
-signal ability_pressed
-
 ## Seconds that its head takes to go down or up. It changes nothing of the game.
 const CROUCH_TIME: float = 0.12
 ## Metres per second at which two bodies that overlap get apart: more than anybody runs.
@@ -22,6 +19,7 @@ var can_move: bool = true
 var is_disguised: bool = false
 ## Null for the chef, and out of a match.
 var ability: Ability
+var ability_keys: AbilityKeys = AbilityKeys.new()
 var intent: PlayerIntent = PlayerIntent.new()
 var stamina: Stamina
 var input: PlayerInput
@@ -113,10 +111,7 @@ func _physics_process(delta: float) -> void:
 	intent = input.read(delta) if has_keys else PlayerIntent.new()
 	if intent.wants_flashlight and not is_disguised:
 		set_lit(not is_lit())
-	if intent.disguise > 0 and ability != null:
-		ability.pick(intent.disguise - 1)
-	if intent.wants_ability:
-		ability_pressed.emit()
+	ability_keys.update(delta, self, has_keys)
 	_states.update(delta)
 	interactor.is_active = has_keys and can_use_objects()
 	item_keys.update(delta, intent, interactor.is_active)

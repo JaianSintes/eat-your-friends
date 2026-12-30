@@ -202,11 +202,11 @@ Sensación ágil y arcade. La prioridad del ingrediente es el sigilo, no la velo
 Una por ingrediente, con la misma tecla. Los enfriamientos los controla el anfitrión.
 
 **Seta — Camuflaje (`Camouflage`).** Se planta y se convierte en un objeto: roca, caja, maceta o cubo de basura.
-- El disfraz se elige con las teclas 6 a 9 (`B7-D10`) y se recuerda. La tecla de habilidad lo activa al instante, en cualquier parte del mapa y estando en el suelo.
-- Dura hasta que la Seta se mueve o pulsa la habilidad otra vez. Enfriamiento de 8 s desde que termina.
+- **Mantener** la tecla de habilidad **1,5 s** la disfraza (`B3-D108`), en cualquier parte del mapa y estando en el suelo. Mientras tanto se queda plantada y todos la ven dar saltitos. Moverse, saltar, soltar la tecla o recibir un golpe lo cancela sin gastar la espera (`B3-D109`).
+- **Un toque** (menos de 0,2 s) abre una **rueda** con los cuatro disfraces: se apunta con el ratón y se elige con el clic izquierdo o con la misma tecla. El clic derecho la cierra sin cambiar nada. Con ella abierta se puede andar, pero no girar la cámara ni usar objetos. La elección se recuerda; al principio es la roca.
+- Dura hasta que la Seta se mueve o toca la habilidad otra vez. Enfriamiento de 8 s desde que termina.
 - Mientras dura puede mirar alrededor y hablar. Su voz sale del objeto.
 - **El Olfato la revela y el chef puede agarrarla como a cualquiera** (`B3-D26`).
-- **[C]** Un toque de la tecla abre una rueda de disfraces, y mantenerla 1,5 s la disfraza (§13.1).
 
 **Patata — Rodar (`Roll`).** Se tira de costado y rueda como máximo 2 s o hasta chocar.
 - La dirección se fija al activarla: la del movimiento o, si está quieta, hacia delante.
@@ -735,6 +735,7 @@ La velocidad de pie viene de `chef_speed_by_phase`. La gravedad y el control en 
 
 | Habilidad | Campo | Valor | Unidad |
 |---|---|---|---|
+| Camuflaje | `disguise_hold_time` | 1,5 | s |
 | Camuflaje | `cooldown` | 8 | s |
 | Rodar | `max_duration` | 2 | s |
 | Rodar | `cooldown` | 6 | s |

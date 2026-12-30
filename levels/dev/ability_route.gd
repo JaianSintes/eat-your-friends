@@ -105,6 +105,8 @@ func _press_for(step: MatchStep) -> PlayerIntent:
 		return super(step)
 	var intent: PlayerIntent = PlayerIntent.new()
 	_look_at(step.place)
+	# The mushroom has to hold it until it is an object.
+	intent.holds_ability = true
 	if _until_press <= 0.0:
 		_until_press = PRESS_EVERY
 		# Each one hears only one of the two.

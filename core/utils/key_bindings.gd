@@ -34,10 +34,6 @@ const ROLES: Dictionary[StringName, int] = {
 	&"interact": Role.INGREDIENT,
 	&"ability": Role.INGREDIENT,
 	&"flashlight": Role.INGREDIENT,
-	&"disguise_1": Role.INGREDIENT,
-	&"disguise_2": Role.INGREDIENT,
-	&"disguise_3": Role.INGREDIENT,
-	&"disguise_4": Role.INGREDIENT,
 	&"grab": Role.CHEF,
 	&"smell": Role.CHEF,
 	&"spectate_next": Role.SPECTATOR,
@@ -56,6 +52,7 @@ const HELD: Array[StringName] = [
 	&"interact",
 	&"grab",
 	&"throw_item",
+	&"ability",
 ]
 ## The wheel cannot be held: it is only for the rest.
 const WHEEL: Array[MouseButton] = [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]

@@ -253,7 +253,7 @@ En `abilities/`, con su nodo de red en `network/` (`B6-D29`):
 - **La Visión** (`Vision`) manda el índice de su objetivo en una lista que tiene el mismo orden en todas las máquinas. Solo la Zanahoria pinta el contorno, con `Highlight`: una pasada marca en el *stencil* dónde está el objeto entero y otra pinta el borde fuera de esa marca. El bit 1 del *stencil* queda reservado para ella.
 - **La Embestida** (`Dash`) la mueve la máquina de quien embiste, en el estado `UsingAbility`, y los demás la ven con su movimiento. El anfitrión la reconoce porque va más rápido de lo que nadie corre, y empuja a quien atraviesa donde él lo muestra. Si se para entre dos mensajes, el último tramo parece más lento: también cuenta, sin pasar de `distance`. Deja de mirar si atrapan al Filete: el salto a los brazos del chef es igual de rápido. Todos reciben `notify_pushed`, y `Knockdown` cuenta en cada máquina el tiempo que el derribado pasa en el suelo. Solo la suya mueve el cuerpo, en el estado `Pushed`, siempre agachado: `FallRules` reparte el empujón y lo que rueda después en el tiempo que pasa en el suelo, frenando sin saltos. Mientras tanto, el anfitrión rechaza su habilidad y los objetos que use. Quien embiste agachado sigue así mientras mantenga la tecla o no quepa de pie: si no, se atascaría en los huecos.
 - **Rodar** (`Roll`) la mueve también la máquina de quien rueda, con la regla pura `RollRules`. Al chocar, o si algo le saca de `UsingAbility`, lo dice con `request_ability_end`, y el anfitrión lo cuenta a todos con `notify_ability_ended`. Si ese aviso no llegara, acaba en cada máquina al pasar su tiempo. La cámara de quien rueda gira con su cuerpo (§5.11).
-- **El Camuflaje** (`Camouflage`) no tiene duración: `lasts` dice que la misma tecla lo quita y que la espera empieza entonces. El disfraz elegido viaja en `request_ability`. Solo cambia lo que se ve: el cuerpo, la voz y el agarre siguen igual. El fusible que lleve tampoco se ve mientras tanto. La máquina de la Seta dice cuándo se mueve, y el anfitrión lo quita de todas formas a quien se aleja más de 0,5 m de donde se plantó. Lo mide desde 1 s después de empezar, porque antes pueden estar llegando sus últimos pasos: en ese segundo, un cliente modificado puede andar disfrazado (límite conocido).
+- **El Camuflaje** (`Camouflage`) no tiene duración: `lasts` dice que la misma tecla lo quita y que la espera empieza entonces. El disfraz elegido viaja en `request_ability`. `AbilityKeys` cuenta en su máquina los 1,5 s con la tecla pulsada, ya en el estado `UsingAbility`, y solo entonces lo pide: el anfitrión no mide ese tiempo. `request_ability_hold` es para que los demás la vean prepararse. Solo cambia lo que se ve: el cuerpo, la voz y el agarre siguen igual. El fusible que lleve tampoco se ve mientras tanto. La máquina de la Seta dice cuándo se mueve, y el anfitrión lo quita de todas formas a quien se aleja más de 0,5 m de donde se plantó. Lo mide desde 1 s después de empezar, porque antes pueden estar llegando sus últimos pasos: en ese segundo, un cliente modificado puede andar disfrazado (límite conocido).
 - **El Olfato** es del chef y tiene su propio nodo de red, `SmellLink`. El anfitrión cuenta los 2 s, y al terminar manda `notify_smell_revealed`, con los rastros, **solo al chef**. El anfitrión guarda el paso de cada ingrediente (`ScentTrail`) y envía solo la parte que está al alcance del chef, ya desviada, así que no recibe el camino exacto. Donde un rastro sale del alcance y vuelve lleva una marca (`ScentTrail.GAP`, un vector infinito), que cuenta como un sitio más y no se dibuja. Límite conocido: eso vale para un juego sin modificar. El movimiento de todos llega a todas las máquinas (§7.4), así que un cliente modificado ya sabe dónde está cada uno. El chef lo dibuja con `ScentClouds`. A los demás solo les llega que empieza y que acaba. `Smell` es su componente en el cuerpo del chef, en el estado `Smelling`, y hace sonar la inhalación.
 - **Hasta dónde llega** lo dice `SmellReach`, igual para lo que revela y para lo que se oye: de la cabeza del chef a cada sitio del rastro, a 0,8 m del suelo, o a la cámara de quien escucha, con el filtro de §8.2.
 - **Quedarse quieto** (`Stillness`) es común al Olfato y al Camuflaje. La máquina de cada uno lo sabe por sus teclas. El anfitrión lo comprueba por su posición, pero solo desde 1 s después de empezar: antes pueden estar llegando sus últimos pasos.
@@ -542,9 +542,8 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `drop_item` | G | Ambos |
 | `slot_1` … `slot_5` | 1 a 5 | Ambos: 1 y 2 el ingrediente, y 1 a 3 el chef. **[C]** 4 y 5, solo el chef con el Cruasán |
 | `slot_next` / `slot_prev` | Rueda | Ambos |
-| `ability` | Q | Ingrediente |
+| `ability` | Q | Ingrediente. La Seta la mantiene para disfrazarse, y un toque abre su rueda (`GDD.md` §4.3) |
 | `smell` | Q | Chef |
-| `disguise_1` … `disguise_4` | 6, 7, 8, 9 | Seta, hasta que tenga su rueda |
 | `flashlight` | F | Ingrediente |
 | `push_to_talk` | V | Ambos |
 | `toggle_mute` | M | Ambos |
@@ -552,11 +551,10 @@ Común a voz, pasos y efectos posicionales (`B5-D19`, INICIAL). Se calcula en el
 | `menu` | Esc | Ambos |
 | `spectate_next` / `spectate_previous` | Clic izq. / clic der. | Espectador |
 
-**[C]** Teclas nuevas del hito «Contenido» (`CONTENIDO.md` §11 y §13.1):
+**[C]** Tecla nueva del hito «Contenido» (`CONTENIDO.md` §11):
 
 | Acción | Tecla | Quién |
 |---|---|---|
-| `ability` | Q | Seta: un toque abre la rueda de disfraces, y mantenerla la disfraza. Desaparecen `disguise_1` … `disguise_4` |
 | `chef_disguise` | R | Chef |
 
 Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` comparten la E sin chocar**. El detector de conflictos solo avisa si dos acciones **del mismo rol** comparten tecla. Todas son remapeables salvo `menu`.
@@ -580,6 +578,7 @@ Un jugador nunca tiene dos roles a la vez, así que **`grab` e `interact` compar
 - **Las escenas no llevan colores, fuentes ni tamaños propios**, solo separaciones: eligen un estilo del Theme con `theme_type_variation` (`GameTitle`, `ScreenTitle`, `SectionTitle`, `SmallText`, `NoteText`; `GoodText`, `WarningText`; `HudText`, `HudGood`, `HudWarning`; `QuietButton`, `ChoiceButton`).
 - El Theme no nombra la fuente: se genera al importar, como los textos, y un clon limpio empezaría con errores. La pone `GameConfig` al arrancar; en el editor se ve la del motor.
 - `MenuBackground` es el fondo de los menús y de la sala.
+- `ChoiceWheel` es la rueda para elegir con el ratón. Mientras está abierta, `PlayerInput.is_choosing` le quita al personaje las teclas de las manos, hasta que se sueltan.
 - `CreditsScreen` lee `CREDITS.md`, así que siempre dicen lo mismo. Ese archivo y los textos de las licencias no son recursos: se exportan porque están en el `include_filter` de `export_presets.cfg`.
 - La interfaz lee el estado y escucha el EventBus. **No contiene reglas ni emite RPC**: llama a `NetSession` y emite señales.
 
