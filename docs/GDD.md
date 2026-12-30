@@ -348,7 +348,7 @@ El chef puede cocinar **doce platos** en los cinco aparatos de la cocina princip
 - **Cocinar:** con un ingrediente del plato en la mano y el aparato delante, a la distancia de un agarre, el clic izquierdo lo mete. Van uno a uno y en cualquier orden, y se gastan. Solo entra lo que siga siendo de algún plato de ese aparato. Hay un plato por aparato.
 - Empieza solo en cuanto está completo, y tarda **60 s**. Sin luz se para, y sigue donde iba cuando vuelve (§7.8). Acabado, espera sin estropearse.
 - **Comérselo:** el chef lo coge con E y se lo come en **3 s**, quieto, como a un ingrediente (§6.1). **[C]** Cada plato le dará una ventaja (`CONTENIDO.md` §10.2).
-- **Tirarlo:** mientras se cocina, un ingrediente mantiene E **3 s** en el aparato, y se pierde todo. Al horno y a la nevera llega desde el suelo; a los otros tres, subido a la encimera.
+- **Tirarlo:** mientras se cocina, un ingrediente mantiene E **3 s** en el aparato, y se pierde todo. Llega a los cinco desde el suelo; a los tres de la encimera, mirando hacia arriba.
 - **Vaciarlo:** antes de que empiece, el chef puede tirar lo que ha metido, también con E durante 3 s.
 
 Lo de dentro se ve, con el color de cada cosa, y un piloto dice si cocina (naranja) o si está a punto (verde). La Tarta cerrojo (huevo y harina) está dentro del Pastel camaleón: para hacer el pastel, primero va el pimiento o el queso.

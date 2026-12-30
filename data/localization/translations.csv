@@ -95,7 +95,7 @@ APPLIANCE_OVEN,Oven,Horno
 APPLIANCE_POT,Pot,Olla
 APPLIANCE_MICROWAVE,Microwave,Microondas
 APPLIANCE_FRIDGE,Fridge,Nevera
-INTERACT_TAKE_OUT,Take everything out,Vaciarlo
+INTERACT_TAKE_OUT,Empty it,Vaciarlo
 INTERACT_TRASH_DISH,Throw the dish away,Tirar el plato
 INTERACT_EAT_DISH,Eat it,Comértelo
 UI_RECIPES_EASY,Easy dishes,Platos fáciles
