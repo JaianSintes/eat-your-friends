@@ -28,25 +28,6 @@ func _ready() -> void:
 	_door.rotation.y = DOOR_OPEN
 
 
-## In one of the places of the level: the same number gives the same one in every machine. Null if
-## the level has none.
-static func put_in(level: Node, random_seed: int) -> Veteran:
-	var places: Array[Node] = level.get_tree().get_nodes_in_group(PLACES).filter(
-		level.is_ancestor_of
-	)
-	if places.is_empty():
-		return null
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	# Not the same draw as the one of the tasks.
-	random.seed = hash([random_seed, PLACES])
-	var place: Marker3D = places[random.randi_range(0, places.size() - 1)]
-	var scene: PackedScene = load(SCENE)
-	var veteran: Veteran = scene.instantiate()
-	level.add_child(veteran)
-	veteran.global_transform = place.global_transform
-	return veteran
-
-
 ## Whether that place is in front of its eyes, near and without a wall in between.
 func sees(place: Vector3) -> bool:
 	var balance: BalanceConfig = GameConfig.balance

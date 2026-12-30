@@ -37,6 +37,8 @@ var skewers: SkewerLink = SkewerLink.new()
 var prizes: PrizeLink = PrizeLink.new()
 ## The door that they open, and who escapes.
 var exit: ExitLink = ExitLink.new()
+## The way out that only the map and the chef show.
+var hatch: HatchLink = HatchLink.new()
 ## How hungry the chef is.
 var hunger: HungerLink = HungerLink.new()
 ## The last survivor, and what the chef learns at the end.
@@ -69,6 +71,7 @@ func _init() -> void:
 		[skewers, "Skewers"],
 		[prizes, "Prizes"],
 		[exit, "Exit"],
+		[hatch, "Hatch"],
 		[hunger, "Hunger"],
 		[finale, "Finale"],
 		[abilities, "Abilities"],
@@ -120,6 +123,9 @@ func _init() -> void:
 	uses.hints[ItemData.PIERCE] = skewers.hint
 	fire.lit.connect(missions.achieve.bind(MissionRules.START_FIRE))
 	traps.disabled.connect(missions.achieve.bind(MissionRules.DISABLE_TRAP))
+	hatch.items = items
+	hatch.uses = uses
+	hatch.exit = exit
 	prizes.items = items
 	prizes.capture = capture
 	prizes.stuns = stuns
@@ -176,6 +182,7 @@ func prepare(
 	dressing.prepare(random_seed)
 	missions.prepare(random_seed)
 	prizes.prepare(random_seed)
+	hatch.prepare(random_seed)
 
 
 ## The results are on the screen: nobody plays. The kitchen stays as it is, behind them.
@@ -191,6 +198,7 @@ func stop() -> void:
 	extinguisher.finish()
 	fire.finish()
 	exit.finish()
+	hatch.finish()
 	hunger.finish()
 	finale.finish()
 	abilities.finish()

@@ -114,6 +114,7 @@ INTERACT_HIDEOUT_OPEN,Open,Abrir
 INTERACT_HIDEOUT_CLOSE,Close,Cerrar
 INTERACT_HIDEOUT_ENTER,Hide inside,Esconderte dentro
 INTERACT_HIDEOUT_LEAVE,Come out,Salir
+INTERACT_HATCH,Open the trapdoor,Abrir la trampilla
 INTERACT_VETERAN,Talk to the veteran,Hablar con el veterano
 INTERACT_PANEL_CUT,Cut the light,Cortar la luz
 INTERACT_PANEL_RESTORE,Turn the light on,Devolver la luz

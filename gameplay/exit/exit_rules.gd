@@ -1,7 +1,8 @@
 class_name ExitRules
 extends RefCounted
 ## State of a way out (GDD §7.3): it opens for some seconds and then it closes. The main one only
-## opens once. It is apart from the phase of the match (TECH_SPEC §5.3). Only the host has one.
+## opens once. It is apart from the phase of the match (TECH_SPEC §5.3). Only the host has the
+## ones of the doors, and every machine, the one of the trapdoor.
 
 enum Status { UNOPENED, OPEN, CLOSED }
 
