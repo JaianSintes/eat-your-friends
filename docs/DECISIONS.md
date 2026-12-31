@@ -561,5 +561,7 @@ Resultados de las comprobaciones de `TECH_SPEC.md` §12. **M0 a M3 están cerrad
 | 2026-12-30 | Las demás del hito | A CONFIRMAR | INICIAL, menos los sonidos y modelos (`B4-D45`) y la postura agachada (`B4-D46`), que elige el autor | El autor dio el OK a las que no comentó (#291) |
 | 2026-12-30 | B3-D34 | Tarea u objeto, después quien está en un puesto, después salida | Primero la salida de emergencia o la trampilla abiertas; las llaves, el mapa y el veterano, al final | Los objetivos nuevos de `B3-D110` (#294) |
 | 2026-12-30 | B3-D96 | Los 60° a cada lado del veterano, A CONFIRMAR | INICIAL | El autor: «Veterano: ok» (#270) |
+| 2026-12-30 | B3-D35 | El chef no tiene linterna | Sin cambios, salvo la del ingrediente que imita con el Disfraz | Es parte del Disfraz (`B3-D103`) (#275, #317) |
+| 2026-12-30 | B3-D126 | No decía si el cuchillo alcanza desde encima de un mueble, y no alcanzaba | Alcanza también desde encima de un mueble | Se notaba jugando (#317) |
 
 Los PDF de los bloques 1 a 10 son el historial de la preproducción. Si no coinciden con estos documentos, valen estos.
