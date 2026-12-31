@@ -548,7 +548,7 @@ Todos leen que no hay luz: los ingredientes, qué se ha parado, y el chef, dónd
 
 ### 7.9 El veterano y sus misiones (`Veteran`)
 
-Un ingrediente viejo, una cebolla con barba, bigote, gafas y bastón que está perdiendo la piel, encarga misiones a los demás delante de su armario. Es una ruta **opcional** (`B3-D95`).
+Un ingrediente viejo, una cebolla morada con barba, bigote, gafas y bastón que está perdiendo la piel, encarga misiones a los demás delante de su armario. Es una ruta **opcional** (`B3-D95`).
 
 - **Su sitio** se sortea al empezar entre cuatro, en el comedor, el almacén, la cámara fría y la oficina y vestuario, y no cambia.
 - **Se esconde** en su armario cuando **ve al chef** a **8 m** o menos: hasta 60° a cada lado de donde mira y sin un muro en medio. Por la espalda no se entera. Sale cuando el chef se aleja a más de 8 m. Escondido no atiende, y no se le puede atrapar. El chef disfrazado no lo asusta (§5.6).

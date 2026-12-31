@@ -1,6 +1,6 @@
 """Build the cupboard of the veteran and its door, and export them for the game.
 
-    blender --background --factory-startup --python art_source/characters/veteran_v2/build_cupboard.py
+    blender --background --factory-startup --python art_source/characters/build_veteran_cupboard.py
 
 Metres of the game, looking to +Y in Blender (-Z in the game). The origin is on the floor, in the
 middle, and the one of the door is its hinge: the game turns it as much as the bone of the hand.
@@ -16,10 +16,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from ingredient import ball, linear, smooth, tube  # noqa: E402
-
-OUTPUT = HERE.parents[2] / "assets" / "art" / "characters" / "veteran_v2"
+sys.path.insert(0, str(HERE))
+from ingredient import OUTPUT, ball, linear, smooth, tube  # noqa: E402
 
 WOOD, WOOD_LIGHT, WOOD_DARK, GRAIN = "9C6338", "B27A48", "6B4024", "5A351D"
 # The old paint of the door and of the drawers, and the paper on the wall.

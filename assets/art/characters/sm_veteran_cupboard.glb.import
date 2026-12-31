@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://besay7i51jcr4"
-path="res://.godot/imported/sm_veteran_door.glb-d894c776e6971935fc2b6d2ddb4bd4a0.scn"
+uid="uid://drndi6jiy4ww2"
+path="res://.godot/imported/sm_veteran_cupboard.glb-7cd11415d008b5972e9e58ca1c6ef2a4.scn"
 
 [deps]
 
-source_file="res://assets/art/characters/veteran_v2/sm_veteran_door.glb"
-dest_files=["res://.godot/imported/sm_veteran_door.glb-d894c776e6971935fc2b6d2ddb4bd4a0.scn"]
+source_file="res://assets/art/characters/sm_veteran_cupboard.glb"
+dest_files=["res://.godot/imported/sm_veteran_cupboard.glb-7cd11415d008b5972e9e58ca1c6ef2a4.scn"]
 
 [params]
 
