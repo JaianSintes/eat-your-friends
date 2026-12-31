@@ -548,7 +548,7 @@ Todos leen que no hay luz: los ingredientes, qué se ha parado, y el chef, dónd
 
 ### 7.9 El veterano y sus misiones (`Veteran`)
 
-Un ingrediente viejo, una pasa con bigote, gafas y bastón, encarga misiones a los demás delante de su armario. Es una ruta **opcional** (`B3-D95`).
+Un ingrediente viejo, una cebolla morada con barba, bigote, gafas y bastón que está perdiendo la piel, encarga misiones a los demás delante de su armario. Es una ruta **opcional** (`B3-D95`).
 
 - **Su sitio** se sortea al empezar entre cuatro, en el comedor, el almacén, la cámara fría y la oficina y vestuario, y no cambia.
 - **Se esconde** en su armario cuando **ve al chef** a **8 m** o menos: hasta 60° a cada lado de donde mira y sin un muro en medio. Por la espalda no se entera. Sale cuando el chef se aleja a más de 8 m. Escondido no atiende, y no se le puede atrapar. El chef disfrazado no lo asusta (§5.6).
@@ -727,7 +727,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 - Iluminación vibrante en todo el mapa, con el almacén como excepción, y todo a oscuras durante un corte de luz (§7.8).
 - 16:9 a 1080p, 1440p y 4K.
 
-**Paleta base** (`B4-D17`, INICIAL): fondos crema `#F7EBD8` y azul noche `#2B3A55`, acento tomate `#D9442F`, tareas y objetivos en amarillo `#F5B82E`, seguridad y salida en verde `#4FA65A`. Cada ingrediente tiene un color dominante: Seta rojo, Patata ocre, Zanahoria naranja, Filete rosa. El chef, blanco.
+**Paleta base** (`B4-D17`, INICIAL): fondos crema `#F7EBD8` y azul noche `#2B3A55`, acento tomate `#D9442F`, tareas y objetivos en amarillo `#F5B82E`, seguridad y salida en verde `#4FA65A`. Cada ingrediente tiene un color dominante: Seta rojo, Patata ocre, Zanahoria naranja, Filete rosa. El chef, blanco, y el veterano, morado.
 
 ### 10.2 Personajes
 
@@ -743,6 +743,7 @@ A través de paredes, todos los radios de pasos y efectos se reducen en un 60 %.
 |---|---|
 | Ingredientes | Reposo, caminar, esprintar, agachado (reposo y movimiento), salto (inicio, aire, caída), interactuar, agarrado, cargado, macerando, rescatado, plantarse, rodar, mirar lejos, embestir, 2 reacciones cómicas |
 | Chef | Reposo, caminar, agachado (reposo y movimiento), agarrar, caminar cargando, colocar en el puesto, oler. Comer es provisional, con código (`B3-D124`) |
+| Veterano (`B4-D48`) | Reposo, asentir, contento, cerrar su armario y abrirlo |
 
 ### 10.3 De dónde sale el arte (`B4-D18`)
 

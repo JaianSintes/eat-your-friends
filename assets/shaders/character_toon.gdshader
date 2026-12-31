@@ -10,6 +10,9 @@ uniform float shadow_softness : hint_range(0.001, 0.5) = 0.03;
 // Less than 1 for the hands in first person: they are as big as always, but no wall is in front.
 uniform float z_clip_scale : hint_range(0.01, 1.0) = 1.0;
 
+// Of its own colour, for who has to be guessed in the dark.
+uniform float glow : hint_range(0.0, 1.0) = 0.0;
+
 #include "res://assets/shaders/own_shadow.gdshaderinc"
 
 void vertex() {
@@ -24,6 +27,7 @@ void vertex() {
 void fragment() {
 	// The vertex colour marks the parts that do not take the tint, such as the eyes.
 	ALBEDO = texture(albedo_texture, UV).rgb * COLOR.rgb * tint.rgb;
+	EMISSION = ALBEDO * glow;
 	ROUGHNESS = 1.0;
 }
 

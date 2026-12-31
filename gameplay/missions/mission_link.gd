@@ -147,6 +147,7 @@ func notify_mission_delivered(player_id: int, count: int, team_count: int) -> vo
 		Skewer.clear_all(items.board)
 	_missions.erase(player_id)
 	_delivered[player_id] = count
+	_veteran.celebrate()
 	EventBus.mission_delivered.emit(player_id, count, team_count)
 
 

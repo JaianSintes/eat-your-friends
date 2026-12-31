@@ -2,254 +2,17 @@
 
 [ext_resource type="Script" path="res://gameplay/missions/veteran.gd" id="1"]
 [ext_resource type="Script" path="res://core/components/interactable.gd" id="2"]
-
-[sub_resource type="StandardMaterial3D" id="skin"]
-albedo_color = Color(0.36, 0.2, 0.33, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="fold"]
-albedo_color = Color(0.27, 0.14, 0.25, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="white"]
-albedo_color = Color(0.96, 0.95, 0.92, 1)
-roughness = 0.8
-emission_enabled = true
-emission = Color(0.96, 0.95, 0.92, 1)
-emission_energy_multiplier = 0.12
-
-[sub_resource type="StandardMaterial3D" id="black"]
-albedo_color = Color(0.07, 0.06, 0.07, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.5, 0.32, 0.18, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="dark"]
-albedo_color = Color(0.2, 0.13, 0.08, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="gold"]
-albedo_color = Color(0.85, 0.65, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="cane"]
-albedo_color = Color(0.42, 0.25, 0.12, 1)
-roughness = 0.8
+[ext_resource type="PackedScene" path="res://assets/art/characters/sk_veteran.glb" id="3"]
+[ext_resource type="PackedScene" path="res://entities/player_base/round_shadow.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://assets/art/characters/sm_veteran_cupboard.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/art/characters/sm_veteran_door.glb" id="6"]
+[ext_resource type="Material" path="res://gameplay/missions/veteran_cupboard_material.tres" id="7"]
 
 [sub_resource type="BoxShape3D" id="cupboard"]
 size = Vector3(1, 1.4, 0.7)
 
 [sub_resource type="BoxShape3D" id="volume"]
 size = Vector3(0.8, 0.9, 0.7)
-
-[sub_resource type="BoxMesh" id="_back"]
-material = SubResource("dark")
-size = Vector3(1, 1.4, 0.05)
-
-[sub_resource type="BoxMesh" id="_left"]
-material = SubResource("wood")
-size = Vector3(0.05, 1.4, 0.7)
-
-[sub_resource type="BoxMesh" id="_right"]
-material = SubResource("wood")
-size = Vector3(0.05, 1.4, 0.7)
-
-[sub_resource type="BoxMesh" id="_top"]
-material = SubResource("wood")
-size = Vector3(1.08, 0.06, 0.76)
-
-[sub_resource type="BoxMesh" id="_bottom"]
-material = SubResource("wood")
-size = Vector3(1, 0.06, 0.7)
-
-[sub_resource type="BoxMesh" id="door_panel"]
-material = SubResource("wood")
-size = Vector3(0.95, 1.32, 0.04)
-
-[sub_resource type="BoxMesh" id="door_inset"]
-material = SubResource("dark")
-size = Vector3(0.7, 1.06, 0.01)
-
-[sub_resource type="SphereMesh" id="door_knob"]
-material = SubResource("gold")
-radius = 0.035
-height = 0.07
-radial_segments = 12
-rings = 6
-
-[sub_resource type="SphereMesh" id="body_skin"]
-material = SubResource("skin")
-radius = 0.24
-height = 0.52
-radial_segments = 20
-rings = 10
-
-[sub_resource type="TorusMesh" id="body_wrinkle1"]
-material = SubResource("fold")
-inner_radius = 0.188
-outer_radius = 0.21200000000000002
-rings = 24
-ring_segments = 6
-
-[sub_resource type="TorusMesh" id="body_wrinkle2"]
-material = SubResource("fold")
-inner_radius = 0.19299999999999998
-outer_radius = 0.217
-rings = 24
-ring_segments = 6
-
-[sub_resource type="TorusMesh" id="body_wrinkle3"]
-material = SubResource("fold")
-inner_radius = 0.13299999999999998
-outer_radius = 0.157
-rings = 24
-ring_segments = 6
-
-[sub_resource type="SphereMesh" id="body_eyeleft"]
-material = SubResource("white")
-radius = 0.06
-height = 0.12
-radial_segments = 20
-rings = 10
-
-[sub_resource type="SphereMesh" id="body_pupilleft"]
-material = SubResource("black")
-radius = 0.024
-height = 0.048
-radial_segments = 20
-rings = 10
-
-[sub_resource type="TorusMesh" id="body_glassleft"]
-material = SubResource("gold")
-inner_radius = 0.066
-outer_radius = 0.078
-rings = 24
-ring_segments = 6
-
-[sub_resource type="CapsuleMesh" id="body_browleft"]
-material = SubResource("white")
-radius = 0.022
-height = 0.13
-
-[sub_resource type="CapsuleMesh" id="body_moustacheleft"]
-material = SubResource("white")
-radius = 0.032
-height = 0.17
-
-[sub_resource type="CylinderMesh" id="body_legleft"]
-material = SubResource("black")
-top_radius = 0.022
-bottom_radius = 0.022
-height = 0.2
-radial_segments = 10
-rings = 1
-
-[sub_resource type="SphereMesh" id="body_footleft"]
-material = SubResource("black")
-radius = 0.05
-height = 0.06
-radial_segments = 20
-rings = 10
-
-[sub_resource type="SphereMesh" id="body_eyeright"]
-material = SubResource("white")
-radius = 0.06
-height = 0.12
-radial_segments = 20
-rings = 10
-
-[sub_resource type="SphereMesh" id="body_pupilright"]
-material = SubResource("black")
-radius = 0.024
-height = 0.048
-radial_segments = 20
-rings = 10
-
-[sub_resource type="TorusMesh" id="body_glassright"]
-material = SubResource("gold")
-inner_radius = 0.066
-outer_radius = 0.078
-rings = 24
-ring_segments = 6
-
-[sub_resource type="CapsuleMesh" id="body_browright"]
-material = SubResource("white")
-radius = 0.022
-height = 0.13
-
-[sub_resource type="CapsuleMesh" id="body_moustacheright"]
-material = SubResource("white")
-radius = 0.032
-height = 0.17
-
-[sub_resource type="CylinderMesh" id="body_legright"]
-material = SubResource("black")
-top_radius = 0.022
-bottom_radius = 0.022
-height = 0.2
-radial_segments = 10
-rings = 1
-
-[sub_resource type="SphereMesh" id="body_footright"]
-material = SubResource("black")
-radius = 0.05
-height = 0.06
-radial_segments = 20
-rings = 10
-
-[sub_resource type="SphereMesh" id="body_nose"]
-material = SubResource("fold")
-radius = 0.035
-height = 0.06
-radial_segments = 20
-rings = 10
-
-[sub_resource type="CylinderMesh" id="body_armright"]
-material = SubResource("black")
-top_radius = 0.018
-bottom_radius = 0.018
-height = 0.2
-radial_segments = 10
-rings = 1
-
-[sub_resource type="CylinderMesh" id="body_armleft"]
-material = SubResource("black")
-top_radius = 0.018
-bottom_radius = 0.018
-height = 0.2
-radial_segments = 10
-rings = 1
-
-[sub_resource type="SphereMesh" id="body_handright"]
-material = SubResource("white")
-radius = 0.045
-height = 0.09
-radial_segments = 20
-rings = 10
-
-[sub_resource type="SphereMesh" id="body_handleft"]
-material = SubResource("white")
-radius = 0.045
-height = 0.09
-radial_segments = 20
-rings = 10
-
-[sub_resource type="CylinderMesh" id="body_cane"]
-material = SubResource("cane")
-top_radius = 0.016
-bottom_radius = 0.013
-height = 0.34
-radial_segments = 10
-rings = 1
-
-[sub_resource type="TorusMesh" id="body_canetop"]
-material = SubResource("cane")
-inner_radius = 0.028
-outer_radius = 0.052
-rings = 24
-ring_segments = 6
 
 [node name="Veteran" type="StaticBody3D"]
 collision_layer = 2
@@ -260,179 +23,21 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
 shape = SubResource("cupboard")
 
-[node name="Back" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.325)
-gi_mode = 2
-mesh = SubResource("_back")
+[node name="Cupboard" parent="." instance=ExtResource("5")]
 
-[node name="Left" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0.7, 0)
-gi_mode = 2
-mesh = SubResource("_left")
+[node name="sm_veteran_cupboard" parent="Cupboard" index="0"]
+material_override = ExtResource("7")
 
-[node name="Right" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0.7, 0)
-gi_mode = 2
-mesh = SubResource("_right")
+[node name="Door" parent="." instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0, -0.36)
 
-[node name="Top" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)
-gi_mode = 2
-mesh = SubResource("_top")
+[node name="sm_veteran_door" parent="Door" index="0"]
+material_override = ExtResource("7")
 
-[node name="Bottom" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-gi_mode = 2
-mesh = SubResource("_bottom")
-
-[node name="Door" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475, 0, -0.36)
-
-[node name="Panel" type="MeshInstance3D" parent="Door"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0.72, 0)
-gi_mode = 2
-mesh = SubResource("door_panel")
-
-[node name="Inset" type="MeshInstance3D" parent="Door"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.475, 0.72, -0.021)
-gi_mode = 2
-mesh = SubResource("door_inset")
-
-[node name="Knob" type="MeshInstance3D" parent="Door"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0.7, -0.05)
-gi_mode = 2
-mesh = SubResource("door_knob")
-
-[node name="Body" type="Node3D" parent="."]
+[node name="Body" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.72)
 
-[node name="Skin" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
-gi_mode = 2
-mesh = SubResource("body_skin")
-
-[node name="Wrinkle1" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(0.9928, -0.1197, 0, 0.1197, 0.9928, 0, 0, 0, 1, 0, 0.27, 0)
-gi_mode = 2
-mesh = SubResource("body_wrinkle1")
-
-[node name="Wrinkle2" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(0.9950, 0.0998, 0, -0.0998, 0.9950, 0, 0, 0, 1, 0, 0.55, 0)
-gi_mode = 2
-mesh = SubResource("body_wrinkle2")
-
-[node name="Wrinkle3" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(0.9968, -0.0799, 0, 0.0799, 0.9968, 0, 0, 0, 1, 0, 0.63, 0)
-gi_mode = 2
-mesh = SubResource("body_wrinkle3")
-
-[node name="EyeLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, 0.49, -0.2)
-gi_mode = 2
-mesh = SubResource("body_eyeleft")
-
-[node name="PupilLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.485, -0.25)
-gi_mode = 2
-mesh = SubResource("body_pupilleft")
-
-[node name="GlassLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 0.0000, -1.0000, 0, 1.0000, 0.0000, -0.088, 0.49, -0.245)
-gi_mode = 2
-mesh = SubResource("body_glassleft")
-
-[node name="BrowLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(0.3429, -0.9394, 0, 0.9394, 0.3429, 0, 0, 0, 1, -0.09, 0.6, -0.2)
-gi_mode = 2
-mesh = SubResource("body_browleft")
-
-[node name="MoustacheLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(-0.3894, -0.9211, 0, 0.9211, -0.3894, 0, 0, 0, 1, -0.065, 0.36, -0.235)
-gi_mode = 2
-mesh = SubResource("body_moustacheleft")
-
-[node name="LegLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.1, 0)
-gi_mode = 2
-mesh = SubResource("body_legleft")
-
-[node name="FootLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 0.03, -0.03)
-gi_mode = 2
-mesh = SubResource("body_footleft")
-
-[node name="EyeRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, 0.49, -0.2)
-gi_mode = 2
-mesh = SubResource("body_eyeright")
-
-[node name="PupilRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.485, -0.25)
-gi_mode = 2
-mesh = SubResource("body_pupilright")
-
-[node name="GlassRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 0.0000, -1.0000, 0, 1.0000, 0.0000, 0.088, 0.49, -0.245)
-gi_mode = 2
-mesh = SubResource("body_glassright")
-
-[node name="BrowRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(-0.3429, -0.9394, 0, 0.9394, -0.3429, 0, 0, 0, 1, 0.09, 0.6, -0.2)
-gi_mode = 2
-mesh = SubResource("body_browright")
-
-[node name="MoustacheRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(0.3894, -0.9211, 0, 0.9211, 0.3894, 0, 0, 0, 1, 0.065, 0.36, -0.235)
-gi_mode = 2
-mesh = SubResource("body_moustacheright")
-
-[node name="LegRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.1, 0)
-gi_mode = 2
-mesh = SubResource("body_legright")
-
-[node name="FootRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 0.03, -0.03)
-gi_mode = 2
-mesh = SubResource("body_footright")
-
-[node name="Nose" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.25)
-gi_mode = 2
-mesh = SubResource("body_nose")
-
-[node name="ArmRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(0.7648, -0.6442, 0, 0.6442, 0.7648, 0, 0, 0, 1, 0.27, 0.34, -0.06)
-gi_mode = 2
-mesh = SubResource("body_armright")
-
-[node name="ArmLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(0.7648, 0.6442, 0, -0.6442, 0.7648, 0, 0, 0, 1, -0.27, 0.34, -0.02)
-gi_mode = 2
-mesh = SubResource("body_armleft")
-
-[node name="HandRight" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.27, -0.08)
-gi_mode = 2
-mesh = SubResource("body_handright")
-
-[node name="HandLeft" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.27, -0.04)
-gi_mode = 2
-mesh = SubResource("body_handleft")
-
-[node name="Cane" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.17, -0.1)
-gi_mode = 2
-mesh = SubResource("body_cane")
-
-[node name="CaneTop" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 0.0000, -1.0000, 0, 1.0000, 0.0000, 0.31, 0.34, -0.1)
-gi_mode = 2
-mesh = SubResource("body_canetop")
-
-[node name="Inside" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.03)
+[node name="RoundShadow" parent="." instance=ExtResource("4")]
 
 [node name="Eyes" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.9)
@@ -446,3 +51,6 @@ prompt = "INTERACT_VETERAN"
 
 [node name="Shape" type="CollisionShape3D" parent="Interactable"]
 shape = SubResource("volume")
+
+[editable path="Cupboard"]
+[editable path="Door"]
