@@ -5,27 +5,48 @@ extends StaticBody3D
 
 const PLACES: StringName = &"veteran_place"
 const SCENE: String = "res://gameplay/missions/veteran.tscn"
-## Seconds to get in or out, and to nod.
-const MOVE: float = 0.35
-const NOD: float = 0.12
-## Radians of the open door, and of a nod.
-const DOOR_OPEN: float = 2.2
-const NOD_ANGLE: float = -0.25
+const MATERIAL: ShaderMaterial = preload("res://gameplay/missions/veteran_material.tres")
+## Its animations. In the ones of the cupboard, it walks and the door turns with its hand.
+const IDLE: StringName = &"idle"
+const NOD: StringName = &"nod"
+const HAPPY: StringName = &"happy"
+const SHUT: StringName = &"shut"
+const OPEN: StringName = &"open"
+## Seconds from one animation to another.
+const BLEND: float = 0.12
+## The bones that say where it is and how open the door is.
+const ROOT_BONE: String = "root"
+const DOOR_BONE: String = "door"
 
 var is_hidden: bool = false
 
-var _tween: Tween
+## Where its body is, or goes to: it ends one way before it starts the other.
+var _is_inside: bool = false
+var _skeleton: Skeleton3D
+var _animations: AnimationPlayer
+var _root_bone: int
+var _door_bone: int
 
 @onready var interactable: Interactable = $Interactable
 @onready var _body: Node3D = $Body
 @onready var _door: Node3D = $Door
 @onready var _eyes: Marker3D = $Eyes
-@onready var _outside: Vector3 = _body.position
-@onready var _inside: Vector3 = ($Inside as Marker3D).position
+@onready var _shadow: RoundShadow = $RoundShadow
 
 
 func _ready() -> void:
-	_door.rotation.y = DOOR_OPEN
+	_body.scale = Vector3.ONE * GameConfig.ingredient_size.percent / IngredientSize.WHOLE
+	_shadow.fit(GameConfig.ingredient_size.body_radius)
+	_skeleton = _body.find_children("*", "Skeleton3D", true, false)[0]
+	_root_bone = _skeleton.find_bone(ROOT_BONE)
+	_door_bone = _skeleton.find_bone(DOOR_BONE)
+	for mesh: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = MATERIAL
+		mesh.layers = RoundShadow.CHARACTERS
+	_animations = _body.find_children("*", "AnimationPlayer", true, false)[0]
+	_animations.animation_finished.connect(_go_on.unbind(1))
+	_animations.play(IDLE)
+	_skeleton.skeleton_updated.connect(_follow)
 
 
 ## Whether that place is in front of its eyes, near and without a wall in between.
@@ -50,26 +71,40 @@ func is_near(place: Vector3) -> bool:
 ## Into its cupboard, or out of it.
 func hide_away(value: bool) -> void:
 	is_hidden = value
-	_start_tween()
-	_body.rotation.x = 0.0
-	if is_hidden:
-		_tween.tween_property(_body, ^"position", _inside, MOVE)
-		_tween.tween_property(_door, ^"rotation:y", 0.0, MOVE)
-	else:
-		_tween.tween_property(_door, ^"rotation:y", DOOR_OPEN, MOVE)
-		_tween.tween_property(_body, ^"position", _outside, MOVE)
+	if _animations.current_animation not in [SHUT, OPEN]:
+		_go_on()
 
 
 ## Somebody has spoken to it.
 func nod() -> void:
-	if is_hidden:
-		return
-	_start_tween()
-	for angle: float in [NOD_ANGLE, 0.0, NOD_ANGLE, 0.0]:
-		_tween.tween_property(_body, ^"rotation:x", angle, NOD)
+	_do_once(NOD)
 
 
-func _start_tween() -> void:
-	if _tween != null:
-		_tween.kill()
-	_tween = create_tween()
+## Somebody has done what it asked for.
+func celebrate() -> void:
+	_do_once(HAPPY)
+
+
+func _do_once(animation_name: StringName) -> void:
+	if not is_hidden and not _is_inside and _animations.current_animation != OPEN:
+		_animations.play(animation_name, BLEND)
+
+
+## What it has to do now that the last thing has ended.
+func _go_on() -> void:
+	if is_hidden != _is_inside:
+		_is_inside = is_hidden
+		_animations.play(SHUT if _is_inside else OPEN, BLEND)
+	elif not _is_inside:
+		_animations.play(IDLE, BLEND)
+
+
+## The door turns as much as its bone, and the shadow goes below the feet.
+func _follow() -> void:
+	var rest: Quaternion = _skeleton.get_bone_rest(_door_bone).basis.get_rotation_quaternion()
+	var turned: Quaternion = rest.inverse() * _skeleton.get_bone_pose_rotation(_door_bone)
+	_door.rotation.y = Basis(turned).get_euler().y
+	var feet: Vector3 = _skeleton.to_global(_skeleton.get_bone_global_pose(_root_bone).origin)
+	feet = to_local(feet)
+	_shadow.position.x = feet.x
+	_shadow.position.z = feet.z
